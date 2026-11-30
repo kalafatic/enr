@@ -134,7 +134,7 @@ public final class ProviderClient implements AutoCloseable {
      * returns the raw response body (or null when the provider rejects it).
      */
     public byte[] embeddings(Provider provider, JsonObject body) throws Exception {
-        String base = normalizeBase(provider.baseUrl());
+        String base = compatibleBase(provider);
         HttpResponse<String> response = send(auth(provider, HttpRequest.newBuilder()
                         .uri(URI.create(base + "/embeddings"))
                         .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))))
@@ -152,7 +152,7 @@ public final class ProviderClient implements AutoCloseable {
                                   ChatOptions options) throws Exception {
         JsonObject body = openAiBody(model, messages, options, false);
         HttpResponse<String> response = send(auth(provider, HttpRequest.newBuilder()
-                        .uri(URI.create(normalizeBase(provider.baseUrl()) + "/chat/completions"))
+                        .uri(URI.create(compatibleBase(provider) + "/chat/completions"))
                         .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))))
                 .header("Content-Type", "application/json")
                 .build());
@@ -189,7 +189,7 @@ public final class ProviderClient implements AutoCloseable {
                               ChatOptions options, Consumer<StreamChunk> onChunk) throws Exception {
         JsonObject body = openAiBody(model, messages, options, true);
         HttpResponse<InputStream> response = http.send(auth(provider, HttpRequest.newBuilder()
-                        .uri(URI.create(normalizeBase(provider.baseUrl()) + "/chat/completions"))
+                        .uri(URI.create(compatibleBase(provider) + "/chat/completions"))
                         .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))))
                 .header("Content-Type", "application/json")
                 .header("Accept", "text/event-stream")
@@ -515,7 +515,9 @@ public final class ProviderClient implements AutoCloseable {
 
     private List<String> listOllamaModels(String base) throws Exception {
         HttpResponse<String> response = send(HttpRequest.newBuilder()
-                .uri(URI.create(base + "/tags"))
+                // Ollama's native model catalog lives at /api/tags. The
+                // OpenAI-compatible surface (/v1/models) is a different route.
+                .uri(URI.create(base + "/api/tags"))
                 .GET()
                 .build());
         if (response.statusCode() != 200) {
@@ -870,6 +872,19 @@ public final class ProviderClient implements AutoCloseable {
         String base = baseUrl == null ? "" : baseUrl.strip();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
+        }
+        return base;
+    }
+
+    /**
+     * Base URL for the OpenAI-compatible surface. Ollama exposes its
+     * OpenAI-compatible API under /v1 (for example /v1/chat/completions),
+     * while its native model catalog is /api/tags.
+     */
+    private static String compatibleBase(Provider provider) {
+        String base = normalizeBase(provider.baseUrl());
+        if (provider.type() == ProviderType.OLLAMA && !base.endsWith("/v1")) {
+            return base + "/v1";
         }
         return base;
     }
