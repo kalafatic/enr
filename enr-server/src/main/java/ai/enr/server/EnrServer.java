@@ -48,71 +48,71 @@ public final class EnrServer implements AutoCloseable {
     }
 
     private void registerRoutes() {
-        server.createContext("/api/v1/health", ApiHandlers.health(runtime));
-        server.createContext("/api/v1/status", ApiHandlers.status(runtime));
-        server.createContext("/api/v1/models", ApiHandlers.listModels(runtime));
-        server.createContext("/api/v1/models/load", ApiHandlers.loadModel(runtime));
-        server.createContext("/api/v1/models/unload", ApiHandlers.unloadModel(runtime));
-        server.createContext("/api/v1/models/", ApiHandlers.getModel(runtime));
-        server.createContext("/api/v1/inference", ApiHandlers.infer(runtime));
-        server.createContext("/api/v1/inference/stream", ApiHandlers.inferStream(runtime));
-        server.createContext("/api/v1/inference/cancel", ApiHandlers.cancel(runtime));
-        server.createContext("/api/v1/sessions", ApiHandlers.sessions(runtime));
-        server.createContext("/api/v1/metrics", ApiHandlers.metrics(runtime));
-        server.createContext("/api/v1/devices", ApiHandlers.devices(runtime));
+        apiContext("/api/v1/health", ApiHandlers.health(runtime));
+        apiContext("/api/v1/status", ApiHandlers.status(runtime));
+        apiContext("/api/v1/models", ApiHandlers.listModels(runtime));
+        apiContext("/api/v1/models/load", ApiHandlers.loadModel(runtime));
+        apiContext("/api/v1/models/unload", ApiHandlers.unloadModel(runtime));
+        apiContext("/api/v1/models/", ApiHandlers.getModel(runtime));
+        apiContext("/api/v1/inference", ApiHandlers.infer(runtime));
+        apiContext("/api/v1/inference/stream", ApiHandlers.inferStream(runtime));
+        apiContext("/api/v1/inference/cancel", ApiHandlers.cancel(runtime));
+        apiContext("/api/v1/sessions", ApiHandlers.sessions(runtime));
+        apiContext("/api/v1/metrics", ApiHandlers.metrics(runtime));
+        apiContext("/api/v1/devices", ApiHandlers.devices(runtime));
         registerFamilyRoutes();
         if (manager != null) {
             registerManagerRoutes();
-            server.createContext("/", new RootHandler(manager.config().webUiEnabled()));
+            apiContext("/", new RootHandler(manager.config().webUiEnabled()));
         } else {
-            server.createContext("/", new RootHandler(false));
+            apiContext("/", new RootHandler(false));
         }
         server.setExecutor(executor);
     }
 
     private void registerManagerRoutes() {
         // Ollama-compatible surface
-        server.createContext("/api/tags", OllamaApiHandlers.tags(manager));
-        server.createContext("/api/show", OllamaApiHandlers.show(manager));
-        server.createContext("/api/pull", OllamaApiHandlers.pull(manager));
-        server.createContext("/api/delete", OllamaApiHandlers.delete(manager));
-        server.createContext("/api/copy", OllamaApiHandlers.copy(manager));
-        server.createContext("/api/chat", OllamaApiHandlers.chat(manager));
-        server.createContext("/api/generate", OllamaApiHandlers.generate(manager));
-        server.createContext("/api/embed", OllamaApiHandlers.embed(manager));
-        server.createContext("/api/ps", OllamaApiHandlers.ps(manager));
-        server.createContext("/api/version", OllamaApiHandlers.version(manager));
+        apiContext("/api/tags", OllamaApiHandlers.tags(manager));
+        apiContext("/api/show", OllamaApiHandlers.show(manager));
+        apiContext("/api/pull", OllamaApiHandlers.pull(manager));
+        apiContext("/api/delete", OllamaApiHandlers.delete(manager));
+        apiContext("/api/copy", OllamaApiHandlers.copy(manager));
+        apiContext("/api/chat", OllamaApiHandlers.chat(manager));
+        apiContext("/api/generate", OllamaApiHandlers.generate(manager));
+        apiContext("/api/embed", OllamaApiHandlers.embed(manager));
+        apiContext("/api/ps", OllamaApiHandlers.ps(manager));
+        apiContext("/api/version", OllamaApiHandlers.version(manager));
 
         // OpenAI-compatible surface
-        server.createContext("/v1/models", OpenAiApiHandlers.models(manager));
-        server.createContext("/v1/chat/completions", OpenAiApiHandlers.chatCompletions(manager));
-        server.createContext("/v1/completions", OpenAiApiHandlers.completions(manager));
-        server.createContext("/v1/embeddings", OpenAiApiHandlers.embeddings(manager));
+        apiContext("/v1/models", OpenAiApiHandlers.models(manager));
+        apiContext("/v1/chat/completions", OpenAiApiHandlers.chatCompletions(manager));
+        apiContext("/v1/completions", OpenAiApiHandlers.completions(manager));
+        apiContext("/v1/embeddings", OpenAiApiHandlers.embeddings(manager));
 
         // Management REST
-        server.createContext("/api/v1/catalog/models", ManagerApiHandlers.catalogModels(manager));
-        server.createContext("/api/v1/catalog/models/", ManagerApiHandlers.catalogModelRoute(manager));
-        server.createContext("/api/v1/catalog/search", ManagerApiHandlers.catalogSearch(manager));
-        server.createContext("/api/v1/catalog/pull", ManagerApiHandlers.catalogPull(manager));
-        server.createContext("/api/v1/catalog/ensure", ManagerApiHandlers.catalogEnsure(manager));
-        server.createContext("/api/v1/catalog/copy", ManagerApiHandlers.catalogCopy(manager));
-        server.createContext("/api/v1/catalog/import", ManagerApiHandlers.catalogImport(manager));
-        server.createContext("/api/v1/catalog/verify", ManagerApiHandlers.catalogVerify(manager));
-        server.createContext("/api/v1/models/start", ManagerApiHandlers.modelStart(manager));
-        server.createContext("/api/v1/models/stop", ManagerApiHandlers.modelStop(manager));
-        server.createContext("/api/v1/downloads", ManagerApiHandlers.downloads(manager));
-        server.createContext("/api/v1/downloads/cancel", ManagerApiHandlers.downloadCancel(manager));
-        server.createContext("/api/v1/models/providers", ManagerApiHandlers.modelProviders(manager));
-        server.createContext("/api/v1/models/providers/", ManagerApiHandlers.modelProviderRoute(manager));
-        server.createContext("/api/v1/models/downloads", ManagerApiHandlers.modelDownloads(manager));
-        server.createContext("/api/v1/models/downloads/", ManagerApiHandlers.modelDownloadRoute(manager));
-        server.createContext("/api/v1/providers", ManagerApiHandlers.providers(manager));
-        server.createContext("/api/v1/providers/", ManagerApiHandlers.providerRoute(manager));
-        server.createContext("/api/v1/chat", ManagerApiHandlers.chat(manager));
-        server.createContext("/api/v1/dashboard", ManagerApiHandlers.dashboard(manager));
-        server.createContext("/api/v1/diagnostics", ManagerApiHandlers.diagnostics(manager));
-        server.createContext("/api/v1/logs", ManagerApiHandlers.logs(manager));
-        server.createContext("/api/v1/hardware", ManagerApiHandlers.hardware(manager));
+        apiContext("/api/v1/catalog/models", ManagerApiHandlers.catalogModels(manager));
+        apiContext("/api/v1/catalog/models/", ManagerApiHandlers.catalogModelRoute(manager));
+        apiContext("/api/v1/catalog/search", ManagerApiHandlers.catalogSearch(manager));
+        apiContext("/api/v1/catalog/pull", ManagerApiHandlers.catalogPull(manager));
+        apiContext("/api/v1/catalog/ensure", ManagerApiHandlers.catalogEnsure(manager));
+        apiContext("/api/v1/catalog/copy", ManagerApiHandlers.catalogCopy(manager));
+        apiContext("/api/v1/catalog/import", ManagerApiHandlers.catalogImport(manager));
+        apiContext("/api/v1/catalog/verify", ManagerApiHandlers.catalogVerify(manager));
+        apiContext("/api/v1/models/start", ManagerApiHandlers.modelStart(manager));
+        apiContext("/api/v1/models/stop", ManagerApiHandlers.modelStop(manager));
+        apiContext("/api/v1/downloads", ManagerApiHandlers.downloads(manager));
+        apiContext("/api/v1/downloads/cancel", ManagerApiHandlers.downloadCancel(manager));
+        apiContext("/api/v1/models/providers", ManagerApiHandlers.modelProviders(manager));
+        apiContext("/api/v1/models/providers/", ManagerApiHandlers.modelProviderRoute(manager));
+        apiContext("/api/v1/models/downloads", ManagerApiHandlers.modelDownloads(manager));
+        apiContext("/api/v1/models/downloads/", ManagerApiHandlers.modelDownloadRoute(manager));
+        apiContext("/api/v1/providers", ManagerApiHandlers.providers(manager));
+        apiContext("/api/v1/providers/", ManagerApiHandlers.providerRoute(manager));
+        apiContext("/api/v1/chat", ManagerApiHandlers.chat(manager));
+        apiContext("/api/v1/dashboard", ManagerApiHandlers.dashboard(manager));
+        apiContext("/api/v1/diagnostics", ManagerApiHandlers.diagnostics(manager));
+        apiContext("/api/v1/logs", ManagerApiHandlers.logs(manager));
+        apiContext("/api/v1/hardware", ManagerApiHandlers.hardware(manager));
     }
 
     /**
@@ -121,14 +121,22 @@ public final class EnrServer implements AutoCloseable {
      * surface unchanged.
      */
     private void registerFamilyRoutes() {
-        server.createContext("/enr/v1/health", FamilyApiHandlers.familyHealth(runtime));
-        server.createContext("/enr/v1/models", FamilyApiHandlers.familyListModels(runtime));
-        server.createContext("/enr/v1/models/", FamilyApiHandlers.familyModelRoute(runtime));
-        server.createContext("/enr/v1/chat", FamilyApiHandlers.familyChat(runtime));
-        server.createContext("/enr/v1/chat/stream", FamilyApiHandlers.familyChatStream(runtime));
-        server.createContext("/enr/v1/runtime", FamilyApiHandlers.familyRuntime(runtime));
-        server.createContext("/enr/v1/providers", FamilyApiHandlers.familyProviders(runtime));
-        server.createContext("/enr/v1/capabilities", FamilyApiHandlers.familyCapabilities(runtime));
+        apiContext("/enr/v1/health", FamilyApiHandlers.familyHealth(runtime));
+        apiContext("/enr/v1/models", FamilyApiHandlers.familyListModels(runtime));
+        apiContext("/enr/v1/models/", FamilyApiHandlers.familyModelRoute(runtime));
+        apiContext("/enr/v1/chat", FamilyApiHandlers.familyChat(runtime));
+        apiContext("/enr/v1/chat/stream", FamilyApiHandlers.familyChatStream(runtime));
+        apiContext("/enr/v1/runtime", FamilyApiHandlers.familyRuntime(runtime));
+        apiContext("/enr/v1/providers", FamilyApiHandlers.familyProviders(runtime));
+        apiContext("/enr/v1/capabilities", FamilyApiHandlers.familyCapabilities(runtime));
+    }
+
+    /**
+     * Registers one API context. Every API surface is wrapped with
+     * {@link HttpSupport#cors} so the Web Control Center origin can call it.
+     */
+    private void apiContext(String path, HttpHandler handler) {
+        server.createContext(path, HttpSupport.cors(handler));
     }
 
     public void start() {

@@ -28,8 +28,8 @@ import java.util.logging.Logger;
  * ENR command line interface.
  *
  * Commands:
- *   enr serve [-c config.yaml] [-p port] [-H host] [--cuda|--cpu]   foreground server (systemd)
- *   enr start [-c config.yaml] [-p port] [-H host] [--cuda|--cpu]   server with pid file
+ *   enr serve [-c config.yaml] [-p port] [-H host] [--cuda|--cpu] [--no-web|--web]   foreground server (systemd)
+ *   enr start [-c config.yaml] [-p port] [-H host] [--cuda|--cpu] [--no-web|--web]   server with pid file
  *   enr stop
  *   enr status | models | devices | diagnostics
  *   enr list                              installed models
@@ -355,6 +355,7 @@ public final class EnrCli {
         int port = -1;
         Path configPath = null;
         String backend = null;
+        Boolean webUi = null;
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "-H", "--host" -> host = args[++i];
@@ -362,11 +363,18 @@ public final class EnrCli {
                 case "-c", "--config" -> configPath = Path.of(args[++i]);
                 case "--cuda" -> backend = "cuda";
                 case "--cpu" -> backend = "cpu";
+                case "--no-web" -> webUi = false;
+                case "--web" -> webUi = true;
                 default -> throw new IllegalArgumentException("Unknown serve option: " + args[i]);
             }
         }
         EnrConfig config = EnrConfigLoader.load(configPath);
         config = rebase(config, host, port, backend);
+        if (webUi != null) {
+            // Headless launch configurations use --no-web; --web forces the
+            // Control Center even when a config file disables it.
+            config = config.withWebUi(webUi, webUi);
+        }
 
         EnrManager manager = new EnrManager(config);
         autoLoad(manager);
@@ -457,7 +465,13 @@ public final class EnrCli {
                 .ollamaRegistryUrl(config.ollamaRegistryUrl())
                 .ollamaSearchUrl(config.ollamaSearchUrl())
                 .huggingFaceApiUrl(config.huggingFaceApiUrl())
+                .huggingFaceToken(config.huggingFaceToken())
+                .ollamaModelsDir(config.ollamaModelsDir())
                 .downloadTimeoutMs(config.downloadTimeoutMs())
+                .modelProviders(config.modelProviders())
+                .webUiEnabled(config.webUiEnabled())
+                .webUiAutoStart(config.webUiAutoStart())
+                .webPort(config.webPort())
                 .build();
     }
 
@@ -1279,8 +1293,10 @@ public final class EnrCli {
                   --no-logging                                       disable routine logging (errors only)
 
                 Server:
-                  enr serve [-c config.yaml] [-p port] [-H host] [--cuda|--cpu]    foreground server
-                  enr start [same options]                                          start (service, else pid file)
+                  enr serve [-c config.yaml] [-p port] [-H host] [--cuda|--cpu] [--no-web|--web]    foreground server
+                  enr start [same options]                                                          start (service, else pid file)
+                    --no-web   API only (headless, no Web Control Center)
+                    --web      API + Web Control Center (default from enr.yaml)
                   enr stop                                                          stop service / server
                   enr restart                                                       restart the service
                   enr status | devices | diagnostics

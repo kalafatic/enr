@@ -69,3 +69,8 @@ Body: `{"request_id": "...", "session_id": "..."}` (either). `200 {"cancelled": 
 - Sessions: created implicitly per request when `session_id` is absent (scoped to
   that request); explicit sessions persist context until deleted or idle-timeout
 - Versioning: `/api/v1` prefix; breaking changes will introduce `/api/v2`
+- Cross-origin: browser requests from loopback origins (`localhost`, `127.0.0.1`,
+  `::1`, any port) receive `Access-Control-Allow-Origin` and are answered for
+  preflight `OPTIONS` with `204`; this lets the Web Control Center listener
+  (port 28880) call the API listener (port 28780). Non-loopback origins are not
+  granted access.

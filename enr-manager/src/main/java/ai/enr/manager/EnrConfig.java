@@ -49,6 +49,15 @@ public record EnrConfig(
         return new Builder().build();
     }
 
+    /** Returns a copy with the Web Control Center enable/auto-start flags changed. */
+    public EnrConfig withWebUi(boolean enabled, boolean autoStart) {
+        return new EnrConfig(host, port, dataDir, modelsDir, logDir, modelDirectories,
+                preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
+                sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics, authToken,
+                ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl, huggingFaceToken,
+                ollamaModelsDir, downloadTimeoutMs, modelProviders, enabled, autoStart, webPort);
+    }
+
     public static final class Builder {
         private String host = "127.0.0.1";
         private int port = DEFAULT_API_PORT;
