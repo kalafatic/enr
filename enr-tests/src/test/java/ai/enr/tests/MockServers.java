@@ -314,11 +314,16 @@ final class MockServers {
         volatile List<String> pullScript;
         volatile long lineDelayMs = 0;
         volatile boolean failPullRequest = false;
+        volatile boolean available = true;
         volatile long pulledRequests = 0;
 
         OllamaMock() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
             server.createContext("/", exchange -> {
+                if (!available) {
+                    send(exchange, 503, "{\"error\":\"ollama unavailable\"}", "application/json");
+                    return;
+                }
                 String path = exchange.getRequestURI().getPath();
                 switch (path) {
                     case "/api/version" -> send(exchange, 200, "{\"version\":\"0.6.0-mock\"}", "application/json");

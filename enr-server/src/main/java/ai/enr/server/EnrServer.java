@@ -80,6 +80,7 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/chat", OllamaApiHandlers.chat(manager));
         apiContext("/api/generate", OllamaApiHandlers.generate(manager));
         apiContext("/api/embed", OllamaApiHandlers.embed(manager));
+        apiContext("/api/embeddings", OllamaApiHandlers.embeddings(manager));
         apiContext("/api/ps", OllamaApiHandlers.ps(manager));
         apiContext("/api/version", OllamaApiHandlers.version(manager));
 
@@ -110,6 +111,8 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/providers/", ManagerApiHandlers.providerRoute(manager));
         apiContext("/api/v1/chat", ManagerApiHandlers.chat(manager));
         apiContext("/api/v1/dashboard", ManagerApiHandlers.dashboard(manager));
+        apiContext("/api/v1/backends", ManagerApiHandlers.backends(manager));
+        apiContext("/api/v1/models/unified", ManagerApiHandlers.unifiedModels(manager));
         apiContext("/api/v1/diagnostics", ManagerApiHandlers.diagnostics(manager));
         apiContext("/api/v1/logs", ManagerApiHandlers.logs(manager));
         apiContext("/api/v1/hardware", ManagerApiHandlers.hardware(manager));

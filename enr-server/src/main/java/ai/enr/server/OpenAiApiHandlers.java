@@ -222,9 +222,26 @@ final class OpenAiApiHandlers {
                 String model = request.getString("model", "");
                 ModelRouter.Route route = manager.router().resolve(model);
                 if (route.target() == ModelRouter.Route.Target.LOCAL) {
-                    HttpSupport.sendError(exchange, 501, "UNSUPPORTED",
-                            "Embeddings are not supported for local ENR models (the native runtime "
-                                    + "exposes logits only). Use a cloud or OpenAI-compatible provider.");
+                    List<String> inputs = embeddingsInputs(request);
+                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                    JsonArray all = nativeEmbed.getArray("embeddings");
+                    JsonObject response = new JsonObject();
+                    response.put("object", "list");
+                    JsonArray data = new JsonArray();
+                    for (int i = 0; i < all.size(); i++) {
+                        JsonObject item = new JsonObject();
+                        item.put("object", "embedding");
+                        item.put("index", i);
+                        item.put("embedding", all.get(i));
+                        data.add(item);
+                    }
+                    response.put("data", data);
+                    response.put("model", model);
+                    JsonObject usage = new JsonObject();
+                    usage.put("prompt_tokens", nativeEmbed.getInt("prompt_eval_count", 0));
+                    usage.put("total_tokens", nativeEmbed.getInt("prompt_eval_count", 0));
+                    response.put("usage", usage);
+                    HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
                 Provider provider = route.provider();
@@ -267,6 +284,26 @@ final class OpenAiApiHandlers {
         try (ProviderClient client = new ProviderClient()) {
             return client.embeddings(provider, body);
         }
+    }
+
+    /** Parses OpenAI-format embeddings {@code input} (string or array of strings). */
+    private static List<String> embeddingsInputs(JsonObject request) {
+        List<String> inputs = new ArrayList<>();
+        JsonValue input = request.get("input");
+        if (input instanceof JsonArray arr) {
+            for (int i = 0; i < arr.size(); i++) {
+                JsonValue value = arr.get(i);
+                if (value == null) {
+                    continue;
+                }
+                inputs.add(value instanceof ai.enr.core.json.JsonString s ? s.value() : Json.write(value, false));
+            }
+        } else if (input != null) {
+            inputs.add(input instanceof ai.enr.core.json.JsonString s ? s.value() : Json.write(input, false));
+        } else {
+            inputs.add("");
+        }
+        return inputs;
     }
 
     private static JsonObject completionResponse(String model, JsonObject result) {
@@ -368,6 +405,7 @@ final class OpenAiApiHandlers {
         if (maxTokens == null && request.has("max_completion_tokens")) {
             maxTokens = request.getInt("max_completion_tokens", 256);
         }
+        Float repeatPenalty = request.has("repeat_penalty") ? request.getFloat("repeat_penalty", 1.1f) : null;
         Long seed = request.has("seed") ? request.getLong("seed", 0) : null;
         List<String> stop = new ArrayList<>();
         JsonArray stopArr = request.getArray("stop");
@@ -378,7 +416,7 @@ final class OpenAiApiHandlers {
         }
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
-                temperature, topP, topK, seed, stop, stream, request.getArray("tools"));
+                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"));
     }
 
     /** Client-facing status for a chat failure, honoring a propagated provider status. */

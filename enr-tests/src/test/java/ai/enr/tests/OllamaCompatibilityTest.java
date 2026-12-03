@@ -181,11 +181,15 @@ class OllamaCompatibilityTest extends ManagerTestBase {
     }
 
     @Test
-    void embedOnLocalModelReturns501() throws Exception {
+    void embedOnLocalModelProducesEmbedding() throws Exception {
         importTinyEvo("tiny-evo");
         HttpResponse<String> response = post("/api/embed",
                 "{\"model\":\"tiny-evo\",\"input\":\"hello\"}");
-        assertEquals(501, response.statusCode(), response.body());
+        assertEquals(200, response.statusCode(), response.body());
+        JsonArray embeddings = json(response).getArray("embeddings");
+        assertNotNull(embeddings);
+        assertEquals(1, embeddings.size());
+        assertTrue(((JsonArray) embeddings.get(0)).size() > 0);
     }
 
     @Test

@@ -32,11 +32,11 @@ folded into the role-marked prompt.
 | `/v1/models` | GET | Implemented, tested | `{object:"list", data:[{id, object:"model", created, owned_by:"enr"}]}`; ids are local models plus `provider:model` entries |
 | `/v1/chat/completions` | POST | Implemented, tested | Sync: `chat.completion` with `message`, `finish_reason`, `usage` (token counts). Streaming (`stream:true`): SSE `data:` chunks with `delta.content`, final chunk with `finish_reason` + `usage`, terminated by `data: [DONE]` |
 | `/v1/completions` | POST | Implemented, tested | `text_completion` with `choices[].text`, `finish_reason`, `usage` |
-| `/v1/embeddings` | POST | Partially | Pass-through for OpenAI-compatible/DeepSeek/OpenAI providers (tested); **501 for native local models** — the ENR transformer exposes logits only; Anthropic/Gemini/Ollama/llama.cpp types return 501 with the reason |
+| `/v1/embeddings` | POST | Implemented, tested | Native models: mean-pooled final hidden-state embeddings (produced by the ENR transformer). Cloud passthrough for OpenAI-compatible/DeepSeek/OpenAI providers; Anthropic/Gemini/Ollama/llama.cpp types return 501 with the reason |
 
 Supported parameters: `model`, `messages` (string content; array content parts collapsed to text),
 `stream`, `stream_options.include_usage`, `max_tokens`/`max_completion_tokens`, `temperature`,
-`top_p`, `top_k`, `seed`, `stop`.
+`top_p`, `top_k`, `repeat_penalty`, `seed`, `stop`.
 
 ## 3. Native + family surfaces (unchanged, still tested)
 
@@ -55,6 +55,9 @@ Supported parameters: `model`, `messages` (string content; array content parts c
 | `POST /api/v1/catalog/import`, `POST /api/v1/catalog/verify` | GGUF import and digest verification |
 | `POST /api/v1/models/start`, `POST /api/v1/models/stop` | Model lifecycle by id |
 | `POST /api/v1/chat` | Unified streaming chat (SSE `chunk` events; used by the Web UI Playground) |
+| `POST /api/embed`, `POST /api/embeddings` | Ollama-compatible embeddings (native hidden-state extraction or cloud passthrough) |
+| `GET /api/v1/backends` | Backend discovery/availability/failover state (active backend, Ollama connection, available backends) |
+| `GET /api/v1/models/unified` | Unified model catalog: native + Ollama models with `backend` and `runnable` flags |
 | `GET /api/v1/dashboard`, `GET /api/v1/diagnostics`, `GET /api/v1/logs?source=&tail=`, `GET /api/v1/hardware` | Observability |
 | `GET /api/wcc/info` | Web UI auth info |
 
@@ -71,12 +74,13 @@ inference endpoints (Ollama/OpenAI/native chat) remain open. Health stays public
 ## 6. Test evidence
 
 - `OllamaCompatibilityTest` (10 tests): version, tags, ps, show, chat sync+stream, generate, pull via mock registry (progress phases asserted), delete, delete-404.
-- `OpenAiCompatibilityTest` (8 tests): models, chat sync, chat SSE (`[DONE]` asserted), completions, embeddings 501 (native), cloud chat routing, wrong-key rejection, embeddings passthrough.
+- `OpenAiCompatibilityTest` (8 tests): models, chat sync, chat SSE (`[DONE]` asserted), completions, native embeddings, cloud chat routing, wrong-key rejection, embeddings passthrough.
 - `ManagerTest` (13 tests): store lifecycle, start/stop state verification, key redaction, connection test, router determinism (local wins, explicit prefix, loud ambiguity/unknown), download cancel, admin auth 401/200, systemd unit content, system config generation, unified chat stream, hardware genuineness, catalog search against mock registry.
 - Pre-existing suites remain green (API, family API, loader, tokenizer, CPU compute, inference oracle, runtime).
 
 ## 7. Documented limitations (recap)
 
 - Native inference: F32/F16 tensors only; quantized GGUF (Q4_K_M etc.) downloads fine but cannot run natively (explicit error). Real-world metadata gap fixed: `llama.vocab_size` now falls back to the token-array length (Ollama library exports).
-- Native embeddings: 501 by design.
+- Native embeddings: mean-pooled final hidden states (last layer, post output-norm) — a genuine transformer embedding, not logits and not a proxy.
+- Native sampling: `temperature`, `top_p`, `top_k`, `repeat_penalty`, `seed` are honored; multi-token `stop` strings are not (single-token stop ids are).
 - Anthropic/Gemini: chat + streaming only.

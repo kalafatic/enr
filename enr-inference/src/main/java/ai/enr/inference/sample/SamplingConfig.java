@@ -17,6 +17,18 @@ public record SamplingConfig(
         return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
     }
 
+    public SamplingConfig withTopP(float topP) {
+        return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
+    }
+
+    public SamplingConfig withTopK(int topK) {
+        return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
+    }
+
+    public SamplingConfig withRepeatPenalty(float repeatPenalty) {
+        return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
+    }
+
     public SamplingConfig withSeed(long seed) {
         return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
     }

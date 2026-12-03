@@ -29,6 +29,19 @@ public final class Transformer {
      * position. Appends new keys/values to the session KV cache.
      */
     public float[] forward(int[] ids, KVCache kvCache) {
+        return run(ids, kvCache, false);
+    }
+
+    /**
+     * Runs the model and returns the final normalized hidden states for every
+     * position ({@code [seqLen * dModel]}, last layer, post output-norm, pre
+     * output projection). Used for native embedding extraction.
+     */
+    public float[] forwardHidden(int[] ids, KVCache kvCache) {
+        return run(ids, kvCache, true);
+    }
+
+    private float[] run(int[] ids, KVCache kvCache, boolean hiddenOnly) {
         int seqLen = ids.length;
         int dModel = config.dModel();
         int heads = config.numHeads();
@@ -152,6 +165,10 @@ public final class Transformer {
         float[] outputNorm = weights.get("output_norm.weight").data();
         FloatTensor xn = backend.rmsNorm(FloatTensor.of(x, seqLen, dModel), outputNorm, config.normEps());
 
+        if (hiddenOnly) {
+            return xn.data().clone();
+        }
+
         FloatTensor logits;
         if (config.embeddingTied()) {
             QuantizedWeight embQ = weights.quantizedWeight("token_embd.weight");
@@ -216,13 +233,14 @@ public final class Transformer {
             return;
         }
         float theta = config.ropeTheta();
+        float freqScale = config.ropeFreqScale();
         for (int r = 0; r < seqLen; r++) {
             int absolutePos = startPos + r;
             for (int h = 0; h < heads; h++) {
                 int off = r * heads * headDim + h * headDim;
                 for (int i = 0; i + 1 < nRot; i += 2) {
                     float invFreq = 1.0f / (float) Math.pow(theta, (double) i / nRot);
-                    double angle = (double) absolutePos * invFreq;
+                    double angle = (double) absolutePos * invFreq * freqScale;
                     float cos = (float) Math.cos(angle);
                     float sin = (float) Math.sin(angle);
                     float a = qkv[off + i];

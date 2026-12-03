@@ -192,6 +192,43 @@ public final class EnrRuntime {
         }
     }
 
+    /**
+     * Extracts a sentence embedding for {@code prompt} from the model's final
+     * normalized hidden states (mean-pooled across prompt tokens). The hidden
+     * states are produced by a single forward pass through the native
+     * transformer — no external inference runtime is involved.
+     */
+    public float[] embed(String modelId, String prompt) {
+        ModelInstance model = modelManager.require(modelId);
+        int[] promptIds = model.tokenizer().encodeToArray(prompt);
+        if (promptIds.length == 0) {
+            int bos = model.tokenizer().bosTokenId() >= 0 ? model.tokenizer().bosTokenId() : 1;
+            promptIds = new int[]{bos};
+        }
+        int dModel = model.loadedModel().architecture().dModel();
+        InferenceSession session = sessionManager.create(modelId, model);
+        try {
+            if (session.contextLength() + promptIds.length > model.loadedModel().architecture().maxSeqLen()) {
+                throw new IllegalStateException("Prompt exceeds model context length");
+            }
+            float[] hidden = model.transformer().forwardHidden(promptIds, session.kvCache());
+            int seqLen = hidden.length / dModel;
+            float[] embedding = new float[dModel];
+            for (int i = 0; i < seqLen; i++) {
+                int base = i * dModel;
+                for (int j = 0; j < dModel; j++) {
+                    embedding[j] += hidden[base + j];
+                }
+            }
+            for (int j = 0; j < dModel; j++) {
+                embedding[j] /= seqLen;
+            }
+            return embedding;
+        } finally {
+            sessionManager.remove(session.id(), modelManager);
+        }
+    }
+
     public StreamHandle inferStream(String modelId, String prompt, InferenceOptions options,
                                     GenerationEngine.TokenListener listener) {
         ModelInstance model = modelManager.require(modelId);

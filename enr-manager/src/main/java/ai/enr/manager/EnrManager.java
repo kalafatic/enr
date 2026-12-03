@@ -4,6 +4,7 @@ import ai.enr.core.json.Json;
 import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import ai.enr.inference.GenerationEngine;
+import ai.enr.manager.backend.BackendManager;
 import ai.enr.manager.catalog.Catalogs;
 import ai.enr.manager.download.DownloadManager;
 import ai.enr.manager.logs.LogBuffer;
@@ -44,10 +45,11 @@ import java.util.logging.Logger;
 public final class EnrManager implements AutoCloseable {
 
     public record ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
-                              Long seed, List<String> stop, boolean stream, JsonArray tools) {
+                              Float repeatPenalty, Long seed, List<String> stop, boolean stream,
+                              JsonArray tools) {
 
         public static ChatOptions defaults() {
-            return new ChatOptions(256, null, null, null, null, List.of(), false, null);
+            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null);
         }
     }
 
@@ -74,6 +76,7 @@ public final class EnrManager implements AutoCloseable {
     private final ModelRouter router;
     private final ModelManagementService modelManagement;
     private final HardwareMonitor hardware = new HardwareMonitor();
+    private final BackendManager backendManager;
     private final long startedAt = System.currentTimeMillis();
     private final AtomicReference<FileHandler> logFileHandler = new AtomicReference<>();
     private volatile boolean closed = false;
@@ -106,6 +109,10 @@ public final class EnrManager implements AutoCloseable {
                 .enableMetrics(config.enableMetrics())
                 .build();
         this.runtime = new EnrRuntime(runtimeConfig);
+        this.backendManager = new BackendManager(
+                config.modelProviders().getString("ollama.endpoint", BackendManager.DEFAULT_OLLAMA_ENDPOINT),
+                providerClient, store, log);
+        this.backendManager.initialize();
         downloads.addListener(new DownloadManager.Listener() {
             @Override
             public void onChanged(DownloadManager.Job job) {
@@ -205,6 +212,10 @@ public final class EnrManager implements AutoCloseable {
 
     public ModelRouter router() {
         return router;
+    }
+
+    public BackendManager backendManager() {
+        return backendManager;
     }
 
     public LogBuffer logBuffer() {
@@ -515,12 +526,32 @@ public final class EnrManager implements AutoCloseable {
     public JsonObject chat(String modelName, List<ChatMessage> messages, ChatOptions options) {
         long started = System.currentTimeMillis();
         validateTools(modelName, options);
-        ModelRouter.Route route = router.resolve(modelName);
+        ModelRouter.Route route = resolve(modelName);
         logRequest(modelName, route, messages, options);
         if (route.target() == ModelRouter.Route.Target.LOCAL) {
             return chatLocal(route.modelId(), messages, options, started);
         }
         return chatProvider(route, messages, options, started, null);
+    }
+
+    /**
+     * Resolves a model name, falling back to the automatically discovered
+     * Ollama backend when the name is not installed locally and not exposed by
+     * a configured provider. The implicit Ollama provider is not persisted and
+     * only exists while the Ollama backend is actually available.
+     */
+    private ModelRouter.Route resolve(String modelName) {
+        try {
+            return router.resolve(modelName);
+        } catch (IllegalArgumentException e) {
+            if (backendManager.ollamaAvailable()
+                    && backendManager.ollamaModels().contains(modelName)) {
+                return new ModelRouter.Route(ModelRouter.Route.Target.PROVIDER, modelName,
+                        new Provider("ollama", ProviderType.OLLAMA, "Ollama",
+                                backendManager.endpoint(), "", true));
+            }
+            throw e;
+        }
     }
 
     private void logRequest(String modelName, ModelRouter.Route route,
@@ -538,7 +569,7 @@ public final class EnrManager implements AutoCloseable {
                            Consumer<JsonObject> onChunk) throws IOException {
         long started = System.currentTimeMillis();
         validateTools(modelName, options);
-        ModelRouter.Route route = router.resolve(modelName);
+        ModelRouter.Route route = resolve(modelName);
         logRequest(modelName, route, messages, options);
         if (route.target() == ModelRouter.Route.Target.LOCAL) {
             chatLocalStream(route.modelId(), messages, options, started, onChunk);
@@ -585,7 +616,7 @@ public final class EnrManager implements AutoCloseable {
         String prompt = buildPrompt(messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
                 options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
-                samplingFrom(options), stopTokensFrom(options), null, null);
+                samplingFrom(options), stopTokensFrom(modelId, options), null, null);
         EnrRuntime.TextResult result = runtime.infer(modelId, prompt, inferenceOptions, null);
         JsonObject response = new JsonObject();
         response.put("content", result.text());
@@ -604,7 +635,7 @@ public final class EnrManager implements AutoCloseable {
         String prompt = buildPrompt(messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
                 options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
-                samplingFrom(options), stopTokensFrom(options), null, null);
+                samplingFrom(options), stopTokensFrom(modelId, options), null, null);
         EnrRuntime.TextResult result = runtime.inferStream(modelId, prompt, inferenceOptions,
                 (tokenId, piece) -> {
                     JsonObject obj = new JsonObject();
@@ -663,7 +694,7 @@ public final class EnrManager implements AutoCloseable {
         if (options.tools() == null || options.tools().size() == 0) {
             return;
         }
-        ModelRouter.Route route = router.resolve(modelName);
+        ModelRouter.Route route = resolve(modelName);
         if (route.target() == ModelRouter.Route.Target.LOCAL) {
             throw new ToolCallingUnsupportedException("Model '" + modelName
                     + "' does not support tools (local ENR models are text-only)");
@@ -707,10 +738,43 @@ public final class EnrManager implements AutoCloseable {
         }
     }
 
+    /**
+     * Native embedding extraction for a local model: mean-pooled final hidden
+     * states per input. Produced directly by the ENR runtime, never proxied.
+     */
+    public JsonObject embedLocal(String modelId, List<String> inputs) {
+        ensureLoaded(modelId);
+        ModelInstance model = runtime.models().get(modelId);
+        JsonArray embeddings = new JsonArray();
+        int promptTokens = 0;
+        for (String input : inputs) {
+            float[] vector = runtime.embed(modelId, input == null ? "" : input);
+            JsonArray values = new JsonArray();
+            for (float v : vector) {
+                values.add(v);
+            }
+            embeddings.add(values);
+            promptTokens += model.tokenizer().encodeToArray(input == null ? "" : input).length;
+        }
+        JsonObject response = new JsonObject();
+        response.put("embeddings", embeddings);
+        response.put("prompt_eval_count", promptTokens);
+        return response;
+    }
+
     private static ai.enr.inference.sample.SamplingConfig samplingFrom(ChatOptions options) {
         var sampling = ai.enr.inference.sample.SamplingConfig.defaults();
         if (options.temperature() != null) {
             sampling = sampling.withTemperature(options.temperature());
+        }
+        if (options.topP() != null) {
+            sampling = sampling.withTopP(options.topP());
+        }
+        if (options.topK() != null) {
+            sampling = sampling.withTopK(options.topK());
+        }
+        if (options.repeatPenalty() != null) {
+            sampling = sampling.withRepeatPenalty(options.repeatPenalty());
         }
         if (options.seed() != null) {
             sampling = sampling.withSeed(options.seed());
@@ -718,8 +782,31 @@ public final class EnrManager implements AutoCloseable {
         return sampling;
     }
 
-    private static java.util.Set<Integer> stopTokensFrom(ChatOptions options) {
-        return java.util.Set.of();
+    /**
+     * Maps Ollama/OpenAI stop strings to native stop token ids. Only strings
+     * that tokenize to a single token can be honored by the token-id-based
+     * generation loop; multi-token stop strings are ignored rather than
+     * silently mis-applied.
+     */
+    private java.util.Set<Integer> stopTokensFrom(String modelId, ChatOptions options) {
+        if (options.stop() == null || options.stop().isEmpty()) {
+            return java.util.Set.of();
+        }
+        ModelInstance model = runtime.models().get(modelId);
+        if (model == null) {
+            return java.util.Set.of();
+        }
+        java.util.Set<Integer> ids = new java.util.LinkedHashSet<>();
+        for (String stop : options.stop()) {
+            if (stop == null || stop.isBlank()) {
+                continue;
+            }
+            int[] tokens = model.tokenizer().encodeToArray(stop);
+            if (tokens.length == 1) {
+                ids.add(tokens[0]);
+            }
+        }
+        return ids;
     }
 
     private static String finishReason(GenerationEngine.TerminationReason reason) {
@@ -742,6 +829,7 @@ public final class EnrManager implements AutoCloseable {
         root.put("providers", providers.list().size());
         root.put("downloads_active", downloads.list().stream()
                 .filter(j -> j.status() == DownloadManager.Status.RUNNING).count());
+        root.put("backend", backendManager.status());
         return root;
     }
 
@@ -784,12 +872,18 @@ public final class EnrManager implements AutoCloseable {
         root.put("hardware", hardware.toJson(runtime));
         root.put("metrics", runtime.metrics().toJson());
         root.put("active_requests", activeRequestsJson());
+        root.put("backend", backendManager.status());
         JsonArray checks = new JsonArray();
         for (String failure : runtime.healthChecks()) {
             checks.add(failure);
         }
         root.put("health_checks", checks);
         return root;
+    }
+
+    /** Unified model catalog: native + Ollama models with backend availability. */
+    public JsonObject unifiedModels() {
+        return backendManager.unifiedModels();
     }
 
     private JsonObject healthJson() {
@@ -918,6 +1012,7 @@ public final class EnrManager implements AutoCloseable {
         closed = true;
         modelManagement.close();
         downloads.close();
+        backendManager.close();
         providerClient.close();
         catalogs.close();
         runtime.shutdown();

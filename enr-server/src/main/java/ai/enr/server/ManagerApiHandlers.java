@@ -453,6 +453,28 @@ final class ManagerApiHandlers {
         };
     }
 
+    /** GET /api/v1/backends: backend discovery, availability and failover state. */
+    static HttpHandler backends(EnrManager manager) {
+        return exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+                return;
+            }
+            HttpSupport.sendJson(exchange, 200, manager.backendManager().status());
+        };
+    }
+
+    /** GET /api/v1/models/unified: native + Ollama model catalog with availability. */
+    static HttpHandler unifiedModels(EnrManager manager) {
+        return exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+                return;
+            }
+            HttpSupport.sendJson(exchange, 200, manager.unifiedModels());
+        };
+    }
+
     static HttpHandler dashboard(EnrManager manager) {
         return exchange -> {
             if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
@@ -662,6 +684,7 @@ final class ManagerApiHandlers {
         Float topP = request.has("top_p") ? request.getFloat("top_p", 0.9f) : null;
         Integer topK = request.has("top_k") ? request.getInt("top_k", 40) : null;
         Integer maxTokens = request.has("max_tokens") ? request.getInt("max_tokens", 256) : null;
+        Float repeatPenalty = request.has("repeat_penalty") ? request.getFloat("repeat_penalty", 1.1f) : null;
         Long seed = request.has("seed") ? request.getLong("seed", 0) : null;
         List<String> stop = new ArrayList<>();
         var stopArr = request.getArray("stop");
@@ -672,7 +695,7 @@ final class ManagerApiHandlers {
         }
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
-                temperature, topP, topK, seed, stop, stream, request.getArray("tools"));
+                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"));
     }
 
     private static String queryParam(HttpExchange exchange, String name, String defaultValue) {

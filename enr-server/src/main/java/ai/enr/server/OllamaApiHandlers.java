@@ -447,11 +447,19 @@ final class OllamaApiHandlers {
                     sendOllamaError(exchange, 400, "Missing 'model' field");
                     return;
                 }
+                List<String> inputs = inputsFrom(request);
+                if (inputs.isEmpty()) {
+                    sendOllamaError(exchange, 400, "Missing 'input' field");
+                    return;
+                }
                 ModelRouter.Route route = manager.router().resolve(model);
                 if (route.target() == ModelRouter.Route.Target.LOCAL) {
-                    sendOllamaError(exchange, 501,
-                            "Embeddings are not supported for local ENR models "
-                                    + "(the native runtime exposes logits only)");
+                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                    JsonObject response = new JsonObject();
+                    response.put("model", model);
+                    response.put("embeddings", nativeEmbed.get("embeddings"));
+                    response.put("prompt_eval_count", nativeEmbed.getInt("prompt_eval_count", 0));
+                    HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
                 Provider provider = route.provider();
@@ -498,6 +506,97 @@ final class OllamaApiHandlers {
                 sendOllamaError(exchange, 500, e.getMessage());
             }
         };
+    }
+
+    /**
+     * Ollama-compatible {@code /api/embeddings}: single-embedding OpenAI-style
+     * response. Native models produce the embedding directly; compatible
+     * providers are proxied.
+     */
+    static HttpHandler embeddings(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendOllamaError(exchange, 405, "Only POST allowed");
+                return;
+            }
+            try {
+                JsonObject request = HttpSupport.parseBodyObject(exchange);
+                String model = request.getString("model", "");
+                if (model.isBlank()) {
+                    sendOllamaError(exchange, 400, "Missing 'model' field");
+                    return;
+                }
+                List<String> inputs = inputsFrom(request);
+                if (inputs.isEmpty()) {
+                    sendOllamaError(exchange, 400, "Missing 'input'/'prompt' field");
+                    return;
+                }
+                ModelRouter.Route route = manager.router().resolve(model);
+                JsonArray embedding;
+                if (route.target() == ModelRouter.Route.Target.LOCAL) {
+                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                    JsonArray all = nativeEmbed.getArray("embeddings");
+                    embedding = all == null || all.size() == 0 ? new JsonArray() : (JsonArray) all.get(0);
+                } else {
+                    Provider provider = route.provider();
+                    if (provider.type() != ProviderType.DEEPSEEK
+                            && provider.type() != ProviderType.OPENAI
+                            && provider.type() != ProviderType.OPENAI_COMPAT) {
+                        sendOllamaError(exchange, 501,
+                                "Provider '" + provider.id() + "' (" + provider.type().id()
+                                        + ") does not support embeddings");
+                        return;
+                    }
+                    JsonObject forwarded = new JsonObject();
+                    forwarded.put("model", route.modelId());
+                    forwarded.put("input", inputs.get(0));
+                    byte[] body;
+                    try (ProviderClient client = new ProviderClient()) {
+                        body = client.embeddings(provider, forwarded);
+                    }
+                    if (body == null) {
+                        sendOllamaError(exchange, 502, "Provider rejected the embeddings request");
+                        return;
+                    }
+                    JsonObject openAi = Json.parseObject(new String(body, StandardCharsets.UTF_8));
+                    JsonArray data = openAi.getArray("data");
+                    JsonValue first = data == null || data.size() == 0 ? null
+                            : data.getObject(0) == null ? null : data.getObject(0).get("embedding");
+                    embedding = first instanceof JsonArray arr ? arr : new JsonArray();
+                }
+                JsonObject response = new JsonObject();
+                response.put("embedding", embedding);
+                HttpSupport.sendJson(exchange, 200, response);
+            } catch (JsonParseException e) {
+                sendOllamaError(exchange, 400, e.getMessage());
+            } catch (IllegalArgumentException e) {
+                sendOllamaError(exchange, 404, e.getMessage());
+            } catch (Exception e) {
+                sendOllamaError(exchange, 500, e.getMessage());
+            }
+        };
+    }
+
+    /** Extracts embedding inputs from {@code input} (string|array) or {@code prompt}. */
+    private static List<String> inputsFrom(JsonObject request) {
+        List<String> inputs = new ArrayList<>();
+        JsonValue input = request.get("input");
+        if (input instanceof JsonArray arr) {
+            for (int i = 0; i < arr.size(); i++) {
+                JsonValue value = arr.get(i);
+                if (value == null) {
+                    continue;
+                }
+                inputs.add(value instanceof ai.enr.core.json.JsonString s
+                        ? s.value() : Json.write(value, false));
+            }
+        } else if (input != null) {
+            inputs.add(input instanceof ai.enr.core.json.JsonString s
+                    ? s.value() : Json.write(input, false));
+        } else if (request.has("prompt")) {
+            inputs.add(request.getString("prompt", ""));
+        }
+        return inputs;
     }
 
     private static List<ChatMessage> messagesFrom(JsonObject request) {
@@ -610,6 +709,7 @@ final class OllamaApiHandlers {
         Float temperature = null;
         Float topP = null;
         Integer topK = null;
+        Float repeatPenalty = null;
         Integer maxTokens = null;
         Long seed = null;
         List<String> stop = List.of();
@@ -617,6 +717,7 @@ final class OllamaApiHandlers {
             temperature = options.has("temperature") ? options.getFloat("temperature", 0.7f) : null;
             topP = options.has("top_p") ? options.getFloat("top_p", 0.9f) : null;
             topK = options.has("top_k") ? options.getInt("top_k", 40) : null;
+            repeatPenalty = options.has("repeat_penalty") ? options.getFloat("repeat_penalty", 1.1f) : null;
             maxTokens = options.has("num_predict") ? options.getInt("num_predict", -1) : null;
             seed = options.has("seed") ? options.getLong("seed", 0) : null;
             if (options.has("stop")) {
@@ -634,8 +735,8 @@ final class OllamaApiHandlers {
             maxTokens = request.getInt("num_predict", -1);
         }
         int effectiveMaxTokens = maxTokens != null ? maxTokens : defaults.maxTokens();
-        return new EnrManager.ChatOptions(effectiveMaxTokens, temperature, topP, topK, seed, stop, stream,
-                request.getArray("tools"));
+        return new EnrManager.ChatOptions(effectiveMaxTokens, temperature, topP, topK,
+                repeatPenalty, seed, stop, stream, request.getArray("tools"));
     }
 
     private static JsonObject errorLine(String message) {

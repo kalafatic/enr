@@ -1,6 +1,7 @@
 package ai.enr.tests;
 
 import ai.enr.core.json.Json;
+import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
@@ -101,12 +102,16 @@ class OpenAiCompatibilityTest extends ManagerTestBase {
     }
 
     @Test
-    void embeddingsForLocalModelsReturn501() throws Exception {
+    void embeddingsForLocalModelsProduceEmbedding() throws Exception {
         importTinyEvo("tiny-evo");
         HttpResponse<String> response = post("/v1/embeddings",
                 "{\"model\":\"tiny-evo\",\"input\":\"hello\"}");
-        assertEquals(501, response.statusCode());
-        assertTrue(response.body().toLowerCase().contains("embedding"));
+        assertEquals(200, response.statusCode(), response.body());
+        JsonObject body = json(response);
+        JsonArray data = body.getArray("data");
+        assertNotNull(data);
+        assertEquals(1, data.size());
+        assertNotNull(data.getObject(0).getArray("embedding"));
     }
 
     @Test
