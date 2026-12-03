@@ -49,7 +49,7 @@ class RealModelInferenceTest {
         TransformerConfig config = new TransformerConfig(
                 arch.vocabSize(), arch.dModel(), arch.numHeads(), arch.numKvHeads(),
                 arch.numBlocks(), arch.dff(), 32, arch.normEps(), arch.positionalEncoding(),
-                arch.ropeTheta(), arch.ropeDim(), arch.embeddingTied());
+                arch.ropeTheta(), arch.ropeDim(), arch.embeddingTied(), arch.ropeFreqScale());
 
         // GQA configuration must reflect the model's head counts.
         assertTrue(config.numKvHeads() <= config.numHeads(),
@@ -80,7 +80,8 @@ class RealModelInferenceTest {
         EvoBpeTokenizer tokenizer = new EvoBpeTokenizer(
                 model.tokenizer().tokenToId(), model.tokenizer().bosTokenId(),
                 model.tokenizer().eosTokenId(), model.tokenizer().unkTokenId(),
-                model.tokenizer().padTokenId());
+                model.tokenizer().padTokenId(), model.tokenizer().merges(),
+                model.tokenizer().tokenTypes());
         InferenceSession session = new InferenceSession("real", config);
         GenerationEngine engine = new GenerationEngine(transformer);
         var result = engine.generate(session,

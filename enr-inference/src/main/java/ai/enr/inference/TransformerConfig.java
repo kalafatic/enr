@@ -14,7 +14,8 @@ public record TransformerConfig(
         String positionalEncoding,
         float ropeTheta,
         int ropeDim,
-        boolean embeddingTied) {
+        boolean embeddingTied,
+        float ropeFreqScale) {
 
     public static TransformerConfig from(Architecture arch) {
         return new TransformerConfig(
@@ -29,7 +30,8 @@ public record TransformerConfig(
                 arch.positionalEncoding(),
                 arch.ropeTheta(),
                 arch.ropeDim(),
-                arch.embeddingTied());
+                arch.embeddingTied(),
+                arch.ropeFreqScale());
     }
 
     public int headDim() {

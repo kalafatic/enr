@@ -1,6 +1,8 @@
 package ai.enr.loader.api;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class TokenizerInfo {
@@ -14,6 +16,8 @@ public final class TokenizerInfo {
     private String vocabularyChecksum = "";
     private final LinkedHashMap<String, Integer> tokenToId = new LinkedHashMap<>();
     private final LinkedHashMap<Integer, String> idToToken = new LinkedHashMap<>();
+    private final List<String> merges = new ArrayList<>();
+    private byte[] tokenTypes;
 
     public String type() {
         return type;
@@ -89,6 +93,31 @@ public final class TokenizerInfo {
 
     public Map<Integer, String> idToToken() {
         return idToToken;
+    }
+
+    /** BPE merge ranks ("tokA tokB" strings) in ascending merge order, or empty. */
+    public List<String> merges() {
+        return merges;
+    }
+
+    public TokenizerInfo addMerge(String merge) {
+        merges.add(merge);
+        return this;
+    }
+
+    /** GGUF tokenizer.ggml.token_type values (1=NORMAL, 2=UNKNOWN, 3=CONTROL, …), or null. */
+    public byte[] tokenTypes() {
+        return tokenTypes;
+    }
+
+    public TokenizerInfo tokenTypes(byte[] tokenTypes) {
+        this.tokenTypes = tokenTypes;
+        return this;
+    }
+
+    /** True when this is a byte-level BPE tokenizer with merge rules (llama/gpt2). */
+    public boolean byteLevelBpe() {
+        return !merges.isEmpty();
     }
 
     public void ensureSpecialTokens() {

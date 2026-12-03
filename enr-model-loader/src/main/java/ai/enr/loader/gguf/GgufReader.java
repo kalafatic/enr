@@ -88,6 +88,19 @@ public final class GgufReader {
                 infos.add(new TensorInfo(name, dims, ggmlType, offset));
             }
 
+            // Tied embeddings: llama-family models without a separate
+            // output.weight reuse token_embd.weight for the output projection.
+            boolean hasOutputWeight = false;
+            for (TensorInfo info : infos) {
+                if ("output.weight".equals(info.name())) {
+                    hasOutputWeight = true;
+                    break;
+                }
+            }
+            if (!hasOutputWeight) {
+                architecture.embeddingTied(true);
+            }
+
             long alignment = kvLong(kv, "general.alignment", 32);
             long tensorDataSectionStart = alignUp(in.position(), alignment);
             long fileSize = Files.size(path);
@@ -227,6 +240,15 @@ public final class GgufReader {
         if (ropeDim > 0) {
             arch.ropeDim((int) ropeDim);
         }
+        // Linear RoPE scaling (legacy key + the newer scaling.factor form).
+        // freq_scale = 1/factor; e.g. deepseek-coder scale_linear=4 => 0.25.
+        float ropeScale = (float) kvDouble(kv, "llama.rope.scale_linear", 0.0);
+        if (ropeScale <= 0.0f) {
+            ropeScale = (float) kvDouble(kv, "llama.rope.scaling.factor", 0.0);
+        }
+        if (ropeScale > 0.0f) {
+            arch.ropeFreqScale(1.0f / ropeScale);
+        }
         return arch;
     }
 
@@ -252,6 +274,25 @@ public final class GgufReader {
                 }
             }
         }
+
+        Object mergesObj = kv.get("tokenizer.ggml.merges");
+        if (mergesObj instanceof List<?> mergesList) {
+            for (Object m : mergesList) {
+                if (m instanceof String s) {
+                    tok.addMerge(s);
+                }
+            }
+        }
+        Object tokenTypeObj = kv.get("tokenizer.ggml.token_type");
+        if (tokenTypeObj instanceof List<?> typeList) {
+            byte[] types = new byte[typeList.size()];
+            for (int i = 0; i < typeList.size(); i++) {
+                Object t = typeList.get(i);
+                types[i] = (byte) (t instanceof Number n ? n.longValue() : 1);
+            }
+            tok.tokenTypes(types);
+        }
+
         tok.ensureSpecialTokens();
         return tok;
     }

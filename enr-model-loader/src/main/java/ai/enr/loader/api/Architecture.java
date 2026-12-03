@@ -20,6 +20,7 @@ public final class Architecture {
     private float ropeTheta = 10000.0f;
     private int ropeDim;
     private boolean embeddingTied;
+    private float ropeFreqScale = 1.0f;
 
     public String family() {
         return family;
@@ -156,6 +157,16 @@ public final class Architecture {
         return this;
     }
 
+    /** RoPE frequency scale (1/factor for linear rope scaling); 1.0 when unscaled. */
+    public float ropeFreqScale() {
+        return ropeFreqScale;
+    }
+
+    public Architecture ropeFreqScale(float ropeFreqScale) {
+        this.ropeFreqScale = ropeFreqScale;
+        return this;
+    }
+
     public int headDim() {
         return dModel / numHeads;
     }
@@ -197,6 +208,9 @@ public final class Architecture {
         m.put("activation_type", activationType);
         m.put("positional_encoding", positionalEncoding);
         m.put("rope_theta", ropeTheta);
+        if (ropeFreqScale != 1.0f) {
+            m.put("rope_freq_scale", ropeFreqScale);
+        }
         if (ropeDim > 0) {
             m.put("rope_dim", ropeDim);
         }

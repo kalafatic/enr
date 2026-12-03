@@ -46,7 +46,9 @@ public final class ModelInstance {
                 loadedModel.tokenizer().bosTokenId(),
                 loadedModel.tokenizer().eosTokenId(),
                 loadedModel.tokenizer().unkTokenId(),
-                loadedModel.tokenizer().padTokenId());
+                loadedModel.tokenizer().padTokenId(),
+                loadedModel.tokenizer().merges(),
+                loadedModel.tokenizer().tokenTypes());
     }
 
     public String id() {
