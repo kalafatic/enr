@@ -78,7 +78,9 @@ public final class CudaDriver {
     private static final MethodHandle CU_CTX_CREATE = handle("cuCtxCreate_v2",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
     private static final MethodHandle CU_CTX_DESTROY = handle("cuCtxDestroy_v2",
-            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_CTX_SET_CURRENT = handle("cuCtxSetCurrent",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_CTX_SYNCHRONIZE = handle("cuCtxSynchronize",
             FunctionDescriptor.of(ValueLayout.JAVA_INT));
     private static final MethodHandle CU_MEM_GET_INFO = handle("cuMemGetInfo_v2",
@@ -160,13 +162,28 @@ public final class CudaDriver {
         return total.get(ValueLayout.JAVA_LONG, 0);
     }
 
-    public static int cuCtxCreate(Arena arena, int device) throws Throwable {
+    /**
+     * Creates a CUDA context on {@code device} and returns its native handle.
+     * The previous implementation discarded the out-parameter, so the context
+     * could never be destroyed and its device memory was leaked until process
+     * exit (observed as ~220 MiB of VRAM retained after model unload).
+     */
+    public static long cuCtxCreate(Arena arena, int device) throws Throwable {
         MemorySegment ctx = arena.allocate(ValueLayout.ADDRESS);
-        return (int) CU_CTX_CREATE.invoke(ctx, CU_CTX_SCHED_AUTO, device);
+        int rc = (int) CU_CTX_CREATE.invoke(ctx, CU_CTX_SCHED_AUTO, device);
+        if (rc != CUDA_SUCCESS) {
+            throw new IllegalStateException("cuCtxCreate failed: " + rc);
+        }
+        return ctx.get(ValueLayout.ADDRESS, 0).address();
     }
 
-    public static int cuCtxDestroy(int ctx) throws Throwable {
-        return (int) CU_CTX_DESTROY.invoke(ctx);
+    public static int cuCtxDestroy(long ctx) throws Throwable {
+        return (int) CU_CTX_DESTROY.invoke(MemorySegment.ofAddress(ctx));
+    }
+
+    /** Makes {@code ctx} current on the calling thread (needed before freeing). */
+    public static int cuCtxSetCurrent(long ctx) throws Throwable {
+        return (int) CU_CTX_SET_CURRENT.invoke(MemorySegment.ofAddress(ctx));
     }
 
     public static int cuCtxSynchronize() throws Throwable {

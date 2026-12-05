@@ -105,7 +105,13 @@ public final class ModelManager {
         }
         instance.state(ModelInstance.State.UNLOADING);
         instances.remove(id);
-        LOG.info(() -> "Unloaded model " + id);
+        try {
+            instance.close();
+        } catch (RuntimeException e) {
+            LOG.warning(() -> "Releasing resources of model " + id + " failed: "
+                    + e.getMessage());
+        }
+        LOG.info(() -> "Unloaded model " + id + " (compute backend released)");
     }
 
     public ModelInstance require(String id) {

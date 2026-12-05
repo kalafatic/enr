@@ -16,10 +16,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * A loaded model instance bound to a compute backend. Weights are lazily
  * materialized; the instance owns its residency and execution permits.
  */
-public final class ModelInstance {
+public final class ModelInstance implements AutoCloseable {
 
     public enum State {
-        LOADING, READY, UNLOADING, ERROR
+        LOADING, READY, UNLOADING, UNLOADED, ERROR
     }
 
     private final String id;
@@ -126,6 +126,22 @@ public final class ModelInstance {
 
     public GenerationEngine newGenerationEngine() {
         return new GenerationEngine(transformer);
+    }
+
+    /**
+     * Releases everything this instance owns. The compute backend is closed,
+     * which for the CUDA backend destroys the device context and returns all
+     * VRAM allocated for the model's weights, KV cache and inference buffers.
+     * Removing an instance from the model registry alone is not enough.
+     */
+    @Override
+    public void close() {
+        state = State.UNLOADED;
+        try {
+            backend.close();
+        } catch (RuntimeException e) {
+            error = "Backend close failed: " + e.getMessage();
+        }
     }
 
     @Override

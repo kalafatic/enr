@@ -36,6 +36,7 @@ public final class CudaBackend implements ComputeBackend {
 
     private Arena arena;
     private long module;
+    private long context;
     private final AtomicLong allocatedBytes = new AtomicLong();
     private final java.util.HashMap<float[], DeviceTensor> deviceCache = new java.util.HashMap<>();
     private final java.util.HashMap<float[], Integer> arraySeen = new java.util.HashMap<>();
@@ -120,10 +121,7 @@ public final class CudaBackend implements ComputeBackend {
         }
         try {
             arena = Arena.ofShared();
-            int rc = CudaDriver.cuCtxCreate(arena, deviceOrdinal);
-            if (rc != CudaDriver.CUDA_SUCCESS) {
-                throw new IllegalStateException("cuCtxCreate failed: " + rc);
-            }
+            context = CudaDriver.cuCtxCreate(arena, deviceOrdinal);
             String ptx = loadPtx();
             try (Arena local = Arena.ofConfined()) {
                 MemorySegment ptxSeg = local.allocateFrom(ptx, StandardCharsets.UTF_8);
@@ -520,14 +518,33 @@ public final class CudaBackend implements ComputeBackend {
 
     @Override
     public void close() {
-        if (module != 0) {
-            try {
-                CudaDriver.cuModuleUnload(module);
-            } catch (Throwable ignored) {
-                // best effort
-            }
-            module = 0;
+        long ctx = context;
+        if (ctx == 0) {
+            return;
         }
+        // The CUDA context owns every device allocation made for this model
+        // (weights, KV/scratch tensors). Make it current when possible and
+        // destroy it so the driver returns the whole device address space.
+        try {
+            CudaDriver.cuCtxSetCurrent(ctx);
+        } catch (Throwable ignored) {
+            // best effort: destroying the context still releases its memory
+        }
+        synchronized (deviceCache) {
+            deviceCache.clear();
+            arraySeen.clear();
+        }
+        allocatedBytes.set(0);
+        try {
+            int rc = CudaDriver.cuCtxDestroy(ctx);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                LOG.warning(() -> "cuCtxDestroy returned " + rc);
+            }
+        } catch (Throwable t) {
+            LOG.warning(() -> "CUDA context destroy failed: " + t.getMessage());
+        }
+        context = 0;
+        module = 0;
         if (arena != null) {
             arena.close();
             arena = null;
