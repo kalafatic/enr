@@ -64,8 +64,9 @@ class RealModelAcceptanceTest {
         GenerationEngine engine = new GenerationEngine(transformer);
 
         long t1 = System.currentTimeMillis();
+        int maxTokens = Integer.getInteger("enr.max.tokens", 150);
         var result = engine.generate(session,
-                new GenerationEngine.GenerationRequest(encoded, 150,
+                new GenerationEngine.GenerationRequest(encoded, maxTokens,
                         SamplingConfig.defaults().withTemperature(0.0f), Set.of()),
                 tokenizer, null);
         long genMs = System.currentTimeMillis() - t1;

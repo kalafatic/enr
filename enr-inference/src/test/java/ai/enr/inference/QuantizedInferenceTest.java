@@ -49,6 +49,16 @@ class QuantizedInferenceTest {
         assertMatches("evo-Q5_1.gguf", 0.30f);
     }
 
+    @Test
+    void q2_KInferenceMatchesF32() throws Exception {
+        assertMatches("evo-Q2_K.gguf", 3.0f);
+    }
+
+    @Test
+    void q3_KInferenceMatchesF32() throws Exception {
+        assertMatches("evo-Q3_K.gguf", 2.0f);
+    }
+
     private static void assertMatches(String quantFile, float tolerance) throws Exception {
         LoadedModel f32 = ModelSources.open(DIR.resolve("evo.gguf"));
         LoadedModel quant = ModelSources.open(DIR.resolve(quantFile));

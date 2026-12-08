@@ -29,6 +29,18 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 
+// ------------------------------------------------------------ model testing
+const TEST_PROMPTS = [
+  { id: "conversation", label: "General conversation", prompt: "Explain what a transformer neural network is in simple terms." },
+  { id: "instruction", label: "Instruction following", prompt: "List the three largest planets in our solar system in order, one per line." },
+  { id: "reasoning", label: "Logical reasoning", prompt: "All cats are mammals. No mammals are reptiles. Is a cat a reptile? Explain your reasoning step by step." },
+  { id: "java", label: "Java code generation", prompt: "Write a Java method that reverses a string without using StringBuilder.reverse()." },
+  { id: "json", label: "JSON generation", prompt: "Return a JSON object with fields \"name\", \"type\" and \"count\". Output only valid JSON." },
+  { id: "czech", label: "Czech-language response", prompt: "Napiš krátký popis Prahy v češtině." },
+];
+const DEFAULT_TEST_PROMPT = TEST_PROMPTS[0].prompt;
+let testAbort = null;
+
 function authHeaders() {
   return state.token ? { Authorization: "Bearer " + state.token } : {};
 }
@@ -284,6 +296,7 @@ async function renderModels(main) {
             ? el("button", { class: "btn small", text: "Stop", onclick: () => stopModel(m.id) })
             : el("button", { class: "btn small primary", text: "Start", onclick: () => startModel(m.id) }),
           el("button", { class: "btn small", text: "Details", onclick: () => showModelDetails(m.id) }),
+          el("button", { class: "btn small", text: "Test", onclick: () => openTestDialog(m) }),
           el("button", { class: "btn small", text: "Verify", onclick: () => verifyModel(m.id) }),
           el("button", { class: "btn small danger", text: "Remove", onclick: () => removeModel(m.id) }),
         ),
@@ -293,6 +306,182 @@ async function renderModels(main) {
     card.append(table);
   }
   main.append(card);
+}
+
+// ------------------------------------------------------------ model testing
+function openTestDialog(model) {
+  openModal("Test model — " + model.id, (body) => {
+    body.append(
+      el("label", { text: "System prompt (optional)" }),
+      el("textarea", { id: "test-sys", rows: 2, placeholder: "Optional system prompt" }),
+      el("label", { text: "Prompt" }),
+      el("textarea", { id: "test-prompt", rows: 7 }),
+    );
+    const presetRow = el("div", { class: "row", style: "margin-top:6px" });
+    const presetSelect = el("select");
+    presetSelect.append(el("option", { value: "", text: "Predefined tests…" }));
+    for (const p of TEST_PROMPTS) {
+      presetSelect.append(el("option", { value: p.id, text: p.label }));
+    }
+    presetSelect.addEventListener("change", () => {
+      const p = TEST_PROMPTS.find((x) => x.id === presetSelect.value);
+      if (p) $("#test-prompt").value = p.prompt;
+    });
+    presetRow.append(presetSelect,
+      el("button", { class: "btn small", text: "Reset prompt", onclick: () => { $("#test-prompt").value = DEFAULT_TEST_PROMPT; presetSelect.value = ""; } }));
+    body.append(presetRow);
+
+    const params = el("div", { class: "row", style: "margin-top:10px" });
+    const num = (label, id, val, step, min) => {
+      const box = el("div");
+      box.append(el("label", { text: label }),
+        el("input", { type: "number", id, value: val, step, min }));
+      return box;
+    };
+    params.append(
+      num("Temperature", "test-temp", "0.7", "0.1", "0"),
+      num("Max tokens", "test-max", "256", "1", "1"),
+      num("Top P", "test-topp", "0.9", "0.05", "0"),
+      num("Top K", "test-topk", "40", "1", "1"),
+    );
+    body.append(params);
+    body.append(el("label", { text: "Result" }),
+      el("div", { id: "test-result", class: "test-result", text: "" }),
+      el("div", { id: "test-meta", class: "test-meta" }),
+      el("div", { class: "row", style: "margin-top:8px" },
+        el("button", { class: "btn small", text: "Copy response", onclick: () => copyTestResult() })));
+    $("#test-prompt").value = DEFAULT_TEST_PROMPT;
+  });
+
+  const ok = $("#modal-ok");
+  ok.textContent = "Run Test";
+  ok.classList.add("primary");
+  ok.onclick = () => runModelTest(model.id);
+  const cancel = $("#modal-cancel");
+  cancel.textContent = "Close";
+  cancel.onclick = () => {
+    if (testAbort) testAbort.abort();
+    testAbort = null;
+    closeModal();
+  };
+}
+
+async function runModelTest(modelId) {
+  const prompt = $("#test-prompt").value;
+  const sys = $("#test-sys").value.trim();
+  if (!prompt || !prompt.trim()) { toast("Enter a prompt", "err"); return; }
+  const messages = [];
+  if (sys) messages.push({ role: "system", content: sys });
+  messages.push({ role: "user", content: prompt });
+
+  const resultEl = $("#test-result");
+  const metaEl = $("#test-meta");
+  resultEl.textContent = "";
+  metaEl.textContent = "";
+  const ok = $("#modal-ok");
+  const cancel = $("#modal-cancel");
+  ok.disabled = true;
+  ok.textContent = "Running…";
+  cancel.textContent = "Cancel";
+  testAbort = new AbortController();
+
+  const started = Date.now();
+  let ttft = null, full = "", tokens = 0, durMs = 0, finish = "", err = null;
+  try {
+    const res = await fetch("/api/v1/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({
+        model: modelId,
+        messages,
+        stream: true,
+        max_tokens: parseInt($("#test-max").value || "256", 10),
+        temperature: parseFloat($("#test-temp").value || "0.7"),
+        top_p: parseFloat($("#test-topp").value || "0.9"),
+        top_k: parseInt($("#test-topk").value || "40", 10),
+      }),
+      signal: testAbort.signal,
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      throw new Error("HTTP " + res.status + (t ? " — " + t.slice(0, 200) : ""));
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "", done = false;
+    while (!done) {
+      const { value, done: streamDone } = await reader.read();
+      if (streamDone) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const frame = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        for (const line of frame.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          const c = JSON.parse(line.slice(5).trim());
+          if (c.error) err = c.error;
+          if (c.content) {
+            if (ttft === null) ttft = Date.now() - started;
+            full += c.content;
+            resultEl.textContent = full;
+          }
+          if (c.done) {
+            done = true;
+            finish = c.finish_reason || "stop";
+            tokens = c.completion_tokens || 0;
+            durMs = c.elapsed_ms || (Date.now() - started);
+          }
+        }
+      }
+    }
+    resultEl.scrollTop = resultEl.scrollHeight;
+  } catch (e) {
+    if (e.name === "AbortError") { full += (full ? "\n" : "") + "(cancelled)"; resultEl.textContent = full; }
+    else err = e.message;
+  } finally {
+    testAbort = null;
+  }
+
+  const parts = [];
+  if (err) parts.push("error: " + err);
+  else {
+    if (finish) parts.push("finish: " + finish);
+    if (ttft !== null) parts.push("TTFT: " + ttft + " ms");
+    if (durMs) parts.push("duration: " + durMs + " ms");
+    if (tokens) parts.push("tokens: " + tokens);
+    if (tokens && durMs) parts.push("speed: " + (tokens / (durMs / 1000)).toFixed(1) + " tok/s");
+    const backend = await modelBackend(modelId);
+    if (backend) parts.push("backend: " + backend);
+  }
+  metaEl.textContent = parts.join(" · ");
+
+  ok.disabled = false;
+  ok.textContent = "Run Again";
+  cancel.textContent = "Close";
+  cancel.onclick = () => {
+    if (testAbort) testAbort.abort();
+    testAbort = null;
+    closeModal();
+  };
+}
+
+async function modelBackend(id) {
+  try {
+    const d = await api("/api/v1/catalog/models/" + encodeURIComponent(id));
+    return d.backend || null;
+  } catch {
+    return null;
+  }
+}
+
+function copyTestResult() {
+  const text = ($("#test-result")?.textContent || "").trim();
+  if (!text) { toast("Nothing to copy", "err"); return; }
+  navigator.clipboard.writeText(text).then(
+    () => toast("Response copied"),
+    () => toast("Copy failed", "err"),
+  );
 }
 
 // Model Manager: provider pull/list/remove + shared download jobs (scenario C).

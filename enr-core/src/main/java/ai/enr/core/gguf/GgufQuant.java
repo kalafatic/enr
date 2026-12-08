@@ -28,6 +28,8 @@ public final class GgufQuant {
     public static final int GGML_TYPE_Q5_0 = 6;
     public static final int GGML_TYPE_Q5_1 = 7;
     public static final int GGML_TYPE_Q8_0 = 8;
+    public static final int GGML_TYPE_Q2_K = 10;
+    public static final int GGML_TYPE_Q3_K = 11;
     public static final int GGML_TYPE_Q4_K = 12;
     public static final int GGML_TYPE_Q5_K = 13;
     public static final int GGML_TYPE_Q6_K = 14;
@@ -57,6 +59,8 @@ public final class GgufQuant {
             case GGML_TYPE_Q5_0 -> elementCount / QK * 22L;
             case GGML_TYPE_Q5_1 -> elementCount / QK * 24L;
             case GGML_TYPE_Q8_0 -> elementCount / QK * 34L;
+            case GGML_TYPE_Q2_K -> elementCount / QK_K * 84L;
+            case GGML_TYPE_Q3_K -> elementCount / QK_K * 110L;
             case GGML_TYPE_Q4_K -> elementCount / QK_K * 144L;
             case GGML_TYPE_Q5_K -> elementCount / QK_K * 176L;
             case GGML_TYPE_Q6_K -> elementCount / QK_K * 210L;
@@ -127,6 +131,8 @@ public final class GgufQuant {
             case GGML_TYPE_Q5_0 -> dequantizeQ5_0(raw, n);
             case GGML_TYPE_Q5_1 -> dequantizeQ5_1(raw, n);
             case GGML_TYPE_Q8_0 -> dequantizeQ8_0(raw, n);
+            case GGML_TYPE_Q2_K -> dequantizeQ2_K(raw, n);
+            case GGML_TYPE_Q3_K -> dequantizeQ3_K(raw, n);
             case GGML_TYPE_Q4_K -> dequantizeQ4_K(raw, n);
             case GGML_TYPE_Q5_K -> dequantizeQ5_K(raw, n);
             case GGML_TYPE_Q6_K -> dequantizeQ6_K(raw, n);
@@ -142,7 +148,7 @@ public final class GgufQuant {
         return switch (ggmlType) {
             case GGML_TYPE_F16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1,
                     GGML_TYPE_Q8_0 -> QK;
-            case GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K -> QK_K;
+            case GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_Q2_K, GGML_TYPE_Q3_K -> QK_K;
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         };
     }
@@ -156,6 +162,8 @@ public final class GgufQuant {
             case GGML_TYPE_Q5_0 -> 22;
             case GGML_TYPE_Q5_1 -> 24;
             case GGML_TYPE_Q8_0 -> 34;
+            case GGML_TYPE_Q2_K -> 84;
+            case GGML_TYPE_Q3_K -> 110;
             case GGML_TYPE_Q4_K -> 144;
             case GGML_TYPE_Q5_K -> 176;
             case GGML_TYPE_Q6_K -> 210;
@@ -177,6 +185,8 @@ public final class GgufQuant {
             case GGML_TYPE_Q5_0 -> dequantizeBlockQ5_0(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q5_1 -> dequantizeBlockQ5_1(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q8_0 -> dequantizeBlockQ8_0(dst, dstOff, raw, rawOff);
+            case GGML_TYPE_Q2_K -> dequantizeBlockQ2_K(dst, dstOff, raw, rawOff);
+            case GGML_TYPE_Q3_K -> dequantizeBlockQ3_K(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q4_K -> dequantizeBlockQ4_K(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q5_K -> dequantizeBlockQ5_K(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q6_K -> dequantizeBlockQ6_K(dst, dstOff, raw, rawOff);
@@ -239,6 +249,85 @@ public final class GgufQuant {
         for (int j = 0; j < QK; j++) {
             dst[dstOff + j] = (byte) raw[off + 2 + j] * d;
         }
+    }
+
+    /** Q2_K super-block: scales[16] + qs[64] + d(fp16) + dmin(fp16). */
+    private static void dequantizeBlockQ2_K(float[] dst, int dstOff, byte[] raw, int off) {
+        float d = fp16ToFp32(readU16(raw, off + 80));
+        float min = fp16ToFp32(readU16(raw, off + 82));
+        int qOff = off + 16;
+        int is = 0;
+        for (int n = 0; n < QK_K; n += 128) {
+            int shift = 0;
+            for (int j = 0; j < 4; j++) {
+                int sc = raw[off + is++] & 0xFF;
+                float dl = d * (sc & 0xF);
+                float ml = min * (sc >>> 4);
+                int base = dstOff + n + j * 32;
+                for (int l = 0; l < 16; l++) {
+                    dst[base + l] = dl * (((raw[qOff + l] & 0xFF) >>> shift) & 3) - ml;
+                }
+                sc = raw[off + is++] & 0xFF;
+                dl = d * (sc & 0xF);
+                ml = min * (sc >>> 4);
+                for (int l = 0; l < 16; l++) {
+                    dst[base + 16 + l] = dl * (((raw[qOff + 16 + l] & 0xFF) >>> shift) & 3) - ml;
+                }
+                shift += 2;
+            }
+            qOff += 32;
+        }
+    }
+
+    /** Q3_K super-block: hmask[32] + qs[64] + scales[12] + d(fp16). */
+    private static void dequantizeBlockQ3_K(float[] dst, int dstOff, byte[] raw, int off) {
+        float d = fp16ToFp32(readU16(raw, off + 108));
+        int hmOff = off;
+        int qOff = off + 32;
+        int scOff = off + 96;
+
+        // Unpack the 16 6-bit scales from 12 bytes (llama.cpp bit twiddling).
+        int kmask1 = 0x03030303;
+        int kmask2 = 0x0f0f0f0f;
+        int a0 = readU32(raw, scOff);
+        int a1 = readU32(raw, scOff + 4);
+        int tmp = readU32(raw, scOff + 8);
+        int a2 = ((a0 >>> 4) & kmask2) | (((tmp >>> 4) & kmask1) << 4);
+        int a3 = ((a1 >>> 4) & kmask2) | (((tmp >>> 6) & kmask1) << 4);
+        a0 = (a0 & kmask2) | (((tmp >>> 0) & kmask1) << 4);
+        a1 = (a1 & kmask2) | (((tmp >>> 2) & kmask1) << 4);
+
+        int m = 1;
+        int is = 0;
+        for (int n = 0; n < QK_K; n += 128) {
+            int shift = 0;
+            for (int j = 0; j < 4; j++) {
+                float dl = d * (int8Byte(is == 0 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
+                is++;
+                int base = dstOff + n + j * 32;
+                for (int l = 0; l < 16; l++) {
+                    int qv = ((raw[qOff + l] & 0xFF) >>> shift) & 3;
+                    int hm = (raw[hmOff + l] & m) != 0 ? 0 : 4;
+                    dst[base + l] = dl * (qv - hm);
+                }
+                dl = d * (int8Byte(is == 0 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
+                is++;
+                for (int l = 0; l < 16; l++) {
+                    int qv = ((raw[qOff + 16 + l] & 0xFF) >>> shift) & 3;
+                    int hm = (raw[hmOff + 16 + l] & m) != 0 ? 0 : 4;
+                    dst[base + 16 + l] = dl * (qv - hm);
+                }
+                shift += 2;
+                m <<= 1;
+            }
+            qOff += 32;
+        }
+    }
+
+    /** Extracts a signed byte (int8) at byte index {@code idx} from a 32-bit word. */
+    private static int int8Byte(int word, int idx) {
+        int b = (word >>> (idx & 3) * 8) & 0xFF;
+        return (b & 0x80) != 0 ? b - 256 : b;
     }
 
     private static void dequantizeBlockQ4_K(float[] dst, int dstOff, byte[] raw, int off) {
@@ -415,6 +504,26 @@ public final class GgufQuant {
                 out[i + j] = (byte) raw[off + j] * d;
             }
             off += QK;
+        }
+        return out;
+    }
+
+    private static float[] dequantizeQ2_K(byte[] raw, int n) {
+        float[] out = new float[n];
+        int off = 0;
+        for (int i = 0; i < n; i += QK_K) {
+            dequantizeBlockQ2_K(out, i, raw, off);
+            off += 84;
+        }
+        return out;
+    }
+
+    private static float[] dequantizeQ3_K(byte[] raw, int n) {
+        float[] out = new float[n];
+        int off = 0;
+        for (int i = 0; i < n; i += QK_K) {
+            dequantizeBlockQ3_K(out, i, raw, off);
+            off += 110;
         }
         return out;
     }
