@@ -77,6 +77,11 @@ public final class Transformer {
             float[] kd = k.data().clone();
             float[] vd = v.data().clone();
 
+            // Qwen2/Qwen3 add a bias to the q/k/v projections (llama does not).
+            addBias(qd, weights, p + "attn_q.bias");
+            addBias(kd, weights, p + "attn_k.bias");
+            addBias(vd, weights, p + "attn_v.bias");
+
             if (config.usesRope()) {
                 applyRope(qd, seqLen, heads, headDim, startPos);
                 applyRope(kd, seqLen, kvHeads, headDim, startPos);
@@ -225,6 +230,21 @@ public final class Transformer {
         }
         FloatTensor w = weights.get(name);
         return backend.matmul(x, FloatTensor.of(w.data(), w.shape()[0], w.shape()[1]));
+    }
+
+    /** Adds a per-row bias vector to a flat [rows, cols] projection output, when present. */
+    private static void addBias(float[] out, ModelWeights weights, String name) {
+        FloatTensor bias = weights.getOptional(name);
+        if (bias == null) {
+            return;
+        }
+        float[] b = bias.data();
+        int d = b.length;
+        for (int r = 0; r < out.length / d; r++) {
+            for (int j = 0; j < d; j++) {
+                out[r * d + j] += b[j];
+            }
+        }
     }
 
     private void applyRope(float[] qkv, int seqLen, int heads, int headDim, int startPos) {

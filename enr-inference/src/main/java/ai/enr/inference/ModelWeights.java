@@ -41,6 +41,32 @@ public final class ModelWeights {
     }
 
     /**
+     * Like {@link #get(String)} but returns {@code null} instead of throwing
+     * when the tensor is absent (used for optional architecture-specific
+     * tensors such as Qwen's attention biases).
+     */
+    public FloatTensor getOptional(String name) {
+        FloatTensor cached = cache.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (cache) {
+            cached = cache.get(name);
+            if (cached != null) {
+                return cached;
+            }
+            TensorEntry entry = model.tensor(name).orElse(null);
+            if (entry == null) {
+                return null;
+            }
+            float[] data = entry.loadFloats();
+            FloatTensor tensor = new FloatTensor(entry.shape(), data);
+            cache.put(name, tensor);
+            return tensor;
+        }
+    }
+
+    /**
      * Returns the quantized weight for a tensor if it is stored in its original
      * GGUF quantized form, otherwise {@code null} (F32 path). Quantized weights
      * are not F32-expanded and are not cached here.

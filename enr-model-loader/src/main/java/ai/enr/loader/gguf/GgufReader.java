@@ -62,13 +62,14 @@ public final class GgufReader {
             }
 
             String archFamily = kvString(kv, "general.architecture", "unknown");
-            if (!"llama".equals(archFamily)) {
+            String prefix = metadataPrefix(archFamily);
+            if (prefix == null) {
                 throw new LoadException("Unsupported GGUF architecture family: '" + archFamily
-                        + "' (supported: llama)");
+                        + "' (supported: " + supportedFamilies() + ")");
             }
 
-            Architecture architecture = parseArchitecture(kv);
-            TokenizerInfo tokenizer = parseTokenizer(kv);
+            Architecture architecture = parseArchitecture(kv, prefix, archFamily);
+            TokenizerInfo tokenizer = parseTokenizer(kv, prefix);
 
             record TensorInfo(String name, long[] dims, int ggmlType, long offset) {
             }
@@ -200,31 +201,51 @@ public final class GgufReader {
         return !"token_embd.weight".equals(name);
     }
 
-    private Architecture parseArchitecture(Map<String, Object> kv) throws LoadException {
-        int vocabSize = (int) kvLong(kv, "llama.vocab_size", 0);
+    /**
+     * Metadata key prefix for "llama-layout" families — RMSNorm + SwiGLU FFN +
+     * interleaved RoPE with the canonical {@code token_embd / blk.N.attn_* /
+     * blk.N.ffn_* / output_norm} tensor names. These families share the same
+     * transformer executor and differ only in their metadata namespace and
+     * per-model hyperparameters. Returns {@code null} for unsupported families.
+     */
+    private static String metadataPrefix(String family) {
+        return switch (family) {
+            case "llama", "mistral", "stablelm" -> "llama"; // reuse llama.* keys
+            case "qwen2", "qwen3", "yi", "internlm2" -> family;
+            default -> null;
+        };
+    }
+
+    private static String supportedFamilies() {
+        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2";
+    }
+
+    private Architecture parseArchitecture(Map<String, Object> kv, String prefix, String family)
+            throws LoadException {
+        int vocabSize = (int) kvLong(kv, prefix + ".vocab_size", 0);
         if (vocabSize <= 0) {
             // Some real-world exports (e.g. Ollama library models) omit
-            // llama.vocab_size; the vocabulary length is authoritative.
+            // <arch>.vocab_size; the vocabulary length is authoritative.
             Object tokens = kv.get("tokenizer.ggml.tokens");
             if (tokens instanceof List<?> list) {
                 vocabSize = list.size();
             }
         }
-        int dModel = (int) kvLong(kv, "llama.embedding_length", 0);
-        int dff = (int) kvLong(kv, "llama.feed_forward_length", 0);
-        int numBlocks = (int) kvLong(kv, "llama.block_count", 0);
-        int numHeads = (int) kvLong(kv, "llama.attention.head_count", 0);
-        int numKvHeads = (int) kvLong(kv, "llama.attention.head_count_kv", numHeads);
-        int context = (int) kvLong(kv, "llama.context_length", 0);
-        float normEps = (float) kvDouble(kv, "llama.attention.layer_norm_rms_epsilon", 1e-5);
-        float ropeTheta = (float) kvDouble(kv, "llama.rope.freq_base", 10000.0);
-        long ropeDim = kvLong(kv, "llama.rope.dimension_count", 0);
+        int dModel = (int) kvLong(kv, prefix + ".embedding_length", 0);
+        int dff = (int) kvLong(kv, prefix + ".feed_forward_length", 0);
+        int numBlocks = (int) kvLong(kv, prefix + ".block_count", 0);
+        int numHeads = (int) kvLong(kv, prefix + ".attention.head_count", 0);
+        int numKvHeads = (int) kvLong(kv, prefix + ".attention.head_count_kv", numHeads);
+        int context = (int) kvLong(kv, prefix + ".context_length", 0);
+        float normEps = (float) kvDouble(kv, prefix + ".attention.layer_norm_rms_epsilon", 1e-5);
+        float ropeTheta = (float) kvDouble(kv, prefix + ".rope.freq_base", 10000.0);
+        long ropeDim = kvLong(kv, prefix + ".rope.dimension_count", 0);
 
         if (vocabSize <= 0 || dModel <= 0 || numHeads <= 0) {
-            throw new LoadException("GGUF metadata missing required llama.* architecture fields");
+            throw new LoadException("GGUF metadata missing required " + prefix + ".* architecture fields");
         }
         Architecture arch = new Architecture()
-                .family("llama")
+                .family(family)
                 .vocabSize(vocabSize)
                 .dModel(dModel)
                 .numHeads(numHeads)
@@ -242,9 +263,9 @@ public final class GgufReader {
         }
         // Linear RoPE scaling (legacy key + the newer scaling.factor form).
         // freq_scale = 1/factor; e.g. deepseek-coder scale_linear=4 => 0.25.
-        float ropeScale = (float) kvDouble(kv, "llama.rope.scale_linear", 0.0);
+        float ropeScale = (float) kvDouble(kv, prefix + ".rope.scale_linear", 0.0);
         if (ropeScale <= 0.0f) {
-            ropeScale = (float) kvDouble(kv, "llama.rope.scaling.factor", 0.0);
+            ropeScale = (float) kvDouble(kv, prefix + ".rope.scaling.factor", 0.0);
         }
         if (ropeScale > 0.0f) {
             arch.ropeFreqScale(1.0f / ropeScale);
@@ -252,9 +273,9 @@ public final class GgufReader {
         return arch;
     }
 
-    private TokenizerInfo parseTokenizer(Map<String, Object> kv) {
+    private TokenizerInfo parseTokenizer(Map<String, Object> kv, String prefix) {
         TokenizerInfo tok = new TokenizerInfo().type("BPE");
-        int vocabSize = (int) kvLong(kv, "llama.vocab_size", 0);
+        int vocabSize = (int) kvLong(kv, prefix + ".vocab_size", 0);
         Object tokenListObj = kv.get("tokenizer.ggml.tokens");
         if (vocabSize <= 0 && tokenListObj instanceof List<?> tokensList) {
             vocabSize = tokensList.size();

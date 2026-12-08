@@ -77,6 +77,7 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/pull", OllamaApiHandlers.pull(manager));
         apiContext("/api/delete", OllamaApiHandlers.delete(manager));
         apiContext("/api/copy", OllamaApiHandlers.copy(manager));
+        apiContext("/api/create", OllamaApiHandlers.create(manager));
         apiContext("/api/chat", OllamaApiHandlers.chat(manager));
         apiContext("/api/generate", OllamaApiHandlers.generate(manager));
         apiContext("/api/embed", OllamaApiHandlers.embed(manager));

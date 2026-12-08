@@ -18,6 +18,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -432,6 +434,64 @@ final class OllamaApiHandlers {
                 sendOllamaError(exchange, 500, e.getMessage());
             }
         };
+    }
+
+    /**
+     * POST /api/create: registers a model from a Modelfile. The {@code FROM}
+     * directive is interpreted — either a local GGUF file (imported) or an
+     * installed model name (copied). Other Modelfile instructions are accepted
+     * but not applied, matching ENR's native GGUF scope.
+     */
+    static HttpHandler create(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendOllamaError(exchange, 405, "Only POST allowed");
+                return;
+            }
+            try {
+                JsonObject request = HttpSupport.parseBodyObject(exchange);
+                String name = request.getString("name", "");
+                String modelfile = request.getString("modelfile", "");
+                if (name.isBlank()) {
+                    sendOllamaError(exchange, 400, "Missing 'name' field");
+                    return;
+                }
+                String from = parseFrom(modelfile);
+                if (from == null || from.isBlank()) {
+                    sendOllamaError(exchange, 400, "Modelfile is missing a FROM directive");
+                    return;
+                }
+                Path source = Path.of(from);
+                if (Files.isRegularFile(source)) {
+                    manager.importModel(source, name);
+                } else {
+                    manager.copyModel(from, name);
+                }
+                JsonObject response = new JsonObject();
+                response.put("status", "success");
+                HttpSupport.sendJson(exchange, 200, response);
+            } catch (JsonParseException e) {
+                sendOllamaError(exchange, 400, e.getMessage());
+            } catch (IllegalArgumentException e) {
+                sendOllamaError(exchange, 404, e.getMessage());
+            } catch (Exception e) {
+                sendOllamaError(exchange, 500, e.getMessage());
+            }
+        };
+    }
+
+    private static String parseFrom(String modelfile) {
+        if (modelfile == null) {
+            return null;
+        }
+        for (String line : modelfile.split("\\r?\\n")) {
+            String trimmed = line.strip();
+            if (trimmed.regionMatches(true, 0, "FROM", 0, 4)
+                    && (trimmed.length() == 4 || Character.isWhitespace(trimmed.charAt(4)))) {
+                return trimmed.substring(4).strip();
+            }
+        }
+        return null;
     }
 
     static HttpHandler embed(EnrManager manager) {
