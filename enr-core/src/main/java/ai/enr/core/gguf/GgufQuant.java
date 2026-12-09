@@ -177,8 +177,7 @@ public final class GgufQuant {
      * {@code dstOff}. Used by the quantized matmul to avoid materializing the
      * full weight as F32.
      */
-    public static void dequantizeBlock(float[] dst, int dstOff, byte[] raw, int rawOff, int ggmlType) {
-        switch (ggmlType) {
+    public static void dequantizeBlock(float[] dst, int dstOff, byte[] raw, int rawOff, int ggmlType) {        switch (ggmlType) {
             case GGML_TYPE_F16 -> dequantizeBlockF16(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q4_0 -> dequantizeBlockQ4_0(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q4_1 -> dequantizeBlockQ4_1(dst, dstOff, raw, rawOff);
@@ -194,10 +193,81 @@ public final class GgufQuant {
         }
     }
 
+    /**
+     * Fused scalar dot product of {@code x} with one Q6_K super-block (256
+     * elements), mirroring {@link #dequantizeBlockQ6_K} without the intermediate
+     * F32 buffer.
+     */
+    public static float dotQ6_K(float[] x, int xOff, byte[] raw, int rawOff) {
+        int qlBase = rawOff;
+        int qhBase = rawOff + 128;
+        int scBase = rawOff + 192;
+        float d = fp16ToFp32(readU16(raw, rawOff + 208));
+        float acc = 0f;
+        for (int half = 0; half < 2; half++) {
+            int ql = qlBase + half * 64;
+            int qh = qhBase + half * 32;
+            int sc = scBase + half * 8;
+            for (int l = 0; l < 32; l++) {
+                int is = l / 16;
+                int qb = raw[qh + l] & 0xFF;
+                int qll = raw[ql + l] & 0xFF;
+                int qll32 = raw[ql + l + 32] & 0xFF;
+                int q1 = ((qll & 0xF) | (((qb >> 0) & 3) << 4)) - 32;
+                int q2 = ((qll32 & 0xF) | (((qb >> 2) & 3) << 4)) - 32;
+                int q3 = ((qll >> 4) | (((qb >> 4) & 3) << 4)) - 32;
+                int q4 = ((qll32 >> 4) | (((qb >> 6) & 3) << 4)) - 32;
+                int base = half * 128 + l;
+                acc += x[xOff + base] * d * (byte) raw[sc + is] * q1
+                        + x[xOff + base + 32] * d * (byte) raw[sc + is + 2] * q2
+                        + x[xOff + base + 64] * d * (byte) raw[sc + is + 4] * q3
+                        + x[xOff + base + 96] * d * (byte) raw[sc + is + 6] * q4;
+            }
+        }
+        return acc;
+    }
+
     private static void dequantizeBlockF16(float[] dst, int dstOff, byte[] raw, int off) {
         for (int j = 0; j < QK; j++) {
             dst[dstOff + j] = fp16ToFp32(readU16(raw, off + j * 2));
         }
+    }
+
+    /**
+     * Fused scalar dot product of {@code x} with one Q4_K super-block (256
+     * elements) without materializing the dequantized values. Returns
+     * {@code Σ x[k] · dequantized[k]}. Used by the single-token GEMV path to
+     * skip the dequantize-to-buffer round trip.
+     */
+    public static float dotQ4_K(float[] x, int xOff, byte[] raw, int rawOff) {
+        float d = fp16ToFp32(readU16(raw, rawOff));
+        float dmin = fp16ToFp32(readU16(raw, rawOff + 2));
+        int sBase = rawOff + 4;
+        int qBase = rawOff + 16;
+        float acc = 0f;
+        int is = 0;
+        for (int j = 0; j < QK_K; j += 64) {
+            int sm0 = scaleMinK4(is, raw, sBase);
+            float d1 = d * (sm0 & 0xFF);
+            float m1 = dmin * ((sm0 >> 8) & 0xFF);
+            int sm1 = scaleMinK4(is + 1, raw, sBase);
+            float d2 = d * (sm1 & 0xFF);
+            float m2 = dmin * ((sm1 >> 8) & 0xFF);
+            float dotLow = 0f, sumLow = 0f, dotHigh = 0f, sumHigh = 0f;
+            for (int l = 0; l < 32; l++) {
+                int b = raw[qBase + l] & 0xFF;
+                float xl = x[xOff + j + l];
+                float xh = x[xOff + j + 32 + l];
+                dotLow += xl * (b & 0xF);
+                sumLow += xl;
+                dotHigh += xh * (b >> 4);
+                sumHigh += xh;
+            }
+            acc += d1 * dotLow - m1 * sumLow + d2 * dotHigh - m2 * sumHigh;
+            qBase += 32;
+            is += 2;
+        }
+        return acc;
     }
 
     private static void dequantizeBlockQ4_0(float[] dst, int dstOff, byte[] raw, int off) {

@@ -23,29 +23,44 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class CpuBackend implements ComputeBackend {
 
-    private static final int PARALLEL_WORK_THRESHOLD = 4096;
-
     /**
-     * True when the jdk.incubator.vector module is available (SIMD enabled).
-     * Detected via reflection so that {@link SimdOps} (which hard-references the
-     * Vector API) is never class-loaded on runtimes without the module.
+     * Minimum output-feature count for which a quantized matrix-vector product
+     * is split across worker threads. Batch-1 autoregressive decode uses one
+     * token per step (seqLen == 1); the old {@code seqLen × outFeatures} gate
+     * therefore excluded most decode matmuls. Gating on output features alone
+     * parallelizes every layer's projections (attention q/k/v/o and the FFN),
+     * which is where decode time is actually spent.
      */
-    private static final boolean SIMD = detectSimd();
+    private static final int MIN_PARALLEL_OUT_FEATURES = 1024;
 
-    private static boolean detectSimd() {
-        try {
-            Class.forName("jdk.incubator.vector.FloatVector");
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
+    /** Minimum rows per parallel task, to keep task-scheduling overhead bounded. */
+    private static final int MIN_CHUNK_ROWS = 32;
 
     private final int workers;
     private volatile ForkJoinPool pool;
 
     public CpuBackend() {
-        this(Runtime.getRuntime().availableProcessors());
+        this(defaultWorkers());
+    }
+
+    /**
+     * Default worker count: the {@code enr.cpu.threads} system property when set
+     * (bounded to the available processors), otherwise the full processor count.
+     * Keeps the CPU backend tunable without changing the module SPI.
+     */
+    private static int defaultWorkers() {
+        String prop = System.getProperty("enr.cpu.threads", "");
+        if (!prop.isBlank()) {
+            try {
+                int n = Integer.parseInt(prop.trim());
+                if (n > 0) {
+                    return Math.min(n, Runtime.getRuntime().availableProcessors());
+                }
+            } catch (NumberFormatException ignored) {
+                // fall through to the processor count
+            }
+        }
+        return Runtime.getRuntime().availableProcessors();
     }
 
     public CpuBackend(int workers) {
@@ -95,7 +110,7 @@ public final class CpuBackend implements ComputeBackend {
                     + java.util.Arrays.toString(x.shape()) + " vs weight cols=" + w.cols());
         }
         float[] result = new float[seqLen * outFeatures];
-        if (workers <= 1 || (long) seqLen * outFeatures < PARALLEL_WORK_THRESHOLD) {
+        if (workers <= 1 || outFeatures < MIN_PARALLEL_OUT_FEATURES) {
             matmulQuantizedRows(x, w, result, 0, outFeatures);
         } else {
             matmulQuantizedRowsParallel(x, w, result, outFeatures);
@@ -105,7 +120,7 @@ public final class CpuBackend implements ComputeBackend {
 
     /**
      * Single-threaded scalar reference implementation (block-major iteration).
-     * Preserved for correctness comparison against the SIMD/parallel path.
+     * Preserved for correctness comparison against the parallel path.
      */
     FloatTensor matmulQuantizedReference(FloatTensor x, QuantizedWeight w) {
         int seqLen = (int) x.shape()[0];
@@ -138,7 +153,7 @@ public final class CpuBackend implements ComputeBackend {
 
     private void matmulQuantizedRowsParallel(FloatTensor x, QuantizedWeight w, float[] result,
                                              int outFeatures) {
-        int chunk = Math.max(1, (outFeatures + workers - 1) / workers);
+        int chunk = Math.max(MIN_CHUNK_ROWS, (outFeatures + workers - 1) / workers);
         int numChunks = (outFeatures + chunk - 1) / chunk;
         CountDownLatch latch = new CountDownLatch(numChunks);
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -167,7 +182,7 @@ public final class CpuBackend implements ComputeBackend {
         }
     }
 
-    /** Computes rows {@code [rowStart, rowEnd)} into {@code result} (row-major, SIMD-accelerated). */
+    /** Computes rows {@code [rowStart, rowEnd)} into {@code result} (row-major). */
     private static void matmulQuantizedRows(FloatTensor x, QuantizedWeight w, float[] result,
                                             int rowStart, int rowEnd) {
         int seqLen = (int) x.shape()[0];
@@ -179,37 +194,35 @@ public final class CpuBackend implements ComputeBackend {
         int blocksPerRow = w.blocksPerRow();
         float[] xd = x.data();
         byte[] wd = w.data();
-        boolean fusedQ8_0 = SIMD && ggmlType == GgufQuant.GGML_TYPE_Q8_0;
-        boolean fusedQ4_K = SIMD && ggmlType == GgufQuant.GGML_TYPE_Q4_K;
-        float[] tmp = (fusedQ8_0 || fusedQ4_K) ? null : new float[blockSize];
+        boolean fusedQ4K = seqLen == 1 && ggmlType == GgufQuant.GGML_TYPE_Q4_K;
+        boolean fusedQ6K = seqLen == 1 && ggmlType == GgufQuant.GGML_TYPE_Q6_K;
+        float[] tmp = (fusedQ4K || fusedQ6K) ? null : new float[blockSize];
         for (int row = rowStart; row < rowEnd; row++) {
             int rawOff = row * blocksPerRow * blockBytes;
-            for (int b = 0; b < blocksPerRow; b++) {
-                int blockRawOff = rawOff + b * blockBytes;
-                int colStart = b * blockSize;
-                if (fusedQ8_0) {
-                    for (int s = 0; s < seqLen; s++) {
-                        result[s * out + row] += SimdOps.dotQ8_0(xd, s * in + colStart, wd, blockRawOff);
-                    }
-                } else if (fusedQ4_K) {
-                    for (int s = 0; s < seqLen; s++) {
-                        result[s * out + row] += SimdOps.dotQ4_K(xd, s * in + colStart, wd, blockRawOff);
-                    }
-                } else {
+            if (fusedQ4K) {
+                float acc = 0f;
+                for (int b = 0; b < blocksPerRow; b++) {
+                    acc += GgufQuant.dotQ4_K(xd, b * blockSize, wd, rawOff + b * blockBytes);
+                }
+                result[row] += acc;
+            } else if (fusedQ6K) {
+                float acc = 0f;
+                for (int b = 0; b < blocksPerRow; b++) {
+                    acc += GgufQuant.dotQ6_K(xd, b * blockSize, wd, rawOff + b * blockBytes);
+                }
+                result[row] += acc;
+            } else {
+                for (int b = 0; b < blocksPerRow; b++) {
+                    int blockRawOff = rawOff + b * blockBytes;
+                    int colStart = b * blockSize;
                     GgufQuant.dequantizeBlock(tmp, 0, wd, blockRawOff, ggmlType);
-                    if (SIMD) {
-                        for (int s = 0; s < seqLen; s++) {
-                            result[s * out + row] += SimdOps.dot(xd, s * in + colStart, tmp, 0, blockSize);
+                    for (int s = 0; s < seqLen; s++) {
+                        float acc = 0f;
+                        int xOff = s * in + colStart;
+                        for (int k = 0; k < blockSize; k++) {
+                            acc += xd[xOff + k] * tmp[k];
                         }
-                    } else {
-                        for (int s = 0; s < seqLen; s++) {
-                            float acc = 0f;
-                            int xOff = s * in + colStart;
-                            for (int k = 0; k < blockSize; k++) {
-                                acc += xd[xOff + k] * tmp[k];
-                            }
-                            result[s * out + row] += acc;
-                        }
+                        result[s * out + row] += acc;
                     }
                 }
             }

@@ -4,7 +4,9 @@ import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.DeviceInfo;
 import ai.enr.compute.DeviceType;
 import ai.enr.compute.cpu.CpuBackend;
+import ai.enr.core.gguf.GgufQuant;
 import ai.enr.core.tensor.FloatTensor;
+import ai.enr.core.tensor.QuantizedWeight;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,6 +53,11 @@ public final class CudaBackend implements ComputeBackend {
     private long fnMul;
     private long fnSoftmaxMasked;
     private long fnScaleInplace;
+
+    private long quantModule;
+    private long fnGemvQ4K;
+    private long fnGemvQ6K;
+    private final java.util.HashMap<QuantizedWeight, DeviceTensor> quantWeightCache = new java.util.HashMap<>();
 
     public CudaBackend() {
         boolean ok = false;
@@ -116,9 +123,23 @@ public final class CudaBackend implements ComputeBackend {
         if (!available) {
             throw new IllegalStateException("CUDA backend unavailable: " + unavailableReason);
         }
-        if (module != 0) {
-            return;
+        if (module == 0) {
+            synchronized (this) {
+                if (module == 0) {
+                    initModule();
+                }
+            }
         }
+        // The CUDA context is thread-local: the ENR server runs each request on a
+        // different virtual thread, so re-establish the context as current here.
+        try {
+            CudaDriver.cuCtxSetCurrent(context);
+        } catch (Throwable ignored) {
+            // best effort; subsequent operations will fail with a clear error
+        }
+    }
+
+    private void initModule() {
         try {
             arena = Arena.ofShared();
             context = CudaDriver.cuCtxCreate(arena, deviceOrdinal);
@@ -135,19 +156,30 @@ public final class CudaBackend implements ComputeBackend {
             fnMul = CudaDriver.cuModuleGetFunction(arena, module, "mul");
             fnSoftmaxMasked = CudaDriver.cuModuleGetFunction(arena, module, "softmax_rows_masked");
             fnScaleInplace = CudaDriver.cuModuleGetFunction(arena, module, "scale_inplace");
+            String quantPtx = loadResource("/ai/enr/compute/cuda/enr_quant_kernels.ptx");
+            try (Arena local = Arena.ofConfined()) {
+                MemorySegment quantSeg = local.allocateFrom(quantPtx, StandardCharsets.UTF_8);
+                quantModule = CudaDriver.cuModuleLoadData(arena, quantSeg);
+            }
+            fnGemvQ4K = CudaDriver.cuModuleGetFunction(arena, quantModule, "gemv_q4_k");
+            fnGemvQ6K = CudaDriver.cuModuleGetFunction(arena, quantModule, "gemv_q6_k");
         } catch (Throwable t) {
             throw new IllegalStateException("CUDA backend initialization failed: " + t.getMessage(), t);
         }
     }
 
     private static String loadPtx() {
-        try (InputStream in = CudaBackend.class.getResourceAsStream("/ai/enr/compute/cuda/enr_kernels.ptx")) {
+        return loadResource("/ai/enr/compute/cuda/enr_kernels.ptx");
+    }
+
+    private static String loadResource(String path) {
+        try (InputStream in = CudaBackend.class.getResourceAsStream(path)) {
             if (in == null) {
-                throw new IllegalStateException("PTX kernel resource not found");
+                throw new IllegalStateException("PTX kernel resource not found: " + path);
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to load PTX kernels", e);
+            throw new IllegalStateException("Failed to load PTX kernels " + path, e);
         }
     }
 
@@ -329,6 +361,82 @@ public final class CudaBackend implements ComputeBackend {
             release(da);
             release(db);
             release(dc);
+        }
+    }
+
+    /**
+     * Quantized matrix multiply that keeps the weight in its compact GGUF block
+     * representation on the device. Only Q4_K and Q6_K are natively supported;
+     * any other quant type (or the absence of a CUDA device) uses the CPU
+     * backend's block-wise GEMV as a bounded, non-full-tensor fallback.
+     */
+    @Override
+    public FloatTensor matmulQuantized(FloatTensor x, QuantizedWeight w) {
+        if (!available) {
+            return cpuFallback.matmulQuantized(x, w);
+        }
+        ensureReady();
+        long fn = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K ? fnGemvQ4K
+                : w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K ? fnGemvQ6K : 0L;
+        if (fn == 0L) {
+            return cpuFallback.matmulQuantized(x, w);
+        }
+        int seqLen = (int) x.shape()[0];
+        int in = (int) x.shape()[1];
+        int out = w.rows();
+        if (in != w.cols()) {
+            throw new IllegalArgumentException("Quantized matmul shape mismatch: x="
+                    + java.util.Arrays.toString(x.shape()) + " vs weight cols=" + w.cols());
+        }
+        DeviceTensor dx = upload(x.data());
+        DeviceTensor dw = uploadQuantized(w);
+        DeviceTensor dy = new DeviceTensor(allocDevice((long) seqLen * out * 4), (long) seqLen * out * 4);
+        try {
+            int gridX = (out + BLOCK - 1) / BLOCK;
+            launch(fn, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                    new int[]{seqLen, in, out, w.blocksPerRow()},
+                    gridX, 1, BLOCK, 1);
+            return new FloatTensor(new long[]{seqLen, out}, download(dy));
+        } finally {
+            release(dx);
+            release(dy);
+            // dw stays resident in the quantized weight cache
+        }
+    }
+
+    /** Uploads a quantized weight's compact bytes to the device, caching it. */
+    private DeviceTensor uploadQuantized(QuantizedWeight w) {
+        synchronized (quantWeightCache) {
+            DeviceTensor cached = quantWeightCache.get(w);
+            if (cached != null) {
+                return cached;
+            }
+            byte[] bytes = w.data();
+            long ptr = allocDevice(bytes.length);
+            try {
+                uploadBytes(bytes, ptr);
+            } catch (Throwable t) {
+                freeDevice(ptr, bytes.length);
+                throw new IllegalStateException("Quantized weight upload failed: " + t.getMessage(), t);
+            }
+            DeviceTensor tensor = new DeviceTensor(ptr, bytes.length);
+            quantWeightCache.put(w, tensor);
+            return tensor;
+        }
+    }
+
+    private void uploadBytes(byte[] data, long devicePtr) {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(data.length);
+            MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, data.length);
+            int rc = CudaDriver.cuMemcpyHtoD(devicePtr, host, data.length);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("H2D copy failed: " + rc);
+            }
+        } catch (IllegalStateException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw new IllegalStateException("H2D copy failed: " + t.getMessage(), t);
         }
     }
 
@@ -534,6 +642,9 @@ public final class CudaBackend implements ComputeBackend {
             deviceCache.clear();
             arraySeen.clear();
         }
+        synchronized (quantWeightCache) {
+            quantWeightCache.clear();
+        }
         allocatedBytes.set(0);
         try {
             int rc = CudaDriver.cuCtxDestroy(ctx);
@@ -545,6 +656,7 @@ public final class CudaBackend implements ComputeBackend {
         }
         context = 0;
         module = 0;
+        quantModule = 0;
         if (arena != null) {
             arena.close();
             arena = null;

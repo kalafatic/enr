@@ -18,6 +18,7 @@ import ai.enr.manager.provider.ProviderClient;
 import ai.enr.manager.provider.ProviderRegistry;
 import ai.enr.manager.provider.ProviderType;
 import ai.enr.manager.router.ModelRouter;
+import ai.enr.manager.store.GgufInspector;
 import ai.enr.manager.store.ModelManifest;
 import ai.enr.manager.store.ModelStore;
 import ai.enr.runtime.EnrRuntime;
@@ -258,6 +259,13 @@ public final class EnrManager implements AutoCloseable {
         }
         JsonObject obj = stored.manifest().toJson();
         obj.put("artifact_present", stored.artifactPresent());
+        JsonObject meta = ggufMetadata(stored);
+        if (meta != null) {
+            obj.put("architecture", meta.getString("architecture", ""));
+            obj.put("parameters", meta.getLong("parameter_count", 0));
+            obj.put("max_seq_len", meta.getLong("context_length", 0));
+            obj.put("quantization", meta.getString("file_type", ""));
+        }
         ModelInstance loaded = runtime.models().get(id);
         obj.put("loaded", loaded != null);
         if (loaded != null) {
@@ -281,7 +289,7 @@ public final class EnrManager implements AutoCloseable {
         if (!Files.isRegularFile(file)) {
             throw new IllegalStateException("Model artifact missing for " + id + ": " + file);
         }
-        ModelInstance model = runtime.loadModel(file,
+        ModelInstance model = runtime.loadModel(file, id,
                 backend == null || backend.isBlank() ? null : backend);
         if (model.state() != ModelInstance.State.READY) {
             throw new IllegalStateException("Model " + id + " did not reach READY state: " + model.state());
@@ -670,7 +678,7 @@ public final class EnrManager implements AutoCloseable {
     private JsonObject chatLocal(String modelId, List<ChatMessage> messages, ChatOptions options,
                                  long started) {
         ensureLoaded(modelId);
-        String prompt = buildPrompt(messages);
+        String prompt = buildPromptFor(modelId, messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
                 options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
                 samplingFrom(options), stopTokensFrom(modelId, options), null, null);
@@ -693,7 +701,7 @@ public final class EnrManager implements AutoCloseable {
     private void chatLocalStream(String modelId, List<ChatMessage> messages, ChatOptions options,
                                  long started, Consumer<JsonObject> onChunk) {
         ensureLoaded(modelId);
-        String prompt = buildPrompt(messages);
+        String prompt = buildPromptFor(modelId, messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
                 options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
                 samplingFrom(options), stopTokensFrom(modelId, options), null, null);
@@ -771,16 +779,18 @@ public final class EnrManager implements AutoCloseable {
     }
 
     static String buildPrompt(List<ChatMessage> messages) {
-        StringBuilder prompt = new StringBuilder();
-        for (ChatMessage message : messages) {
-            switch (message.role()) {
-                case "system" -> prompt.append("System: ").append(message.content()).append('\n');
-                case "assistant" -> prompt.append("Assistant: ").append(message.content()).append('\n');
-                default -> prompt.append("User: ").append(message.content()).append('\n');
-            }
+        return ChatTemplates.renderPlain(messages);
+    }
+
+    /** Renders the chat prompt for a model, applying its chat template when recognised. */
+    private String buildPromptFor(String modelId, List<ChatMessage> messages) {
+        ModelInstance model = runtime.models().get(modelId);
+        String chatTemplate = model == null || model.loadedModel().tokenizer() == null
+                ? "" : model.loadedModel().tokenizer().chatTemplate();
+        if (ChatTemplates.isLlama3(chatTemplate)) {
+            return ChatTemplates.renderLlama3(messages);
         }
-        prompt.append("Assistant: ");
-        return prompt.toString();
+        return ChatTemplates.renderPlain(messages);
     }
 
     /** Lazily loads a local model when a chat request targets it. */
@@ -793,7 +803,7 @@ public final class EnrManager implements AutoCloseable {
             throw new IllegalArgumentException("Model not installed: " + modelId);
         }
         try {
-            runtime.loadModel(file);
+            runtime.loadModel(file, modelId, null);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to auto-load model " + modelId + ": " + e.getMessage(), e);
         }
@@ -1015,25 +1025,61 @@ public final class EnrManager implements AutoCloseable {
         response.put("modelfile", "# ENR model " + name + "\nFROM " + stored.manifest().fileName());
         response.put("parameters", "");
         response.put("template", "");
+
+        JsonObject meta = ggufMetadata(stored);
         JsonObject details = new JsonObject();
         details.put("format", stored.manifest().format());
-        details.put("family", "gguf");
-        details.put("parameter_size", "");
-        details.put("quantization_level", "");
+        details.put("family", meta == null ? "gguf" : meta.getString("architecture", "gguf"));
+        details.put("parameter_size", meta != null && meta.getLong("parameter_count", 0) > 0
+                ? meta.getLong("parameter_count", 0) + " parameters" : "");
+        details.put("quantization_level", meta == null ? "" : meta.getString("file_type", ""));
+        if (meta != null && meta.getLong("context_length", 0) > 0) {
+            details.put("context_length", meta.getLong("context_length", 0));
+        }
         response.put("details", details);
-        JsonArray capabilities = new JsonArray();
-        capabilities.add("completion");
-        response.put("capabilities", capabilities);
+
+        JsonObject modelInfo = new JsonObject();
+        if (meta != null) {
+            modelInfo.put("general.architecture", meta.getString("architecture", ""));
+            modelInfo.put("general.parameter_count", meta.getLong("parameter_count", 0));
+            modelInfo.put("general.context_length", meta.getLong("context_length", 0));
+            modelInfo.put("general.file_type", meta.getString("file_type", ""));
+        }
         ModelInstance loaded = runtime.models().get(name);
         if (loaded != null) {
             details.put("parameter_size", loaded.loadedModel().totalParameters() + " parameters");
             details.put("context_length", loaded.loadedModel().architecture().maxSeqLen());
-            JsonObject modelInfo = new JsonObject();
             modelInfo.put("general.parameter_count", loaded.loadedModel().totalParameters());
             modelInfo.put("general.context_length", loaded.loadedModel().architecture().maxSeqLen());
+            modelInfo.put("general.architecture", loaded.loadedModel().architecture().family());
+        }
+        if (modelInfo.size() > 0) {
             response.put("model_info", modelInfo);
         }
+
+        JsonArray capabilities = new JsonArray();
+        capabilities.add("completion");
+        response.put("capabilities", capabilities);
         return response;
+    }
+
+    /** GGUF header metadata for a model: cached manifest metadata or on-demand inspection. */
+    private JsonObject ggufMetadata(ModelStore.StoredModel stored) {
+        JsonObject meta = stored.manifest().metadata();
+        if (meta != null) {
+            return meta;
+        }
+        if ("gguf".equals(stored.manifest().format())) {
+            Path file = stored.manifest().modelFile();
+            if (file != null && Files.isRegularFile(file)) {
+                try {
+                    return GgufInspector.inspect(file);
+                } catch (IOException ignored) {
+                    return null;
+                }
+            }
+        }
+        return null;
     }
 
     public JsonObject ollamaPs() {

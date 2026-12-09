@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Parallel quantized GEMV must be bit-for-bit identical to the single-threaded
- * SIMD path (static row partitioning with a fixed accumulation order), and the
- * SIMD path must match the scalar reference within float tolerance.
+ * path (static row partitioning with a fixed accumulation order), and the
+ * block-wise matmul must match the scalar reference within float tolerance.
  */
 class CpuBackendParallelTest {
 
@@ -37,10 +37,10 @@ class CpuBackendParallelTest {
     }
 
     @Test
-    void simdMatchesScalarReference() {
-        assertSimdMatchesScalar(GgufQuant.GGML_TYPE_Q8_0);
-        assertSimdMatchesScalar(GgufQuant.GGML_TYPE_Q4_K);
-        assertSimdMatchesScalar(GgufQuant.GGML_TYPE_Q6_K);
+    void matmulMatchesScalarReference() {
+        assertMatmulMatchesScalar(GgufQuant.GGML_TYPE_Q8_0);
+        assertMatmulMatchesScalar(GgufQuant.GGML_TYPE_Q4_K);
+        assertMatmulMatchesScalar(GgufQuant.GGML_TYPE_Q6_K);
     }
 
     @Test
@@ -73,7 +73,7 @@ class CpuBackendParallelTest {
         }
     }
 
-    private static void assertSimdMatchesScalar(int ggmlType) {
+    private static void assertMatmulMatchesScalar(int ggmlType) {
         int in = 4096;
         int out = 8192;
         int seqLen = 3;
@@ -100,7 +100,7 @@ class CpuBackendParallelTest {
             maxDiff = Math.max(maxDiff, Math.abs(expected[i] - actual[i]));
         }
         assertTrue(maxDiff <= 1e-3f * Math.max(maxAbs, 1f),
-                "type " + ggmlType + " SIMD differs from scalar: maxDiff=" + maxDiff
+                "type " + ggmlType + " matmul differs from scalar: maxDiff=" + maxDiff
                         + " maxAbs=" + maxAbs);
     }
 

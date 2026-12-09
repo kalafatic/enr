@@ -58,25 +58,65 @@ public final class GgufInspector {
                 int type = in.readInt();
                 kv.put(key, readValue(in, type));
             }
-            return toJson(kv, version, tensorCount);
+            long totalElements = 0;
+            int dominantType = -1;
+            int dominantCount = 0;
+            Map<Integer, Integer> typeCounts = new LinkedHashMap<>();
+            for (long i = 0; i < tensorCount; i++) {
+                String name = in.readString();
+                int nDims = in.readInt();
+                if (nDims < 1 || nDims > 8) {
+                    throw new IOException("GGUF tensor " + name + " has invalid dim count " + nDims);
+                }
+                long elements = 1;
+                for (int d = 0; d < nDims; d++) {
+                    elements *= in.readLong();
+                }
+                int ggmlType = in.readInt();
+                in.readLong(); // offset
+                totalElements += elements;
+                if (ggmlType != GgufQuant.GGML_TYPE_F32) {
+                    int count = typeCounts.merge(ggmlType, 1, Integer::sum);
+                    if (count > dominantCount) {
+                        dominantCount = count;
+                        dominantType = ggmlType;
+                    }
+                }
+            }
+            return toJson(kv, version, tensorCount, totalElements, dominantType);
         }
     }
 
-    private static JsonObject toJson(Map<String, Object> kv, int version, long tensorCount) {
+    private static JsonObject toJson(Map<String, Object> kv, int version, long tensorCount,
+                                     long totalElements, int dominantType) {
         String architecture = kvString(kv, "general.architecture");
         String prefix = metadataPrefix(architecture);
         long contextLength = kvLong(kv, prefix + ".context_length",
                 kvLong(kv, "general.context_length", 0));
-        long parameterCount = kvLong(kv, "general.parameter_count", 0);
-        long fileType = kvLong(kv, "general.file_type", -1);
+        long parameterCount = kvLong(kv, "general.parameter_count", totalElements);
+        long embeddingLength = kvLong(kv, prefix + ".embedding_length", 0);
+        long headCount = kvLong(kv, prefix + ".attention.head_count", 0);
+        long kvHeadCount = kvLong(kv, prefix + ".attention.head_count_kv", headCount);
+        long blockCount = kvLong(kv, prefix + ".block_count", 0);
+        long feedForwardLength = kvLong(kv, prefix + ".feed_forward_length", 0);
+        long vocabSize = kvLong(kv, prefix + ".vocab_size", 0);
 
         JsonObject meta = new JsonObject();
         meta.put("architecture", architecture);
         meta.put("parameter_count", parameterCount);
         meta.put("context_length", contextLength);
-        meta.put("file_type", fileTypeLabel(fileType));
+        // Dominant non-F32 tensor type when present; otherwise fall back to the
+        // metadata file_type (e.g. an all-F32 model reports "F32").
+        int quantType = dominantType >= 0 ? dominantType : (int) kvLong(kv, "general.file_type", -1);
+        meta.put("file_type", fileTypeLabel(quantType));
         meta.put("gguf_version", version);
         meta.put("tensor_count", tensorCount);
+        meta.put("embedding_length", embeddingLength);
+        meta.put("head_count", headCount);
+        meta.put("head_count_kv", kvHeadCount);
+        meta.put("block_count", blockCount);
+        meta.put("feed_forward_length", feedForwardLength);
+        meta.put("vocab_size", vocabSize);
         return meta;
     }
 

@@ -629,8 +629,11 @@ public final class EnrCli {
         }
         System.out.println("Model:     " + args[0]);
         System.out.println("Format:    " + (details == null ? "-" : details.getString("format", "-")));
+        System.out.println("Family:    " + (details == null ? "-" : details.getString("family", "-")));
         System.out.println("Parameters:" + (details == null ? "-" : details.getString("parameter_size", "-")));
-        System.out.println("Context:   " + (details == null ? "-" : details.getString("context_length", "-")));
+        System.out.println("Quant:     " + (details == null ? "-" : details.getString("quantization_level", "-")));
+        long ctx = details == null ? 0 : details.getLong("context_length", 0);
+        System.out.println("Context:   " + (ctx > 0 ? String.valueOf(ctx) : "-"));
         System.out.println("Caps:      " + (caps.isEmpty() ? "-" : caps.toString()));
         JsonObject modelInfo = info.getObject("model_info");
         if (modelInfo != null) {
@@ -1157,20 +1160,26 @@ public final class EnrCli {
 
     private int load(String[] args) {
         if (args.length < 1) {
-            System.err.println("Usage: enr load <path> [--backend cpu|cuda]");
+            System.err.println("Usage: enr load <model-id|path.gguf> [--backend cpu|cuda]");
             return 1;
         }
-        String path = args[0];
+        String arg = args[0];
         String backend = null;
         for (int i = 1; i < args.length; i++) {
             if ("--backend".equals(args[i])) {
                 backend = args[++i];
             }
         }
-        var client = client(new String[0]).orElseThrow();
-        var model = client.loadModel(path, backend);
-        System.out.println("Loaded model: " + model.id() + " (" + model.parameters() + " params, backend "
-                + model.backend() + ")");
+        var client = client(args).orElseThrow();
+        if (Files.isRegularFile(Path.of(arg))) {
+            var model = client.loadModel(arg, backend);
+            System.out.println("Loaded model: " + model.id() + " (" + model.parameters() + " params, backend "
+                    + model.backend() + ")");
+        } else {
+            var model = client.startModel(arg, backend);
+            System.out.println("Loaded model: " + arg + " (" + model.getLong("parameters", 0)
+                    + " params, backend " + model.getString("backend", "-") + ")");
+        }
         return 0;
     }
 
@@ -1186,7 +1195,7 @@ public final class EnrCli {
                 force = true;
             }
         }
-        var client = client(new String[0]).orElseThrow();
+        var client = client(args).orElseThrow();
         client.unloadModel(id, force);
         System.out.println("Unloaded model: " + id);
         return 0;
@@ -1210,10 +1219,11 @@ public final class EnrCli {
                 case "--seed" -> request.seed(Long.parseLong(args[++i]));
                 case "--session" -> request.session(args[++i]);
                 case "--stream" -> stream = true;
+                case "--url" -> i++;
                 default -> throw new IllegalArgumentException("Unknown infer option: " + args[i]);
             }
         }
-        var client = client(new String[0]).orElseThrow();
+        var client = client(args).orElseThrow();
         if (stream) {
             client.inferStream(modelId, prompt, request,
                     token -> System.out.print(token.text()),

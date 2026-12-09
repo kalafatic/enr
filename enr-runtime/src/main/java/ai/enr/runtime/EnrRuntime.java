@@ -142,6 +142,11 @@ public final class EnrRuntime {
         return modelManager.load(path, config.preferredBackend());
     }
 
+    /** Loads a model under an explicit catalog identity (id ≠ blob filename). */
+    public ModelInstance loadModel(Path path, String id, String backend) throws Exception {
+        return modelManager.load(path, id, backend);
+    }
+
     public void unloadModel(String id, boolean force) {
         modelManager.unload(id, force);
     }

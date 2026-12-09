@@ -1,0 +1,62 @@
+package ai.enr.tests;
+
+import ai.enr.manager.ChatTemplates;
+import ai.enr.manager.provider.ChatMessage;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Llama 3.x chat-template rendering and the plain-role fallback.
+ */
+class ChatTemplatesTest {
+
+    @Test
+    void detectsLlama3Template() {
+        assertTrue(ChatTemplates.isLlama3("{{ ... <|start_header_id|> ... }}"));
+        assertFalse(ChatTemplates.isLlama3(""));
+        assertFalse(ChatTemplates.isLlama3(null));
+        assertFalse(ChatTemplates.isLlama3("<|im_start|>"));
+    }
+
+    @Test
+    void rendersLlama3SystemUserAssistant() {
+        String prompt = ChatTemplates.renderLlama3(List.of(
+                ChatMessage.of("system", "You are helpful."),
+                ChatMessage.of("user", "What is 2+2?")));
+        assertEquals(
+                "<|begin_of_text|>"
+                        + "<|start_header_id|>system<|end_header_id|>\n\nYou are helpful.<|eot_id|>"
+                        + "<|start_header_id|>user<|end_header_id|>\n\nWhat is 2+2?<|eot_id|>"
+                        + "<|start_header_id|>assistant<|end_header_id|>\n\n",
+                prompt);
+    }
+
+    @Test
+    void rendersLlama3MultiTurnWithAssistantHistory() {
+        String prompt = ChatTemplates.renderLlama3(List.of(
+                ChatMessage.of("user", "a"),
+                ChatMessage.of("assistant", "b"),
+                ChatMessage.of("user", "c")));
+        assertEquals(
+                "<|begin_of_text|>"
+                        + "<|start_header_id|>user<|end_header_id|>\n\na<|eot_id|>"
+                        + "<|start_header_id|>assistant<|end_header_id|>\n\nb<|eot_id|>"
+                        + "<|start_header_id|>user<|end_header_id|>\n\nc<|eot_id|>"
+                        + "<|start_header_id|>assistant<|end_header_id|>\n\n",
+                prompt);
+    }
+
+    @Test
+    void rendersPlainFallback() {
+        assertEquals("User: hi\nAssistant: ", ChatTemplates.renderPlain(List.of(ChatMessage.of("user", "hi"))));
+    }
+
+    @Test
+    void normalizesUnknownRoleToUser() {
+        String prompt = ChatTemplates.renderLlama3(List.of(ChatMessage.of("tool", "x")));
+        assertTrue(prompt.contains("<|start_header_id|>user<|end_header_id|>"), prompt);
+    }
+}

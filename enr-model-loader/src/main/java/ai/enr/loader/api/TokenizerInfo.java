@@ -18,6 +18,7 @@ public final class TokenizerInfo {
     private final LinkedHashMap<Integer, String> idToToken = new LinkedHashMap<>();
     private final List<String> merges = new ArrayList<>();
     private byte[] tokenTypes;
+    private String chatTemplate = "";
 
     public String type() {
         return type;
@@ -112,6 +113,16 @@ public final class TokenizerInfo {
 
     public TokenizerInfo tokenTypes(byte[] tokenTypes) {
         this.tokenTypes = tokenTypes;
+        return this;
+    }
+
+    /** The raw {@code tokenizer.chat_template} string, or empty when absent. */
+    public String chatTemplate() {
+        return chatTemplate;
+    }
+
+    public TokenizerInfo chatTemplate(String chatTemplate) {
+        this.chatTemplate = chatTemplate == null ? "" : chatTemplate;
         return this;
     }
 

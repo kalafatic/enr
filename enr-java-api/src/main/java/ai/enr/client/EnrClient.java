@@ -116,6 +116,20 @@ public final class EnrClient implements AutoCloseable {
         return parseModel(asObject(request("POST", "/api/v1/models/load", req)).getObject("model"));
     }
 
+    /**
+     * Loads an installed model by its catalog id through the native pipeline
+     * and returns the catalog detail object (id, architecture, parameters,
+     * quantization, context, state, backend).
+     */
+    public JsonObject startModel(String id, String backend) {
+        JsonObject req = new JsonObject();
+        req.put("id", id);
+        if (backend != null) {
+            req.put("backend", backend);
+        }
+        return asObject(request("POST", "/api/v1/models/start", req)).getObject("model");
+    }
+
     public void unloadModel(String id, boolean force) {
         JsonObject req = new JsonObject();
         req.put("id", id);

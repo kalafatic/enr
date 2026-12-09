@@ -28,6 +28,7 @@ public final class ModelManager {
 
     private final RuntimeConfig config;
     private final ConcurrentHashMap<String, ModelInstance> instances = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, String> pathToId = new ConcurrentHashMap<>();
 
     public ModelManager(RuntimeConfig config) {
         this.config = config;
@@ -53,10 +54,30 @@ public final class ModelManager {
     }
 
     public ModelInstance load(Path path, String preferredBackend) throws Exception {
-        Path absolute = path.toAbsolutePath();
-        String id = modelIdFromPath(absolute);
+        return load(path, null, preferredBackend);
+    }
 
-        ModelInstance existing = instances.get(id);
+    /**
+     * Loads a model under an explicit catalog identity. The runtime registration
+     * id is {@code id} when supplied (the canonical catalog id), otherwise the
+     * file-name-derived id. A blob already loaded under another alias is not
+     * re-registered: the canonical-path → id map de-duplicates shared storage so
+     * aliases of the same GGUF do not create duplicate model instances.
+     */
+    public ModelInstance load(Path path, String id, String preferredBackend) throws Exception {
+        Path absolute = path.toAbsolutePath();
+        String resolvedId = id == null || id.isBlank() ? modelIdFromPath(absolute) : id;
+        String canonicalPath = canonicalPathOf(absolute);
+
+        String existingId = pathToId.get(canonicalPath);
+        if (existingId != null) {
+            ModelInstance existing = instances.get(existingId);
+            if (existing != null) {
+                return existing;
+            }
+            pathToId.remove(canonicalPath, existingId);
+        }
+        ModelInstance existing = instances.get(resolvedId);
         if (existing != null) {
             return existing;
         }
@@ -64,12 +85,13 @@ public final class ModelManager {
         LoadedModel loadedModel = ModelSources.open(absolute);
         ComputeBackend backend = selectBackend(preferredBackend);
 
-        ModelInstance instance = new ModelInstance(id, absolute, loadedModel, backend);
-        ModelInstance raced = instances.putIfAbsent(id, instance);
+        ModelInstance instance = new ModelInstance(resolvedId, absolute, loadedModel, backend);
+        ModelInstance raced = instances.putIfAbsent(resolvedId, instance);
         if (raced != null) {
             return raced;
         }
-        LOG.info(() -> "Loaded model " + id + " from " + absolute + " on backend " + backend.name()
+        pathToId.put(canonicalPath, resolvedId);
+        LOG.info(() -> "Loaded model " + resolvedId + " from " + absolute + " on backend " + backend.name()
                 + " (" + loadedModel.totalParameters() + " params, " + (loadedModel.weightBytes() >> 20) + " MB)");
         return instance;
     }
@@ -105,6 +127,7 @@ public final class ModelManager {
         }
         instance.state(ModelInstance.State.UNLOADING);
         instances.remove(id);
+        pathToId.entrySet().removeIf(e -> id.equals(e.getValue()));
         try {
             instance.close();
         } catch (RuntimeException e) {
@@ -200,5 +223,14 @@ public final class ModelManager {
         String fileName = path.getFileName().toString();
         int dot = fileName.lastIndexOf('.');
         return dot > 0 ? fileName.substring(0, dot) : fileName;
+    }
+
+    /** Canonical filesystem identity of a model file (symlink-resolved). */
+    private static String canonicalPathOf(Path path) {
+        try {
+            return path.toRealPath().toString();
+        } catch (IOException e) {
+            return path.toAbsolutePath().normalize().toString();
+        }
     }
 }
