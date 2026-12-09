@@ -208,7 +208,40 @@ class OllamaCompatibilityTest extends ManagerTestBase {
         }
     }
 
+    @Test
+    void exportToOllamaRegistersViaModelfileImport() throws Exception {
+        importTinyEvo("tiny-evo");
+        try (MockServers.OllamaMock mock = new MockServers.OllamaMock()) {
+            var config = ai.enr.manager.EnrConfig.builder()
+                    .dataDir(tempDir.resolve("data"))
+                    .modelsDir(tempDir.resolve("models"))
+                    .logDir(tempDir.resolve("logs"))
+                    .ollamaModelsDir(tempDir.resolve("ollama-models"))
+                    .modelProviders(Json.parseObject(
+                            "{\"ollama.endpoint\":\"" + mock.baseUrl() + "\"}"))
+                    .build();
+            restartManager(config);
+            awaitOllamaAvailable();
+            HttpResponse<String> response = post("/api/v1/catalog/export", "{\"id\":\"tiny-evo\"}");
+            assertEquals(200, response.statusCode(), response.body());
+            List<String> creates = mock.createBodies();
+            assertEquals(1, creates.size());
+            assertTrue(creates.get(0).contains("\"name\":\"tiny-evo\""), creates.get(0));
+            assertTrue(creates.get(0).contains("FROM "), creates.get(0));
+        }
+    }
+
     // ------------------------------------------------------------ helpers
+
+    private void awaitOllamaAvailable() throws InterruptedException {
+        long deadline = System.currentTimeMillis() + 5000;
+        while (!manager.backendManager().ollamaAvailable()
+                && System.currentTimeMillis() < deadline) {
+            Thread.sleep(50);
+        }
+        assertTrue(manager.backendManager().ollamaAvailable(),
+                "Ollama backend should become available");
+    }
 
     private void restartManager(EnrConfig config) {
         server.close();

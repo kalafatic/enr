@@ -66,7 +66,7 @@ public final class ModelStore {
             }
             ModelManifest manifest = new ModelManifest(id, file.getFileName().toString(),
                     formatOf(file), "", safeSize(file), "local-scan", safeMtime(file), false,
-                    file.getParent());
+                    file.getParent(), null);
             models.add(new StoredModel(manifest, Files.isRegularFile(file)));
         }
         // Ollama installation models: manifest-registered models plus any bare
@@ -250,9 +250,11 @@ public final class ModelStore {
         }
         Files.createDirectories(targetDir);
         Files.copy(source, targetFile, StandardCopyOption.REPLACE_EXISTING);
-        String digest = Hashing.sha256Hex(Files.readAllBytes(targetFile));
+        String digest = Hashing.sha256Hex(targetFile);
+        JsonObject metadata = inspectIfGguf(format, targetFile);
         ModelManifest manifest = ModelManifest.of(id, targetFile.getFileName().toString(), format,
-                digest, Files.size(targetFile), "import", System.currentTimeMillis(), targetDir);
+                digest, Files.size(targetFile), "import", System.currentTimeMillis(), targetDir,
+                metadata);
         manifest.write();
         log.info("model-store", "Imported model " + id + " (" + digest + ", "
                 + manifest.sizeBytes() + " bytes)");
@@ -270,12 +272,34 @@ public final class ModelStore {
         if (!Files.isSameFile(finalFile, targetFile)) {
             Files.move(finalFile, targetFile, StandardCopyOption.REPLACE_EXISTING);
         }
-        ModelManifest manifest = ModelManifest.of(id, fileName, formatOf(finalFile), digest,
+        String format = formatOf(finalFile);
+        JsonObject metadata = inspectIfGguf(format, targetFile);
+        ModelManifest manifest = ModelManifest.of(id, fileName, format, digest,
                 sizeBytes > 0 ? sizeBytes : Files.size(targetFile), source,
-                System.currentTimeMillis(), targetDir);
+                System.currentTimeMillis(), targetDir, metadata);
         manifest.write();
         log.info("model-store", "Registered downloaded model " + id + " (" + digest + ")");
         return manifest;
+    }
+
+    /**
+     * Validates a newly registered GGUF artifact and extracts its metadata.
+     * Non-GGUF formats (the native {@code .evo} container) carry no GGUF header
+     * and are skipped. A corrupt or truncated GGUF fails the registration and
+     * removes the orphaned artifact so it is never surfaced as an installed
+     * model.
+     */
+    private static JsonObject inspectIfGguf(String format, Path targetFile) throws IOException {
+        if (!"gguf".equals(format)) {
+            return null;
+        }
+        try {
+            return GgufInspector.inspect(targetFile);
+        } catch (IOException e) {
+            Files.deleteIfExists(targetFile);
+            throw new IOException("Downloaded/imported file is not a valid GGUF: "
+                    + e.getMessage(), e);
+        }
     }
 
     /** Removes an installed model (files + manifest). */
@@ -312,7 +336,7 @@ public final class ModelStore {
             return false;
         }
         try {
-            return digest.equals(Hashing.sha256Hex(Files.readAllBytes(file)));
+            return digest.equals(Hashing.sha256Hex(file));
         } catch (IOException e) {
             log.warn("model-store", "Verification read failed for " + id + ": " + e.getMessage());
             return false;

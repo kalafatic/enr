@@ -48,6 +48,18 @@ class ManagerTest extends ManagerTestBase {
     }
 
     @Test
+    void importRecordsGgufMetadata() throws Exception {
+        importTinyEvo("tiny-evo");
+        JsonObject details = client.getJson("/api/v1/catalog/models/tiny-evo");
+        JsonObject metadata = details.getObject("metadata");
+        assertNotNull(metadata, "GGUF metadata should be recorded on import");
+        assertEquals("llama", metadata.getString("architecture", ""));
+        assertEquals("F32", metadata.getString("file_type", ""));
+        assertEquals(3, metadata.getInt("gguf_version", 0));
+        assertEquals(12, metadata.getInt("tensor_count", 0));
+    }
+
+    @Test
     void startAndStopModelVerifiesRealState() throws Exception {
         importTinyEvo("tiny-evo");
         client.postJson("/api/v1/models/start", obj("id", "tiny-evo"));

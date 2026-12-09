@@ -195,7 +195,7 @@ public final class DownloadManager implements AutoCloseable {
         try {
             if (job.digest() != null && !job.digest().isBlank()) {
                 update(job, completed, completed, Status.VERIFYING, "");
-                String actual = ai.enr.core.io.Hashing.sha256Hex(Files.readAllBytes(partFile));
+                String actual = ai.enr.core.io.Hashing.sha256Hex(partFile);
                 if (!job.digest().equals(actual)) {
                     Files.deleteIfExists(partFile);
                     fail(job, "SHA-256 mismatch: expected " + job.digest() + ", got " + actual);

@@ -166,7 +166,10 @@ final class ApiHandlers {
                 response.put("generated_tokens", result.generatedTokens());
                 response.put("reason", result.reason().name());
                 response.put("elapsed_ms", result.elapsedMs());
-                HttpSupport.sendJson(exchange, 200, response);
+                if (result.failed()) {
+                    response.put("error", result.error() == null ? "native inference failed" : result.error());
+                }
+                HttpSupport.sendJson(exchange, result.failed() ? 500 : 200, response);
             } catch (IllegalArgumentException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
             } catch (Exception e) {
@@ -221,6 +224,9 @@ final class ApiHandlers {
                 done.put("generated_tokens", result.generatedTokens());
                 done.put("elapsed_ms", result.elapsedMs());
                 done.put("full_text", result.text());
+                if (result.failed()) {
+                    done.put("error", result.error() == null ? "native inference failed" : result.error());
+                }
                 HttpSupport.sendSseEvent(out, "done", done);
             } catch (RuntimeException ignored) {
                 // client disconnected

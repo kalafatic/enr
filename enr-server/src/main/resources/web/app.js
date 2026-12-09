@@ -298,6 +298,7 @@ async function renderModels(main) {
           el("button", { class: "btn small", text: "Details", onclick: () => showModelDetails(m.id) }),
           el("button", { class: "btn small", text: "Test", onclick: () => openTestDialog(m) }),
           el("button", { class: "btn small", text: "Verify", onclick: () => verifyModel(m.id) }),
+          el("button", { class: "btn small", text: "To Ollama", onclick: () => exportToOllama(m.id) }),
           el("button", { class: "btn small danger", text: "Remove", onclick: () => removeModel(m.id) }),
         ),
       ]);
@@ -774,6 +775,14 @@ async function verifyModel(id) {
   } catch (e) { toast("Verify failed: " + e.message, "err"); }
 }
 
+async function exportToOllama(id) {
+  if (!confirm("Make '" + id + "' available to the running Ollama as a secondary consumer?")) return;
+  try {
+    await api("/api/v1/catalog/export", { body: { id } });
+    toast(id + ": now available to Ollama (ENR remains the default provider)");
+  } catch (e) { toast("Export to Ollama failed: " + e.message, "err"); }
+}
+
 async function showModelDetails(id) {
   const body = openModal("Model: " + id, (b) => { b.append(el("div", { class: "empty", text: "Loading…" })); });
   try {
@@ -781,6 +790,17 @@ async function showModelDetails(id) {
     const entries = {};
     for (const [k, v] of Object.entries(data)) {
       if (typeof v !== "object") entries[k] = v;
+    }
+    if (data.metadata && typeof data.metadata === "object") {
+      const labels = {
+        architecture: "Architecture", parameter_count: "Parameters",
+        context_length: "Context length", file_type: "File type",
+        gguf_version: "GGUF version", tensor_count: "Tensors",
+      };
+      for (const [k, v] of Object.entries(data.metadata)) {
+        if (v === null || v === "" || v === 0 && (k === "parameter_count" || k === "context_length")) continue;
+        entries[labels[k] || k] = v;
+      }
     }
     body.innerHTML = "";
     body.append(kvCard("Details", entries).firstChild);

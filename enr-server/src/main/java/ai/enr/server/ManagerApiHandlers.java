@@ -185,6 +185,35 @@ final class ManagerApiHandlers {
         };
     }
 
+    /** POST /api/v1/catalog/export: makes an installed model available to Ollama. */
+    static HttpHandler catalogExport(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
+                return;
+            }
+            if (!authorize(exchange, manager)) {
+                return;
+            }
+            JsonObject request = HttpSupport.parseBodyObject(exchange);
+            String id = request.getString("id", "");
+            if (id.isBlank()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'id' field");
+                return;
+            }
+            try {
+                HttpSupport.sendJson(exchange, 200, manager.exportToOllama(id));
+            } catch (IllegalArgumentException e) {
+                HttpSupport.sendError(exchange, 404, "MODEL_NOT_FOUND", e.getMessage());
+            } catch (IllegalStateException e) {
+                HttpSupport.sendError(exchange, 409, "OLLAMA_UNAVAILABLE", e.getMessage());
+            } catch (Exception e) {
+                HttpSupport.sendError(exchange, 502, "EXPORT_FAILED", e.getMessage() == null
+                        ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        };
+    }
+
     /** Routes /api/v1/catalog/models/{id}: GET details, DELETE remove. */
     static HttpHandler catalogModelRoute(EnrManager manager) {
         return exchange -> {

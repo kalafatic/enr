@@ -316,6 +316,7 @@ final class MockServers {
         volatile boolean failPullRequest = false;
         volatile boolean available = true;
         volatile long pulledRequests = 0;
+        final List<String> createBodies = new java.util.ArrayList<>();
 
         OllamaMock() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
@@ -389,6 +390,13 @@ final class MockServers {
                             }
                         }
                     }
+                    case "/api/create" -> {
+                        String body = new String(exchange.getRequestBody().readAllBytes());
+                        synchronized (createBodies) {
+                            createBodies.add(body);
+                        }
+                        send(exchange, 200, "{\"status\":\"success\"}", "application/json");
+                    }
                     default -> send(exchange, 404, "{\"error\":\"not found\"}", "application/json");
                 }
             });
@@ -398,6 +406,13 @@ final class MockServers {
 
         String baseUrl() {
             return "http://127.0.0.1:" + server.getAddress().getPort();
+        }
+
+        /** Bodies of the /api/create requests received (JSON: name + modelfile). */
+        List<String> createBodies() {
+            synchronized (createBodies) {
+                return List.copyOf(createBodies);
+            }
         }
 
         /** Standard two-layer pull script ending in success. */

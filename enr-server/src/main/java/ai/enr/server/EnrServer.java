@@ -100,6 +100,7 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/catalog/copy", ManagerApiHandlers.catalogCopy(manager));
         apiContext("/api/v1/catalog/import", ManagerApiHandlers.catalogImport(manager));
         apiContext("/api/v1/catalog/verify", ManagerApiHandlers.catalogVerify(manager));
+        apiContext("/api/v1/catalog/export", ManagerApiHandlers.catalogExport(manager));
         apiContext("/api/v1/models/start", ManagerApiHandlers.modelStart(manager));
         apiContext("/api/v1/models/stop", ManagerApiHandlers.modelStop(manager));
         apiContext("/api/v1/downloads", ManagerApiHandlers.downloads(manager));

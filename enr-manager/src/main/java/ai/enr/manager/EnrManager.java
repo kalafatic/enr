@@ -25,6 +25,10 @@ import ai.enr.runtime.ModelInstance;
 import ai.enr.runtime.RuntimeConfig;
 
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -337,6 +341,59 @@ public final class EnrManager implements AutoCloseable {
         return response;
     }
 
+    /**
+     * Makes an installed, ENR-managed GGUF model available to a running Ollama
+     * as an optional secondary consumer, via Ollama's Modelfile import
+     * mechanism ({@code POST /api/create} with {@code FROM <absolute path>}).
+     * The canonical ENR copy is never moved; Ollama imports the artifact into
+     * its own storage and ENR remains the primary owner and default inference
+     * provider.
+     */
+    public JsonObject exportToOllama(String id) throws IOException {
+        ModelStore.StoredModel stored = store.find(id);
+        if (stored == null) {
+            throw new IllegalArgumentException("Model not installed: " + id);
+        }
+        if (!"gguf".equals(stored.manifest().format())) {
+            throw new IllegalArgumentException("Only GGUF models can be made available to Ollama: " + id);
+        }
+        Path file = stored.manifest().modelFile();
+        if (file == null || !Files.isRegularFile(file)) {
+            throw new IllegalStateException("Model artifact missing for " + id + ": " + file);
+        }
+        if (!backendManager.ollamaAvailable()) {
+            throw new IllegalStateException("Ollama backend is not available at "
+                    + backendManager.endpoint());
+        }
+        String modelfile = "FROM " + file.toAbsolutePath() + "\n";
+        JsonObject body = new JsonObject();
+        body.put("name", id);
+        body.put("modelfile", modelfile);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(backendManager.endpoint() + "/api/create"))
+                .header("Content-Type", "application/json")
+                .timeout(java.time.Duration.ofSeconds(120))
+                .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false)))
+                .build();
+        HttpResponse<String> response;
+        try {
+            response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while exporting model " + id + " to Ollama", e);
+        }
+        if (response.statusCode() != 200) {
+            throw new IOException("Ollama create failed with HTTP " + response.statusCode()
+                    + ": " + response.body());
+        }
+        JsonObject result = new JsonObject();
+        result.put("id", id);
+        result.put("provider", "ollama");
+        result.put("available", true);
+        log.info("enr", "Model " + id + " made available to Ollama (" + backendManager.endpoint() + ")");
+        return result;
+    }
+
     /** Resolves and starts a catalog download; returns the download job id. */
     public String pullModel(String ref) throws IOException {
         Catalogs.ResolvedDownload resolved = catalogs.resolveDownload(ref);
@@ -626,6 +683,10 @@ public final class EnrManager implements AutoCloseable {
         response.put("prompt_tokens", result.promptTokens());
         response.put("completion_tokens", result.generatedTokens());
         response.put("elapsed_ms", System.currentTimeMillis() - started);
+        if (result.failed()) {
+            response.put("error", result.error() == null ? "native inference failed" : result.error());
+            response.put("error_status", 500);
+        }
         return response;
     }
 
@@ -652,6 +713,9 @@ public final class EnrManager implements AutoCloseable {
         obj.put("prompt_tokens", result.promptTokens());
         obj.put("completion_tokens", result.generatedTokens());
         obj.put("elapsed_ms", System.currentTimeMillis() - started);
+        if (result.failed()) {
+            obj.put("error", result.error() == null ? "native inference failed" : result.error());
+        }
         onChunk.accept(obj);
     }
 

@@ -17,12 +17,19 @@ public record ModelManifest(
         String source,
         long installedAt,
         boolean verified,
-        Path directory) {
+        Path directory,
+        JsonObject metadata) {
 
     public static ModelManifest of(String id, String fileName, String format, String digest,
                                    long sizeBytes, String source, long installedAt, Path directory) {
+        return of(id, fileName, format, digest, sizeBytes, source, installedAt, directory, null);
+    }
+
+    public static ModelManifest of(String id, String fileName, String format, String digest,
+                                   long sizeBytes, String source, long installedAt, Path directory,
+                                   JsonObject metadata) {
         return new ModelManifest(id, fileName, format, digest, sizeBytes, source, installedAt,
-                digest != null && !digest.isBlank(), directory);
+                digest != null && !digest.isBlank(), directory, metadata);
     }
 
     public Path modelFile() {
@@ -39,6 +46,7 @@ public record ModelManifest(
         obj.put("source", source == null ? "" : source);
         obj.put("installed_at", installedAt);
         obj.put("verified", verified);
+        obj.put("metadata", metadata);
         return obj;
     }
 
@@ -52,7 +60,8 @@ public record ModelManifest(
                 obj.getString("source", ""),
                 obj.getLong("installed_at", 0),
                 obj.getBoolean("verified", false),
-                directory);
+                directory,
+                obj.getObject("metadata"));
     }
 
     public static ModelManifest read(Path directory) {

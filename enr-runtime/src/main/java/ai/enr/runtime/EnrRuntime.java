@@ -39,7 +39,12 @@ public final class EnrRuntime {
             int promptTokens,
             int generatedTokens,
             GenerationEngine.TerminationReason reason,
-            long elapsedMs) {
+            long elapsedMs,
+            String error) {
+
+        public boolean failed() {
+            return reason == GenerationEngine.TerminationReason.ERROR;
+        }
     }
 
     public record StreamHandle(
@@ -181,7 +186,8 @@ public final class EnrRuntime {
             metrics.recordRequest(promptIds.length, result.generatedTokenIds().size(),
                     result.elapsedMs(), failed, cancelled);
             return new TextResult(result.text(), result.generatedTokenIds(), promptIds.length,
-                    result.generatedTokenIds().size(), result.reason(), result.elapsedMs());
+                    result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
+                    result.error());
         } finally {
             if (timeoutTask != null) {
                 timeoutTask.cancel(false);
@@ -256,7 +262,8 @@ public final class EnrRuntime {
                 metrics.recordRequest(promptIds.length, result.generatedTokenIds().size(),
                         result.elapsedMs(), failed, cancelled);
                 return new TextResult(result.text(), result.generatedTokenIds(), promptIds.length,
-                        result.generatedTokenIds().size(), result.reason(), result.elapsedMs());
+                        result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
+                        result.error());
             } finally {
                 if (timeoutTask != null) {
                     timeoutTask.cancel(false);

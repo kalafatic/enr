@@ -29,7 +29,8 @@ public final class GenerationEngine {
             int promptTokens,
             TerminationReason reason,
             long elapsedMs,
-            float[] lastLogits) {
+            float[] lastLogits,
+            String error) {
     }
 
     public record GenerationRequest(
@@ -47,6 +48,9 @@ public final class GenerationEngine {
     }
 
     private final Transformer transformer;
+
+    private static final java.util.logging.Logger LOG =
+            java.util.logging.Logger.getLogger(GenerationEngine.class.getName());
 
     public GenerationEngine(Transformer transformer) {
         this.transformer = transformer;
@@ -72,23 +76,23 @@ public final class GenerationEngine {
             }
             if (session.contextLength() + promptIds.length > transformer.config().maxSeqLen()) {
                 return finish(generated, incrementalDecoder, startTime, promptTokens,
-                        TerminationReason.MAX_SEQ_LEN_REACHED, null);
+                        TerminationReason.MAX_SEQ_LEN_REACHED, null, null);
             }
             promptTokens = promptIds.length;
             lastLogits = transformer.forward(promptIds, session.kvCache());
             for (int id : promptIds) {
                 session.contextTokens().add(id);
+                history.add(id);
             }
-            history.addAll(session.contextTokens());
 
             for (int step = 0; step < request.maxTokens(); step++) {
                 if (session.isCancelled()) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.CANCELLED, lastLogits);
+                            TerminationReason.CANCELLED, lastLogits, null);
                 }
                 if (session.contextExhausted()) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.MAX_SEQ_LEN_REACHED, lastLogits);
+                            TerminationReason.MAX_SEQ_LEN_REACHED, lastLogits, null);
                 }
 
                 int nextToken = sampler.sample(lastLogits, history);
@@ -107,14 +111,18 @@ public final class GenerationEngine {
                 boolean isStop = request.stopTokenIds() != null && request.stopTokenIds().contains(nextToken);
                 if (isEos || isStop) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.EOS_REACHED, lastLogits);
+                            TerminationReason.EOS_REACHED, lastLogits, null);
                 }
             }
             return finish(generated, incrementalDecoder, startTime, promptTokens,
-                    TerminationReason.MAX_TOKENS_REACHED, lastLogits);
+                    TerminationReason.MAX_TOKENS_REACHED, lastLogits, null);
         } catch (RuntimeException e) {
+            LOG.log(java.util.logging.Level.SEVERE, "Native inference failed for model session "
+                    + session.modelId() + " after " + generated.size() + " generated token(s): "
+                    + e.getMessage(), e);
             return finish(generated, incrementalDecoder, startTime, promptTokens,
-                    TerminationReason.ERROR, lastLogits);
+                    TerminationReason.ERROR, lastLogits, e.getMessage() == null
+                    ? e.getClass().getSimpleName() : e.getMessage());
         } finally {
             if (listener != null) {
                 listener.onComplete();
@@ -125,9 +133,9 @@ public final class GenerationEngine {
     private GenerationResult finish(List<Integer> generated,
                                     ai.enr.tokenizer.EvoBpeTokenizer.IncrementalDecoder decoder,
                                     long startTime, int promptTokens,
-                                    TerminationReason reason, float[] lastLogits) {
+                                    TerminationReason reason, float[] lastLogits, String error) {
         decoder.flush();
         return new GenerationResult(generated, decoder.text(), promptTokens, reason,
-                System.currentTimeMillis() - startTime, lastLogits);
+                System.currentTimeMillis() - startTime, lastLogits, error);
     }
 }

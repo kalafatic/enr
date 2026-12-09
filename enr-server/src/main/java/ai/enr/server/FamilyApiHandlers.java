@@ -157,6 +157,11 @@ final class FamilyApiHandlers {
                 EnrRuntime.InferenceOptions options = familyOptions(body);
                 long started = System.currentTimeMillis();
                 EnrRuntime.TextResult result = runtime.infer(modelId, prompt, options, null);
+                if (result.failed()) {
+                    sendFamilyError(exchange, 500, "INFERENCE_FAILED",
+                            result.error() == null ? "native inference failed" : result.error());
+                    return;
+                }
                 JsonObject response = new JsonObject();
                 response.put("content", result.text());
                 response.put("finishReason", familyFinishReason(result.reason()));
@@ -223,6 +228,9 @@ final class FamilyApiHandlers {
                 done.put("durationMs", result.elapsedMs());
                 done.put("promptTokens", result.promptTokens());
                 done.put("completionTokens", result.generatedTokens());
+                if (result.failed()) {
+                    done.put("error", result.error() == null ? "native inference failed" : result.error());
+                }
                 HttpSupport.sendSseEvent(out, null, done);
                 exchange.close();
             } catch (RuntimeException ignored) {
