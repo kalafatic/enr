@@ -132,6 +132,97 @@ class NativeIndependenceAcceptanceTest {
         }
     }
 
+    /**
+     * Proves native streaming: the family SSE surface must deliver incremental
+     * token events, a positive completion token count and a distinct finish
+     * reason — never an empty response — with Ollama absent.
+     */
+    @Test
+    void nativeStreamingIndependentOfOllama() throws Exception {
+        Path modelBlob = Path.of(System.getProperty("enr.model.path"));
+        assertTrue(Files.isRegularFile(modelBlob), "model not found: " + modelBlob);
+
+        Path home = Files.createTempDirectory("enr-native-stream");
+        Path modelsDir = home.resolve("models");
+        Path dataDir = home.resolve("data");
+        Files.createDirectories(modelsDir);
+        Files.createDirectories(dataDir);
+        Path modelFile = modelsDir.resolve("stream.gguf");
+        try {
+            Files.createSymbolicLink(modelFile, modelBlob.toAbsolutePath());
+        } catch (Exception e) {
+            Files.copy(modelBlob, modelFile);
+        }
+
+        EnrConfig config = EnrConfig.builder()
+                .host("127.0.0.1")
+                .port(0)
+                .dataDir(dataDir)
+                .modelsDir(modelsDir)
+                .modelDirectories(List.of(modelsDir))
+                .logDir(dataDir.resolve("logs"))
+                .ollamaModelsDir(home.resolve("no-ollama"))
+                .modelProviders(ai.enr.core.json.Json.parseObject(
+                        "{\"ollama.endpoint\":\"http://127.0.0.1:1\"}"))
+                .preferredBackend("cpu")
+                .defaultMaxTokens(32)
+                .build();
+
+        EnrManager manager = new EnrManager(config);
+        EnrServer server = null;
+        try {
+            manager.runtime().loadModel(modelFile);
+            server = new EnrServer(manager, "127.0.0.1", 0);
+            server.start();
+            String base = "http://127.0.0.1:" + server.port();
+
+            String body = "{\"model\":\"stream\",\"messages\":[{\"role\":\"user\",\"content\":\""
+                    + ARITHMETIC_PROMPT + "\"}],\"maxTokens\":16,\"temperature\":0}";
+            HttpResponse<String> response = http.send(HttpRequest.newBuilder()
+                            .uri(URI.create(base + "/enr/v1/chat/stream"))
+                            .header("Content-Type", "application/json")
+                            .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode(), response.body());
+
+            java.util.List<String> tokens = new java.util.ArrayList<>();
+            int completionTokens = -1;
+            String finish = "";
+            boolean sawTerminalDone = false;
+            for (String line : response.body().split("\n")) {
+                String trimmed = line.trim();
+                if (trimmed.startsWith("data: ")) {
+                    String json = trimmed.substring(6).trim();
+                    ai.enr.core.json.JsonObject obj = ai.enr.core.json.Json.parseObject(json);
+                    String chunk = obj.getString("chunk", "");
+                    if (!chunk.isEmpty()) {
+                        tokens.add(chunk);
+                    }
+                    if (obj.getBoolean("done", false)) {
+                        sawTerminalDone = true;
+                    }
+                    // Terminal summary frame carries the counts and finish reason.
+                    if (obj.has("completionTokens") && obj.has("finishReason")) {
+                        completionTokens = obj.getInt("completionTokens", -1);
+                        finish = obj.getString("finishReason", "");
+                    }
+                }
+            }
+            assertFalse(tokens.isEmpty(), "stream must deliver incremental token events");
+            assertTrue(sawTerminalDone, "stream must emit the terminal done event");
+            assertTrue(completionTokens > 0, "stream must report a positive completion token count");
+            assertEquals("length", finish,
+                    "maxTokens truncation must report finish reason 'length', got '" + finish + "'");
+            System.out.println("NATIVE_STREAM completionTokens=" + completionTokens
+                    + " eventCount=" + tokens.size() + " finish=" + finish);
+        } finally {
+            if (server != null) {
+                server.close();
+            }
+            manager.close();
+        }
+    }
+
     private static JsonObject postJson(String url, String body) throws Exception {
         HttpResponse<String> response = http.send(HttpRequest.newBuilder()
                         .uri(URI.create(url))

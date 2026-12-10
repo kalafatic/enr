@@ -148,6 +148,13 @@ public final class EnrRuntime {
     }
 
     public void unloadModel(String id, boolean force) {
+        if (force) {
+            // Cancel active sessions so in-flight generations finish promptly, then
+            // let ModelManager drain them before releasing the CUDA context.
+            for (InferenceSession session : sessionManager.listForModel(id)) {
+                session.cancel();
+            }
+        }
         modelManager.unload(id, force);
     }
 
@@ -184,6 +191,7 @@ public final class EnrRuntime {
         var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
                 options.sampling(), options.stopTokenIds());
         var timeoutTask = armTimeout(session, options.timeoutSeconds());
+        model.beginGeneration();
         try {
             var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
             boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
@@ -194,6 +202,7 @@ public final class EnrRuntime {
                     result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
                     result.error());
         } finally {
+            model.endGeneration();
             if (timeoutTask != null) {
                 timeoutTask.cancel(false);
             }
@@ -260,6 +269,7 @@ public final class EnrRuntime {
         var timeoutTask = armTimeout(session, options.timeoutSeconds());
 
         CompletableFuture<TextResult> future = CompletableFuture.supplyAsync(() -> {
+            model.beginGeneration();
             try {
                 var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
                 boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
@@ -270,6 +280,7 @@ public final class EnrRuntime {
                         result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
                         result.error());
             } finally {
+                model.endGeneration();
                 if (timeoutTask != null) {
                     timeoutTask.cancel(false);
                 }
@@ -318,7 +329,7 @@ public final class EnrRuntime {
     public ai.enr.core.json.JsonObject status() {
         ai.enr.core.json.JsonObject obj = new ai.enr.core.json.JsonObject();
         obj.put("running", running);
-        obj.put("version", "2.6.11");
+        obj.put("version", "2.6.12");
         obj.put("uptime_ms", metrics.uptimeMs());
         obj.put("models_loaded", modelManager.list().size());
         obj.put("sessions_active", sessionManager.liveCount());

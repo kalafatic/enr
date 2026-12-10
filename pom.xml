@@ -6,7 +6,7 @@
 
   <groupId>ai.enr</groupId>
   <artifactId>enr-parent</artifactId>
-  <version>2.6.11-SNAPSHOT</version>
+  <version>2.6.12-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>EVO Native Runtime (ENR)</name>
@@ -16,7 +16,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>25</maven.compiler.release>
     <junit.version>5.10.2</junit.version>
-    <enr.version>2.6.11-SNAPSHOT</enr.version>
+    <enr.version>2.6.12-SNAPSHOT</enr.version>
   </properties>
 
   <modules>

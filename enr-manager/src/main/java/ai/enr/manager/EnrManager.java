@@ -244,6 +244,8 @@ public final class EnrManager implements AutoCloseable {
             obj.put("loaded", loaded != null);
             obj.put("state", loaded == null ? "not_loaded" : loaded.state().name().toLowerCase());
             obj.put("backend", loaded == null ? "" : loaded.backend().name());
+            obj.put("execution_path", loaded == null ? "" : loaded.executionPath());
+            obj.put("fused", loaded != null && loaded.fused());
             obj.put("active_sessions", loaded == null ? 0 : loaded.activeSessions());
             arr.add(obj);
         }
@@ -271,6 +273,12 @@ public final class EnrManager implements AutoCloseable {
         if (loaded != null) {
             obj.put("state", loaded.state().name().toLowerCase());
             obj.put("backend", loaded.backend().name());
+            obj.put("execution_path", loaded.executionPath());
+            obj.put("fused", loaded.fused());
+            if (!loaded.fused()) {
+                obj.put("fused_fallback_reason", loaded.fusedFallbackReason());
+            }
+            obj.put("vram_bytes", loaded.vramBytes());
             obj.put("active_sessions", loaded.activeSessions());
             obj.put("total_requests", loaded.totalRequests());
             obj.put("parameters", loaded.loadedModel().totalParameters());
@@ -883,9 +891,17 @@ public final class EnrManager implements AutoCloseable {
         return ids;
     }
 
+    /**
+     * Native termination reason → wire finish reason. {@code length} (the OpenAI
+     * convention) marks truncation by the output or context limit;
+     * {@code MAX_SEQ_LEN_REACHED} means the prompt already exceeded the model's
+     * context window and zero completion tokens were generated — never reported
+     * as a clean {@code stop}.
+     */
     private static String finishReason(GenerationEngine.TerminationReason reason) {
         return switch (reason) {
-            case EOS_REACHED, STOP_TOKEN, MAX_TOKENS_REACHED, MAX_SEQ_LEN_REACHED -> "stop";
+            case EOS_REACHED, STOP_TOKEN -> "stop";
+            case MAX_TOKENS_REACHED, MAX_SEQ_LEN_REACHED -> "length";
             case CANCELLED -> "cancelled";
             case ERROR -> "error";
         };
@@ -910,7 +926,7 @@ public final class EnrManager implements AutoCloseable {
     private JsonObject serverInfo() {
         JsonObject server = new JsonObject();
         server.put("name", "ENR");
-        server.put("version", "2.6.11");
+        server.put("version", "2.6.12");
         server.put("host", config.host());
         server.put("port", config.port());
         server.put("uptime_ms", System.currentTimeMillis() - startedAt);
@@ -1108,7 +1124,7 @@ public final class EnrManager implements AutoCloseable {
 
     public JsonObject version() {
         JsonObject response = new JsonObject();
-        response.put("version", "2.6.11");
+        response.put("version", "2.6.12");
         response.put("name", "ENR");
         return response;
     }

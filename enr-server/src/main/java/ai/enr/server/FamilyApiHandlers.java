@@ -165,12 +165,20 @@ final class FamilyApiHandlers {
                 JsonObject response = new JsonObject();
                 response.put("content", result.text());
                 response.put("finishReason", familyFinishReason(result.reason()));
+                response.put("terminationReason", result.reason().name());
                 response.put("engine", "enr-native");
                 response.put("model", modelId);
                 response.put("durationMs", result.elapsedMs());
                 response.put("promptTokens", result.promptTokens());
                 response.put("completionTokens", result.generatedTokens());
                 response.put("durationMsTotal", System.currentTimeMillis() - started);
+                // A generation that produced no completion tokens is not a clean
+                // "stop": surface the real reason so callers can distinguish a
+                // context-length failure from a genuine empty answer.
+                if (result.generatedTokens() == 0) {
+                    response.put("empty", true);
+                    response.put("emptyReason", result.reason().name());
+                }
                 HttpSupport.sendJson(exchange, 200, response);
             } catch (IllegalArgumentException e) {
                 sendFamilyError(exchange, 400, "VALIDATION_FAILED", e.getMessage());
@@ -225,9 +233,14 @@ final class FamilyApiHandlers {
                 JsonObject done = new JsonObject();
                 done.put("model", modelId);
                 done.put("finishReason", familyFinishReason(result.reason()));
+                done.put("terminationReason", result.reason().name());
                 done.put("durationMs", result.elapsedMs());
                 done.put("promptTokens", result.promptTokens());
                 done.put("completionTokens", result.generatedTokens());
+                if (result.generatedTokens() == 0) {
+                    done.put("empty", true);
+                    done.put("emptyReason", result.reason().name());
+                }
                 if (result.failed()) {
                     done.put("error", result.error() == null ? "native inference failed" : result.error());
                 }
@@ -341,9 +354,20 @@ final class FamilyApiHandlers {
         return m;
     }
 
+    /**
+     * Maps a native termination reason to the family finish reason. The OpenAI
+     * convention is followed: {@code stop} for a normal EOS/stop-token end,
+     * {@code length} when the generation was truncated by the output or context
+     * limit. {@code MAX_SEQ_LEN_REACHED} means the prompt already exceeded the
+     * model's context window (zero completion tokens were generated) — this is a
+     * distinct, diagnosable condition and must never be reported as a clean
+     * {@code stop}.
+     */
     private static String familyFinishReason(GenerationEngine.TerminationReason reason) {
         return switch (reason) {
-            case EOS_REACHED, STOP_TOKEN, MAX_SEQ_LEN_REACHED, MAX_TOKENS_REACHED -> "stop";
+            case EOS_REACHED, STOP_TOKEN -> "stop";
+            case MAX_TOKENS_REACHED -> "length";
+            case MAX_SEQ_LEN_REACHED -> "length";
             case CANCELLED -> "cancelled";
             case ERROR -> "error";
         };

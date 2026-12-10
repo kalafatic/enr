@@ -957,12 +957,14 @@ async function renderRuntime(main) {
   if (!loaded.length) card.append(el("div", { class: "empty", text: "No models loaded. Start a model from the Models page." }));
   else {
     const table = el("table");
-    table.append(tr(["Model", "State", "Backend", "Sessions", "Requests", "Actions"], true));
+    table.append(tr(["Model", "State", "Backend", "Execution", "VRAM", "Sessions", "Requests", "Actions"], true));
     for (const m of loaded) {
       table.append(tr([
         el("span", { class: "mono", text: m.id }),
         stateBadge(true, m.state),
         m.backend || "—",
+        m.fused ? badge("fused", "ok") : (m.execution_path || "—"),
+        m.vram_bytes ? fmtBytes(m.vram_bytes) : "—",
         String(m.active_sessions || 0),
         String(m.total_requests || 0),
         el("button", { class: "btn small", text: "Stop", onclick: () => stopModel(m.id) }),

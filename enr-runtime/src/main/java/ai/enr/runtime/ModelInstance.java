@@ -31,6 +31,7 @@ public final class ModelInstance implements AutoCloseable {
     private volatile State state = State.READY;
     private volatile String error;
     private final AtomicLong activeSessions = new AtomicLong();
+    private final AtomicLong activeGenerations = new AtomicLong();
     private final AtomicLong totalRequests = new AtomicLong();
     private final long loadedAt = System.currentTimeMillis();
 
@@ -40,7 +41,12 @@ public final class ModelInstance implements AutoCloseable {
         this.loadedModel = loadedModel;
         this.backend = backend;
         TransformerConfig config = TransformerConfig.from(loadedModel.architecture());
-        this.transformer = new Transformer(config, new ModelWeights(loadedModel), backend);
+        ModelWeights weights = new ModelWeights(loadedModel);
+        // Use the fused GPU-resident transformer when the CUDA backend is active;
+        // it falls back to the per-operation path internally when unsupported.
+        this.transformer = backend instanceof ai.enr.compute.cuda.CudaBackend
+                ? new GpuTransformer(config, weights, backend)
+                : new Transformer(config, weights, backend);
         this.tokenizer = new EvoBpeTokenizer(
                 loadedModel.tokenizer().tokenToId(),
                 loadedModel.tokenizer().bosTokenId(),
@@ -75,6 +81,35 @@ public final class ModelInstance implements AutoCloseable {
         return backend;
     }
 
+    /**
+     * The concrete inference execution path in use: {@code fused_cuda} (device-resident
+     * fused transformer), {@code cuda} (native CUDA, per-operation), or {@code cpu}.
+     */
+    public String executionPath() {
+        if (transformer instanceof GpuTransformer g) {
+            return g.fused() ? "fused_cuda" : backend.name();
+        }
+        return backend.name();
+    }
+
+    /** Whether the device-resident fused CUDA transformer is active for this model. */
+    public boolean fused() {
+        return transformer instanceof GpuTransformer g && g.fused();
+    }
+
+    /** Reason the fused CUDA path is inactive, or {@code null} when it is active. */
+    public String fusedFallbackReason() {
+        return transformer instanceof GpuTransformer g ? g.fallbackReason() : null;
+    }
+
+    /** Device VRAM bytes currently allocated for this model's backend (0 on CPU). */
+    public long vramBytes() {
+        if (backend instanceof ai.enr.compute.cuda.CudaBackend c) {
+            return c.allocatedVramBytes();
+        }
+        return 0;
+    }
+
     public State state() {
         return state;
     }
@@ -106,6 +141,34 @@ public final class ModelInstance implements AutoCloseable {
 
     public long totalRequests() {
         return totalRequests.get();
+    }
+
+    /** Marks the start of an in-flight generation (used for safe unload draining). */
+    public void beginGeneration() {
+        activeGenerations.incrementAndGet();
+    }
+
+    /** Marks the end of an in-flight generation. */
+    public void endGeneration() {
+        activeGenerations.decrementAndGet();
+    }
+
+    /** Number of generations currently executing against this model. */
+    public long activeGenerations() {
+        return activeGenerations.get();
+    }
+
+    /** Waits (up to {@code timeoutMs}) for in-flight generations to drain. */
+    public void drainGenerations(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (activeGenerations.get() > 0 && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 
     public long loadedAt() {

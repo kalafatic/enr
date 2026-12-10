@@ -142,6 +142,26 @@ class FamilyApiIntegrationTest {
     }
 
     @Test
+    void contextExceededIsReportedAsLengthAndEmptyNotStop() throws Exception {
+        post("/enr/v1/models/evo/load", "{\"backend\":\"cpu\"}");
+
+        // evo.gguf has context_length=4; any realistic prompt exceeds it, so
+        // native generation yields zero completion tokens with MAX_SEQ_LEN_REACHED.
+        String chatBody = "{\"model\":\"evo\",\"messages\":[{\"role\":\"user\","
+                + "\"content\":\"Reply with exactly: ENR_NATIVE_OK\"}],\"maxTokens\":32}";
+        HttpResponse<String> response = post("/enr/v1/chat", chatBody);
+        assertEquals(200, response.statusCode(), response.body());
+        assertTrue(response.body().contains("\"completionTokens\":0"),
+                "expected zero completion tokens, got: " + response.body());
+        assertTrue(response.body().contains("\"empty\":true"),
+                "a zero-token generation must be flagged empty: " + response.body());
+        assertTrue(response.body().contains("\"terminationReason\":\"MAX_SEQ_LEN_REACHED\""),
+                "context overflow must expose its real reason: " + response.body());
+        assertFalse(response.body().contains("\"finishReason\":\"stop\""),
+                "context overflow must not be reported as a clean stop: " + response.body());
+    }
+
+    @Test
     void familyErrorsUseTeipEnvelope() throws Exception {
         HttpResponse<String> response = post("/enr/v1/chat", "{\"messages\":[]}");
         assertEquals(400, response.statusCode());

@@ -93,6 +93,8 @@ public final class CudaDriver {
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
     private static final MethodHandle CU_MEMCPY_DTO_H = handle("cuMemcpyDtoH_v2",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
+    private static final MethodHandle CU_MEMCPY_DTO_D = handle("cuMemcpyDtoD_v2",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
     private static final MethodHandle CU_MODULE_LOAD_DATA = handle("cuModuleLoadData",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
     private static final MethodHandle CU_MODULE_GET_FUNCTION = handle("cuModuleGetFunction",
@@ -222,6 +224,12 @@ public final class CudaDriver {
     public static int cuMemcpyDtoH(MemorySegment host, long devicePtr, long bytes) throws Throwable {
         MemorySegment d = MemorySegment.ofAddress(devicePtr);
         return (int) CU_MEMCPY_DTO_H.invoke(host, d, bytes);
+    }
+
+    public static int cuMemcpyDtoD(long dstDevicePtr, long srcDevicePtr, long bytes) throws Throwable {
+        MemorySegment d = MemorySegment.ofAddress(dstDevicePtr);
+        MemorySegment s = MemorySegment.ofAddress(srcDevicePtr);
+        return (int) CU_MEMCPY_DTO_D.invoke(d, s, bytes);
     }
 
     public static long cuModuleLoadData(Arena arena, MemorySegment ptx) throws Throwable {

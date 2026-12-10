@@ -10,7 +10,7 @@ import ai.enr.core.tensor.QuantizedWeight;
  * causal multi-head attention with KV cache, SwiGLU FFN, final norm + output
  * projection. Supports grouped-query attention (numKvHeads &lt;= numHeads).
  */
-public final class Transformer {
+public class Transformer {
 
     private final TransformerConfig config;
     private final ModelWeights weights;

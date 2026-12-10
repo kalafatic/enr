@@ -157,7 +157,7 @@ public final class SystemdSupport {
     }
 
     public static Path defaultJarPath() {
-        return Path.of("enr-cli", "target", "enr-cli-2.6.11-SNAPSHOT.jar").toAbsolutePath();
+        return Path.of("enr-cli", "target", "enr-cli-2.6.12-SNAPSHOT.jar").toAbsolutePath();
     }
 
     public static Path currentJavaBinary() {

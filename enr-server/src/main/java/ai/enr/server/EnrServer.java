@@ -174,7 +174,7 @@ public final class EnrServer implements AutoCloseable {
         public void handle(HttpExchange exchange) throws IOException {
             JsonObject body = new JsonObject();
             body.put("name", "EVO Native Runtime (ENR)");
-            body.put("version", "2.6.11");
+            body.put("version", "2.6.12");
             body.put("api", "/api/v1");
             body.put("familyApi", "/enr/v1");
             body.put("webUiEnabled", webUiEnabled);

@@ -57,6 +57,15 @@ public final class CudaBackend implements ComputeBackend {
     private long quantModule;
     private long fnGemvQ4K;
     private long fnGemvQ6K;
+    private long fusedModule;
+    private long fnGemvQ4KFast;
+    private long fnGemvQ6KFast;
+    private long fnRope;
+    private long fnKvAppend;
+    private long fnAttentionDecode;
+    private long fnAddInplace;
+    private long fnDeqBlock;
+    private long fnEmbedding;
     private final java.util.HashMap<QuantizedWeight, DeviceTensor> quantWeightCache = new java.util.HashMap<>();
 
     public CudaBackend() {
@@ -163,6 +172,19 @@ public final class CudaBackend implements ComputeBackend {
             }
             fnGemvQ4K = CudaDriver.cuModuleGetFunction(arena, quantModule, "gemv_q4_k");
             fnGemvQ6K = CudaDriver.cuModuleGetFunction(arena, quantModule, "gemv_q6_k");
+            String fusedPtx = loadResource("/ai/enr/compute/cuda/fused_kernels.ptx");
+            try (Arena local = Arena.ofConfined()) {
+                MemorySegment fusedSeg = local.allocateFrom(fusedPtx, StandardCharsets.UTF_8);
+                fusedModule = CudaDriver.cuModuleLoadData(arena, fusedSeg);
+            }
+            fnGemvQ4KFast = CudaDriver.cuModuleGetFunction(arena, fusedModule, "gemv_q4_k");
+            fnGemvQ6KFast = CudaDriver.cuModuleGetFunction(arena, fusedModule, "gemv_q6_k");
+            fnRope = CudaDriver.cuModuleGetFunction(arena, fusedModule, "rope");
+            fnKvAppend = CudaDriver.cuModuleGetFunction(arena, fusedModule, "kv_append");
+            fnAttentionDecode = CudaDriver.cuModuleGetFunction(arena, fusedModule, "attention_decode");
+            fnAddInplace = CudaDriver.cuModuleGetFunction(arena, fusedModule, "add_inplace");
+            fnDeqBlock = CudaDriver.cuModuleGetFunction(arena, fusedModule, "deq_block");
+            fnEmbedding = CudaDriver.cuModuleGetFunction(arena, fusedModule, "embedding");
         } catch (Throwable t) {
             throw new IllegalStateException("CUDA backend initialization failed: " + t.getMessage(), t);
         }
@@ -376,8 +398,9 @@ public final class CudaBackend implements ComputeBackend {
             return cpuFallback.matmulQuantized(x, w);
         }
         ensureReady();
-        long fn = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K ? fnGemvQ4K
-                : w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K ? fnGemvQ6K : 0L;
+        boolean q4 = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K;
+        boolean q6 = w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K;
+        long fn = q4 ? fnGemvQ4KFast : q6 ? fnGemvQ6KFast : 0L;
         if (fn == 0L) {
             return cpuFallback.matmulQuantized(x, w);
         }
@@ -392,10 +415,11 @@ public final class CudaBackend implements ComputeBackend {
         DeviceTensor dw = uploadQuantized(w);
         DeviceTensor dy = new DeviceTensor(allocDevice((long) seqLen * out * 4), (long) seqLen * out * 4);
         try {
-            int gridX = (out + BLOCK - 1) / BLOCK;
+            int blocksPerRow = in / 256;
+            int shared = (q4 ? (blocksPerRow * 16 + BLOCK) : (blocksPerRow + BLOCK)) * 4;
             launch(fn, new long[]{dx.ptr, dw.ptr, dy.ptr},
-                    new int[]{seqLen, in, out, w.blocksPerRow()},
-                    gridX, 1, BLOCK, 1);
+                    new int[]{in, out, seqLen},
+                    out * seqLen, 1, BLOCK, 1, shared);
             return new FloatTensor(new long[]{seqLen, out}, download(dy));
         } finally {
             release(dx);
@@ -438,6 +462,221 @@ public final class CudaBackend implements ComputeBackend {
         } catch (Throwable t) {
             throw new IllegalStateException("H2D copy failed: " + t.getMessage(), t);
         }
+    }
+
+    // ---- public low-level hooks for the fused GPU transformer ----
+
+    public void ensureFusedReady() {
+        ensureReady();
+    }
+
+    public long allocateDevice(long bytes) {
+        return allocDevice(bytes);
+    }
+
+    public void freeDevicePtr(long ptr, long bytes) {
+        freeDevice(ptr, bytes);
+    }
+
+    public long uploadRawBytes(byte[] data) {
+        long ptr = allocDevice(data.length);
+        try {
+            uploadBytes(data, ptr);
+        } catch (Throwable t) {
+            freeDevice(ptr, data.length);
+            throw new IllegalStateException("Raw byte upload failed: " + t.getMessage(), t);
+        }
+        return ptr;
+    }
+
+    public long uploadRawFloats(float[] data) {
+        long bytes = (long) data.length * 4;
+        long ptr = allocDevice(bytes);
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(bytes);
+            MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
+            int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("H2D copy failed: " + rc);
+            }
+        } catch (Throwable t) {
+            freeDevice(ptr, bytes);
+            throw new IllegalStateException("Float upload failed: " + t.getMessage(), t);
+        }
+        return ptr;
+    }
+
+    public long uploadRawInts(int[] data) {
+        long bytes = (long) data.length * 4;
+        long ptr = allocDevice(bytes);
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(bytes);
+            MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
+            int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("H2D copy failed: " + rc);
+            }
+        } catch (Throwable t) {
+            freeDevice(ptr, bytes);
+            throw new IllegalStateException("Int upload failed: " + t.getMessage(), t);
+        }
+        return ptr;
+    }
+
+    /** Uploads an array of 64-bit device pointers (little-endian native order). */
+    public long uploadRawPointers(long[] data) {
+        long bytes = (long) data.length * 8;
+        long ptr = allocDevice(bytes);
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(bytes);
+            for (int i = 0; i < data.length; i++) {
+                host.set(ValueLayout.JAVA_LONG, (long) i * 8, data[i]);
+            }
+            int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("H2D copy failed: " + rc);
+            }
+        } catch (Throwable t) {
+            freeDevice(ptr, bytes);
+            throw new IllegalStateException("Pointer upload failed: " + t.getMessage(), t);
+        }
+        return ptr;
+    }
+
+    /** Device-to-device copy used to grow the GPU KV cache in place. */
+    public void copyDevice(long dst, long src, long bytes) {
+        try {
+            int rc = CudaDriver.cuMemcpyDtoD(dst, src, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("D2D copy failed: " + rc);
+            }
+        } catch (Throwable t) {
+            throw new IllegalStateException("D2D copy failed: " + t.getMessage(), t);
+        }
+    }
+
+    public float[] downloadFloats(long devicePtr, int count) {
+        long bytes = (long) count * 4;
+        float[] out = new float[count];
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(bytes);
+            int rc = CudaDriver.cuMemcpyDtoH(host, devicePtr, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("D2H copy failed: " + rc);
+            }
+            MemorySegment.copy(host, 0, MemorySegment.ofArray(out), 0, bytes);
+        } catch (Throwable t) {
+            throw new IllegalStateException("Float download failed: " + t.getMessage(), t);
+        }
+        return out;
+    }
+
+    public void launchFused(long function, long[] ptrArgs, int[] intArgs,
+                            int gridX, int gridY, int blockX, int blockY, int sharedMem) {
+        launch(function, ptrArgs, intArgs, gridX, gridY, blockX, blockY, sharedMem);
+    }
+
+    /**
+     * Launches a kernel on the default stream without synchronizing. Used by the
+     * device-resident transformer to queue many dependent kernels and synchronize
+     * once, when the logits are downloaded.
+     */
+    public void launchRaw(long function, long[] ptrArgs, int[] intArgs,
+                          int gridX, int gridY, int blockX, int blockY, int sharedMem) {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment paramArray = local.allocate(ValueLayout.ADDRESS, ptrArgs.length + intArgs.length);
+            int idx = 0;
+            for (long ptr : ptrArgs) {
+                MemorySegment slot = local.allocate(ValueLayout.ADDRESS);
+                slot.set(ValueLayout.ADDRESS, 0, MemorySegment.ofAddress(ptr));
+                paramArray.setAtIndex(ValueLayout.ADDRESS, idx++, slot);
+            }
+            for (int value : intArgs) {
+                MemorySegment slot = local.allocate(ValueLayout.JAVA_INT);
+                slot.set(ValueLayout.JAVA_INT, 0, value);
+                paramArray.setAtIndex(ValueLayout.ADDRESS, idx++, slot);
+            }
+            CudaDriver.cuLaunchKernel(function, gridX, gridY, 1, blockX, blockY, 1, sharedMem, paramArray);
+        } catch (Throwable t) {
+            throw new IllegalStateException("CUDA kernel launch failed: " + t.getMessage(), t);
+        }
+    }
+
+    /** Synchronizes the current context (waits for all queued kernels). */
+    public void syncDevice() {
+        try {
+            int rc = CudaDriver.cuCtxSynchronize();
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("cuCtxSynchronize failed: " + rc);
+            }
+        } catch (Throwable t) {
+            throw new IllegalStateException("CUDA synchronize failed: " + t.getMessage(), t);
+        }
+    }
+
+    /** Copies host floats into an existing device buffer (no allocation). */
+    public void copyHostToDevice(float[] data, long dstPtr) {
+        long bytes = (long) data.length * 4;
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment host = local.allocate(bytes);
+            MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
+            int rc = CudaDriver.cuMemcpyHtoD(dstPtr, host, bytes);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                throw new IllegalStateException("H2D copy failed: " + rc);
+            }
+        } catch (Throwable t) {
+            throw new IllegalStateException("H2D copy failed: " + t.getMessage(), t);
+        }
+    }
+
+    /** Returns the cached device pointer for a quantized weight, uploading it once. */
+    public long quantizedWeightDevicePtr(QuantizedWeight w) {
+        ensureReady();
+        return uploadQuantized(w).ptr;
+    }
+
+    public long fnGemvQ4KFast() {
+        return fnGemvQ4KFast;
+    }
+
+    public long fnGemvQ6KFast() {
+        return fnGemvQ6KFast;
+    }
+
+    public long fnRope() {
+        return fnRope;
+    }
+
+    public long fnKvAppend() {
+        return fnKvAppend;
+    }
+
+    public long fnAttentionDecode() {
+        return fnAttentionDecode;
+    }
+
+    public long fnRmsnorm() {
+        return fnRmsnorm;
+    }
+
+    public long fnSiluMul() {
+        return fnSiluMul;
+    }
+
+    public long fnAdd() {
+        return fnAdd;
+    }
+
+    public long fnAddInplace() {
+        return fnAddInplace;
+    }
+
+    public long fnDeqBlock() {
+        return fnDeqBlock;
+    }
+
+    public long fnEmbedding() {
+        return fnEmbedding;
     }
 
     @Override

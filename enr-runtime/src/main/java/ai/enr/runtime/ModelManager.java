@@ -128,6 +128,11 @@ public final class ModelManager {
         instance.state(ModelInstance.State.UNLOADING);
         instances.remove(id);
         pathToId.entrySet().removeIf(e -> id.equals(e.getValue()));
+        // If generations are still in flight (forced unload), wait for them to drain
+        // before releasing the CUDA context so no request uses freed device memory.
+        if (instance.activeGenerations() > 0) {
+            instance.drainGenerations(30_000);
+        }
         try {
             instance.close();
         } catch (RuntimeException e) {

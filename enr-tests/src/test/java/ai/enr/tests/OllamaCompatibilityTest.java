@@ -33,7 +33,7 @@ class OllamaCompatibilityTest extends ManagerTestBase {
     @Test
     void versionEndpoint() throws Exception {
         JsonObject version = json(get("/api/version"));
-        assertEquals("2.6.11", version.getString("version", ""));
+        assertEquals("2.6.12", version.getString("version", ""));
     }
 
     @Test

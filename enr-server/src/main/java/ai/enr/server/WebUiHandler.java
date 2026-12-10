@@ -32,7 +32,7 @@ public final class WebUiHandler implements HttpHandler {
         if ("/api/wcc/info".equals(path)) {
             JsonObject info = new JsonObject();
             info.put("name", "ENR");
-            info.put("version", "2.6.11");
+            info.put("version", "2.6.12");
             info.put("auth_required", !manager.config().authToken().isBlank());
             info.put("auth_ok", HttpSupport.authorized(exchange, manager.config().authToken()));
             info.put("api_base_url", apiBaseUrl);

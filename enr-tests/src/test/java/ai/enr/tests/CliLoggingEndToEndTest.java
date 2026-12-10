@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class CliLoggingEndToEndTest {
 
     private static final Path JAR =
-            Path.of("../enr-cli/target/enr-cli-2.6.11-SNAPSHOT.jar").toAbsolutePath().normalize();
+            Path.of("../enr-cli/target/enr-cli-2.6.12-SNAPSHOT.jar").toAbsolutePath().normalize();
 
     private record Result(int exit, String output) {
     }
