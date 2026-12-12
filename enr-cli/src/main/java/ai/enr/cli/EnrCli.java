@@ -658,7 +658,7 @@ public final class EnrCli {
 
     private int pull(String[] args) {
         if (args.length < 1) {
-            System.err.println("Usage: enr pull <ref> [--no-stream]   (ref: NAME[:TAG] or hf:REPO/FILE.gguf)");
+            System.err.println("Usage: enr pull <ref> [--no-stream]   (ref: NAME[:TAG] or hf:OWNER/REPO[:QUANT])");
             return 1;
         }
         String ref = args[0];
@@ -681,6 +681,19 @@ public final class EnrCli {
         JsonObject body = new JsonObject();
         body.put("name", ref);
         JsonObject response = client.postJson("/api/v1/catalog/pull", body);
+        if (response.getBoolean("requires_selection", false)) {
+            System.err.println("Multiple GGUF variants found for " + ref + "; choose one:");
+            JsonArray variants = response.getArray("variants");
+            if (variants != null) {
+                for (int i = 0; i < variants.size(); i++) {
+                    JsonObject v = variants.getObject(i);
+                    System.err.println("  " + v.getString("quant", "?")
+                            + "  " + v.getString("file", "") + "  (" + v.getLong("size_bytes", 0) + " bytes)");
+                }
+            }
+            System.err.println("Re-run with: enr pull " + ref + ":<QUANT>");
+            return 1;
+        }
         String downloadId = response.getString("download_id", "");
         while (true) {
             JsonObject downloads = client.getJson("/api/v1/downloads");
@@ -1316,7 +1329,7 @@ public final class EnrCli {
                   enr list                                             installed models
                   enr ps                                               loaded models
                   enr show <model>                                     model information
-                  enr pull <NAME[:TAG] | hf.co/OWNER/REPO:QUANT | hf:OWNER/REPO/FILE.gguf>
+                  enr pull <NAME[:TAG] | hf:OWNER/REPO[:QUANT] | hf:OWNER/REPO/FILE.gguf>
                   enr remove <modelId>       (alias: enr rm <modelId>)
                   enr copy <source> <destination>
                   enr import <path.gguf> [--id modelId]

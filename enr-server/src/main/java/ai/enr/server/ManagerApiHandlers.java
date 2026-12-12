@@ -1,6 +1,7 @@
 package ai.enr.server;
 
 import ai.enr.core.json.Json;
+import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import ai.enr.core.json.JsonParseException;
 import ai.enr.manager.EnrManager;
@@ -72,6 +73,22 @@ final class ManagerApiHandlers {
                 response.put("download_id", jobId);
                 response.put("name", ref);
                 HttpSupport.sendJson(exchange, 202, response);
+            } catch (ai.enr.manager.catalog.Catalogs.SelectionRequiredException selection) {
+                // The repository holds several GGUFs and could not be resolved
+                // unambiguously; return the variants so the UI can ask the user.
+                JsonObject response = new JsonObject();
+                response.put("requires_selection", true);
+                response.put("model", selection.repo());
+                JsonArray variants = new JsonArray();
+                for (ai.enr.manager.catalog.Catalogs.GgufVariant v : selection.variants()) {
+                    JsonObject item = new JsonObject();
+                    item.put("quant", v.quant());
+                    item.put("file", v.path());
+                    item.put("size_bytes", v.sizeBytes());
+                    variants.add(item);
+                }
+                response.put("variants", variants);
+                HttpSupport.sendJson(exchange, 200, response);
             } catch (Exception e) {
                 HttpSupport.sendError(exchange, 422, "PULL_FAILED", e.getMessage() == null
                         ? e.getClass().getSimpleName() : e.getMessage());

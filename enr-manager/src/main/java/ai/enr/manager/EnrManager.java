@@ -417,6 +417,7 @@ public final class EnrManager implements AutoCloseable {
         Path targetDir = config.modelsDir().resolve(name);
         String targetFile = targetDir.resolve(name + ".gguf").toString();
         log.info("enr", "Pull requested: " + ref + " -> " + resolved.url()
+                + (resolved.sizeBytes() > 0 ? " (" + humanBytes(resolved.sizeBytes()) + ")" : "")
                 + (resolved.digest().isBlank() ? " (no digest)" : " (digest " + resolved.digest() + ")"));
         Map<String, String> headers = Map.of();
         if (!config.huggingFaceToken().isBlank()
@@ -438,6 +439,21 @@ public final class EnrManager implements AutoCloseable {
 
     private static String stripSlash(String url) {
         return url == null ? "" : url.replaceAll("/+$", "");
+    }
+
+    /** Renders a byte count for operator-facing logs (e.g. "5.6 GB"). */
+    private static String humanBytes(long bytes) {
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+        String[] units = {"KB", "MB", "GB", "TB"};
+        double value = bytes;
+        int unit = -1;
+        while (value >= 1024 && unit < units.length - 1) {
+            value /= 1024;
+            unit++;
+        }
+        return String.format("%.1f %s", value, units[unit]);
     }
 
     /**

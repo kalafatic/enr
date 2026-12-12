@@ -705,8 +705,8 @@ function doSearch(query) {
 function promptPull() {
   const body = openModal("Pull model", (b) => {
     b.append(
-      el("label", { text: "Model reference — NAME[:TAG] (Ollama Library) or hf:REPO/FILE.gguf (Hugging Face)" }),
-      el("input", { id: "pull-ref", placeholder: "llama3.2:1b or hf:Qwen/Qwen2.5-0.5B-Instruct-GGUF/qwen2.5-0.5b-instruct-q4_k_m.gguf" }),
+      el("label", { text: "Model reference — NAME[:TAG] (Ollama Library) or hf:OWNER/REPO[:QUANT] (Hugging Face)" }),
+      el("input", { id: "pull-ref", placeholder: "llama3.2:1b or hf:unsloth/Inkling-2-Mini-GGUF:Q4_K_M or hf:owner/repo" }),
     );
   });
   $("#modal-ok").onclick = () => pullModel($("#pull-ref").value.trim());
@@ -717,9 +717,38 @@ async function pullModel(ref) {
   closeModal();
   try {
     const data = await api("/api/v1/catalog/pull", { body: { name: ref } });
+    if (data.requires_selection) {
+      return promptGgufSelection(data.model || ref, data.variants || []);
+    }
     toast("Pull started: " + ref + " (id " + (data.download_id || "").slice(0, 8) + ")");
     setTimeout(render, 800);
   } catch (e) { toast("Pull failed: " + e.message, "err"); }
+}
+
+// A Hugging Face repository holds several GGUF files: let the user pick one
+// rather than guessing a quantization. Re-pull with the explicit file path.
+function promptGgufSelection(repo, variants) {
+  let selected = variants.length ? variants[0].file : "";
+  openModal("Select GGUF variant", (b) => {
+    b.append(el("p", { class: "sub", text: repo + " contains " + variants.length
+      + " GGUF files. Choose the file to pull:" }));
+    const list = el("div", { class: "gguf-variants" });
+    for (const v of variants) {
+      const item = el("label", { style: "display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer" });
+      const radio = el("input", { type: "radio", name: "gguf-variant", value: v.file });
+      if (v.file === selected) radio.checked = true;
+      radio.addEventListener("change", () => { selected = v.file; });
+      item.append(radio, el("span", {
+        text: (v.quant || v.file) + "  —  " + fmtBytes(v.size_bytes || 0) + "  (" + (v.file || "") + ")"
+      }));
+      list.append(item);
+    }
+    b.append(list);
+  });
+  $("#modal-ok").onclick = () => {
+    if (!selected) return toast("Select a variant", "err");
+    pullModel("hf:" + repo + "/" + selected);
+  };
 }
 
 function promptImport() {
@@ -1060,7 +1089,7 @@ function chatPanel(id, slot, readOnly = false) {
       el("button", { class: "btn primary", text: "Send", style: "max-width:110px", onclick: () => sendChat(id, slot) }),
     );
     box.append(input);
-    $(id + "-input", box).addEventListener("keydown", e => {
+    $("#" + id + "-input", box).addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(id, slot); }
     });
   }

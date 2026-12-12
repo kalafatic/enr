@@ -11,10 +11,12 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -212,5 +214,145 @@ class HuggingFaceCatalogTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    // ------------------------------------------------------------ plain OWNER/REPO
+
+    @Test
+    void plainRepoAutoSelectsSingleGguf() throws Exception {
+        HttpServer server = MockServers.huggingFaceServer(
+                List.of("model-Q4_K_M.gguf"),
+                Map.of("model-Q4_K_M.gguf", MODEL_BYTES), new AtomicReference<>());
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            Catalogs.ResolvedDownload resolved = catalogs.resolveDownload("hf:owner/repo");
+            assertTrue(resolved.url().contains("model-Q4_K_M.gguf"), resolved.url());
+            assertFalse(resolved.digest().isBlank(), "lfs oid must be used as digest");
+            assertEquals(MODEL_BYTES.length, resolved.sizeBytes());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void plainRepoWithMultipleGgufRequiresSelection() throws Exception {
+        HttpServer server = MockServers.huggingFaceServer(
+                List.of("m-F16.gguf", "m-Q4_K_M.gguf", "m-Q8_0.gguf"),
+                Map.of("m-F16.gguf", new byte[10], "m-Q4_K_M.gguf", new byte[20], "m-Q8_0.gguf", new byte[30]),
+                new AtomicReference<>());
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            Catalogs.SelectionRequiredException ex = assertThrows(
+                    Catalogs.SelectionRequiredException.class,
+                    () -> catalogs.resolveDownload("hf:owner/repo"));
+            assertEquals("owner/repo", ex.repo());
+            assertEquals(3, ex.variants().size());
+            List<String> quants = ex.variants().stream().map(Catalogs.GgufVariant::quant).toList();
+            assertTrue(quants.contains("Q4_K_M"), quants.toString());
+            assertTrue(quants.contains("F16"), quants.toString());
+            assertTrue(quants.contains("Q8_0"), quants.toString());
+            // sizes are surfaced so the UI can show them before the user commits
+            Catalogs.GgufVariant q4 = ex.variants().stream()
+                    .filter(v -> v.quant().equals("Q4_K_M")).findFirst().orElseThrow();
+            assertEquals(20, q4.sizeBytes());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void plainRepoWithoutGgufExplains() throws Exception {
+        HttpServer server = MockServers.huggingFaceServer(
+                List.of("README.md", "config.json"), Map.of(), new AtomicReference<>());
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            IOException ex = assertThrows(IOException.class,
+                    () -> catalogs.resolveDownload("hf:owner/non-gguf"));
+            assertTrue(ex.getMessage().contains("no GGUF"), ex.getMessage());
+            assertFalse(ex instanceof Catalogs.SelectionRequiredException);
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void selectedVariantRePullsByFilePath() throws Exception {
+        // Mirrors the UI: after a selection, re-pull using the exact file path.
+        HttpServer server = MockServers.huggingFaceServer(
+                List.of("nested/m-Q4_K_M.gguf", "nested/m-Q8_0.gguf"),
+                Map.of("nested/m-Q4_K_M.gguf", MODEL_BYTES, "nested/m-Q8_0.gguf", MODEL_BYTES),
+                new AtomicReference<>());
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            Catalogs.SelectionRequiredException sel = assertThrows(
+                    Catalogs.SelectionRequiredException.class,
+                    () -> catalogs.resolveDownload("hf:owner/repo"));
+            String file = sel.variants().stream()
+                    .filter(v -> v.quant().equals("Q4_K_M")).findFirst().orElseThrow().path();
+            Catalogs.ResolvedDownload resolved = catalogs.resolveDownload("hf:owner/repo/" + file);
+            assertTrue(resolved.url().contains("owner/repo/resolve/main/" + file), resolved.url());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void extractQuantFromFilename() {
+        assertEquals("Q4_K_M", Catalogs.extractQuant("MiMo-V2.6-Distill-Qwen-9B-heretic-Q4_K_M.gguf"));
+        assertEquals("F16", Catalogs.extractQuant("MiMo-V2.6-Distill-Qwen-9B-heretic-F16.gguf"));
+        assertEquals("Q5_K_M", Catalogs.extractQuant("model-Q5_K_M.gguf"));
+        assertEquals("Q6_K", Catalogs.extractQuant("model-Q6_K.gguf"));
+        assertEquals("Q8_0", Catalogs.extractQuant("model-Q8_0.gguf"));
+        assertEquals("UD-Q4_K_M", Catalogs.extractQuant("Inkling-2-Mini-UD-Q4_K_M.gguf"));
+        assertEquals("BF16", Catalogs.extractQuant("model-BF16.gguf"));
+    }
+
+    // ------------------------------------------------------------ failure handling
+
+    @Test
+    void missingRepositoryFails() throws Exception {
+        HttpServer server = statusServer(404);
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            IOException ex = assertThrows(IOException.class,
+                    () -> catalogs.resolveDownload("hf:owner/does-not-exist"));
+            assertTrue(ex.getMessage().contains("404"), ex.getMessage());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void privateRepositoryAuthFailureFails() throws Exception {
+        HttpServer server = statusServer(401);
+        try {
+            Catalogs catalogs = catalogsAt("http://127.0.0.1:" + server.getAddress().getPort());
+            IOException ex = assertThrows(IOException.class,
+                    () -> catalogs.resolveDownload("hf:owner/private"));
+            assertTrue(ex.getMessage().contains("401"), ex.getMessage());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void invalidReferenceFails() {
+        Catalogs catalogs = catalogsAt("http://127.0.0.1:1");
+        assertThrows(IllegalArgumentException.class, () -> catalogs.resolveDownload("hf:onlyowner"));
+    }
+
+    private static HttpServer statusServer(int status) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 1);
+        server.createContext("/", exchange -> {
+            byte[] body = ("{\"error\":\"status " + status + "\"}").getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, body.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(body);
+            }
+        });
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        server.start();
+        return server;
     }
 }

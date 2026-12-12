@@ -32,6 +32,44 @@ public final class Catalogs implements AutoCloseable {
     public record ResolvedDownload(String name, String url, String digest, long sizeBytes) {
     }
 
+    /** One GGUF file variant discovered inside a Hugging Face repository. */
+    public record GgufVariant(String quant, String path, long sizeBytes) {
+    }
+
+    /**
+     * Thrown when a repository reference resolves to more than one GGUF file and
+     * the caller must choose one. Carries the available variants so the API/UI can
+     * present an unambiguous selection instead of guessing a quantization.
+     */
+    public static final class SelectionRequiredException extends IOException {
+        private final String repo;
+        private final List<GgufVariant> variants;
+
+        public SelectionRequiredException(String repo, List<GgufVariant> variants) {
+            super(describe(repo, variants));
+            this.repo = repo;
+            this.variants = List.copyOf(variants);
+        }
+
+        private static String describe(String repo, List<GgufVariant> variants) {
+            List<String> quants = new ArrayList<>();
+            for (GgufVariant v : variants) {
+                quants.add(v.quant());
+            }
+            return "Hugging Face repository '" + repo + "' contains " + variants.size()
+                    + " GGUF files (" + String.join(", ", quants)
+                    + "); select one with OWNER/REPO:QUANT or OWNER/REPO/FILE.gguf";
+        }
+
+        public String repo() {
+            return repo;
+        }
+
+        public List<GgufVariant> variants() {
+            return variants;
+        }
+    }
+
     public record SearchResult(List<CatalogModel> models, List<String> errors) {
     }
 
@@ -218,22 +256,51 @@ public final class Catalogs implements AutoCloseable {
 
     private ResolvedDownload resolveHuggingFace(String ref) throws IOException {
         // Accepted forms after the hf: prefix is stripped:
+        //   OWNER/REPO                  -> enumerate GGUFs; auto-select the only one
+        //                                  or present a selection (never guess)
         //   OWNER/REPO:QUANT            -> discover the GGUF for QUANT
         //   OWNER/REPO/FILE.gguf        -> explicit file (subdirs allowed)
         int colon = ref.lastIndexOf(':');
         if (colon > 0 && ref.indexOf('/', colon) < 0) {
-            String repo = ref.substring(0, colon);
-            String quant = ref.substring(colon + 1);
-            return resolveHuggingFaceQuant(repo, quant);
+            return resolveHuggingFaceQuant(ref.substring(0, colon), ref.substring(colon + 1));
         }
         String[] parts = ref.split("/");
-        if (parts.length < 3) {
-            throw new IllegalArgumentException("Hugging Face reference must be OWNER/REPO:QUANT "
-                    + "or OWNER/REPO/FILE.gguf, got: " + ref);
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Invalid Hugging Face reference '" + ref
+                    + "'; use OWNER/REPO, OWNER/REPO:QUANT or OWNER/REPO/FILE.gguf");
         }
         String repo = parts[0] + "/" + parts[1];
+        if (parts.length == 2) {
+            return resolveHuggingFaceRepo(repo);
+        }
         String filePath = String.join("/", java.util.Arrays.copyOfRange(parts, 2, parts.length));
         return resolveHuggingFaceFile(repo, filePath);
+    }
+
+    /**
+     * Resolves a plain {@code OWNER/REPO} by enumerating its GGUF files. A single
+     * GGUF is selected automatically; several files raise
+     * {@link SelectionRequiredException} carrying the variants so the caller can
+     * present a selection; an empty repository is rejected with an explanation.
+     */
+    private ResolvedDownload resolveHuggingFaceRepo(String repo) throws IOException {
+        List<JsonObject> ggufs = listGgufFiles(repo);
+        if (ggufs.isEmpty()) {
+            throw new IOException("Hugging Face repository '" + repo
+                    + "' contains no GGUF files; it cannot be pulled through the GGUF loader"
+                    + " (only GGUF-quantized models are supported).");
+        }
+        if (ggufs.size() == 1) {
+            JsonObject file = ggufs.get(0);
+            String path = file.getString("path", "");
+            return toDownload(repo + "/" + path, repo, file);
+        }
+        List<GgufVariant> variants = new ArrayList<>();
+        for (JsonObject f : ggufs) {
+            String path = f.getString("path", "");
+            variants.add(new GgufVariant(extractQuant(path), path, sizeOf(f)));
+        }
+        throw new SelectionRequiredException(repo, variants);
     }
 
     /**
@@ -259,7 +326,7 @@ public final class Catalogs implements AutoCloseable {
         if (matches.isEmpty()) {
             List<String> available = new ArrayList<>();
             for (JsonObject f : ggufs) {
-                available.add(quantOf(f.getString("path", "")));
+                available.add(extractQuant(f.getString("path", "")));
             }
             throw new IOException("Quantization '" + quant + "' not found in repo '" + repo
                     + "'. Available: " + String.join(", ", available));
@@ -272,62 +339,105 @@ public final class Catalogs implements AutoCloseable {
             throw new IOException("Quantization '" + quant + "' is ambiguous in repo '" + repo
                     + "'; matches: " + String.join(", ", files));
         }
-        JsonObject file = matches.get(0);
+        return toDownload(repo + ":" + quant, repo, matches.get(0));
+    }
+
+    /** Builds a download for a discovered GGUF tree entry. */
+    private ResolvedDownload toDownload(String name, String repo, JsonObject file) {
         String path = file.getString("path", "");
         String base = stripTrailingSlash(config.huggingFaceApiUrl());
         String downloadUrl = base + "/" + repo + "/resolve/main/" + path;
+        return new ResolvedDownload(name, downloadUrl, digestOf(file), sizeOf(file));
+    }
+
+    private static String digestOf(JsonObject file) {
         JsonObject lfs = file.getObject("lfs");
-        String digest = lfs == null ? "" : lfs.getString("oid", "");
-        long size = lfs == null ? file.getLong("size", 0) : lfs.getLong("size", file.getLong("size", 0));
-        return new ResolvedDownload(repo + ":" + quant, downloadUrl, digest, size);
+        return lfs == null ? "" : lfs.getString("oid", "");
+    }
+
+    private static long sizeOf(JsonObject file) {
+        JsonObject lfs = file.getObject("lfs");
+        return lfs == null ? file.getLong("size", 0) : lfs.getLong("size", file.getLong("size", 0));
     }
 
     private ResolvedDownload resolveHuggingFaceFile(String repo, String filePath) throws IOException {
-        String base = stripTrailingSlash(config.huggingFaceApiUrl());
-        String treeUrl = base + "/api/models/" + repo + "/tree/main/"
-                + URLEncoder.encode(filePath, StandardCharsets.UTF_8);
-        String digest = "";
-        long size = 0;
+        // Prefer the file metadata from the (working) repository listing so the
+        // digest/size are available even though the single-file tree endpoint is
+        // not reliable on every repository.
+        JsonObject entry = null;
         try {
-            JsonValue parsed = fetchJson(treeUrl);
-            JsonObject entry = parsed instanceof JsonArray arr && arr.size() > 0
-                    ? arr.getObject(0) : null;
-            if (entry != null) {
-                JsonObject lfs = entry.getObject("lfs");
-                if (lfs != null) {
-                    digest = lfs.getString("oid", "");
-                    size = lfs.getLong("size", 0);
-                }
-            }
+            entry = findFileEntry(repo, filePath);
         } catch (IOException e) {
             log.warn("catalogs", "Could not read Hugging Face file metadata for " + repo + "/" + filePath
                     + ": " + shortMessage(e) + " — downloading without digest verification");
         }
+        if (entry != null) {
+            return toDownload(repo + "/" + filePath, repo, entry);
+        }
+        String base = stripTrailingSlash(config.huggingFaceApiUrl());
         String downloadUrl = base + "/" + repo + "/resolve/main/" + filePath;
-        return new ResolvedDownload(repo + "/" + filePath, downloadUrl, digest, size);
+        return new ResolvedDownload(repo + "/" + filePath, downloadUrl, "", 0);
     }
 
-    /** Lists the GGUF files at the root of a repository via the HF tree API. */
+    /**
+     * Lists the GGUF files of a repository via the HF tree API. Root-level files
+     * are preferred (one request); repositories that keep GGUFs only in
+     * subdirectories are handled by a recursive fallback.
+     */
     private List<JsonObject> listGgufFiles(String repo) throws IOException {
+        List<JsonObject> root = new ArrayList<>();
+        for (JsonObject e : fetchTreeEntries(repo, false)) {
+            if (isGguf(e)) {
+                root.add(e);
+            }
+        }
+        if (!root.isEmpty()) {
+            return root;
+        }
+        List<JsonObject> recursive = new ArrayList<>();
+        for (JsonObject e : fetchTreeEntries(repo, true)) {
+            if (isGguf(e)) {
+                recursive.add(e);
+            }
+        }
+        return recursive;
+    }
+
+    /** Finds a file entry (any extension) by its in-repo path. */
+    private JsonObject findFileEntry(String repo, String filePath) throws IOException {
+        for (JsonObject e : fetchTreeEntries(repo, false)) {
+            if (filePath.equals(e.getString("path"))) {
+                return e;
+            }
+        }
+        for (JsonObject e : fetchTreeEntries(repo, true)) {
+            if (filePath.equals(e.getString("path"))) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private List<JsonObject> fetchTreeEntries(String repo, boolean recursive) throws IOException {
         String base = stripTrailingSlash(config.huggingFaceApiUrl());
-        String treeUrl = base + "/api/models/" + repo + "/tree/main";
+        String treeUrl = base + "/api/models/" + repo + "/tree/main" + (recursive ? "?recursive=true" : "");
         JsonValue parsed = fetchJson(treeUrl);
         List<JsonObject> files = new ArrayList<>();
         if (parsed instanceof JsonArray arr) {
             for (int i = 0; i < arr.size(); i++) {
                 JsonObject entry = arr.getObject(i);
-                if (entry == null) {
-                    continue;
-                }
-                String type = entry.getString("type", "");
-                String path = entry.getString("path", "");
-                if ("file".equals(type) && path != null && path.toLowerCase().endsWith(".gguf")
-                        && !path.toLowerCase().contains("mmproj")) {
+                if (entry != null && "file".equals(entry.getString("type", ""))) {
                     files.add(entry);
                 }
             }
         }
         return files;
+    }
+
+    private static boolean isGguf(JsonObject entry) {
+        String path = entry.getString("path", "");
+        return path != null && path.toLowerCase().endsWith(".gguf")
+                && !path.toLowerCase().contains("mmproj");
     }
 
     /** Whether a GGUF file path carries the requested quantization tag. */
@@ -347,8 +457,11 @@ public final class Catalogs implements AutoCloseable {
                 || base.contains("-" + t + "-") || base.contains("-" + t + ".");
     }
 
-    /** Extracts a display quantization from a GGUF file name for error messages. */
-    private static String quantOf(String path) {
+    private static final java.util.regex.Pattern QUANT_TOKEN = java.util.regex.Pattern.compile(
+            "(?i)((?:UD-)?(?:BF16|F32|F16|IQ\\d+_[A-Z0-9]+|Q\\d+_K(?:_[A-Z])?|Q\\d+_\\d))");
+
+    /** Extracts the quantization token (e.g. {@code Q4_K_M}) from a GGUF path. */
+    public static String extractQuant(String path) {
         String base = path == null ? "" : path;
         int slash = base.lastIndexOf('/');
         if (slash >= 0) {
@@ -357,7 +470,12 @@ public final class Catalogs implements AutoCloseable {
         if (base.toLowerCase().endsWith(".gguf")) {
             base = base.substring(0, base.length() - 5);
         }
-        return base;
+        java.util.regex.Matcher m = QUANT_TOKEN.matcher(base);
+        String last = null;
+        while (m.find()) {
+            last = m.group(1);
+        }
+        return last != null ? last : base;
     }
 
     // ---------------------------------------------------------------- shared
