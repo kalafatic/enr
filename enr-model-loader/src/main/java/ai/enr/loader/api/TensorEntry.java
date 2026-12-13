@@ -95,6 +95,22 @@ public final class TensorEntry {
         return store == null ? null : store.quantizedWeight();
     }
 
+    /**
+     * Returns one 2-D slice (e.g. one expert) of a packed multi-dimensional
+     * quantized tensor, or {@code null} when the store does not support slices.
+     */
+    public ai.enr.core.tensor.QuantizedWeight quantizedWeightSlice(int elementOffset, int rows, int cols) {
+        return store == null ? null : store.quantizedWeightSlice(elementOffset, rows, cols);
+    }
+
+    /** Dequantizes one output row into {@code out}, reading only that row when supported. */
+    public void getRow(int row, float[] out) {
+        if (store == null) {
+            throw new IllegalStateException("Tensor " + name + " has no backing store");
+        }
+        store.getRow(row, out);
+    }
+
     public boolean isLoaded() {
         return store != null && store.isLoaded();
     }

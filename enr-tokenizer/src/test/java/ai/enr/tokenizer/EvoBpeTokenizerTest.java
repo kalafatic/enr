@@ -110,4 +110,29 @@ class EvoBpeTokenizerTest {
         assertTrue(EvoBpeTokenizer.isSpecialToken("<|im_end|>"));
         assertFalse(EvoBpeTokenizer.isSpecialToken("hello"));
     }
+
+    @Test
+    void encodesControlTokensAsSingleTokensGreedy() {
+        Map<String, Integer> vocab = new LinkedHashMap<>();
+        vocab.put("<unk>", 0);
+        vocab.put("<|im_start|>", 5);
+        vocab.put("<|im_end|>", 6);
+        vocab.put("user", 7);
+        vocab.put("\n", 8);
+        vocab.put("hi", 9);
+        EvoBpeTokenizer t = new EvoBpeTokenizer(vocab, -1, -1, 0, -1);
+        assertEquals(List.of(5, 7, 8, 9, 6), t.encode("<|im_start|>user\nhi<|im_end|>"),
+                "ChatML control tokens must encode to their single special ids");
+    }
+
+    @Test
+    void encodesControlTokensAsSingleTokensByteLevelBpe() {
+        Map<String, Integer> vocab = new LinkedHashMap<>();
+        vocab.put("<|im_start|>", 5);
+        vocab.put("<|eot_id|>", 6);
+        vocab.put("a", 11);
+        EvoBpeTokenizer t = new EvoBpeTokenizer(vocab, -1, -1, -1, -1, List.of("x y"), null);
+        assertEquals(List.of(5), t.encode("<|im_start|>"));
+        assertEquals(List.of(6), t.encode("<|eot_id|>"));
+    }
 }

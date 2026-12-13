@@ -55,6 +55,41 @@ class ChatTemplatesTest {
     }
 
     @Test
+    void detectsChatMLTemplate() {
+        assertTrue(ChatTemplates.isChatML("{{ ... <|im_start|> ... <|im_end|> ... }}"));
+        assertFalse(ChatTemplates.isChatML(""));
+        assertFalse(ChatTemplates.isChatML(null));
+        // a Llama 3.x template is not ChatML
+        assertFalse(ChatTemplates.isChatML("<|start_header_id|>"));
+    }
+
+    @Test
+    void rendersChatMLSystemUserAssistant() {
+        String prompt = ChatTemplates.renderChatML(List.of(
+                ChatMessage.of("system", "You are helpful."),
+                ChatMessage.of("user", "What is 2+2?")));
+        assertEquals(
+                "<|im_start|>system\nYou are helpful.<|im_end|>\n"
+                        + "<|im_start|>user\nWhat is 2+2?<|im_end|>\n"
+                        + "<|im_start|>assistant\n",
+                prompt);
+    }
+
+    @Test
+    void rendersChatMLMultiTurnWithAssistantHistory() {
+        String prompt = ChatTemplates.renderChatML(List.of(
+                ChatMessage.of("user", "a"),
+                ChatMessage.of("assistant", "b"),
+                ChatMessage.of("user", "c")));
+        assertEquals(
+                "<|im_start|>user\na<|im_end|>\n"
+                        + "<|im_start|>assistant\nb<|im_end|>\n"
+                        + "<|im_start|>user\nc<|im_end|>\n"
+                        + "<|im_start|>assistant\n",
+                prompt);
+    }
+
+    @Test
     void normalizesUnknownRoleToUser() {
         String prompt = ChatTemplates.renderLlama3(List.of(ChatMessage.of("tool", "x")));
         assertTrue(prompt.contains("<|start_header_id|>user<|end_header_id|>"), prompt);

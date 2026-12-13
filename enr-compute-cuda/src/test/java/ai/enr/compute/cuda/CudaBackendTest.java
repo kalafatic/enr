@@ -2,7 +2,9 @@ package ai.enr.compute.cuda;
 
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.cpu.CpuBackend;
+import ai.enr.core.gguf.GgufQuant;
 import ai.enr.core.tensor.FloatTensor;
+import ai.enr.core.tensor.QuantizedWeight;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -115,6 +117,87 @@ class CudaBackendTest {
         cuda.matmul(a, b);
         assertTrue(cuda.allocatedVramBytes() == 0,
                 "VRAM must be fully released after ops, allocated=" + cuda.allocatedVramBytes());
+    }
+
+    @Test
+    void quantizedQ8_0MatmulMatchesCpu() {
+        requireCuda();
+        Random rnd = new Random(23);
+        int in = 256, out = 64, seq = 3;
+        FloatTensor wf = random(rnd, out, in);
+        byte[] raw = quantizeQ8_0(wf.data(), in, out);
+        QuantizedWeight qw = new QuantizedWeight(GgufQuant.GGML_TYPE_Q8_0, out, in, raw);
+        FloatTensor x = random(rnd, seq, in);
+        float[] cpuY = new CpuBackend().matmulQuantized(x, qw).data();
+        float[] cudaY = cuda.matmulQuantized(x, qw).data();
+        assertClose(cpuY, cudaY, 1e-3f);
+    }
+
+    @Test
+    void quantizedQ8_0DecodeMatchesCpu() {
+        requireCuda();
+        Random rnd = new Random(29);
+        int in = 512, out = 128, seq = 1;
+        FloatTensor wf = random(rnd, out, in);
+        byte[] raw = quantizeQ8_0(wf.data(), in, out);
+        QuantizedWeight qw = new QuantizedWeight(GgufQuant.GGML_TYPE_Q8_0, out, in, raw);
+        FloatTensor x = random(rnd, seq, in);
+        float[] cpuY = new CpuBackend().matmulQuantized(x, qw).data();
+        float[] cudaY = cuda.matmulQuantized(x, qw).data();
+        assertClose(cpuY, cudaY, 1e-3f);
+    }
+
+    private static byte[] quantizeQ8_0(float[] w, int in, int out) {
+        int blocksPerRow = in / 32;
+        byte[] raw = new byte[out * blocksPerRow * 34];
+        int p = 0;
+        for (int r = 0; r < out; r++) {
+            for (int b = 0; b < blocksPerRow; b++) {
+                float maxAbs = 0f;
+                for (int k = 0; k < 32; k++) {
+                    maxAbs = Math.max(maxAbs, Math.abs(w[r * in + b * 32 + k]));
+                }
+                float d = maxAbs == 0f ? 1f : maxAbs / 127f;
+                short h = floatToHalf(d);
+                raw[p++] = (byte) (h & 0xff);
+                raw[p++] = (byte) ((h >> 8) & 0xff);
+                for (int k = 0; k < 32; k++) {
+                    int q = Math.round(w[r * in + b * 32 + k] / d);
+                    raw[p++] = (byte) Math.max(-128, Math.min(127, q));
+                }
+            }
+        }
+        return raw;
+    }
+
+    /** Minimal IEEE-754 float -> half conversion (round-to-nearest). */
+    private static short floatToHalf(float f) {
+        int bits = Float.floatToRawIntBits(f);
+        int sign = (bits >>> 16) & 0x8000;
+        int exp = ((bits >>> 23) & 0xff);
+        int mant = bits & 0x7fffff;
+        if (exp == 0xff) {
+            return (short) (sign | 0x7c00 | (mant != 0 ? 0x200 : 0));
+        }
+        int e = exp - 127 + 15;
+        if (e >= 0x1f) {
+            return (short) (sign | 0x7c00);
+        }
+        if (e <= 0) {
+            if (e < -10) {
+                return (short) sign;
+            }
+            mant |= 0x800000;
+            int shift = 14 - e;
+            int rounded = (mant >>> shift) + ((mant >>> (shift - 1)) & 1);
+            return (short) (sign | rounded);
+        }
+        int rounded = (mant >>> 13) + ((mant >>> 12) & 1);
+        if (rounded > 0x3ff) {
+            e++;
+            rounded = 0;
+        }
+        return (short) (sign | (e << 10) | rounded);
     }
 
     private static FloatTensor random(Random rnd, long... shape) {

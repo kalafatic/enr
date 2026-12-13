@@ -66,6 +66,8 @@ public final class EvoBpeTokenizer {
     private final boolean byteLevelBpe;
     private final Map<String, Integer> mergeRanks = new HashMap<>();
     private final boolean[] specialTokenIds;
+    /** Special-token string forms (e.g. {@code <|im_start|>}), longest first. */
+    private final List<String> specialTokenStrings = new ArrayList<>();
     private int bosTokenId = -1;
     private int eosTokenId = -1;
     private int unkTokenId = -1;
@@ -110,6 +112,12 @@ public final class EvoBpeTokenizer {
             }
         }
         this.hasByteTokens = buildPrefixMap();
+        for (String key : this.vocab.keySet()) {
+            if (!isByteToken(key) && isSpecialToken(key)) {
+                specialTokenStrings.add(key);
+            }
+        }
+        specialTokenStrings.sort((a, b) -> Integer.compare(b.length(), a.length()));
     }
 
     private void markSpecial(int id) {
@@ -145,10 +153,45 @@ public final class EvoBpeTokenizer {
         if (text == null || text.isEmpty()) {
             return new ArrayList<>();
         }
-        if (byteLevelBpe) {
-            return bpeEncode(text);
+        if (specialTokenStrings.isEmpty()) {
+            return byteLevelBpe ? bpeEncode(text) : greedyEncode(text);
         }
-        return greedyEncode(text);
+        // Match recognised control tokens (e.g. <|im_start|>, <|eot_id|>) as their
+        // single special-token ids, and BPE/greedy-encode the text between them.
+        List<Integer> out = new ArrayList<>();
+        int i = 0;
+        int segStart = 0;
+        int len = text.length();
+        while (i < len) {
+            String matched = null;
+            for (String st : specialTokenStrings) {
+                if (text.startsWith(st, i)) {
+                    matched = st;
+                    break;
+                }
+            }
+            if (matched != null) {
+                encodeSegment(text, segStart, i, out);
+                Integer id = vocab.get(matched);
+                if (id != null) {
+                    out.add(id);
+                }
+                i += matched.length();
+                segStart = i;
+            } else {
+                i++;
+            }
+        }
+        encodeSegment(text, segStart, len, out);
+        return out;
+    }
+
+    private void encodeSegment(String text, int from, int to, List<Integer> out) {
+        if (to <= from) {
+            return;
+        }
+        String segment = text.substring(from, to);
+        out.addAll(byteLevelBpe ? bpeEncode(segment) : greedyEncode(segment));
     }
 
     /** EVO greedy longest-prefix encode with {@code <0xXX>} byte fallback. */

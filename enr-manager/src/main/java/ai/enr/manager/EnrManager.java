@@ -814,6 +814,9 @@ public final class EnrManager implements AutoCloseable {
         if (ChatTemplates.isLlama3(chatTemplate)) {
             return ChatTemplates.renderLlama3(messages);
         }
+        if (ChatTemplates.isChatML(chatTemplate)) {
+            return ChatTemplates.renderChatML(messages);
+        }
         return ChatTemplates.renderPlain(messages);
     }
 

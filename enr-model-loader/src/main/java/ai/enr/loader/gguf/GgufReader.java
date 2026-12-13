@@ -34,6 +34,51 @@ import java.util.Map;
  */
 public final class GgufReader {
 
+    /** Raw GGUF metadata + tensor names, for architecture introspection before execution. */
+    public record GgufMetadata(Map<String, Object> kv, List<String> tensorNames) {
+    }
+
+    /**
+     * Reads only the GGUF header (metadata + tensor names) without applying the
+     * execution-support gate. Architecture adapters use this to recognize and
+     * describe a model before deciding whether it is executable.
+     */
+    public GgufMetadata inspect(Path path) throws LoadException {
+        try (InputStream fis = Files.newInputStream(path);
+             BufferedInputStream bis = new BufferedInputStream(fis, 1 << 16)) {
+            LittleEndian in = new LittleEndian(bis);
+            int magic = in.readInt();
+            if (magic != 0x46554747) {
+                throw new LoadException("Not a GGUF file (bad magic): " + path);
+            }
+            int version = in.readInt();
+            if (version < 2 || version > 3) {
+                throw new LoadException("Unsupported GGUF version " + version);
+            }
+            long tensorCount = in.readLong();
+            long kvCount = in.readLong();
+            Map<String, Object> kv = new LinkedHashMap<>();
+            for (long i = 0; i < kvCount; i++) {
+                String key = in.readString();
+                int type = in.readInt();
+                kv.put(key, readValue(in, type));
+            }
+            List<String> names = new ArrayList<>();
+            for (long i = 0; i < tensorCount; i++) {
+                names.add(in.readString());
+                int nDims = in.readInt();
+                for (int d = 0; d < nDims; d++) {
+                    in.readLong();
+                }
+                in.readInt();  // ggml type
+                in.readLong(); // offset
+            }
+            return new GgufMetadata(kv, names);
+        } catch (IOException e) {
+            throw new LoadException("Failed to inspect GGUF " + path + ": " + e.getMessage(), e);
+        }
+    }
+
     public LoadedModel read(Path path, boolean verifyChecksums) throws LoadException {
         try (InputStream fis = Files.newInputStream(path);
              BufferedInputStream bis = new BufferedInputStream(fis, 1 << 16)) {
@@ -65,7 +110,8 @@ public final class GgufReader {
             String prefix = metadataPrefix(archFamily);
             if (prefix == null) {
                 throw new LoadException("Unsupported GGUF architecture family: '" + archFamily
-                        + "' (supported: " + supportedFamilies() + ")");
+                        + "'" + unsupportedFamilyHint(archFamily)
+                        + " (supported: " + supportedFamilies() + ")");
             }
 
             Architecture architecture = parseArchitecture(kv, prefix, archFamily);
@@ -148,8 +194,20 @@ public final class GgufReader {
                 } else if (info.dims.length == 2) {
                     // Quantized 2D weight: keep packed, laid out [dims[1]][dims[0]]
                     // (output-major), consumed directly by the quantized matmul.
-                    store = TensorStores.quantized(path, dataOffset, ggmlType, elementCount,
-                            (int) info.dims[1], (int) info.dims[0], transpose);
+                    if (elementCount > 1_000_000_000L) {
+                        // Very large 2-D tensor (e.g. the 14 GB PLE table): allow only
+                        // lazy per-row access so it is never materialized as a whole.
+                        store = TensorStores.rowMapped(path, dataOffset, ggmlType, elementCount,
+                                (int) info.dims[1], (int) info.dims[0]);
+                    } else {
+                        store = TensorStores.quantized(path, dataOffset, ggmlType, elementCount,
+                                (int) info.dims[1], (int) info.dims[0], transpose);
+                    }
+                } else if (GgufQuant.isSupported(ggmlType)) {
+                    // 3-D quantized tensor (e.g. MoE expert weights): keep the packed
+                    // blocks and expose per-expert 2-D views on demand, so a 30B+
+                    // expert model is never expanded to F32 as a whole.
+                    store = TensorStores.packed(path, dataOffset, ggmlType, elementCount);
                 } else {
                     final int type = ggmlType;
                     final long offset = dataOffset;
@@ -212,12 +270,38 @@ public final class GgufReader {
         return switch (family) {
             case "llama", "mistral", "stablelm" -> "llama"; // reuse llama.* keys
             case "qwen2", "qwen3", "yi", "internlm2" -> family;
+            // Hybrid Qwen3.5 / Qwen3-Next: Gated DeltaNet + gated full attention.
+            // Executed by the shared HybridTransformer.
+            case "qwen35", "qwen3next" -> family;
+            // Qwen4 experimental hybrid (DeltaNet + QSA attention + MoE + hyper-connections).
+            case "qwen4exp" -> family;
+            // DeepSeek V2/V2-Lite/V3/V3.1/R1 native MLA + MoE architecture.
+            case "deepseek2" -> family;
             default -> null;
         };
     }
 
     private static String supportedFamilies() {
-        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2";
+        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2, qwen35, qwen3next, qwen4exp, deepseek2";
+    }
+
+    /**
+     * A precise hint for known-but-unimplemented architecture families so the
+     * failure explains itself instead of surfacing as a later tensor error.
+     */
+    private static String unsupportedFamilyHint(String family) {
+        return switch (family) {
+            case "qwen4exp" ->
+                    " (Qwen4 experimental hybrid SSM+MoE is not implemented; "
+                            + "use a standard qwen3 GGUF or the Ollama provider)";
+            case "nemotronh", "mamba", "mamba2" ->
+                    " (hybrid SSM/Mamba architectures are not implemented; use the Ollama provider)";
+            case "deepseek" ->
+                    " (DeepSeek V1 uses standard MHA, not the native MLA executor)";
+            case "deepseek2-ocr", "deepseek32", "deepseek4", "deepseek41" ->
+                    " (this DeepSeek variant has architecture semantics not yet implemented)";
+            default -> "";
+        };
     }
 
     private Architecture parseArchitecture(Map<String, Object> kv, String prefix, String family)
@@ -270,7 +354,120 @@ public final class GgufReader {
         if (ropeScale > 0.0f) {
             arch.ropeFreqScale(1.0f / ropeScale);
         }
+
+        // Hybrid Qwen3.5/Qwen3-Next metadata. Only populated when present, so
+        // standard transformer families are unaffected.
+        long keyLength = kvLong(kv, prefix + ".attention.key_length", 0);
+        if (keyLength > 0) {
+            arch.keyLength((int) keyLength);
+        }
+        long valueLength = kvLong(kv, prefix + ".attention.value_length", 0);
+        if (valueLength > 0) {
+            arch.valueLength((int) valueLength);
+        }
+        int fullAttentionInterval = (int) kvLong(kv, prefix + ".full_attention_interval", 0);
+        if (fullAttentionInterval > 0) {
+            arch.fullAttentionInterval(fullAttentionInterval);
+            arch.ssmConvKernel((int) kvLong(kv, prefix + ".ssm.conv_kernel", 0));
+            arch.ssmStateSize((int) kvLong(kv, prefix + ".ssm.state_size", 0));
+            arch.ssmGroupCount((int) kvLong(kv, prefix + ".ssm.group_count", 0));
+            arch.ssmInnerSize((int) kvLong(kv, prefix + ".ssm.inner_size", 0));
+            arch.ssmTimeStepRank((int) kvLong(kv, prefix + ".ssm.time_step_rank", 0));
+            arch.ropeSections(kvIntArray(kv, prefix + ".rope.dimension_sections"));
+        }
+
+        // Qwen4 (qwen4exp): MoE, hyper-connections, QSA indexer, PLE, MTP metadata.
+        int experts = (int) kvLong(kv, prefix + ".expert_count", 0);
+        if (experts > 0) {
+            arch.expertCount(experts);
+            arch.expertUsedCount((int) kvLong(kv, prefix + ".expert_used_count", 0));
+            arch.expertFfnLength((int) kvLong(kv, prefix + ".expert_feed_forward_length", 0));
+            arch.expertSharedFfnLength((int) kvLong(kv, prefix + ".expert_shared_feed_forward_length", 0));
+        }
+        int hc = (int) kvLong(kv, prefix + ".hyper_connection.count", 0);
+        if (hc > 0) {
+            arch.hcCount(hc);
+            arch.hcLowRank((int) kvLong(kv, prefix + ".hyper_connection.low_rank", 0));
+        }
+        int idxHeads = (int) kvLong(kv, prefix + ".attention.indexer.head_count", 0);
+        if (idxHeads > 0) {
+            arch.indexerHeadCount(idxHeads);
+            arch.indexerKeyLength((int) kvLong(kv, prefix + ".attention.indexer.key_length", 0));
+            arch.indexerTopK((int) kvLong(kv, prefix + ".attention.indexer.top_k", 0));
+        }
+        arch.nextnPredictLayers((int) kvLong(kv, prefix + ".nextn_predict_layers", 0));
+        arch.embeddingLengthPerLayerInput((int) kvLong(kv, prefix + ".embedding_length_per_layer_input", 0));
+        int pleNgram = (int) kvLong(kv, prefix + ".ple.ngram_size", 0);
+        if (pleNgram > 0) {
+            arch.pleNgramSize(pleNgram);
+            arch.pleHeadsPerNgram((int) kvLong(kv, prefix + ".ple.heads_per_ngram", 0));
+            arch.pleConvKernel((int) kvLong(kv, prefix + ".ple.conv_kernel", 0));
+        }
+        arch.pleLayers(kvIntArray(kv, prefix + ".ple.layers"));
+        arch.pleHeadOffsets(kvIntArray(kv, prefix + ".ple.head_offsets"));
+        arch.pleHeadVocabSizes(kvIntArray(kv, prefix + ".ple.head_vocab_sizes"));
+        arch.pleLayerMultipliers(kvLongArray(kv, prefix + ".ple.layer_multipliers"));
+        arch.pleEosTokenId((int) kvLong(kv, prefix + ".ple.eos_token_id", -1));
+        arch.compressRatios(kvIntArray(kv, prefix + ".attention.compress_ratios"));
+
+        // DeepSeek V2/V3/R1 (deepseek2): MLA low-rank ranks, MLA head dims, dense lead,
+        // shared/grouped experts, routing weights, YaRN RoPE and attention temperature.
+        int keyMla = (int) kvLong(kv, prefix + ".attention.key_length_mla", 0);
+        int valueMla = (int) kvLong(kv, prefix + ".attention.value_length_mla", 0);
+        int kvLora = (int) kvLong(kv, prefix + ".attention.kv_lora_rank", 0);
+        if (kvLora > 0) {
+            arch.kvLoraRank(kvLora);
+            arch.qLoraRank((int) kvLong(kv, prefix + ".attention.q_lora_rank", 0));
+            if (keyMla > 0) {
+                arch.keyLength(keyMla);
+            }
+            if (valueMla > 0) {
+                arch.valueLength(valueMla);
+                arch.vHeadDim(valueMla);
+            }
+            arch.leadingDenseBlockCount((int) kvLong(kv, prefix + ".leading_dense_block_count", 0));
+            arch.expertSharedCount((int) kvLong(kv, prefix + ".expert_shared_count", 0));
+            arch.expertGroupCount((int) kvLong(kv, prefix + ".expert_group_count", 0));
+            arch.expertGroupUsedCount((int) kvLong(kv, prefix + ".expert_group_used_count", 0));
+            arch.expertWeightsScale((float) kvDouble(kv, prefix + ".expert_weights_scale", 0.0));
+            arch.expertWeightsNorm(kvLong(kv, prefix + ".expert_weights_norm", 0) != 0);
+            arch.ropeScalingType(kvString(kv, prefix + ".rope.scaling.type", ""));
+            arch.ropeYarnLogMul((float) kvDouble(kv, prefix + ".rope.scaling.yarn_log_multiplier", 0.0));
+            arch.ropeYarnExtFactor((float) kvDouble(kv, prefix + ".rope.scaling.yarn_ext_factor", 0.0));
+            arch.ropeYarnBetaFast((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_fast", 0.0));
+            arch.ropeYarnBetaSlow((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_slow", 0.0));
+            arch.attentionTempScale((float) kvDouble(kv, prefix + ".attention.temperature_scale", 0.0));
+            arch.attentionTempLength((int) kvLong(kv, prefix + ".attention.temperature_length", 0));
+        }
         return arch;
+    }
+
+    /** Copies a 64-bit metadata list (e.g. PLE layer multipliers) into a long array. */
+    private long[] kvLongArray(Map<String, Object> kv, String key) {
+        Object v = kv.get(key);
+        if (!(v instanceof List<?> list)) {
+            return new long[0];
+        }
+        long[] out = new long[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            Object o = list.get(i);
+            out[i] = o instanceof Number n ? n.longValue() : 0;
+        }
+        return out;
+    }
+
+    /** Copies an integer metadata list (e.g. rope dimension sections) into an int array. */
+    private int[] kvIntArray(Map<String, Object> kv, String key) {
+        Object v = kv.get(key);
+        if (!(v instanceof List<?> list)) {
+            return new int[0];
+        }
+        int[] out = new int[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            Object o = list.get(i);
+            out[i] = o instanceof Number n ? n.intValue() : 0;
+        }
+        return out;
     }
 
     private TokenizerInfo parseTokenizer(Map<String, Object> kv, String prefix) {

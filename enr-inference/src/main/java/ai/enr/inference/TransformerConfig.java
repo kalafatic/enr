@@ -18,12 +18,15 @@ public record TransformerConfig(
         float ropeFreqScale) {
 
     public static TransformerConfig from(Architecture arch) {
+        // The MTP/NextN blocks are extra decoder layers that are not executed in
+        // the primary next-token pass; size the KV cache to the trunk only.
+        int trunkBlocks = arch.numBlocks() - Math.max(0, arch.nextnPredictLayers());
         return new TransformerConfig(
                 arch.vocabSize(),
                 arch.dModel(),
                 arch.numHeads(),
                 arch.numKvHeads(),
-                arch.numBlocks(),
+                trunkBlocks,
                 arch.dff(),
                 arch.maxSeqLen(),
                 arch.normEps(),

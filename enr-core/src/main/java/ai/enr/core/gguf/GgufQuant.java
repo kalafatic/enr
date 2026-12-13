@@ -33,6 +33,7 @@ public final class GgufQuant {
     public static final int GGML_TYPE_Q4_K = 12;
     public static final int GGML_TYPE_Q5_K = 13;
     public static final int GGML_TYPE_Q6_K = 14;
+    public static final int GGML_TYPE_BF16 = 30;
 
     private static final int QK = 32;   // simple-quant block size
     private static final int QK_K = 256; // K-quant super-block size
@@ -53,7 +54,7 @@ public final class GgufQuant {
      */
     public static long rowSizeBytes(int ggmlType, long elementCount) {
         return switch (ggmlType) {
-            case GGML_TYPE_F16 -> elementCount * 2L;
+            case GGML_TYPE_F16, GGML_TYPE_BF16 -> elementCount * 2L;
             case GGML_TYPE_Q4_0 -> elementCount / QK * 18L;
             case GGML_TYPE_Q4_1 -> elementCount / QK * 20L;
             case GGML_TYPE_Q5_0 -> elementCount / QK * 22L;
@@ -119,6 +120,19 @@ public final class GgufQuant {
      * Dequantizes {@code raw} (already read from disk) into {@code elementCount}
      * F32 values.
      */
+    /**
+     * Dequantizes a slice of {@code raw} starting at {@code byteOffset}, used for
+     * per-expert views of a packed multi-dimensional quantized tensor.
+     */
+    public static float[] dequantize(int ggmlType, byte[] raw, int byteOffset, long elementCount) {
+        if (byteOffset == 0) {
+            return dequantize(ggmlType, raw, elementCount);
+        }
+        int bytes = (int) rowSizeBytes(ggmlType, elementCount);
+        byte[] slice = java.util.Arrays.copyOfRange(raw, byteOffset, byteOffset + bytes);
+        return dequantize(ggmlType, slice, elementCount);
+    }
+
     public static float[] dequantize(int ggmlType, byte[] raw, long elementCount) {
         if (elementCount > Integer.MAX_VALUE - 8) {
             throw new IllegalStateException("GGUF tensor too large for float[] storage: " + elementCount);
@@ -126,6 +140,7 @@ public final class GgufQuant {
         int n = (int) elementCount;
         return switch (ggmlType) {
             case GGML_TYPE_F16 -> dequantizeF16(raw, n);
+            case GGML_TYPE_BF16 -> dequantizeBf16(raw, n);
             case GGML_TYPE_Q4_0 -> dequantizeQ4_0(raw, n);
             case GGML_TYPE_Q4_1 -> dequantizeQ4_1(raw, n);
             case GGML_TYPE_Q5_0 -> dequantizeQ5_0(raw, n);
@@ -146,8 +161,8 @@ public final class GgufQuant {
      */
     public static int blockSize(int ggmlType) {
         return switch (ggmlType) {
-            case GGML_TYPE_F16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1,
-                    GGML_TYPE_Q8_0 -> QK;
+            case GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0,
+                    GGML_TYPE_Q5_1, GGML_TYPE_Q8_0 -> QK;
             case GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_Q2_K, GGML_TYPE_Q3_K -> QK_K;
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         };
@@ -156,7 +171,7 @@ public final class GgufQuant {
     /** Raw byte size of one block for a quantized type. */
     public static int blockBytes(int ggmlType) {
         return switch (ggmlType) {
-            case GGML_TYPE_F16 -> QK * 2;
+            case GGML_TYPE_F16, GGML_TYPE_BF16 -> QK * 2;
             case GGML_TYPE_Q4_0 -> 18;
             case GGML_TYPE_Q4_1 -> 20;
             case GGML_TYPE_Q5_0 -> 22;
@@ -179,6 +194,7 @@ public final class GgufQuant {
      */
     public static void dequantizeBlock(float[] dst, int dstOff, byte[] raw, int rawOff, int ggmlType) {        switch (ggmlType) {
             case GGML_TYPE_F16 -> dequantizeBlockF16(dst, dstOff, raw, rawOff);
+            case GGML_TYPE_BF16 -> dequantizeBlockBf16(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q4_0 -> dequantizeBlockQ4_0(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q4_1 -> dequantizeBlockQ4_1(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q5_0 -> dequantizeBlockQ5_0(dst, dstOff, raw, rawOff);
@@ -487,6 +503,25 @@ public final class GgufQuant {
             out[i] = fp16ToFp32(readU16(raw, i * 2));
         }
         return out;
+    }
+
+    /** BF16 (bfloat16) is the high 16 bits of an IEEE-754 F32. */
+    public static float bf16ToFp32(int b) {
+        return Float.intBitsToFloat((b & 0xFFFF) << 16);
+    }
+
+    private static float[] dequantizeBf16(byte[] raw, int n) {
+        float[] out = new float[n];
+        for (int i = 0; i < n; i++) {
+            out[i] = bf16ToFp32(readU16(raw, i * 2));
+        }
+        return out;
+    }
+
+    private static void dequantizeBlockBf16(float[] dst, int dstOff, byte[] raw, int off) {
+        for (int j = 0; j < QK; j++) {
+            dst[dstOff + j] = bf16ToFp32(readU16(raw, off + j * 2));
+        }
     }
 
     private static float[] dequantizeQ4_0(byte[] raw, int n) {

@@ -389,7 +389,7 @@ async function runModelTest(modelId) {
   const started = Date.now();
   let ttft = null, full = "", tokens = 0, durMs = 0, finish = "", err = null;
   try {
-    const res = await fetch("/api/v1/chat", {
+    const res = await fetch(API_BASE + "/api/v1/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({
@@ -1119,7 +1119,7 @@ async function sendChat(id, slot) {
   slot.streaming = true;
   const started = Date.now();
   try {
-    const res = await fetch("/api/v1/chat", {
+    const res = await fetch(API_BASE + "/api/v1/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({
@@ -1181,7 +1181,7 @@ async function runCompare() {
 async function streamOnce(model, prompt, id) {
   const started = Date.now();
   let full = "", meta = "";
-  const res = await fetch("/api/v1/chat", {
+  const res = await fetch(API_BASE + "/api/v1/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 256 }),

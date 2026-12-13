@@ -66,6 +66,12 @@ public final class CudaBackend implements ComputeBackend {
     private long fnAddInplace;
     private long fnDeqBlock;
     private long fnEmbedding;
+    private long hybridModule;
+    private long fnGemvQ8_0;
+    private long fnDeltaRule;
+    private long fnConv1d;
+    private long fnRopeHalf;
+    private long fnSigmoidMul;
     private final java.util.HashMap<QuantizedWeight, DeviceTensor> quantWeightCache = new java.util.HashMap<>();
 
     public CudaBackend() {
@@ -185,6 +191,16 @@ public final class CudaBackend implements ComputeBackend {
             fnAddInplace = CudaDriver.cuModuleGetFunction(arena, fusedModule, "add_inplace");
             fnDeqBlock = CudaDriver.cuModuleGetFunction(arena, fusedModule, "deq_block");
             fnEmbedding = CudaDriver.cuModuleGetFunction(arena, fusedModule, "embedding");
+            String hybridPtx = loadResource("/ai/enr/compute/cuda/enr_hybrid_kernels.ptx");
+            try (Arena local = Arena.ofConfined()) {
+                MemorySegment hybridSeg = local.allocateFrom(hybridPtx, StandardCharsets.UTF_8);
+                hybridModule = CudaDriver.cuModuleLoadData(arena, hybridSeg);
+            }
+            fnGemvQ8_0 = CudaDriver.cuModuleGetFunction(arena, hybridModule, "gemv_q8_0");
+            fnDeltaRule = CudaDriver.cuModuleGetFunction(arena, hybridModule, "delta_rule_recurrent");
+            fnConv1d = CudaDriver.cuModuleGetFunction(arena, hybridModule, "conv1d_causal_silu");
+            fnRopeHalf = CudaDriver.cuModuleGetFunction(arena, hybridModule, "rope_half");
+            fnSigmoidMul = CudaDriver.cuModuleGetFunction(arena, hybridModule, "sigmoid_mul");
         } catch (Throwable t) {
             throw new IllegalStateException("CUDA backend initialization failed: " + t.getMessage(), t);
         }
@@ -398,12 +414,6 @@ public final class CudaBackend implements ComputeBackend {
             return cpuFallback.matmulQuantized(x, w);
         }
         ensureReady();
-        boolean q4 = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K;
-        boolean q6 = w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K;
-        long fn = q4 ? fnGemvQ4KFast : q6 ? fnGemvQ6KFast : 0L;
-        if (fn == 0L) {
-            return cpuFallback.matmulQuantized(x, w);
-        }
         int seqLen = (int) x.shape()[0];
         int in = (int) x.shape()[1];
         int out = w.rows();
@@ -411,15 +421,30 @@ public final class CudaBackend implements ComputeBackend {
             throw new IllegalArgumentException("Quantized matmul shape mismatch: x="
                     + java.util.Arrays.toString(x.shape()) + " vs weight cols=" + w.cols());
         }
+        boolean q4 = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K;
+        boolean q6 = w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K;
+        boolean q8 = w.ggmlType() == GgufQuant.GGML_TYPE_Q8_0;
+        long fn = q4 ? fnGemvQ4KFast : q6 ? fnGemvQ6KFast : q8 ? fnGemvQ8_0 : 0L;
+        if (fn == 0L) {
+            return cpuFallback.matmulQuantized(x, w);
+        }
         DeviceTensor dx = upload(x.data());
         DeviceTensor dw = uploadQuantized(w);
         DeviceTensor dy = new DeviceTensor(allocDevice((long) seqLen * out * 4), (long) seqLen * out * 4);
         try {
-            int blocksPerRow = in / 256;
-            int shared = (q4 ? (blocksPerRow * 16 + BLOCK) : (blocksPerRow + BLOCK)) * 4;
-            launch(fn, new long[]{dx.ptr, dw.ptr, dy.ptr},
-                    new int[]{in, out, seqLen},
-                    out * seqLen, 1, BLOCK, 1, shared);
+            if (q8) {
+                // One thread per output element; no shared-memory reduction.
+                int total = out * seqLen;
+                int grid = (total + BLOCK - 1) / BLOCK;
+                launch(fnGemvQ8_0, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                        new int[]{in, out, seqLen}, grid, 1, BLOCK, 1, 0);
+            } else {
+                int blocksPerRow = in / 256;
+                int shared = (q4 ? (blocksPerRow * 16 + BLOCK) : (blocksPerRow + BLOCK)) * 4;
+                launch(fn, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                        new int[]{in, out, seqLen},
+                        out * seqLen, 1, BLOCK, 1, shared);
+            }
             return new FloatTensor(new long[]{seqLen, out}, download(dy));
         } finally {
             release(dx);
@@ -677,6 +702,26 @@ public final class CudaBackend implements ComputeBackend {
 
     public long fnEmbedding() {
         return fnEmbedding;
+    }
+
+    public long fnGemvQ8_0() {
+        return fnGemvQ8_0;
+    }
+
+    public long fnDeltaRule() {
+        return fnDeltaRule;
+    }
+
+    public long fnConv1d() {
+        return fnConv1d;
+    }
+
+    public long fnRopeHalf() {
+        return fnRopeHalf;
+    }
+
+    public long fnSigmoidMul() {
+        return fnSigmoidMul;
     }
 
     @Override

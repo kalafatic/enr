@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -28,6 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WebControlCenterCorsTest {
 
     private static final String WEB_ORIGIN = "http://localhost:28880";
+
+    private static final Path FIXTURES =
+            Path.of("../enr-model-loader/src/test/resources/models").toAbsolutePath();
 
     @TempDir
     Path tempDir;
@@ -129,6 +134,39 @@ class WebControlCenterCorsTest {
         HttpResponse<String> info = send(HttpRequest.newBuilder(webUri("/api/wcc/info")).GET().build());
         assertEquals(200, info.statusCode());
         assertTrue(info.body().contains("\"api_base_url\":\"http://127.0.0.1:" + api.port() + "\""));
+    }
+
+    @Test
+    void chatStreamFromWebOriginReachesApiWithCors() throws Exception {
+        // The "Test model" and Playground streaming chat POST to /api/v1/chat from
+        // the WCC origin. It must reach the API listener (not the web listener,
+        // which 405s any non-GET) and carry CORS headers so the browser can read
+        // the stream.
+        manager.store().importModel(FIXTURES.resolve("tiny-evo.gguf"), "tiny-evo");
+        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/v1/chat"))
+                .header("Origin", WEB_ORIGIN)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"model\":\"tiny-evo\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],"
+                                + "\"stream\":true,\"max_tokens\":4}"))
+                .build());
+        assertNotEquals(405, response.statusCode(), "API listener must accept POST /api/v1/chat");
+        assertEquals(200, response.statusCode(), response.body());
+        assertEquals(WEB_ORIGIN, header(response, "Access-Control-Allow-Origin"));
+        assertTrue(response.body().contains("data:"), "expected SSE frames: " + response.body());
+    }
+
+    @Test
+    void uiRoutesStreamingChatThroughApiBase() throws Exception {
+        // Regression guard: the browser must call the API listener for chat. A
+        // relative fetch("/api/v1/chat") would hit the WCC listener and 405.
+        HttpResponse<String> app = send(HttpRequest.newBuilder(webUri("/app.js")).GET().build());
+        assertEquals(200, app.statusCode());
+        String js = app.body();
+        assertTrue(js.contains("API_BASE + \"/api/v1/chat\""),
+                "streaming chat must target API_BASE");
+        assertFalse(js.contains("fetch(\"/api/v1/chat\""),
+                "no relative /api/v1/chat fetch may remain");
     }
 
     private URI uri(String path) {

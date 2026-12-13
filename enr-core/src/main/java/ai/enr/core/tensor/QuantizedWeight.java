@@ -18,9 +18,24 @@ public final class QuantizedWeight {
     private final int rows;
     private final int cols;
     private final byte[] data;
+    private final int byteOffset;
     private final long elementCount;
 
     public QuantizedWeight(int ggmlType, int rows, int cols, byte[] data) {
+        this(ggmlType, rows, cols, data, 0, true);
+    }
+
+    /**
+     * Creates a view over a slice of an already-read packed tensor (e.g. one
+     * expert of a 3-D GGUF expert tensor). The slice starts at {@code byteOffset};
+     * {@link #getRow} and {@link #dequantize()} read from that offset without
+     * copying the underlying bytes.
+     */
+    public QuantizedWeight(int ggmlType, int rows, int cols, byte[] data, int byteOffset) {
+        this(ggmlType, rows, cols, data, byteOffset, false);
+    }
+
+    private QuantizedWeight(int ggmlType, int rows, int cols, byte[] data, int byteOffset, boolean strict) {
         if (rows < 0 || cols < 0) {
             throw new IllegalArgumentException("Negative quantized weight dimension");
         }
@@ -28,14 +43,18 @@ public final class QuantizedWeight {
         this.rows = rows;
         this.cols = cols;
         this.data = data;
+        this.byteOffset = byteOffset;
         this.elementCount = (long) rows * cols;
         long expected = GgufQuant.rowSizeBytes(ggmlType, elementCount);
         if (expected < 0) {
             throw new IllegalArgumentException("Unsupported GGML quantized type " + ggmlType);
         }
-        if (data != null && data.length != expected) {
-            throw new IllegalArgumentException("Quantized data length " + data.length
-                    + " does not match expected " + expected + " for type " + ggmlType);
+        if (data != null) {
+            if (strict ? data.length != expected : byteOffset < 0 || byteOffset + expected > data.length) {
+                throw new IllegalArgumentException("Quantized data length " + data.length
+                        + " does not match expected " + expected + " at offset " + byteOffset
+                        + " for type " + ggmlType);
+            }
         }
     }
 
@@ -80,7 +99,17 @@ public final class QuantizedWeight {
 
     /** Dequantizes this weight into a full F32 array (reference path). */
     public float[] dequantize() {
-        return GgufQuant.dequantize(ggmlType, data, elementCount);
+        return GgufQuant.dequantize(ggmlType, data, byteOffset, elementCount);
+    }
+
+    /** Byte offset of this view inside the backing packed tensor. */
+    public int byteOffset() {
+        return byteOffset;
+    }
+
+    /** Raw byte size of this view. */
+    public int rawSizeBytes() {
+        return (int) GgufQuant.rowSizeBytes(ggmlType, elementCount);
     }
 
     /**
@@ -98,7 +127,7 @@ public final class QuantizedWeight {
         int blockSize = GgufQuant.blockSize(ggmlType);
         int blockBytes = GgufQuant.blockBytes(ggmlType);
         int blocksPerRow = cols / blockSize;
-        int rawOff = row * blocksPerRow * blockBytes;
+        int rawOff = byteOffset + row * blocksPerRow * blockBytes;
         for (int b = 0; b < blocksPerRow; b++) {
             GgufQuant.dequantizeBlock(out, b * blockSize, data, rawOff + b * blockBytes, ggmlType);
         }

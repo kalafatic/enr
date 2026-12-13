@@ -77,6 +77,34 @@ public final class ModelWeights {
         return entry.quantizedWeight();
     }
 
+    /**
+     * Returns one 2-D slice (e.g. one expert) of a packed multi-dimensional
+     * quantized tensor, keeping the weights in their compressed GGUF form.
+     */
+    public ai.enr.core.tensor.QuantizedWeight expertQuantized(String name, int elementOffset,
+                                                              int rows, int cols) {
+        TensorEntry entry = model.tensor(name).orElseThrow(
+                () -> new IllegalStateException("Missing tensor: " + name + " in model " + model.name()));
+        return entry.quantizedWeightSlice(elementOffset, rows, cols);
+    }
+
+    public boolean hasTensor(String name) {
+        return model.tensor(name).isPresent();
+    }
+
+    /** Whether a tensor is stored as packed blocks that expose per-expert 2-D slices. */
+    public boolean supportsQuantizedSlices(String name) {
+        TensorEntry entry = model.tensor(name).orElse(null);
+        return entry != null && entry.quantizedWeightSlice(0, 1, 1) != null;
+    }
+
+    /** Dequantizes one output row of a tensor, reading only that row when supported. */
+    public void getRow(String name, int row, float[] out) {
+        TensorEntry entry = model.tensor(name).orElseThrow(
+                () -> new IllegalStateException("Missing tensor: " + name + " in model " + model.name()));
+        entry.getRow(row, out);
+    }
+
     public LoadedModel model() {
         return model;
     }

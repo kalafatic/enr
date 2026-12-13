@@ -16,4 +16,27 @@ public interface TensorStore {
     default QuantizedWeight quantizedWeight() {
         return null;
     }
+
+    /**
+     * Returns a packed view of one 2-D slice (e.g. one expert) inside a
+     * multi-dimensional quantized tensor, or {@code null} when this store does
+     * not support it. {@code elementOffset} is measured in elements from the
+     * start of the tensor in GGUF (ne0-fastest) order.
+     */
+    default QuantizedWeight quantizedWeightSlice(int elementOffset, int rows, int cols) {
+        return null;
+    }
+
+    /**
+     * Dequantizes one output row into {@code out}. The default materializes the
+     * full quantized weight; stores backed by very large tensors override this to
+     * read only the requested row.
+     */
+    default void getRow(int row, float[] out) {
+        QuantizedWeight w = quantizedWeight();
+        if (w == null) {
+            throw new IllegalStateException("Store does not support row access");
+        }
+        w.getRow(row, out);
+    }
 }

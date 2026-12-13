@@ -58,6 +58,26 @@ public final class TensorStores {
         return new TransposeStore(source, rows, cols);
     }
 
+    /**
+     * A store for a packed multi-dimensional quantized tensor (e.g. the 3-D
+     * expert tensors {@code [nEmbd, nFfn, nExpert]}). The raw block bytes are kept
+     * compact and never expanded to F32 up front; per-expert 2-D views are exposed
+     * through {@link TensorStore#quantizedWeightSlice}.
+     */
+    public static TensorStore packed(Path file, long dataOffset, int ggmlType, long elementCount) {
+        return new PackedQuantStore(file, dataOffset, ggmlType, elementCount);
+    }
+
+    /**
+     * A store for a very large 2-D quantized tensor (e.g. the PLE table, 14 GB)
+     * that supports only lazy per-row access. Reading one row touches only that
+     * row's bytes, so the full tensor is never materialized.
+     */
+    public static TensorStore rowMapped(Path file, long dataOffset, int ggmlType,
+                                        long elementCount, int rows, int cols) {
+        return new RowMappedStore(file, dataOffset, ggmlType, elementCount, rows, cols);
+    }
+
     public enum DTypeLe {
         F32
     }
@@ -231,6 +251,117 @@ public final class TensorStores {
                 }
             }
             return canonical;
+        }
+
+        @Override
+        public boolean isLoaded() {
+            return cached != null;
+        }
+    }
+
+    private static final class RowMappedStore implements TensorStore {
+        private final Path file;
+        private final long dataOffset;
+        private final int ggmlType;
+        private final long elementCount;
+        private final int rows;
+        private final int cols;
+
+        RowMappedStore(Path file, long dataOffset, int ggmlType, long elementCount, int rows, int cols) {
+            this.file = file;
+            this.dataOffset = dataOffset;
+            this.ggmlType = ggmlType;
+            this.elementCount = elementCount;
+            this.rows = rows;
+            this.cols = cols;
+        }
+
+        @Override
+        public void getRow(int row, float[] out) {
+            int blockSize = GgufQuant.blockSize(ggmlType);
+            int blockBytes = GgufQuant.blockBytes(ggmlType);
+            int blocksPerRow = cols / blockSize;
+            int rowBytes = blocksPerRow * blockBytes;
+            long rowOff = dataOffset + (long) row * rowBytes;
+            byte[] buf = new byte[rowBytes];
+            try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ)) {
+                java.nio.ByteBuffer bb = java.nio.ByteBuffer.wrap(buf);
+                long pos = rowOff;
+                while (bb.hasRemaining()) {
+                    int read = channel.read(bb, pos);
+                    if (read < 0) {
+                        throw new IllegalStateException("Unexpected EOF reading row " + row);
+                    }
+                    pos += read;
+                }
+            } catch (IOException e) {
+                throw new IllegalStateException("Failed to read row " + row + " from " + file, e);
+            }
+            for (int b = 0; b < blocksPerRow; b++) {
+                GgufQuant.dequantizeBlock(out, b * blockSize, buf, b * blockBytes, ggmlType);
+            }
+        }
+
+        @Override
+        public QuantizedWeight quantizedWeight() {
+            throw new IllegalStateException("Tensor of " + elementCount
+                    + " elements is too large to materialize; use getRow");
+        }
+
+        @Override
+        public float[] loadFloats() {
+            throw new IllegalStateException("Tensor of " + elementCount
+                    + " elements is too large to dequantize; use getRow");
+        }
+
+        @Override
+        public boolean isLoaded() {
+            return false;
+        }
+    }
+
+    private static final class PackedQuantStore implements TensorStore {
+        private final Path file;
+        private final long dataOffset;
+        private final int ggmlType;
+        private final long elementCount;
+        private volatile byte[] cached;
+
+        PackedQuantStore(Path file, long dataOffset, int ggmlType, long elementCount) {
+            this.file = file;
+            this.dataOffset = dataOffset;
+            this.ggmlType = ggmlType;
+            this.elementCount = elementCount;
+        }
+
+        private byte[] raw() {
+            byte[] local = cached;
+            if (local != null) {
+                return local;
+            }
+            synchronized (this) {
+                if (cached == null) {
+                    cached = GgufQuant.readRaw(file, dataOffset, ggmlType, elementCount);
+                }
+                return cached;
+            }
+        }
+
+        @Override
+        public QuantizedWeight quantizedWeightSlice(int elementOffset, int rows, int cols) {
+            int blockSize = GgufQuant.blockSize(ggmlType);
+            int blockBytes = GgufQuant.blockBytes(ggmlType);
+            if (elementOffset % blockSize != 0) {
+                throw new IllegalArgumentException("Expert slice offset " + elementOffset
+                        + " is not block-aligned (" + blockSize + ")");
+            }
+            int byteOffset = (int) ((long) (elementOffset / blockSize) * blockBytes);
+            return new QuantizedWeight(ggmlType, rows, cols, raw(), byteOffset);
+        }
+
+        @Override
+        public float[] loadFloats() {
+            return GgufQuant.dequantize(ggmlType, raw(), 0, elementCount);
         }
 
         @Override

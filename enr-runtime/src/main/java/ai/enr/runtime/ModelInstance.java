@@ -3,7 +3,10 @@ package ai.enr.runtime;
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.DeviceInfo;
 import ai.enr.inference.GenerationEngine;
+import ai.enr.inference.HybridTransformer;
 import ai.enr.inference.ModelWeights;
+import ai.enr.inference.Qwen4Transformer;
+import ai.enr.inference.DeepSeekTransformer;
 import ai.enr.inference.Transformer;
 import ai.enr.inference.TransformerConfig;
 import ai.enr.loader.api.LoadedModel;
@@ -42,11 +45,21 @@ public final class ModelInstance implements AutoCloseable {
         this.backend = backend;
         TransformerConfig config = TransformerConfig.from(loadedModel.architecture());
         ModelWeights weights = new ModelWeights(loadedModel);
-        // Use the fused GPU-resident transformer when the CUDA backend is active;
-        // it falls back to the per-operation path internally when unsupported.
-        this.transformer = backend instanceof ai.enr.compute.cuda.CudaBackend
-                ? new GpuTransformer(config, weights, backend)
-                : new Transformer(config, weights, backend);
+        // Hybrid Qwen3.5/Qwen3-Next models use the shared hybrid executor. All
+        // other models use the fused GPU-resident transformer when the CUDA
+        // backend is active (it falls back to the per-operation path internally
+        // when unsupported), otherwise the portable per-operation transformer.
+        if ("qwen4exp".equals(loadedModel.architecture().family())) {
+            this.transformer = new Qwen4Transformer(loadedModel.architecture(), config, weights, backend);
+        } else if ("deepseek2".equals(loadedModel.architecture().family())) {
+            this.transformer = new DeepSeekTransformer(loadedModel.architecture(), config, weights, backend);
+        } else if (HybridTransformer.supports(loadedModel.architecture())) {
+            this.transformer = new HybridTransformer(loadedModel.architecture(), config, weights, backend);
+        } else {
+            this.transformer = backend instanceof ai.enr.compute.cuda.CudaBackend
+                    ? new GpuTransformer(config, weights, backend)
+                    : new Transformer(config, weights, backend);
+        }
         this.tokenizer = new EvoBpeTokenizer(
                 loadedModel.tokenizer().tokenToId(),
                 loadedModel.tokenizer().bosTokenId(),
