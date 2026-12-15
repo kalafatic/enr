@@ -232,6 +232,22 @@ final class ManagerApiHandlers {
     }
 
     /** Routes /api/v1/catalog/models/{id}: GET details, DELETE remove. */
+    private static boolean queryFlag(com.sun.net.httpserver.HttpExchange exchange, String key) {
+        String query = exchange.getRequestURI().getQuery();
+        if (query == null || query.isBlank()) {
+            return false;
+        }
+        for (String kv : query.split("&")) {
+            String[] parts = kv.split("=", 2);
+            if (parts.length == 2 && parts[0].equalsIgnoreCase(key)) {
+                String value = java.net.URLDecoder.decode(parts[1],
+                        java.nio.charset.StandardCharsets.UTF_8);
+                return "true".equalsIgnoreCase(value) || "1".equals(value);
+            }
+        }
+        return false;
+    }
+
     static HttpHandler catalogModelRoute(EnrManager manager) {
         return exchange -> {
             String id = pathId(exchange, "/api/v1/catalog/models/");
@@ -242,9 +258,12 @@ final class ManagerApiHandlers {
                         return;
                     }
                     try {
-                        HttpSupport.sendJson(exchange, 200, manager.removeModel(id));
+                        boolean force = queryFlag(exchange, "force");
+                        HttpSupport.sendJson(exchange, 200, manager.removeModel(id, force));
                     } catch (IllegalArgumentException e) {
                         HttpSupport.sendError(exchange, 404, "MODEL_NOT_FOUND", e.getMessage());
+                    } catch (IllegalStateException e) {
+                        HttpSupport.sendError(exchange, 409, "REMOVE_REFUSED", e.getMessage());
                     } catch (Exception e) {
                         HttpSupport.sendError(exchange, 500, "REMOVE_FAILED", e.getMessage());
                     }

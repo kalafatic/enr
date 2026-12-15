@@ -304,21 +304,55 @@ public final class ModelStore {
 
     /** Removes an installed model (files + manifest). */
     public void remove(String id) throws IOException {
+        remove(id, false);
+    }
+
+    /**
+     * Removes a model. Managed models (under {@code modelsDir}) delete their
+     * directory. Externally discovered models require {@code force}: only the
+     * model artifact (and a co-located manifest for this id) is deleted, never
+     * the whole source directory, so unrelated files remain untouched.
+     */
+    public void remove(String id, boolean force) throws IOException {
         StoredModel model = find(id);
         if (model == null) {
             throw new IllegalArgumentException("Model not installed: " + id);
         }
+        Path modelsDir = config.modelsDir().toAbsolutePath().normalize();
         Path dir = model.manifest().directory();
-        if (dir == null || dir.getParent() == null || !dir.startsWith(config.modelsDir())) {
-            throw new IllegalStateException("Refusing to remove externally discovered model: " + id
-                    + " (remove the file manually from its source directory)");
+        boolean managed = dir != null
+                && dir.toAbsolutePath().normalize().startsWith(modelsDir);
+        if (managed) {
+            try (Stream<Path> walk = Files.walk(dir)) {
+                for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
+                    Files.deleteIfExists(path);
+                }
+            }
+            log.info("model-store", "Removed model " + id);
+            return;
         }
-        try (Stream<Path> walk = Files.walk(dir)) {
-            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
-                Files.deleteIfExists(path);
+        if (!force) {
+            throw new IllegalStateException("Refusing to remove externally discovered model: " + id
+                    + " (use force to delete the source artifact)");
+        }
+        boolean deleted = false;
+        Path file = model.manifest().modelFile();
+        if (file != null && Files.isRegularFile(file)) {
+            Files.delete(file);
+            deleted = true;
+        }
+        if (dir != null) {
+            Path manifestFile = dir.resolve("manifest.json");
+            if (Files.isRegularFile(manifestFile)) {
+                ModelManifest externalManifest = ModelManifest.read(dir);
+                if (externalManifest != null && id.equals(externalManifest.id())) {
+                    Files.deleteIfExists(manifestFile);
+                    deleted = true;
+                }
             }
         }
-        log.info("model-store", "Removed model " + id);
+        log.info("model-store", "Removed external model " + id
+                + (deleted ? " (source artifact deleted)" : " (artifact already absent)"));
     }
 
     /** Verifies the artifact against the recorded digest. */

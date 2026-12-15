@@ -128,7 +128,7 @@ Full `mvn clean test`: see §G. Focused DeepSeek suite:
 
 ## G. Regression result
 
-Full `mvn clean test` → **DEEPSEEK_FULL_SUITE_COUNT** (previous round: 356; this round
+Full `mvn clean test` → **375 tests, 0 failures, 0 errors, 0 skipped** (previous round: 356; this round
 adds the DeepSeek executor, loader, RoPE, MoE-routing and quantized-expert tests). No
 test was deleted, weakened or skipped.
 

@@ -166,8 +166,18 @@ JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -pl enr-tests -am test \
 ### 5.3 Full regression
 
 ```
-mvn clean test  ->  FULL_SUITE_RESULT
+JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn clean test
 ```
+
+Result: **375 tests, 0 failures, 0 errors, 0 skipped** (exit 0). The count grows from the
+previous 356 by `DeepSeekTransformerTest` (5), `DeepSeekRuntimeIntegrationTest` (4),
+`RopeFrequenciesTest` (5), `MoeBlockQuantizedTest` (2) and three new `MoeRoutingTest`
+cases.
+
+> Note: one intermediate rerun stalled in the unrelated, pre-existing
+> `ModelManagementServiceTest.tearDown` (its stub downloader loop) while a second Maven
+> build was competing for CPU; the clean rerun above completed normally. This is an
+> environmental test-timing flake in code untouched by this phase, not a regression.
 
 No test was deleted, weakened, skipped or mocked. Existing Llama/Mistral/Qwen2/Qwen3,
 MiMo and Qwen4 tests are unchanged and pass.

@@ -789,10 +789,13 @@ async function stopModel(id) {
 }
 
 async function removeModel(id) {
-  if (!confirm("Remove model '" + id + "'? This deletes the downloaded artifact.")) return;
+  if (!confirm("Remove model '" + id + "'?\n\nIt will be unloaded and the artifact deleted. "
+      + "Externally discovered models are deleted from their source (Ollama models through "
+      + "Ollama when available); unrelated files are not touched.")) return;
   try {
-    await api("/api/v1/catalog/models/" + encodeURIComponent(id), { method: "DELETE" });
-    toast("Removed: " + id);
+    await api("/api/v1/catalog/models/" + encodeURIComponent(id) + "?force=true",
+      { method: "DELETE" });
+    toast("Removed (forced): " + id);
     render();
   } catch (e) { toast("Remove failed: " + e.message, "err"); }
 }

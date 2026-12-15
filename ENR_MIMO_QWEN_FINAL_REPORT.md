@@ -817,3 +817,31 @@ Remaining (unchanged, honestly): Qwen4 reference token validation (oracle pre-to
 `qwen4` unsupported), Qwen4 CUDA, MiMo device-resident CUDA, DeepSeek (no native adapter).
 
 Full `mvn clean test` → **354 tests, 0 failures, 0 errors**.
+
+---
+
+# Addendum 9 — Native DeepSeek (`deepseek2`) CPU inference, shared-runtime impact
+
+DeepSeek V2/V2-Lite/V3/V3.1/native-R1 now have a native CPU executor in the shared
+runtime: `GgufReader → ArchitectureRegistry → DeepSeekAdapter → ExecutionPlanner →
+ModelInstance → EnrRuntime`. `DeepSeekTransformer extends Transformer` and composes the
+same shared primitives used by MiMo/Qwen4 (`MlaAttention`, `MoeRouting`, `MoeBlock`,
+`HybridOps`, `KVCache`, `ModelWeights`).
+
+Cross-architecture changes (all additive or behavior-preserving for MiMo/Qwen4):
+
+- `MoeRouting.route` — softmax gating with optional selection bias, expert-group masking,
+  re-normalisation and scale; `topKSoftmax` delegates to it (Qwen4 behavior unchanged).
+- `MoeBlock.routedExpertsQuantized` / `gemvQuantized` — packed-slice routed experts.
+- `RopeFrequencies` + `HybridOps.partialRopeHalfFreqs` — standard/linear/YaRN
+  frequencies; `partialRopeHalf` behavior preserved.
+- `RuntimeCapabilities.current()` now reports `MLA` and `MOE_TOPK` executable. The Qwen4
+  descriptor test was updated: `MOE_TOPK` is no longer "missing" (Qwen4 MoE is
+  implemented), its remaining gap is `ATTENTION_INDEXER`.
+
+DeepSeek status: full MLA + dense/MoE + shared-expert forward, latent KV cache,
+prefill/incremental decode, and `EnrRuntime` generation verified on a **synthetic**
+`deepseek2` GGUF. **Real-model validation is BLOCKED** (no local DeepSeek GGUF), and
+CUDA/MTP are not implemented.
+
+Full `mvn clean test` → **375 tests, 0 failures, 0 errors, 0 skipped**.

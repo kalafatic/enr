@@ -137,8 +137,17 @@ class WebControlCenterCorsTest {
     }
 
     @Test
-    void chatStreamFromWebOriginReachesApiWithCors() throws Exception {
-        // The "Test model" and Playground streaming chat POST to /api/v1/chat from
+    void spaDeepLinkRedirectsToHashRoute() throws Exception {
+        // The SPA is hash-routed; a browser refresh on a deep-link path (e.g.
+        // /models) must load the app shell rather than 404, so the corrected
+        // UI can be re-fetched after a redeploy.
+        HttpResponse<String> response = send(HttpRequest.newBuilder(webUri("/models")).GET().build());
+        assertEquals(302, response.statusCode());
+        assertEquals("/#models", response.headers().firstValue("Location").orElse(""));
+    }
+
+    @Test
+    void chatStreamFromWebOriginReachesApiWithCors() throws Exception {        // The "Test model" and Playground streaming chat POST to /api/v1/chat from
         // the WCC origin. It must reach the API listener (not the web listener,
         // which 405s any non-GET) and carry CORS headers so the browser can read
         // the stream.

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 
 /**
  * Web Control Center: serves the static single-page UI from classpath
@@ -17,6 +18,15 @@ import java.nio.charset.StandardCharsets;
  * authoritative API base URL (port 28780), never the Web listener itself.
  */
 public final class WebUiHandler implements HttpHandler {
+
+    /**
+     * Client-side pages of the hash-routed SPA. A direct request (bookmark or
+     * browser refresh) for one of these paths is redirected to the matching
+     * {@code /#page} route so the app shell loads instead of returning 404.
+     */
+    private static final Set<String> SPA_ROUTES = Set.of(
+            "/dashboard", "/models", "/modelmanager", "/providers", "/runtime",
+            "/playground", "/diagnostics", "/logs", "/hardware", "/settings");
 
     private final EnrManager manager;
     private final String apiBaseUrl;
@@ -41,6 +51,14 @@ public final class WebUiHandler implements HttpHandler {
         }
         if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
             HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+            return;
+        }
+        String page = path.endsWith("/") && path.length() > 1
+                ? path.substring(0, path.length() - 1) : path;
+        if (SPA_ROUTES.contains(page)) {
+            exchange.getResponseHeaders().set("Location", "/#" + page.substring(1));
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
             return;
         }
         String resource = switch (path) {

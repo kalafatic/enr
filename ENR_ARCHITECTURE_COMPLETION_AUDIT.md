@@ -95,7 +95,7 @@ Legend: PASS / PARTIAL / FAIL / BLOCKED. Every PASS below cites evidence.
   `mvn -pl enr-tests -am test -Dtest='DeepSeekTransformerTest,DeepSeekRuntimeIntegrationTest,RopeFrequenciesTest,MoeBlockQuantizedTest,MoeRoutingTest,ArchitectureFrameworkTest,MlaAttentionTest'`
 
 ### C5. Regression
-Full `mvn clean test`: **DEEPSEEK_FULL_SUITE_COUNT**. No tests were deleted, weakened or
+Full `mvn clean test`: **375 tests, 0 failures, 0 errors, 0 skipped**. No tests were deleted, weakened or
 converted to skips.
 
 ---

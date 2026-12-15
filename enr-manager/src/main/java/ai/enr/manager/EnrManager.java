@@ -318,11 +318,61 @@ public final class EnrManager implements AutoCloseable {
     }
 
     public JsonObject removeModel(String id) throws IOException {
+        return removeModel(id, false);
+    }
+
+    /**
+     * Removes a model. Always unloads it from the runtime first. With
+     * {@code force}, externally discovered models are deleted from their source
+     * (Ollama-discovered models are removed through Ollama when it is available;
+     * otherwise the artifact file is deleted directly).
+     */
+    public JsonObject removeModel(String id, boolean force) throws IOException {
         if (runtime.models().get(id) != null) {
             runtime.unloadModel(id, true);
         }
-        store.remove(id);
+        ModelStore.StoredModel stored = store.find(id);
+        boolean ollamaDiscovered = stored != null && stored.manifest().source() != null
+                && stored.manifest().source().startsWith("ollama");
+        if (force && ollamaDiscovered) {
+            String error = deleteFromOllama(id);
+            if (error == null) {
+                log.info("ollama", "Removed " + id + " through Ollama");
+                if (store.find(id) == null) {
+                    return listModels();
+                }
+            } else {
+                log.warn("ollama", "Could not remove " + id + " through Ollama ("
+                        + error + "); deleting the discovered artifact directly");
+            }
+        }
+        store.remove(id, force);
         return listModels();
+    }
+
+    /** Best-effort Ollama model deletion; returns null on success. */
+    private String deleteFromOllama(String id) {
+        if (backendManager == null || !backendManager.ollamaAvailable()) {
+            return "Ollama is not available";
+        }
+        try {
+            JsonObject body = new JsonObject();
+            body.put("model", id);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(backendManager.endpoint() + "/api/delete"))
+                    .header("Content-Type", "application/json")
+                    .timeout(java.time.Duration.ofSeconds(30))
+                    .method("DELETE", HttpRequest.BodyPublishers.ofString(Json.write(body, false)))
+                    .build();
+            HttpResponse<String> response = HttpClient.newHttpClient()
+                    .send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                return null;
+            }
+            return "HTTP " + response.statusCode() + " " + response.body();
+        } catch (Exception e) {
+            return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+        }
     }
 
     public JsonObject importModel(Path source, String id) throws IOException {
