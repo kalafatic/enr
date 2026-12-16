@@ -39,7 +39,9 @@ public final class CudaBackend implements ComputeBackend {
     private Arena arena;
     private long module;
     private long context;
+    private volatile boolean closed;
     private final AtomicLong allocatedBytes = new AtomicLong();
+    private final AtomicLong peakAllocatedBytes = new AtomicLong();
     private final java.util.HashMap<float[], DeviceTensor> deviceCache = new java.util.HashMap<>();
     private final java.util.HashMap<float[], Integer> arraySeen = new java.util.HashMap<>();
     private static final int DEVICE_CACHE_MAX_TENSORS = 1024;
@@ -72,6 +74,24 @@ public final class CudaBackend implements ComputeBackend {
     private long fnConv1d;
     private long fnRopeHalf;
     private long fnSigmoidMul;
+    private long prefillModule;
+    private long fnGemvQ4KWarp;
+    private long fnGemvQ6KWarp;
+    private long fnGemvQ4KBatch;
+    private long fnGemvQ6KBatch;
+    private long fnEmbeddingBatchQ4K;
+    private long fnEmbeddingBatchQ6K;
+    private long fnRopeLlamaBatch;
+    private long fnKvAppendBatch;
+    private long fnAttentionPrefill;
+    private long fnGemvQ4KQkv;
+    private long fnGemvQ6KQkv;
+    private long fnGemvQ4KAdd;
+    private long fnGemvQ6KAdd;
+    private long fnGateUpSiluQ4K;
+    private long fnGateUpSiluQ6K;
+    private long fnRopeLlamaDual;
+    private final ThreadLocal<LaunchScratch> launchScratch = ThreadLocal.withInitial(LaunchScratch::new);
     private final java.util.HashMap<QuantizedWeight, DeviceTensor> quantWeightCache = new java.util.HashMap<>();
 
     public CudaBackend() {
@@ -135,11 +155,17 @@ public final class CudaBackend implements ComputeBackend {
     }
 
     private void ensureReady() {
+        if (closed) {
+            throw new IllegalStateException("CUDA backend is closed");
+        }
         if (!available) {
             throw new IllegalStateException("CUDA backend unavailable: " + unavailableReason);
         }
         if (module == 0) {
             synchronized (this) {
+                if (closed) {
+                    throw new IllegalStateException("CUDA backend is closed");
+                }
                 if (module == 0) {
                     initModule();
                 }
@@ -201,6 +227,27 @@ public final class CudaBackend implements ComputeBackend {
             fnConv1d = CudaDriver.cuModuleGetFunction(arena, hybridModule, "conv1d_causal_silu");
             fnRopeHalf = CudaDriver.cuModuleGetFunction(arena, hybridModule, "rope_half");
             fnSigmoidMul = CudaDriver.cuModuleGetFunction(arena, hybridModule, "sigmoid_mul");
+            String prefillPtx = loadResource("/ai/enr/compute/cuda/enr_prefill_kernels.ptx");
+            try (Arena local = Arena.ofConfined()) {
+                MemorySegment prefillSeg = local.allocateFrom(prefillPtx, StandardCharsets.UTF_8);
+                prefillModule = CudaDriver.cuModuleLoadData(arena, prefillSeg);
+            }
+            fnGemvQ4KWarp = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_warp");
+            fnGemvQ6KWarp = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_warp");
+            fnGemvQ4KBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_batch");
+            fnGemvQ6KBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_batch");
+            fnEmbeddingBatchQ4K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_batch_q4_k");
+            fnEmbeddingBatchQ6K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_batch_q6_k");
+            fnRopeLlamaBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "rope_llama_batch");
+            fnKvAppendBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "kv_append_batch");
+            fnAttentionPrefill = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_prefill");
+            fnGemvQ4KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_qkv");
+            fnGemvQ6KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_qkv");
+            fnGemvQ4KAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_add");
+            fnGemvQ6KAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_add");
+            fnGateUpSiluQ4K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gate_up_silu_q4_k");
+            fnGateUpSiluQ6K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gate_up_silu_q6_k");
+            fnRopeLlamaDual = CudaDriver.cuModuleGetFunction(arena, prefillModule, "rope_llama_dual");
         } catch (Throwable t) {
             throw new IllegalStateException("CUDA backend initialization failed: " + t.getMessage(), t);
         }
@@ -225,7 +272,8 @@ public final class CudaBackend implements ComputeBackend {
         ensureReady();
         try {
             long ptr = CudaDriver.cuMemAlloc(arena, bytes);
-            allocatedBytes.addAndGet(bytes);
+            long now = allocatedBytes.addAndGet(bytes);
+            peakAllocatedBytes.accumulateAndGet(now, Math::max);
             return ptr;
         } catch (Throwable t) {
             throw new IllegalStateException("Device allocation failed: " + t.getMessage(), t);
@@ -233,12 +281,20 @@ public final class CudaBackend implements ComputeBackend {
     }
 
     private void freeDevice(long ptr, long bytes) {
-        try {
-            CudaDriver.cuMemFree(ptr);
-        } catch (Throwable ignored) {
-            // best effort on shutdown
+        if (ptr == 0L) {
+            return;
         }
-        allocatedBytes.addAndGet(-bytes);
+        if (!closed) {
+            try {
+                CudaDriver.cuMemFree(ptr);
+            } catch (Throwable ignored) {
+                // best effort on shutdown
+            }
+        }
+        long remaining = allocatedBytes.addAndGet(-bytes);
+        if (remaining < 0) {
+            allocatedBytes.set(0);
+        }
     }
 
     /**
@@ -258,6 +314,10 @@ public final class CudaBackend implements ComputeBackend {
 
     public long allocatedVramBytes() {
         return allocatedBytes.get();
+    }
+
+    public long peakAllocatedVramBytes() {
+        return peakAllocatedBytes.get();
     }
 
     private DeviceTensor upload(float[] data) {
@@ -608,22 +668,50 @@ public final class CudaBackend implements ComputeBackend {
      */
     public void launchRaw(long function, long[] ptrArgs, int[] intArgs,
                           int gridX, int gridY, int blockX, int blockY, int sharedMem) {
-        try (Arena local = Arena.ofConfined()) {
-            MemorySegment paramArray = local.allocate(ValueLayout.ADDRESS, ptrArgs.length + intArgs.length);
-            int idx = 0;
-            for (long ptr : ptrArgs) {
-                MemorySegment slot = local.allocate(ValueLayout.ADDRESS);
-                slot.set(ValueLayout.ADDRESS, 0, MemorySegment.ofAddress(ptr));
-                paramArray.setAtIndex(ValueLayout.ADDRESS, idx++, slot);
-            }
-            for (int value : intArgs) {
-                MemorySegment slot = local.allocate(ValueLayout.JAVA_INT);
-                slot.set(ValueLayout.JAVA_INT, 0, value);
-                paramArray.setAtIndex(ValueLayout.ADDRESS, idx++, slot);
-            }
+        try {
+            LaunchScratch scratch = launchScratch.get();
+            MemorySegment paramArray = scratch.fill(ptrArgs, intArgs);
             CudaDriver.cuLaunchKernel(function, gridX, gridY, 1, blockX, blockY, 1, sharedMem, paramArray);
         } catch (Throwable t) {
             throw new IllegalStateException("CUDA kernel launch failed: " + t.getMessage(), t);
+        }
+    }
+
+    /** Per-thread reusable FFM launch-parameter storage (no native allocation per kernel). */
+    private static final class LaunchScratch {
+        private static final int MAX_ARGS = 32;
+        private final Arena arena = Arena.ofConfined();
+        private final MemorySegment paramArray = arena.allocate(ValueLayout.ADDRESS, MAX_ARGS);
+        private final MemorySegment slots = arena.allocate(8L * MAX_ARGS, 8);
+        private final MemorySegment[] ptrSlots = new MemorySegment[MAX_ARGS];
+        private final MemorySegment[] intSlots = new MemorySegment[MAX_ARGS];
+
+        LaunchScratch() {
+            for (int i = 0; i < MAX_ARGS; i++) {
+                ptrSlots[i] = slots.asSlice((long) i * 8L, 8);
+                intSlots[i] = slots.asSlice((long) i * 8L, 4);
+            }
+        }
+
+        MemorySegment fill(long[] ptrArgs, int[] intArgs) {
+            int count = ptrArgs.length + intArgs.length;
+            if (count > MAX_ARGS) {
+                throw new IllegalArgumentException("Too many kernel arguments: " + count);
+            }
+            int idx = 0;
+            for (long ptr : ptrArgs) {
+                MemorySegment slot = ptrSlots[idx];
+                slot.set(ValueLayout.ADDRESS, 0, MemorySegment.ofAddress(ptr));
+                paramArray.setAtIndex(ValueLayout.ADDRESS, idx, slot);
+                idx++;
+            }
+            for (int value : intArgs) {
+                MemorySegment slot = intSlots[idx];
+                slot.set(ValueLayout.JAVA_INT, 0, value);
+                paramArray.setAtIndex(ValueLayout.ADDRESS, idx, slot);
+                idx++;
+            }
+            return paramArray;
         }
     }
 
@@ -723,6 +811,23 @@ public final class CudaBackend implements ComputeBackend {
     public long fnSigmoidMul() {
         return fnSigmoidMul;
     }
+
+    public long fnGemvQ4KWarp() { return fnGemvQ4KWarp; }
+    public long fnGemvQ6KWarp() { return fnGemvQ6KWarp; }
+    public long fnGemvQ4KBatch() { return fnGemvQ4KBatch; }
+    public long fnGemvQ6KBatch() { return fnGemvQ6KBatch; }
+    public long fnEmbeddingBatchQ4K() { return fnEmbeddingBatchQ4K; }
+    public long fnEmbeddingBatchQ6K() { return fnEmbeddingBatchQ6K; }
+    public long fnRopeLlamaBatch() { return fnRopeLlamaBatch; }
+    public long fnKvAppendBatch() { return fnKvAppendBatch; }
+    public long fnAttentionPrefill() { return fnAttentionPrefill; }
+    public long fnGemvQ4KQkv() { return fnGemvQ4KQkv; }
+    public long fnGemvQ6KQkv() { return fnGemvQ6KQkv; }
+    public long fnGemvQ4KAdd() { return fnGemvQ4KAdd; }
+    public long fnGemvQ6KAdd() { return fnGemvQ6KAdd; }
+    public long fnGateUpSiluQ4K() { return fnGateUpSiluQ4K; }
+    public long fnGateUpSiluQ6K() { return fnGateUpSiluQ6K; }
+    public long fnRopeLlamaDual() { return fnRopeLlamaDual; }
 
     @Override
     public FloatTensor rmsNorm(FloatTensor x, float[] weight, float eps) {
@@ -908,10 +1013,27 @@ public final class CudaBackend implements ComputeBackend {
         }
     }
 
+    public boolean isClosed() {
+        return closed;
+    }
+
     @Override
-    public void close() {
+    public synchronized void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
         long ctx = context;
         if (ctx == 0) {
+            module = 0;
+            quantModule = 0;
+            fusedModule = 0;
+            hybridModule = 0;
+            prefillModule = 0;
+            if (arena != null) {
+                arena.close();
+                arena = null;
+            }
             return;
         }
         // The CUDA context owns every device allocation made for this model
@@ -930,6 +1052,7 @@ public final class CudaBackend implements ComputeBackend {
             quantWeightCache.clear();
         }
         allocatedBytes.set(0);
+        peakAllocatedBytes.set(0);
         try {
             int rc = CudaDriver.cuCtxDestroy(ctx);
             if (rc != CudaDriver.CUDA_SUCCESS) {
@@ -938,9 +1061,18 @@ public final class CudaBackend implements ComputeBackend {
         } catch (Throwable t) {
             LOG.warning(() -> "CUDA context destroy failed: " + t.getMessage());
         }
+        try {
+            // Never leave a destroyed context bound to this thread.
+            CudaDriver.cuCtxSetCurrent(0L);
+        } catch (Throwable ignored) {
+            // best effort
+        }
         context = 0;
         module = 0;
         quantModule = 0;
+        fusedModule = 0;
+        hybridModule = 0;
+        prefillModule = 0;
         if (arena != null) {
             arena.close();
             arena = null;

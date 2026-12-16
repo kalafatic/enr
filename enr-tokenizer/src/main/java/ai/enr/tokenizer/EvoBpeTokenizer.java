@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 
 /**
  * Tokenizer with two modes:
@@ -68,6 +69,10 @@ public final class EvoBpeTokenizer {
     private final boolean[] specialTokenIds;
     /** Special-token string forms (e.g. {@code <|im_start|>}), longest first. */
     private final List<String> specialTokenStrings = new ArrayList<>();
+    /** Special-token candidates indexed by first character, longest first. */
+    private final Map<Character, List<String>> specialByFirst = new HashMap<>();
+    /** Pre-resolved parser ids for {@code <0xXX>} byte fallback tokens. */
+    private final int[] byteTokenIds = new int[256];
     private int bosTokenId = -1;
     private int eosTokenId = -1;
     private int unkTokenId = -1;
@@ -118,6 +123,18 @@ public final class EvoBpeTokenizer {
             }
         }
         specialTokenStrings.sort((a, b) -> Integer.compare(b.length(), a.length()));
+        for (String st : specialTokenStrings) {
+            if (!st.isEmpty()) {
+                specialByFirst.computeIfAbsent(st.charAt(0), k -> new ArrayList<>()).add(st);
+            }
+        }
+        java.util.Arrays.fill(byteTokenIds, unkTokenId >= 0 ? unkTokenId : 0);
+        for (int b = 0; b < 256; b++) {
+            Integer id = vocab.get(String.format("<0x%02X>", b));
+            if (id != null) {
+                byteTokenIds[b] = id;
+            }
+        }
     }
 
     private void markSpecial(int id) {
@@ -158,29 +175,35 @@ public final class EvoBpeTokenizer {
         }
         // Match recognised control tokens (e.g. <|im_start|>, <|eot_id|>) as their
         // single special-token ids, and BPE/greedy-encode the text between them.
+        // Only positions whose character starts one of the known special tokens are
+        // probed; the common text path stays linear and avoids per-char speculative
+        // startsWith checks against every special token.
         List<Integer> out = new ArrayList<>();
         int i = 0;
         int segStart = 0;
         int len = text.length();
         while (i < len) {
-            String matched = null;
-            for (String st : specialTokenStrings) {
-                if (text.startsWith(st, i)) {
-                    matched = st;
-                    break;
+            List<String> candidates = specialByFirst.get(text.charAt(i));
+            if (candidates != null) {
+                String matched = null;
+                for (String st : candidates) {
+                    if (text.startsWith(st, i)) {
+                        matched = st;
+                        break;
+                    }
+                }
+                if (matched != null) {
+                    encodeSegment(text, segStart, i, out);
+                    Integer id = vocab.get(matched);
+                    if (id != null) {
+                        out.add(id);
+                    }
+                    i += matched.length();
+                    segStart = i;
+                    continue;
                 }
             }
-            if (matched != null) {
-                encodeSegment(text, segStart, i, out);
-                Integer id = vocab.get(matched);
-                if (id != null) {
-                    out.add(id);
-                }
-                i += matched.length();
-                segStart = i;
-            } else {
-                i++;
-            }
+            i++;
         }
         encodeSegment(text, segStart, len, out);
         return out;
@@ -190,7 +213,8 @@ public final class EvoBpeTokenizer {
         if (to <= from) {
             return;
         }
-        String segment = text.substring(from, to);
+        // Avoid copying the whole prompt when no special token was found.
+        String segment = (from == 0 && to == text.length()) ? text : text.substring(from, to);
         out.addAll(byteLevelBpe ? bpeEncode(segment) : greedyEncode(segment));
     }
 
@@ -226,9 +250,7 @@ public final class EvoBpeTokenizer {
                 if (hasByteTokens) {
                     byte[] bytes = text.substring(i, i + charCount).getBytes(StandardCharsets.UTF_8);
                     for (byte b : bytes) {
-                        String byteToken = String.format("<0x%02X>", b & 0xFF);
-                        Integer id = vocab.get(byteToken);
-                        tokens.add(id != null ? id : (unkTokenId >= 0 ? unkTokenId : 0));
+                        tokens.add(byteTokenIds[b & 0xFF]);
                     }
                 } else {
                     tokens.add(unkTokenId >= 0 ? unkTokenId : 0);
@@ -239,38 +261,96 @@ public final class EvoBpeTokenizer {
         return tokens;
     }
 
-    /** GPT-2 / llama byte-level BPE encode. */
+    /** GPT-2 / llama byte-level BPE encode.
+     *
+     * <p>Runs the standard lowest-rank-first BPE merge over a doubly linked list of
+     * symbols using a priority queue of adjacent merge candidates. Only the two
+     * pairs adjacent to a merge are re-evaluated, so encoding is O(n log n) rather
+     * than the former O(n²) full-list scan with per-merge list removal. Candidate
+     * nodes become stale when either endpoint changes; they are discarded lazily on
+     * poll, preserving the exact deterministic merge order (lowest rank, then
+     * leftmost pair) of the reference scan.</p>
+     */
     private List<Integer> bpeEncode(String text) {
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
-        List<String> symbols = new ArrayList<>(bytes.length);
-        for (byte b : bytes) {
-            symbols.add(String.valueOf(BYTE_TO_CHAR[b & 0xFF]));
+        int n = bytes.length;
+        if (n == 0) {
+            return new ArrayList<>();
         }
-        // BPE merge loop: repeatedly merge the lowest-rank adjacent pair.
-        while (symbols.size() >= 2) {
-            int bestRank = Integer.MAX_VALUE;
-            int bestIdx = -1;
-            for (int i = 0; i < symbols.size() - 1; i++) {
-                // GGUF merges are stored space-separated ("tokA tokB").
-                Integer rank = mergeRanks.get(symbols.get(i) + " " + symbols.get(i + 1));
-                if (rank != null && rank < bestRank) {
-                    bestRank = rank;
-                    bestIdx = i;
-                }
-            }
-            if (bestIdx < 0) {
-                break;
-            }
-            String merged = symbols.get(bestIdx) + symbols.get(bestIdx + 1);
-            symbols.set(bestIdx, merged);
-            symbols.remove(bestIdx + 1);
+        String[] symbols = new String[n];
+        int[] next = new int[n];
+        int[] prev = new int[n];
+        boolean[] alive = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            symbols[i] = String.valueOf(BYTE_TO_CHAR[bytes[i] & 0xFF]);
+            prev[i] = i - 1;
+            next[i] = i + 1 < n ? i + 1 : -1;
+            alive[i] = true;
         }
-        List<Integer> tokens = new ArrayList<>(symbols.size());
-        for (String symbol : symbols) {
+        PriorityQueue<MergeCandidate> queue = new PriorityQueue<>();
+        for (int i = 0; i + 1 < n; i++) {
+            offerMerge(queue, symbols, i, i + 1);
+        }
+        while (!queue.isEmpty()) {
+            MergeCandidate candidate = queue.poll();
+            int left = candidate.left;
+            int right = candidate.right;
+            if (!alive[left] || !alive[right] || next[left] != right
+                    || symbols[left] == null || symbols[right] == null
+                    || !symbols[left].equals(candidate.leftSymbol)
+                    || !symbols[right].equals(candidate.rightSymbol)) {
+                continue;
+            }
+            String merged = symbols[left] + symbols[right];
+            symbols[left] = merged;
+            symbols[right] = null;
+            alive[right] = false;
+            int after = next[right];
+            next[left] = after;
+            if (after != -1) {
+                prev[after] = left;
+            }
+            int before = prev[left];
+            if (before != -1) {
+                offerMerge(queue, symbols, before, left);
+            }
+            if (after != -1) {
+                offerMerge(queue, symbols, left, after);
+            }
+        }
+        List<Integer> tokens = new ArrayList<>(Math.max(1, n / 2));
+        int fallback = unkTokenId >= 0 ? unkTokenId : 0;
+        for (int i = 0; i != -1;) {
+            String symbol = symbols[i];
             Integer id = vocab.get(symbol);
-            tokens.add(id != null ? id : (unkTokenId >= 0 ? unkTokenId : 0));
+            tokens.add(id != null ? id : fallback);
+            i = next[i];
         }
         return tokens;
+    }
+
+    private void offerMerge(PriorityQueue<MergeCandidate> queue, String[] symbols,
+                            int left, int right) {
+        // GGUF merges are stored space-separated ("tokA tokB").
+        String l = symbols[left];
+        String r = symbols[right];
+        if (l == null || r == null) {
+            return;
+        }
+        Integer rank = mergeRanks.get(l + " " + r);
+        if (rank != null) {
+            queue.add(new MergeCandidate(rank, left, right, l, r));
+        }
+    }
+
+    private record MergeCandidate(int rank, int left, int right,
+                                  String leftSymbol, String rightSymbol)
+            implements Comparable<MergeCandidate> {
+        @Override
+        public int compareTo(MergeCandidate other) {
+            int byRank = Integer.compare(rank, other.rank);
+            return byRank != 0 ? byRank : Integer.compare(left, other.left);
+        }
     }
 
     public String decode(List<Integer> tokens) {

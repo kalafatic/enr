@@ -280,6 +280,22 @@ public class Transformer {
         return backend;
     }
 
+    /**
+     * Releases executor-managed per-session state (KV/recurrent buffers keyed by
+     * this cache). Executors with no cached session state use this no-op.
+     */
+    public void releaseSession(KVCache kvCache) {
+    }
+
+    /** Releases all executor-managed session state (called on model unload/close). */
+    public void releaseAllSessions() {
+    }
+
+    /** Bytes of device/session-cache allocations currently owned by live sessions (diagnostic). */
+    public long sessionDeviceBytes() {
+        return 0L;
+    }
+
     public ModelWeights weights() {
         return weights;
     }

@@ -1,5 +1,7 @@
 package ai.enr.inference;
 
+import ai.enr.compute.ComputeBackend;
+import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
 
 /**
@@ -47,6 +49,35 @@ public final class MoeBlock {
                 h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
             }
             gemvQuantized(down[s], h, d);
+            float w = weights[s];
+            for (int i = 0; i < nEmb; i++) {
+                out[i] += w * d[i];
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Backend-executing variant of {@link #routedExpertsQuantized(float, int, int,
+     * QuantizedWeight[], QuantizedWeight[], QuantizedWeight[], int[], float[])}.
+     * All per-expert matrix-vector products go through the shared compute backend
+     * (CUDA kernels on GPU, quantized CPU kernels on CPU) instead of scalar Java
+     * row loops.
+     */
+    public static float[] routedExpertsQuantized(ComputeBackend backend, float[] x, int nEmb,
+                                                 int nExpFfn, QuantizedWeight[] gate,
+                                                 QuantizedWeight[] up, QuantizedWeight[] down,
+                                                 int[] expertIdx, float[] weights) {
+        float[] out = new float[nEmb];
+        float[] h = new float[nExpFfn];
+        FloatTensor xt = FloatTensor.of(x, 1, nEmb);
+        for (int s = 0; s < expertIdx.length; s++) {
+            float[] g = backend.matmulQuantized(xt, gate[s]).data();
+            float[] u = backend.matmulQuantized(xt, up[s]).data();
+            for (int j = 0; j < nExpFfn; j++) {
+                h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
+            }
+            float[] d = backend.matmulQuantized(FloatTensor.of(h, 1, nExpFfn), down[s]).data();
             float w = weights[s];
             for (int i = 0; i < nEmb; i++) {
                 out[i] += w * d[i];

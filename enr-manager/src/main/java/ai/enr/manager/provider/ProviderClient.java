@@ -13,6 +13,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -21,17 +22,38 @@ import java.util.function.Consumer;
 
 /**
  * Wire-protocol client for all non-native provider types: OpenAI-compatible
- * chat (OpenAI, DeepSeek, OpenAI-compatible servers, Ollama /v1, llama.cpp
- * /v1), Anthropic Messages and Google Gemini generateContent. API keys are
- * sent as headers only and never appear in messages, errors or logs.
+ * chat (OpenAI, DeepSeek, OpenAI-compatible servers, llama.cpp /v1), Ollama
+ * native chat (/api/chat), Anthropic Messages and Google Gemini generateContent.
+ * API keys are sent as headers only and never appear in messages, errors or logs.
  */
 public final class ProviderClient implements AutoCloseable {
 
     public record ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
-                              Long seed, List<String> stop, boolean stream, JsonArray tools) {
+                              Float repeatPenalty, Long seed, List<String> stop, boolean stream,
+                              JsonArray tools, Integer numCtx, Integer timeoutSeconds) {
 
         public static ChatOptions defaults() {
-            return new ChatOptions(256, null, null, null, null, List.of(), false, null);
+            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null,
+                    null, null);
+        }
+    }
+
+    /**
+     * One model entry from Ollama's {@code /api/tags}: canonical name, artifact
+     * digest and the architecture/quantization metadata Ollama reports.
+     */
+    public record OllamaModelInfo(String name, String digest, long sizeBytes, String family,
+                                  String quantization, long contextLength) {
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.put("name", name);
+            obj.put("digest", digest == null ? "" : digest);
+            obj.put("size_bytes", sizeBytes);
+            obj.put("family", family == null ? "" : family);
+            obj.put("quantization", quantization == null ? "" : quantization);
+            obj.put("context_length", contextLength);
+            return obj;
         }
     }
 
@@ -105,12 +127,18 @@ public final class ProviderClient implements AutoCloseable {
                 case NATIVE -> ChatResult.error("Native provider is handled by the ENR runtime");
                 case ANTHROPIC -> anthropicChat(provider, model, messages, options);
                 case GEMINI -> geminiChat(provider, model, messages, options);
-                case DEEPSEEK, OPENAI, OPENAI_COMPAT, OLLAMA, LLAMACPP ->
+                case OLLAMA -> useOllamaNative(options)
+                        ? ollamaChat(provider, model, messages, options)
+                        : openAiChat(provider, model, messages, options);
+                case DEEPSEEK, OPENAI, OPENAI_COMPAT, LLAMACPP ->
                         openAiChat(provider, model, messages, options);
             };
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return ChatResult.error("Interrupted");
+        } catch (HttpTimeoutException e) {
+            return ChatResult.error(504, "Provider request timed out after "
+                    + (options.timeoutSeconds() == null ? "configured limit" : options.timeoutSeconds() + "s"));
         } catch (Exception e) {
             String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             return ChatResult.error("Provider request failed (" + (System.currentTimeMillis() - started)
@@ -124,9 +152,27 @@ public final class ProviderClient implements AutoCloseable {
             case NATIVE -> throw new IllegalArgumentException("Native provider is handled by the ENR runtime");
             case ANTHROPIC -> anthropicStream(provider, model, messages, options, onChunk);
             case GEMINI -> geminiStream(provider, model, messages, options, onChunk);
-            case DEEPSEEK, OPENAI, OPENAI_COMPAT, OLLAMA, LLAMACPP ->
+            case OLLAMA -> {
+                if (useOllamaNative(options)) {
+                    ollamaStream(provider, model, messages, options, onChunk);
+                } else {
+                    openAiStream(provider, model, messages, options, onChunk);
+                }
+            }
+            case DEEPSEEK, OPENAI, OPENAI_COMPAT, LLAMACPP ->
                     openAiStream(provider, model, messages, options, onChunk);
         }
+    }
+
+    /**
+     * Ollama's native {@code /api/chat} surface is used for ordinary chat so that
+     * Ollama-specific generation parameters (notably {@code top_k}, {@code num_ctx}
+     * and {@code repeat_penalty}, which the OpenAI-compatible surface does not
+     * carry) are preserved. Requests with tool definitions keep the existing
+     * OpenAI-compatible translation path.
+     */
+    private static boolean useOllamaNative(ChatOptions options) {
+        return options.tools() == null || options.tools().size() == 0;
     }
 
     /**
@@ -151,13 +197,14 @@ public final class ProviderClient implements AutoCloseable {
     private ChatResult openAiChat(Provider provider, String model, List<ChatMessage> messages,
                                   ChatOptions options) throws Exception {
         JsonObject body = openAiBody(model, messages, options, false);
-        HttpResponse<String> response = send(auth(provider, HttpRequest.newBuilder()
+        HttpResponse<String> response = send(auth(provider, withTimeout(HttpRequest.newBuilder()
                         .uri(URI.create(compatibleBase(provider) + "/chat/completions"))
-                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))))
+                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))),
+                        options))
                 .header("Content-Type", "application/json")
                 .build());
         if (response.statusCode() != 200) {
-            return ChatResult.error(ChatResult.gatewayStatus(response.statusCode()),
+            return ChatResult.error(errorStatus(provider, response.statusCode()),
                     "HTTP " + response.statusCode() + ": " + shortBody(response.body()));
         }
         JsonObject obj = Json.parseObject(response.body());
@@ -188,9 +235,10 @@ public final class ProviderClient implements AutoCloseable {
     private void openAiStream(Provider provider, String model, List<ChatMessage> messages,
                               ChatOptions options, Consumer<StreamChunk> onChunk) throws Exception {
         JsonObject body = openAiBody(model, messages, options, true);
-        HttpResponse<InputStream> response = http.send(auth(provider, HttpRequest.newBuilder()
+        HttpResponse<InputStream> response = http.send(auth(provider, withTimeout(HttpRequest.newBuilder()
                         .uri(URI.create(compatibleBase(provider) + "/chat/completions"))
-                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))))
+                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))),
+                        options))
                 .header("Content-Type", "application/json")
                 .header("Accept", "text/event-stream")
                 .build(), HttpResponse.BodyHandlers.ofInputStream());
@@ -514,6 +562,22 @@ public final class ProviderClient implements AutoCloseable {
     }
 
     private List<String> listOllamaModels(String base) throws Exception {
+        List<String> ids = new ArrayList<>();
+        for (OllamaModelInfo info : listOllamaModelInfos(base)) {
+            ids.add(info.name());
+        }
+        return ids;
+    }
+
+    /**
+     * Full Ollama model catalog from {@code /api/tags}: names plus digest, size
+     * and architecture/quantization details reported by Ollama.
+     */
+    public List<OllamaModelInfo> ollamaModelInfos(Provider provider) throws Exception {
+        return listOllamaModelInfos(normalizeBase(provider.baseUrl()));
+    }
+
+    private List<OllamaModelInfo> listOllamaModelInfos(String base) throws Exception {
         HttpResponse<String> response = send(HttpRequest.newBuilder()
                 // Ollama's native model catalog lives at /api/tags. The
                 // OpenAI-compatible surface (/v1/models) is a different route.
@@ -523,21 +587,196 @@ public final class ProviderClient implements AutoCloseable {
         if (response.statusCode() != 200) {
             throw new IllegalStateException("HTTP " + response.statusCode());
         }
-        List<String> ids = new ArrayList<>();
+        List<OllamaModelInfo> infos = new ArrayList<>();
         JsonObject obj = Json.parseObject(response.body());
         JsonArray models = obj.getArray("models");
         if (models != null) {
             for (int i = 0; i < models.size(); i++) {
                 JsonObject entry = models.getObject(i);
-                if (entry != null) {
-                    String name = entry.getString("name");
-                    if (name != null) {
-                        ids.add(name);
+                if (entry == null) {
+                    continue;
+                }
+                String name = entry.getString("name");
+                if (name == null) {
+                    continue;
+                }
+                JsonObject details = entry.getObject("details");
+                infos.add(new OllamaModelInfo(
+                        name,
+                        entry.getString("digest", ""),
+                        entry.getLong("size", -1),
+                        details == null ? "" : details.getString("family", ""),
+                        details == null ? "" : details.getString("quantization_level", ""),
+                        details == null ? 0 : details.getLong("context_length", 0)));
+            }
+        }
+        return infos;
+    }
+
+    /** Forwards Ollama's native {@code /api/show} for a model registered in Ollama. */
+    public JsonObject ollamaShow(Provider provider, String model) throws Exception {
+        JsonObject request = new JsonObject();
+        request.put("model", model);
+        HttpResponse<String> response = send(HttpRequest.newBuilder()
+                .uri(URI.create(normalizeBase(provider.baseUrl()) + "/api/show"))
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .POST(HttpRequest.BodyPublishers.ofString(Json.write(request, false)))
+                .build());
+        if (response.statusCode() != 200) {
+            throw new IllegalStateException("HTTP " + response.statusCode() + ": " + shortBody(response.body()));
+        }
+        return Json.parseObject(response.body());
+    }
+
+    // ---------------------------------------------------------------- Ollama native chat
+
+    private JsonObject ollamaBody(String model, List<ChatMessage> messages, ChatOptions options,
+                                  boolean stream) {
+        JsonObject body = new JsonObject();
+        body.put("model", model);
+        JsonArray arr = new JsonArray();
+        for (ChatMessage message : messages) {
+            JsonObject entry = new JsonObject();
+            entry.put("role", message.role());
+            entry.put("content", message.content());
+            arr.add(entry);
+        }
+        body.put("messages", arr);
+        body.put("stream", stream);
+        JsonObject opts = new JsonObject();
+        if (options.maxTokens() > 0) {
+            opts.put("num_predict", options.maxTokens());
+        }
+        if (options.temperature() != null) {
+            opts.put("temperature", options.temperature());
+        }
+        if (options.topP() != null) {
+            opts.put("top_p", options.topP());
+        }
+        if (options.topK() != null) {
+            opts.put("top_k", options.topK());
+        }
+        if (options.repeatPenalty() != null) {
+            opts.put("repeat_penalty", options.repeatPenalty());
+        }
+        if (options.seed() != null) {
+            opts.put("seed", options.seed());
+        }
+        if (options.numCtx() != null && options.numCtx() > 0) {
+            opts.put("num_ctx", options.numCtx());
+        }
+        if (options.stop() != null && !options.stop().isEmpty()) {
+            JsonArray stop = new JsonArray();
+            for (String s : options.stop()) {
+                stop.add(s);
+            }
+            opts.put("stop", stop);
+        }
+        if (opts.size() > 0) {
+            body.put("options", opts);
+        }
+        return body;
+    }
+
+    private ChatResult ollamaChat(Provider provider, String model, List<ChatMessage> messages,
+                                  ChatOptions options) throws Exception {
+        JsonObject body = ollamaBody(model, messages, options, false);
+        HttpResponse<String> response = send(withTimeout(HttpRequest.newBuilder()
+                        .uri(URI.create(normalizeBase(provider.baseUrl()) + "/api/chat"))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))),
+                        options).build());
+        if (response.statusCode() != 200) {
+            return ChatResult.error(errorStatus(provider, response.statusCode()),
+                    "HTTP " + response.statusCode() + ": " + shortBody(response.body()));
+        }
+        JsonObject obj = Json.parseObject(response.body());
+        JsonObject message = obj.getObject("message");
+        String content = message == null ? "" : message.getString("content", "");
+        String reasoning = null;
+        if (message != null) {
+            JsonValue thinking = message.get("thinking");
+            if (thinking != null && thinking instanceof JsonString) {
+                reasoning = message.getString("thinking", "");
+            }
+        }
+        String finish = obj.getString("done_reason", "");
+        if (finish == null || finish.isBlank()) {
+            finish = "stop";
+        }
+        return new ChatResult(content,
+                obj.getInt("prompt_eval_count", 0),
+                obj.getInt("eval_count", 0),
+                finish, System.currentTimeMillis(), true, "", null, reasoning, 200);
+    }
+
+    private void ollamaStream(Provider provider, String model, List<ChatMessage> messages,
+                              ChatOptions options, Consumer<StreamChunk> onChunk) throws Exception {
+        JsonObject body = ollamaBody(model, messages, options, true);
+        HttpResponse<InputStream> response = http.send(withTimeout(HttpRequest.newBuilder()
+                        .uri(URI.create(normalizeBase(provider.baseUrl()) + "/api/chat"))
+                        .header("Content-Type", "application/json")
+                        .header("Accept", "application/x-ndjson")
+                        .POST(HttpRequest.BodyPublishers.ofString(Json.write(body, false))),
+                        options).build(), HttpResponse.BodyHandlers.ofInputStream());
+        if (response.statusCode() != 200) {
+            String err = new String(response.body().readAllBytes(), StandardCharsets.UTF_8);
+            throw new IllegalStateException("HTTP " + response.statusCode() + ": " + shortBody(err));
+        }
+        boolean finished = false;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(response.body(),
+                StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.isBlank()) {
+                    continue;
+                }
+                JsonObject chunk;
+                try {
+                    chunk = Json.parseObject(line);
+                } catch (RuntimeException ignored) {
+                    continue;
+                }
+                JsonObject message = chunk.getObject("message");
+                String content = message == null ? "" : message.getString("content", "");
+                String thinking = message == null ? null : message.getString("thinking");
+                boolean done = chunk.getBoolean("done", false);
+                if (done) {
+                    String finish = chunk.getString("done_reason", "");
+                    if (finish == null || finish.isBlank()) {
+                        finish = "stop";
                     }
+                    onChunk.accept(new StreamChunk(content, true, finish,
+                            chunk.getInt("prompt_eval_count", 0),
+                            chunk.getInt("eval_count", 0), null,
+                            thinking == null || thinking.isEmpty() ? null : thinking));
+                    finished = true;
+                } else if ((content != null && !content.isEmpty())
+                        || (thinking != null && !thinking.isEmpty())) {
+                    onChunk.accept(new StreamChunk(content == null ? "" : content, false, null,
+                            0, 0, null, thinking == null || thinking.isEmpty() ? null : thinking));
                 }
             }
         }
-        return ids;
+        if (!finished) {
+            onChunk.accept(new StreamChunk("", true, "stop", 0, 0, null, null));
+        }
+    }
+
+    private static HttpRequest.Builder withTimeout(HttpRequest.Builder builder, ChatOptions options) {
+        if (options != null && options.timeoutSeconds() != null && options.timeoutSeconds() > 0) {
+            builder.timeout(Duration.ofSeconds(options.timeoutSeconds()));
+        }
+        return builder;
+    }
+
+    /** Preserve Ollama's model-not-found 404; gateway-map other upstream statuses. */
+    private static int errorStatus(Provider provider, int upstream) {
+        if (provider.type() == ProviderType.OLLAMA && upstream == 404) {
+            return 404;
+        }
+        return ChatResult.gatewayStatus(upstream);
     }
 
     // ---------------------------------------------------------------- Anthropic

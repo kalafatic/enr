@@ -127,6 +127,8 @@ class WebControlCenterCorsTest {
         HttpResponse<String> index = send(HttpRequest.newBuilder(webUri("/")).GET().build());
         assertEquals(200, index.statusCode());
         assertTrue(index.body().contains("ENR Control Center"));
+        assertTrue(index.body().contains("/evo.css"), "global EVO family stylesheet linked first");
+        assertTrue(index.body().contains("/style.css"), "ENR application stylesheet linked");
 
         HttpResponse<String> app = send(HttpRequest.newBuilder(webUri("/app.js")).GET().build());
         assertEquals(200, app.statusCode());
@@ -134,6 +136,22 @@ class WebControlCenterCorsTest {
         HttpResponse<String> info = send(HttpRequest.newBuilder(webUri("/api/wcc/info")).GET().build());
         assertEquals(200, info.statusCode());
         assertTrue(info.body().contains("\"api_base_url\":\"http://127.0.0.1:" + api.port() + "\""));
+    }
+
+    @Test
+    void globalEvoStylesheetServesFamilyDesignSystem() throws Exception {
+        HttpResponse<String> css = send(HttpRequest.newBuilder(webUri("/evo.css")).GET().build());
+        assertEquals(200, css.statusCode());
+        assertTrue(css.headers().firstValue("Content-Type").orElse("").contains("text/css"));
+        String body = css.body();
+        assertTrue(body.contains("EVO FAMILY"), "family design system header");
+        assertTrue(body.contains("--evo-bg"), "EVO family token aliases");
+        assertTrue(body.contains("[data-theme=\"dark\"]"), "dark theme token set");
+        assertTrue(body.contains(".app-header"), "global app shell styles");
+        assertTrue(body.contains(".panel"), "global panel styles");
+        assertTrue(body.contains(".data-table"), "global data table styles");
+        assertTrue(body.contains(".context-menu"), "global context menu styles");
+        assertTrue(body.contains(".btn.primary"), "global button styles");
     }
 
     @Test
@@ -163,6 +181,39 @@ class WebControlCenterCorsTest {
         assertEquals(200, response.statusCode(), response.body());
         assertEquals(WEB_ORIGIN, header(response, "Access-Control-Allow-Origin"));
         assertTrue(response.body().contains("data:"), "expected SSE frames: " + response.body());
+    }
+
+    @Test
+    void modelsTableProvidesColumnResizeHandles() throws Exception {
+        HttpResponse<String> app = send(HttpRequest.newBuilder(webUri("/app.js")).GET().build());
+        assertEquals(200, app.statusCode());
+        String js = app.body();
+        assertTrue(js.contains("MODEL_COLUMNS"), "column definitions must be present");
+        assertTrue(js.contains("col-resizer"), "resize sash handles must be rendered");
+        assertTrue(js.contains("startColumnResize"), "column drag handler must be present");
+
+        HttpResponse<String> css = send(HttpRequest.newBuilder(webUri("/evo.css")).GET().build());
+        assertEquals(200, css.statusCode());
+        assertTrue(css.body().contains("table-layout: fixed"), "fixed layout required for column widths");
+        assertTrue(css.body().contains(".col-resizer"), "resize handle styles required");
+    }
+
+    @Test
+    void modelsTableProvidesContextMenuActions() throws Exception {
+        HttpResponse<String> app = send(HttpRequest.newBuilder(webUri("/app.js")).GET().build());
+        assertEquals(200, app.statusCode());
+        String js = app.body();
+        assertTrue(js.contains("openContextMenu"), "generic context menu component required");
+        assertTrue(js.contains("openModelContextMenu"), "model row context menu required");
+        assertTrue(js.contains("Stop / Unload"), "standard stop/unload action required");
+        assertTrue(js.contains("Add to Ollama"), "standard add/export action required");
+        assertTrue(js.contains("Remove…"), "standard remove action required");
+        assertTrue(js.contains("reloadModel"), "reload action required");
+
+        HttpResponse<String> css = send(HttpRequest.newBuilder(webUri("/evo.css")).GET().build());
+        assertEquals(200, css.statusCode());
+        assertTrue(css.body().contains(".context-menu"), "context menu styles required");
+        assertTrue(css.body().contains(".context-menu-item"), "context menu item styles required");
     }
 
     @Test

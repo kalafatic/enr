@@ -115,6 +115,13 @@ public final class ModelWeights {
         }
     }
 
+    /** Clears cached F32 tensor views on model unload. */
+    public void clearCache() {
+        synchronized (cache) {
+            cache.clear();
+        }
+    }
+
     public int loadedTensorCount() {
         synchronized (cache) {
             return cache.size();

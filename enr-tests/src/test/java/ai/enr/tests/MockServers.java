@@ -1,6 +1,8 @@
 package ai.enr.tests;
 
 import ai.enr.core.io.Hashing;
+import ai.enr.core.json.Json;
+import ai.enr.core.json.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
@@ -317,6 +319,12 @@ final class MockServers {
         volatile boolean available = true;
         volatile long pulledRequests = 0;
         final List<String> createBodies = new java.util.ArrayList<>();
+        volatile long chatCalls = 0;
+        volatile String chatContent = "mock-ollama-response";
+        volatile int chatStatus = 200;
+        volatile long chatDelayMs = 0;
+        volatile String chatFinishReason = "stop";
+        final List<String> chatRequests = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
         OllamaMock() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
@@ -397,6 +405,57 @@ final class MockServers {
                         }
                         send(exchange, 200, "{\"status\":\"success\"}", "application/json");
                     }
+                    case "/api/chat" -> {
+                        String body = new String(exchange.getRequestBody().readAllBytes(),
+                                java.nio.charset.StandardCharsets.UTF_8);
+                        synchronized (chatRequests) {
+                            chatRequests.add(body);
+                        }
+                        chatCalls++;
+                        if (chatDelayMs > 0) {
+                            try {
+                                Thread.sleep(chatDelayMs);
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
+                        JsonObject request = Json.parseObject(body);
+                        String model = request.getString("model", "mock");
+                        if (chatStatus != 200) {
+                            send(exchange, chatStatus,
+                                    "{\"error\":\"ollama mock error " + chatStatus + "\"}",
+                                    "application/json");
+                            break;
+                        }
+                        boolean stream = request.getBoolean("stream", false);
+                        String content = chatContent;
+                        String finish = chatFinishReason;
+                        if (stream) {
+                            exchange.getResponseHeaders().set("Content-Type", "application/x-ndjson");
+                            exchange.sendResponseHeaders(200, 0);
+                            try (OutputStream out = exchange.getResponseBody()) {
+                                int mid = content.length() / 2;
+                                String first = content.substring(0, mid);
+                                String second = content.substring(mid);
+                                if (!first.isEmpty()) {
+                                    out.write((ollamaLine(model, first, false, null, 0, 0) + "\n")
+                                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                    out.flush();
+                                }
+                                if (!second.isEmpty()) {
+                                    out.write((ollamaLine(model, second, false, null, 0, 0) + "\n")
+                                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                    out.flush();
+                                }
+                                out.write((ollamaLine(model, "", true, finish, 9, 3) + "\n")
+                                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                out.flush();
+                            }
+                        } else {
+                            send(exchange, 200, ollamaLine(model, content, true, finish, 9, 3),
+                                    "application/json");
+                        }
+                    }
                     default -> send(exchange, 404, "{\"error\":\"not found\"}", "application/json");
                 }
             });
@@ -439,6 +498,24 @@ final class MockServers {
         public void close() {
             server.stop(0);
         }
+    }
+
+    private static String ollamaLine(String model, String content, boolean done, String finish,
+                                     int promptEval, int eval) {
+        JsonObject message = new JsonObject();
+        message.put("role", "assistant");
+        message.put("content", content);
+        JsonObject obj = new JsonObject();
+        obj.put("model", model);
+        obj.put("created_at", java.time.Instant.now().toString());
+        obj.put("message", message);
+        obj.put("done", done);
+        if (done) {
+            obj.put("done_reason", finish == null || finish.isBlank() ? "stop" : finish);
+            obj.put("prompt_eval_count", promptEval);
+            obj.put("eval_count", eval);
+        }
+        return Json.write(obj, false);
     }
 
     private static void send(HttpExchange exchange, int status, String body, String contentType)

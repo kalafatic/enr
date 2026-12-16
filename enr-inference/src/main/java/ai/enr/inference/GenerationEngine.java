@@ -30,7 +30,10 @@ public final class GenerationEngine {
             TerminationReason reason,
             long elapsedMs,
             float[] lastLogits,
-            String error) {
+            String error,
+            double prefillMs,
+            double decodeMs,
+            double firstTokenMs) {
     }
 
     public record GenerationRequest(
@@ -59,6 +62,7 @@ public final class GenerationEngine {
     public GenerationResult generate(InferenceSession session, GenerationRequest request,
                                      ai.enr.tokenizer.EvoBpeTokenizer tokenizer,
                                      TokenListener listener) {
+        long startNanos = System.nanoTime();
         long startTime = System.currentTimeMillis();
         Sampler sampler = new Sampler(request.sampling());
         List<Integer> history = new ArrayList<>(session.contextTokens());
@@ -66,6 +70,9 @@ public final class GenerationEngine {
         var incrementalDecoder = tokenizer.newDecoder();
         float[] lastLogits = null;
         int promptTokens = 0;
+        long prefillNanos = 0L;
+        long decodeNanos = 0L;
+        long firstTokenNanos = -1L;
         int eosTokenId = tokenizer.eosTokenId();
 
         try {
@@ -76,10 +83,13 @@ public final class GenerationEngine {
             }
             if (session.contextLength() + promptIds.length > transformer.config().maxSeqLen()) {
                 return finish(generated, incrementalDecoder, startTime, promptTokens,
-                        TerminationReason.MAX_SEQ_LEN_REACHED, null, null);
+                        TerminationReason.MAX_SEQ_LEN_REACHED, null, null,
+                        prefillNanos, decodeNanos, firstTokenNanos);
             }
             promptTokens = promptIds.length;
+            long p0 = System.nanoTime();
             lastLogits = transformer.forward(promptIds, session.kvCache());
+            prefillNanos = System.nanoTime() - p0;
             for (int id : promptIds) {
                 session.contextTokens().add(id);
                 history.add(id);
@@ -88,16 +98,16 @@ public final class GenerationEngine {
             for (int step = 0; step < request.maxTokens(); step++) {
                 if (session.isCancelled()) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.CANCELLED, lastLogits, null);
+                            TerminationReason.CANCELLED, lastLogits, null,
+                            prefillNanos, decodeNanos, firstTokenNanos);
                 }
                 if (session.contextExhausted()) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.MAX_SEQ_LEN_REACHED, lastLogits, null);
+                            TerminationReason.MAX_SEQ_LEN_REACHED, lastLogits, null,
+                            prefillNanos, decodeNanos, firstTokenNanos);
                 }
 
                 int nextToken = sampler.sample(lastLogits, history);
-
-                lastLogits = transformer.forward(new int[]{nextToken}, session.kvCache());
                 session.contextTokens().add(nextToken);
                 history.add(nextToken);
                 generated.add(nextToken);
@@ -106,23 +116,34 @@ public final class GenerationEngine {
                 if (listener != null) {
                     listener.onToken(nextToken, piece);
                 }
+                if (firstTokenNanos < 0) {
+                    firstTokenNanos = System.nanoTime() - startNanos;
+                }
 
                 boolean isEos = (eosTokenId >= 0 && nextToken == eosTokenId);
                 boolean isStop = request.stopTokenIds() != null && request.stopTokenIds().contains(nextToken);
                 if (isEos || isStop) {
                     return finish(generated, incrementalDecoder, startTime, promptTokens,
-                            TerminationReason.EOS_REACHED, lastLogits, null);
+                            TerminationReason.EOS_REACHED, lastLogits, null,
+                            prefillNanos, decodeNanos, firstTokenNanos);
+                }
+                if (step + 1 < request.maxTokens()) {
+                    long d0 = System.nanoTime();
+                    lastLogits = transformer.forward(new int[]{nextToken}, session.kvCache());
+                    decodeNanos += System.nanoTime() - d0;
                 }
             }
             return finish(generated, incrementalDecoder, startTime, promptTokens,
-                    TerminationReason.MAX_TOKENS_REACHED, lastLogits, null);
+                    TerminationReason.MAX_TOKENS_REACHED, lastLogits, null,
+                    prefillNanos, decodeNanos, firstTokenNanos);
         } catch (RuntimeException e) {
             LOG.log(java.util.logging.Level.SEVERE, "Native inference failed for model session "
                     + session.modelId() + " after " + generated.size() + " generated token(s): "
                     + e.getMessage(), e);
             return finish(generated, incrementalDecoder, startTime, promptTokens,
                     TerminationReason.ERROR, lastLogits, e.getMessage() == null
-                    ? e.getClass().getSimpleName() : e.getMessage());
+                            ? e.getClass().getSimpleName() : e.getMessage(),
+                    prefillNanos, decodeNanos, firstTokenNanos);
         } finally {
             if (listener != null) {
                 listener.onComplete();
@@ -133,9 +154,12 @@ public final class GenerationEngine {
     private GenerationResult finish(List<Integer> generated,
                                     ai.enr.tokenizer.EvoBpeTokenizer.IncrementalDecoder decoder,
                                     long startTime, int promptTokens,
-                                    TerminationReason reason, float[] lastLogits, String error) {
+                                    TerminationReason reason, float[] lastLogits, String error,
+                                    long prefillNanos, long decodeNanos, long firstTokenNanos) {
         decoder.flush();
         return new GenerationResult(generated, decoder.text(), promptTokens, reason,
-                System.currentTimeMillis() - startTime, lastLogits, error);
+                System.currentTimeMillis() - startTime, lastLogits, error,
+                prefillNanos / 1_000_000.0, decodeNanos / 1_000_000.0,
+                (firstTokenNanos < 0 ? 0L : firstTokenNanos) / 1_000_000.0);
     }
 }

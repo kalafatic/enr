@@ -29,7 +29,15 @@ public record RuntimeCapabilities(Set<Capability> executable, Set<Capability> pr
                 Capability.MROPE,
                 // Shared MLA executor (DeepSeek V2/V3/R1) and packed quantized MoE.
                 Capability.MLA,
-                Capability.MOE_TOPK);
+                Capability.MOE_TOPK,
+                // Qwen4 shared hybrid executor: hyper-connections and per-layer
+                // embeddings are wired. ATTENTION_INDEXER is served by the exact
+                // dense gated-attention fallback for sequences up to the model's
+                // indexer top-k; Qwen4Transformer rejects longer sequences
+                // explicitly instead of silently approximating the indexer.
+                Capability.HYPER_CONNECTION,
+                Capability.PER_LAYER_EMBEDDINGS,
+                Capability.ATTENTION_INDEXER);
         Set<Capability> primitives = EnumSet.noneOf(Capability.class);
         return new RuntimeCapabilities(executable, primitives);
     }

@@ -6,6 +6,7 @@ import ai.enr.core.json.JsonObject;
 import ai.enr.core.json.JsonParseException;
 import ai.enr.manager.EnrManager;
 import ai.enr.manager.provider.ChatMessage;
+import ai.enr.manager.router.ModelRouteException;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -493,6 +494,8 @@ final class ManagerApiHandlers {
                 }
             } catch (EnrManager.ToolCallingUnsupportedException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (ModelRouteException e) {
+                sendRoutingError(exchange, e);
             } catch (JsonParseException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
             } catch (IllegalArgumentException e) {
@@ -500,6 +503,35 @@ final class ManagerApiHandlers {
             } catch (Exception e) {
                 HttpSupport.sendError(exchange, 500, "INFERENCE_FAILED", e.getMessage());
             }
+        };
+    }
+
+    private static void sendRoutingError(com.sun.net.httpserver.HttpExchange exchange,
+                                         ModelRouteException e) throws IOException {
+        String code = switch (e.status()) {
+            case 422 -> "NATIVE_CAPABILITY_ERROR";
+            case 409 -> "AMBIGUOUS_MODEL";
+            case 400 -> "INVALID_REQUEST";
+            default -> "MODEL_NOT_FOUND";
+        };
+        JsonObject extra = new JsonObject();
+        e.decision().applyTo(extra);
+        extra.put("routing_error", e.getMessage());
+        HttpSupport.sendError(exchange, e.status(), code, e.getMessage(), extra);
+    }
+
+    /** GET /api/v1/routing: recent structured routing decisions (observability). */
+    static HttpHandler routing(EnrManager manager) {
+        return exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+                return;
+            }
+            JsonObject root = new JsonObject();
+            JsonObject diagnostics = manager.diagnostics();
+            root.put("routing", diagnostics.getArray("routing"));
+            root.put("routing_counts", diagnostics.getObject("routing_counts"));
+            HttpSupport.sendJson(exchange, 200, root);
         };
     }
 
@@ -758,9 +790,15 @@ final class ManagerApiHandlers {
                 stop.add(stopArr.getString(i));
             }
         }
+        Integer numCtx = request.has("num_ctx") ? request.getInt("num_ctx", 0) : null;
+        JsonObject nested = request.getObject("options");
+        if (numCtx == null && nested != null && nested.has("num_ctx")) {
+            numCtx = nested.getInt("num_ctx", 0);
+        }
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
-                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"));
+                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"),
+                numCtx);
     }
 
     private static String queryParam(HttpExchange exchange, String name, String defaultValue) {

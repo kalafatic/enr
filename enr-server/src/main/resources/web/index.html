@@ -3,16 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>ENR Control Center</title>
+  <link rel="stylesheet" href="/evo.css">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<header>
+<body class="evo-app">
+<header class="app-header">
   <div class="brand">
-    <span class="logo">ENR</span>
-    <span class="subtitle">Control Center</span>
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="logo brand-name">ENR</span>
+    <span class="subtitle brand-sub">Control Center</span>
   </div>
-  <nav id="nav">
+  <nav id="nav" class="app-nav" aria-label="Sections">
     <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
     <a href="#models" data-page="models">Models</a>
     <a href="#modelmanager" data-page="modelmanager">Model Manager</a>
@@ -21,19 +24,19 @@
     <a href="#playground" data-page="playground">Playground</a>
     <a href="#diagnostics" data-page="diagnostics">Diagnostics</a>
   </nav>
-  <div class="header-right">
-    <span id="conn-dot" class="dot" title="connection"></span>
+  <div class="header-right app-actions">
+    <span id="conn-dot" class="dot" title="Connection status"></span>
     <button id="theme-btn" class="btn small" title="Toggle light/dark theme (UPM design standard)">Theme</button>
     <button id="token-btn" class="btn small hidden" title="Authentication">Key</button>
   </div>
 </header>
 
-<main id="main"></main>
+<main id="main" class="app-main"></main>
 
-<div id="modal" class="modal hidden">
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-box">
     <h3 id="modal-title"></h3>
-    <div id="modal-body"></div>
+    <div id="modal-body" class="modal-body"></div>
     <div class="modal-actions">
       <button class="btn" id="modal-cancel">Close</button>
       <button class="btn primary" id="modal-ok">OK</button>
@@ -41,7 +44,7 @@
   </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script src="/app.js"></script>
 </body>

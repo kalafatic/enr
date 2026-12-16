@@ -9,8 +9,12 @@ import ai.enr.inference.ModelWeights;
 import ai.enr.inference.Transformer;
 import ai.enr.inference.TransformerConfig;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * GPU-resident transformer: executes the complete quantized forward pass with
@@ -53,7 +57,16 @@ public final class GpuTransformer extends Transformer {
     private final long scratchFloats;
     private final long logitsOffsetFloats;
 
-    private final Map<KVCache, FusedSession> sessions = new ConcurrentHashMap<>();
+    /**
+     * Session-owned device state. Weakly keyed AND explicitly released through
+     * {@link #releaseSession(KVCache)}; the explicit release is the primary path
+     * (SessionManager removal / model unload), the weak map is a safety net for
+     * sessions that are abandoned without removal.
+     */
+    private final Map<KVCache, FusedSession> sessions =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    /** Serializes all device work on this model's CUDA context. */
+    private final ReentrantLock gpuLock = new ReentrantLock();
 
     public GpuTransformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend) {
         super(config, weights, backend);
@@ -89,28 +102,259 @@ public final class GpuTransformer extends Transformer {
         if (!fused) {
             return super.forward(ids, kvCache);
         }
-        cuda.ensureFusedReady(); // re-establish the CUDA context on this (virtual) thread
-        prepare();
-        FusedSession session = sessions.computeIfAbsent(kvCache, k -> newSession());
-        int needed = session.pos + ids.length;
-        if (needed > session.capacity) {
-            grow(session, needed);
-        }
-        for (int i = 0; i < ids.length; i++) {
-            int token = ids[i];
-            if (token < 0 || token >= vocab) {
-                token = 1;
+        gpuLock.lock();
+        try {
+            cuda.ensureFusedReady(); // re-establish the CUDA context on this (virtual) thread
+            prepare();
+            FusedSession session = sessions.computeIfAbsent(kvCache, k -> newSession());
+            int needed = session.pos + ids.length;
+            if (needed > session.capacity) {
+                grow(session, needed);
             }
-            decodeOne(session, token, session.pos);
+            if (ids.length == 1) {
+                int token = ids[0];
+                if (token < 0 || token >= vocab) {
+                    token = 1;
+                }
+                decodeOne(session, token, session.pos);
+                session.pos++;
+            } else {
+                // Batched prompt prefill path (added below); kept behind the same
+                // session/device lock so concurrent requests cannot race the context.
+                prefill(session, ids);
+            }
+            return cuda.downloadFloats(session.scratch + logitsOffsetFloats * 4L, vocab);
+        } finally {
+            gpuLock.unlock();
+        }
+    }
+
+    /**
+     * Prompt prefill. For supported shapes the prompt is processed in token
+     * chunks using the token-tiled Q4_K/Q6_K batch kernels, a tiled causal
+     * attention prefill kernel, device-resident activations and a single device
+     * synchronization at the end. Unsupported shapes fall back explicitly to the
+     * verified token-by-token decode loop.
+     */
+    private void prefill(FusedSession session, int[] ids) {
+        if (!supportsBatchedPrefill()) {
+            prefillTokenByToken(session, ids);
+            return;
+        }
+        prefillBatched(session, ids);
+    }
+
+    private boolean supportsBatchedPrefill() {
+        return headDim <= 128 && headDim % 32 == 0 && dModel % 256 == 0
+                && dff % 256 == 0 && kvDim % 256 == 0;
+    }
+
+    private void prefillTokenByToken(FusedSession session, int[] ids) {
+        for (int token : ids) {
+            int t = token < 0 || token >= vocab ? 1 : token;
+            decodeOne(session, t, session.pos);
             session.pos++;
         }
-        return cuda.downloadFloats(session.scratch + logitsOffsetFloats * 4L, vocab);
+    }
+
+    private void prefillBatched(FusedSession session, int[] ids) {
+        final int chunkCap = Math.min(256, ids.length);
+        long[] xBuf = new long[1];
+        long[] tmpBuf = new long[1];
+        long[] qBuf = new long[1];
+        long[] attnBuf = new long[1];
+        long[] kBuf = new long[1];
+        long[] vBuf = new long[1];
+        long[] gateBuf = new long[1];
+        long[] upBuf = new long[1];
+        long[] hBuf = new long[1];
+        long tokensDev = 0L;
+        int allocatedCount = 0;
+        long[] allocs = new long[9 * 2];
+        try {
+            // Allocate once per prefill call for the maximum chunk size, reused by
+            // every chunk and every layer. Freed deterministically in finally.
+            xBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            tmpBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            qBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            attnBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            kBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * kvDim * 4L);
+            vBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * kvDim * 4L);
+            gateBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            upBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            hBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            tokensDev = cuda.uploadRawInts(ids);
+            int pos0 = session.pos;
+            for (int start = 0; start < ids.length; start += chunkCap) {
+                int n = Math.min(chunkCap, ids.length - start);
+                int absolutePos = pos0 + start;
+                long x = xBuf[0];
+                long tmp = tmpBuf[0];
+                long qb = qBuf[0];
+                long att = attnBuf[0];
+                long kb = kBuf[0];
+                long vb = vBuf[0];
+                long gate = gateBuf[0];
+                long up = upBuf[0];
+                long h = hBuf[0];
+                long tokenChunkPtr = tokensDev + (long) start * 4L;
+
+                long embFn = qType[0] == GgufQuant.GGML_TYPE_Q4_K
+                        ? cuda.fnEmbeddingBatchQ4K() : cuda.fnEmbeddingBatchQ6K();
+                cuda.launchRaw(embFn, new long[]{qPtr[0], qPtr[0], tokenChunkPtr, x},
+                        new int[]{dModel, n}, n, 1, 256, 1, 0);
+
+                for (int layer = 0; layer < numBlocks; layer++) {
+                    int tq = 1 + layer * 7;
+                    rmsnormBatch(x, normPtr[2 * layer], tmp, n);
+                    gemvBatch(tmp, qPtr[tq + 0], qType[tq + 0], qb, dModel, dModel, n);
+                    gemvBatch(tmp, qPtr[tq + 1], qType[tq + 1], kb, dModel, kvDim, n);
+                    gemvBatch(tmp, qPtr[tq + 2], qType[tq + 2], vb, dModel, kvDim, n);
+                    ropeBatch(qb, dModel, absolutePos, n);
+                    ropeBatch(kb, kvDim, absolutePos, n);
+                    long kvKLayer = session.kvK + (long) layer * kvHeads * session.capacity * headDim * 4L;
+                    long kvVLayer = session.kvV + (long) layer * kvHeads * session.capacity * headDim * 4L;
+                    kvAppendBatch(kvKLayer, kvVLayer, kb, vb, session.capacity, absolutePos, n);
+                    attentionPrefill(qb, kvKLayer, kvVLayer, att, n, session.capacity, absolutePos);
+                    gemvBatch(att, qPtr[tq + 3], qType[tq + 3], tmp, dModel, dModel, n);
+                    addInplaceBatch(x, tmp, n * dModel);
+                    rmsnormBatch(x, normPtr[2 * layer + 1], tmp, n);
+                    gemvBatch(tmp, qPtr[tq + 4], qType[tq + 4], gate, dModel, dff, n);
+                    gemvBatch(tmp, qPtr[tq + 5], qType[tq + 5], up, dModel, dff, n);
+                    siluMulBatch(gate, up, h, n * dff);
+                    gemvBatch(h, qPtr[tq + 6], qType[tq + 6], tmp, dff, dModel, n);
+                    addInplaceBatch(x, tmp, n * dModel);
+                }
+                if (start + n >= ids.length) {
+                    // Final chunk: normalize the last token and project tied logits.
+                    long lastRow = x + (long) (n - 1) * dModel * 4L;
+                    rmsnormBatch(lastRow, normPtr[2 * numBlocks], tmp, 1);
+                    long logitsPtr = session.scratch + logitsOffsetFloats * 4L;
+                    gemvWarp(tmp, qPtr[0], qType[0], logitsPtr, dModel, vocab);
+                }
+            }
+            session.pos = pos0 + ids.length;
+            cuda.syncDevice();
+        } finally {
+            for (int i = 0; i < allocatedCount; i++) {
+                long ptr = allocs[2 * i];
+                long bytes = allocs[2 * i + 1];
+                if (ptr != 0L) {
+                    cuda.freeDevicePtr(ptr, bytes);
+                }
+            }
+            if (tokensDev != 0L) {
+                cuda.freeDevicePtr(tokensDev, (long) ids.length * 4L);
+            }
+        }
+    }
+
+    private long allocTracked(long[] allocs, int index, long bytes) {
+        long ptr = cuda.allocateDevice(bytes);
+        allocs[2 * index] = ptr;
+        allocs[2 * index + 1] = bytes;
+        return ptr;
+    }
+
+    private void rmsnormBatch(long xPtr, long wPtr, long yPtr, int rows) {
+        cuda.launchRaw(cuda.fnRmsnorm(), new long[]{xPtr, wPtr, yPtr},
+                new int[]{dModel, Float.floatToIntBits(config().normEps())},
+                rows, 1, BLOCK, 1, BLOCK * 4);
+    }
+
+    private void gemvBatch(long xPtr, long wPtr, int wType, long yPtr, int in, int out, int seq) {
+        if (seq == 1) {
+            gemvWarp(xPtr, wPtr, wType, yPtr, in, out);
+            return;
+        }
+        long batch = wType == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGemvQ4KBatch() : cuda.fnGemvQ6KBatch();
+        int gridX = (out + 7) / 8;
+        int gridY = (seq + 15) / 16;
+        int shared = 16 * 256 * 4;
+        cuda.launchRaw(batch, new long[]{xPtr, wPtr, yPtr},
+                new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
+    }
+
+    private void gemvWarp(long xPtr, long wPtr, int wType, long yPtr, int in, int out) {
+        long fn = wType == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGemvQ4KWarp() : cuda.fnGemvQ6KWarp();
+        int grid = (out + 7) / 8;
+        cuda.launchRaw(fn, new long[]{xPtr, wPtr, yPtr}, new int[]{in, out},
+                grid, 1, BLOCK, 1, 0);
+    }
+
+    private void ropeBatch(long bufPtr, int totalPerRow, int pos0, int seq) {
+        if (ropeDim <= 0 || seq <= 0) {
+            return;
+        }
+        cuda.launchRaw(cuda.fnRopeLlamaBatch(), new long[]{bufPtr},
+                new int[]{totalPerRow, headDim, ropeDim,
+                        Float.floatToIntBits(config().ropeTheta()),
+                        Float.floatToIntBits(config().ropeFreqScale()), pos0, seq},
+                (int) Math.min(Integer.MAX_VALUE,
+                        ((long) seq * (totalPerRow / headDim) * (ropeDim / 2) + BLOCK - 1) / BLOCK),
+                1, BLOCK, 1, 0);
+    }
+
+    private void kvAppendBatch(long cacheK, long cacheV, long kPtr, long vPtr,
+                               int capacity, int pos0, int seq) {
+        long total = (long) seq * kvDim;
+        int grid = (int) ((total + BLOCK - 1) / BLOCK);
+        cuda.launchRaw(cuda.fnKvAppendBatch(), new long[]{cacheK, cacheV, kPtr, vPtr},
+                new int[]{kvDim, headDim, capacity, pos0, seq},
+                grid, 1, BLOCK, 1, 0);
+    }
+
+    private void attentionPrefill(long qPtr, long kvKLayer, long kvVLayer, long outPtr,
+                                  int seq, int capacity, int pos0) {
+        int gridX = (seq + 15) / 16;
+        int shared = 2 * 32 * headDim * 4;
+        cuda.launchRaw(cuda.fnAttentionPrefill(), new long[]{qPtr, kvKLayer, kvVLayer, outPtr},
+                new int[]{seq, heads, kvHeads, headDim, capacity, pos0,
+                        Float.floatToIntBits(attentionScale)},
+                gridX, heads, 256, 1, shared);
+    }
+
+    private void addInplaceBatch(long aPtr, long bPtr, int elements) {
+        int grid = (elements + BLOCK - 1) / BLOCK;
+        cuda.launchRaw(cuda.fnAddInplace(), new long[]{aPtr, bPtr}, new int[]{elements},
+                grid, 1, BLOCK, 1, 0);
+    }
+
+    private void siluMulBatch(long gatePtr, long upPtr, long outPtr, int elements) {
+        int grid = (elements + BLOCK - 1) / BLOCK;
+        cuda.launchRaw(cuda.fnSiluMul(), new long[]{gatePtr, upPtr, outPtr}, new int[]{elements},
+                grid, 1, BLOCK, 1, 0);
     }
 
     @Override
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         // Hidden-state extraction is not fused; use the inherited per-op path.
         return super.forwardHidden(ids, kvCache);
+    }
+
+    /**
+     * Diagnostic/reference sequential forward that deliberately bypasses the
+     * batched prefill kernels. Used to verify numerical equivalence between the
+     * batched and token-by-token paths (not used by production requests).
+     */
+    public float[] forwardSequential(int[] ids, KVCache kvCache) {
+        if (!fused) {
+            return super.forward(ids, kvCache);
+        }
+        gpuLock.lock();
+        try {
+            cuda.ensureFusedReady();
+            prepare();
+            FusedSession session = sessions.computeIfAbsent(kvCache, k -> newSession());
+            int needed = session.pos + ids.length;
+            if (needed > session.capacity) {
+                grow(session, needed);
+            }
+            prefillTokenByToken(session, ids);
+            return cuda.downloadFloats(session.scratch + logitsOffsetFloats * 4L, vocab);
+        } finally {
+            gpuLock.unlock();
+        }
     }
 
     // ---- per-token decode ----
@@ -134,31 +378,24 @@ public final class GpuTransformer extends Transformer {
         for (int layer = 0; layer < numBlocks; layer++) {
             int tq = 1 + layer * 7;
 
-            // attention norm + q/k/v
+            // attention norm + fused QKV projection + dual Q/K RoPE
             rmsnorm(x, normPtr[2 * layer], xn);
-            gemv(xn, qPtr[tq + 0], qType[tq + 0], q, dModel, dModel);
-            gemv(xn, qPtr[tq + 1], qType[tq + 1], k, dModel, kvDim);
-            gemv(xn, qPtr[tq + 2], qType[tq + 2], v, dModel, kvDim);
-
-            rope(q, dModel, pos);
-            rope(k, kvDim, pos);
+            qkvGemv(xn, qPtr[tq + 0], qType[tq + 0], qPtr[tq + 1], qType[tq + 1],
+                    qPtr[tq + 2], qType[tq + 2], q, k, v, dModel, dModel, kvDim);
+            ropeDual(q, k, pos);
 
             long kvKLayer = s.kvK + (long) layer * kvHeads * s.capacity * headDim * 4L;
             long kvVLayer = s.kvV + (long) layer * kvHeads * s.capacity * headDim * 4L;
             kvAppend(kvKLayer, kvVLayer, k, v, s.capacity, pos);
             attention(kvKLayer, kvVLayer, q, attn, pos, s.capacity);
 
-            gemv(attn, qPtr[tq + 3], qType[tq + 3], xn, dModel, dModel);
-            addInplace(x, xn);
+            gemvAdd(attn, qPtr[tq + 3], qType[tq + 3], x, dModel, dModel);
 
-            // ffn norm + gate/up + silu + down
+            // ffn norm + fused gate/up/SiLU + residual-accumulating down projection
             rmsnorm(x, normPtr[2 * layer + 1], xn);
-            gemv(xn, qPtr[tq + 4], qType[tq + 4], gate, dModel, dff);
-            gemv(xn, qPtr[tq + 5], qType[tq + 5], up, dModel, dff);
-            cuda.launchRaw(cuda.fnSiluMul(), new long[]{gate, up, h}, new int[]{dff},
-                    (dff + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
-            gemv(h, qPtr[tq + 6], qType[tq + 6], xn, dff, dModel);
-            addInplace(x, xn);
+            gateUpSilu(xn, qPtr[tq + 4], qType[tq + 4], qPtr[tq + 5], qType[tq + 5],
+                    h, dModel, dff);
+            gemvAdd(h, qPtr[tq + 6], qType[tq + 6], x, dff, dModel);
         }
 
         // output norm + tied output projection
@@ -169,12 +406,57 @@ public final class GpuTransformer extends Transformer {
     }
 
     private void gemv(long xPtr, long wPtr, int wType, long yPtr, int in, int out) {
-        long fn = wType == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGemvQ4KFast() : cuda.fnGemvQ6KFast();
-        int blocksPerRow = in / 256;
-        int shared = (wType == GgufQuant.GGML_TYPE_Q4_K
-                ? (blocksPerRow * 16 + BLOCK)
-                : (blocksPerRow + BLOCK)) * 4;
-        cuda.launchRaw(fn, new long[]{xPtr, wPtr, yPtr}, new int[]{in, out, 1}, out, 1, BLOCK, 1, shared);
+        gemvWarp(xPtr, wPtr, wType, yPtr, in, out);
+    }
+
+    private void gemvAdd(long xPtr, long wPtr, int wType, long yPtr, int in, int out) {
+        long fn = wType == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGemvQ4KAdd() : cuda.fnGemvQ6KAdd();
+        int grid = (out + 7) / 8;
+        cuda.launchRaw(fn, new long[]{xPtr, wPtr, yPtr}, new int[]{in, out},
+                grid, 1, BLOCK, 1, 0);
+    }
+
+    private void qkvGemv(long xPtr, long wq, int tq, long wk, int tk, long wv, int tv,
+                         long qPtrOut, long kPtrOut, long vPtrOut,
+                         int in, int outQ, int outK) {
+        if (tq == tk && tk == tv && (tq == GgufQuant.GGML_TYPE_Q4_K || tq == GgufQuant.GGML_TYPE_Q6_K)) {
+            long fn = tq == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGemvQ4KQkv() : cuda.fnGemvQ6KQkv();
+            int totalRows = outQ + outK + outK;
+            int grid = (totalRows + 7) / 8;
+            cuda.launchRaw(fn, new long[]{xPtr, wq, wk, wv, qPtrOut, kPtrOut, vPtrOut},
+                    new int[]{in, outQ, outK, outK}, grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        gemvWarp(xPtr, wq, tq, qPtrOut, in, outQ);
+        gemvWarp(xPtr, wk, tk, kPtrOut, in, outK);
+        gemvWarp(xPtr, wv, tv, vPtrOut, in, outK);
+    }
+
+    private void gateUpSilu(long xPtr, long wg, int tg, long wu, int tu,
+                            long hPtr, int in, int out) {
+        if (tg == tu && (tg == GgufQuant.GGML_TYPE_Q4_K || tg == GgufQuant.GGML_TYPE_Q6_K)) {
+            long fn = tg == GgufQuant.GGML_TYPE_Q4_K ? cuda.fnGateUpSiluQ4K() : cuda.fnGateUpSiluQ6K();
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(fn, new long[]{xPtr, wg, wu, hPtr}, new int[]{in, out},
+                    grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        gemvWarp(xPtr, wg, tg, hPtr, in, out);
+        // Fallback requires a temporary; rare mixed-quant case.
+        throw new IllegalStateException("Mixed gate/up quantization is not supported by fused path");
+    }
+
+    private void ropeDual(long qPtr, long kPtr, int pos) {
+        if (ropeDim <= 0) {
+            return;
+        }
+        int pairs = (heads + kvHeads) * (ropeDim / 2);
+        int grid = (pairs + BLOCK - 1) / BLOCK;
+        cuda.launchRaw(cuda.fnRopeLlamaDual(), new long[]{qPtr, kPtr},
+                new int[]{dModel, kvDim, headDim, ropeDim,
+                        Float.floatToIntBits(config().ropeTheta()),
+                        Float.floatToIntBits(config().ropeFreqScale()), pos},
+                grid, 1, BLOCK, 1, 0);
     }
 
     private void rmsnorm(long xPtr, long wPtr, long yPtr) {
@@ -243,30 +525,44 @@ public final class GpuTransformer extends Transformer {
             throw new IllegalStateException("GPU KV cache capacity exceeded: need " + needed
                     + " tokens, configured context " + max);
         }
-        int newCap = Math.max(session.capacity * 2, needed);
+        // Grow with modest headroom instead of always doubling. Large prefill
+        // requests jump directly to the required length; follow-up decode tokens
+        // add 25% headroom so the next token does not immediately trigger a second
+        // copy. This reduces transient peak allocation during growth.
+        int headroom = Math.max(256, session.capacity / 4);
+        int newCap = Math.max(needed, session.capacity + headroom);
         if (newCap > max) {
             newCap = max;
         }
         long oldK = session.kvK;
         long oldV = session.kvV;
-        long newK = cuda.allocateDevice(kvBytes(newCap));
-        long newV = cuda.allocateDevice(kvBytes(newCap));
+        long newKBytes = kvBytes(newCap);
+        long newK = 0L;
+        long newV = 0L;
         try {
-            long headBlockBytes = (long) session.capacity * headDim * 4L;
-            long newHeadBlockBytes = (long) newCap * headDim * 4L;
-            long oldStride = (long) kvHeads * session.capacity * headDim * 4L;
-            long newStride = (long) kvHeads * newCap * headDim * 4L;
-            for (int layer = 0; layer < numBlocks; layer++) {
-                for (int kh = 0; kh < kvHeads; kh++) {
-                    long oldOff = (long) layer * oldStride + (long) kh * headBlockBytes;
-                    long newOff = (long) layer * newStride + (long) kh * newHeadBlockBytes;
-                    cuda.copyDevice(newK + newOff, oldK + oldOff, headBlockBytes);
-                    cuda.copyDevice(newV + newOff, oldV + oldOff, headBlockBytes);
+            newK = cuda.allocateDevice(newKBytes);
+            newV = cuda.allocateDevice(newKBytes);
+            if (session.capacity > 0) {
+                long headBlockBytes = (long) session.capacity * headDim * 4L;
+                long newHeadBlockBytes = (long) newCap * headDim * 4L;
+                long oldStride = (long) kvHeads * session.capacity * headDim * 4L;
+                long newStride = (long) kvHeads * newCap * headDim * 4L;
+                for (int layer = 0; layer < numBlocks; layer++) {
+                    for (int kh = 0; kh < kvHeads; kh++) {
+                        long oldOff = (long) layer * oldStride + (long) kh * headBlockBytes;
+                        long newOff = (long) layer * newStride + (long) kh * newHeadBlockBytes;
+                        cuda.copyDevice(newK + newOff, oldK + oldOff, headBlockBytes);
+                        cuda.copyDevice(newV + newOff, oldV + oldOff, headBlockBytes);
+                    }
                 }
             }
         } catch (RuntimeException e) {
-            cuda.freeDevicePtr(newK, kvBytes(newCap));
-            cuda.freeDevicePtr(newV, kvBytes(newCap));
+            if (newK != 0L) {
+                cuda.freeDevicePtr(newK, newKBytes);
+            }
+            if (newV != 0L) {
+                cuda.freeDevicePtr(newV, newKBytes);
+            }
             throw e;
         }
         cuda.freeDevicePtr(oldK, kvBytes(session.capacity));
@@ -274,6 +570,78 @@ public final class GpuTransformer extends Transformer {
         session.kvK = newK;
         session.kvV = newV;
         session.capacity = newCap;
+    }
+
+    @Override
+    public void releaseSession(KVCache kvCache) {
+        if (!fused || kvCache == null) {
+            super.releaseSession(kvCache);
+            return;
+        }
+        gpuLock.lock();
+        try {
+            FusedSession removed = sessions.remove(kvCache);
+            if (removed != null) {
+                freeSession(removed);
+            }
+        } finally {
+            gpuLock.unlock();
+        }
+    }
+
+    @Override
+    public void releaseAllSessions() {
+        if (!fused) {
+            super.releaseAllSessions();
+            return;
+        }
+        gpuLock.lock();
+        try {
+            List<FusedSession> all = new ArrayList<>(sessions.values());
+            sessions.clear();
+            for (FusedSession s : all) {
+                freeSession(s);
+            }
+        } finally {
+            gpuLock.unlock();
+        }
+    }
+
+    private void freeSession(FusedSession session) {
+        try {
+            cuda.freeDevicePtr(session.kvK, kvBytes(session.capacity));
+            cuda.freeDevicePtr(session.kvV, kvBytes(session.capacity));
+            cuda.freeDevicePtr(session.scratch, scratchFloats * 4L);
+        } finally {
+            session.kvK = 0L;
+            session.kvV = 0L;
+            session.scratch = 0L;
+            session.capacity = 0;
+            session.pos = 0;
+        }
+    }
+
+    /** Bytes currently allocated for KV/scratch across live sessions (diagnostic). */
+    public long sessionDeviceBytes() {
+        gpuLock.lock();
+        try {
+            long total = 0L;
+            for (FusedSession s : sessions.values()) {
+                total += 2L * kvBytes(s.capacity) + scratchFloats * 4L;
+            }
+            return total;
+        } finally {
+            gpuLock.unlock();
+        }
+    }
+
+    public int liveSessionCount() {
+        gpuLock.lock();
+        try {
+            return sessions.size();
+        } finally {
+            gpuLock.unlock();
+        }
     }
 
     // ---- weight upload ----
@@ -348,6 +716,9 @@ public final class GpuTransformer extends Transformer {
         if (config.headDim() <= 0 || config.numKvHeads() <= 0
                 || config.numHeads() % config.numKvHeads() != 0) {
             return "invalid grouped-query head configuration";
+        }
+        if ((config.numKvHeads() * config.headDim()) % 256 != 0) {
+            return "KV projection width not a multiple of 256 for fused K-quant kernels";
         }
         if (!isQuantized(weights, "token_embd.weight")) {
             return "non-Q4_K/Q6_K weights";

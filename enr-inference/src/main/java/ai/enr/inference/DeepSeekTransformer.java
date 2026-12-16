@@ -65,6 +65,8 @@ public final class DeepSeekTransformer extends Transformer {
 
     private final boolean useQLora;
     private final boolean quantizedExperts;
+    /** MLA per-head projections are model constants; materialize once per layer/name. */
+    private final Map<String, float[]> headProjectionCache = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Per-session latent MLA cache, weakly keyed so released sessions are reclaimed. */
     private final Map<KVCache, State> sessions =
@@ -366,7 +368,7 @@ public final class DeepSeekTransformer extends Transformer {
                 down[s] = weights.expertQuantized(p + "ffn_down_exps.weight",
                         e * nEmb * nExpertFfn, nEmb, nExpertFfn);
             }
-            routed = MoeBlock.routedExpertsQuantized(x, nEmb, nExpertFfn, gate, up, down,
+            routed = MoeBlock.routedExpertsQuantized(backend, x, nEmb, nExpertFfn, gate, up, down,
                     sel.indices(), sel.weights());
         } else {
             float[] gateExps = weights.get(p + "ffn_gate_exps.weight").data();
@@ -447,6 +449,16 @@ public final class DeepSeekTransformer extends Transformer {
      * (ne0 fastest). Packed quantized experts are read slice by slice.
      */
     private float[] layerHeads(String name, int dims0, int dims1) {
+        float[] cached = headProjectionCache.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        float[] computed = layerHeadsUncached(name, dims0, dims1);
+        float[] raced = headProjectionCache.putIfAbsent(name, computed);
+        return raced != null ? raced : computed;
+    }
+
+    private float[] layerHeadsUncached(String name, int dims0, int dims1) {
         TensorEntry entry = weights.model().tensor(name).orElseThrow(
                 () -> new IllegalStateException("Missing tensor: " + name));
         int heads = nHead;
@@ -485,5 +497,22 @@ public final class DeepSeekTransformer extends Transformer {
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         throw new UnsupportedOperationException(
                 "DeepSeek hidden-state extraction is not implemented");
+    }
+
+    @Override
+    public void releaseSession(KVCache kvCache) {
+        if (kvCache != null) {
+            synchronized (sessions) {
+                sessions.remove(kvCache);
+            }
+        }
+    }
+
+    @Override
+    public void releaseAllSessions() {
+        synchronized (sessions) {
+            sessions.clear();
+        }
+        headProjectionCache.clear();
     }
 }

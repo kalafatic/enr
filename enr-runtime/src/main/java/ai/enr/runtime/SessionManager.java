@@ -50,6 +50,7 @@ public final class SessionManager {
             liveSessions.decrementAndGet();
             ModelInstance model = models.get(removed.modelId());
             if (model != null) {
+                model.transformer().releaseSession(removed.kvCache());
                 model.endSession();
             }
         }

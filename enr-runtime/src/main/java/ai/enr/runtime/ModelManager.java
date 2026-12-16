@@ -82,10 +82,12 @@ public final class ModelManager {
             return existing;
         }
 
+        long loadStart = System.nanoTime();
         LoadedModel loadedModel = ModelSources.open(absolute);
         ComputeBackend backend = selectBackend(preferredBackend);
 
         ModelInstance instance = new ModelInstance(resolvedId, absolute, loadedModel, backend);
+        instance.loadDurationMs((System.nanoTime() - loadStart) / 1_000_000L);
         ModelInstance raced = instances.putIfAbsent(resolvedId, instance);
         if (raced != null) {
             return raced;
@@ -128,8 +130,10 @@ public final class ModelManager {
         instance.state(ModelInstance.State.UNLOADING);
         instances.remove(id);
         pathToId.entrySet().removeIf(e -> id.equals(e.getValue()));
-        // If generations are still in flight (forced unload), wait for them to drain
-        // before releasing the CUDA context so no request uses freed device memory.
+        // If generations are still in flight (forced unload), wait for them to drain.
+        // If a long prefill/tokenization is still active after the grace period, the
+        // close is deferred to ModelInstance.endGeneration() instead of destroying
+        // the CUDA context underneath live kernels.
         if (instance.activeGenerations() > 0) {
             instance.drainGenerations(30_000);
         }
@@ -139,7 +143,8 @@ public final class ModelManager {
             LOG.warning(() -> "Releasing resources of model " + id + " failed: "
                     + e.getMessage());
         }
-        LOG.info(() -> "Unloaded model " + id + " (compute backend released)");
+        LOG.info(() -> "Unloaded model " + id
+                + (instance.isClosed() ? " (compute backend released)" : " (backend close deferred to active generation)"));
     }
 
     public ModelInstance require(String id) {
@@ -219,9 +224,14 @@ public final class ModelManager {
 
     public void shutdown() {
         for (ModelInstance instance : instances.values()) {
-            instance.state(ModelInstance.State.UNLOADING);
+            try {
+                instance.close();
+            } catch (RuntimeException ignored) {
+                // best effort shutdown
+            }
         }
         instances.clear();
+        pathToId.clear();
     }
 
     private static String modelIdFromPath(Path path) {

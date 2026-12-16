@@ -2,7 +2,10 @@ package ai.enr.manager;
 
 import ai.enr.manager.provider.ChatMessage;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Chat-template rendering for native inference. A GGUF model's
@@ -55,6 +58,47 @@ public final class ChatTemplates {
         }
         sb.append(LLAMA3_START_HEADER).append("assistant").append(LLAMA3_END_HEADER).append("\n\n");
         return sb.toString();
+    }
+
+
+    /**
+     * Renders the Llama 3.x GGUF template faithfully, including the template's
+     * mandatory system header with the "Cutting Knowledge Date" and today's date
+     * preamble (the llama3.2 template always emits these lines, including when no
+     * user system message is supplied). The first system message is hoisted into
+     * that header, matching the Jinja template's message extraction order; content
+     * is trimmed as in the template.
+     */
+    public static String renderLlama3Template(List<ChatMessage> messages, String dateString) {
+        String date = dateString == null || dateString.isBlank() ? defaultLlamaDate() : dateString;
+        StringBuilder sb = new StringBuilder();
+        sb.append(LLAMA3_BOS);
+        sb.append(LLAMA3_START_HEADER).append("system").append(LLAMA3_END_HEADER).append("\n\n");
+        sb.append("Cutting Knowledge Date: December 2023\n");
+        sb.append("Today Date: ").append(date).append("\n\n");
+        List<ChatMessage> rest = messages;
+        if (!messages.isEmpty() && "system".equalsIgnoreCase(normalizeRole(messages.get(0).role()))) {
+            String system = messages.get(0).content() == null ? "" : messages.get(0).content().trim();
+            sb.append(system);
+            rest = messages.subList(1, messages.size());
+        }
+        sb.append(LLAMA3_EOT);
+        for (ChatMessage message : rest) {
+            String role = normalizeRole(message.role());
+            if (!("system".equals(role) || "user".equals(role) || "assistant".equals(role))) {
+                role = "user";
+            }
+            String content = message.content() == null ? "" : message.content().trim();
+            sb.append(LLAMA3_START_HEADER).append(role).append(LLAMA3_END_HEADER)
+                    .append("\n\n").append(content).append(LLAMA3_EOT);
+        }
+        sb.append(LLAMA3_START_HEADER).append("assistant").append(LLAMA3_END_HEADER).append("\n\n");
+        return sb.toString();
+    }
+
+    /** Current date in the template's {@code %d %b %Y} format. */
+    public static String defaultLlamaDate() {
+        return LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
     }
 
     /**

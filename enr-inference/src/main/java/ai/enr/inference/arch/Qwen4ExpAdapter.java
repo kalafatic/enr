@@ -31,6 +31,11 @@ public final class Qwen4ExpAdapter implements ArchitectureAdapter {
     }
 
     @Override
+    public ExecutorKind executorKind() {
+        return ExecutorKind.QWEN4;
+    }
+
+    @Override
     public ArchitectureDescriptor describe(GgufModelView v) {
         QwenHybrid.Base b = QwenHybrid.parse(v);
         String f = b.family();
@@ -48,10 +53,12 @@ public final class Qwen4ExpAdapter implements ArchitectureAdapter {
         MoeSpec moe = experts > 0 ? new MoeSpec(experts, used, expertFfn, sharedFfn) : null;
         HyperConnectionSpec hc = hcCount > 0 ? new HyperConnectionSpec(hcCount, hcLowRank) : null;
         RopeSpec rope = new RopeSpec(RopeType.MROPE, b.ropeDim(), b.theta(), 1f, b.ropeSections());
+        // MTP/NextN is an optional auxiliary head, not required for primary
+        // next-token inference, so it is deliberately not a hard requirement.
         Set<Capability> required = EnumSet.of(
                 Capability.GATED_ATTENTION, Capability.DELTANET, Capability.CONV1D,
                 Capability.MOE_TOPK, Capability.HYPER_CONNECTION, Capability.PER_LAYER_EMBEDDINGS,
-                Capability.ATTENTION_INDEXER, Capability.MTP, Capability.MROPE,
+                Capability.ATTENTION_INDEXER, Capability.MROPE,
                 Capability.DENSE_SWIGLU);
         // Norm weights in the released GGUF are centred on 1.0 (standard RMSNorm).
         return new ArchitectureDescriptor(b.family(), b.vocab(), b.dModel(), b.heads(), b.kvHeads(),

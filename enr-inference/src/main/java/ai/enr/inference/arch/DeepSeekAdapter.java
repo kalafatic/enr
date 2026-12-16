@@ -38,18 +38,31 @@ public final class DeepSeekAdapter implements ArchitectureAdapter {
     }
 
     @Override
+    public ExecutorKind executorKind() {
+        return ExecutorKind.DEEPSEEK;
+    }
+
+    @Override
     public ArchitectureDescriptor describe(GgufModelView v) {
         String f = v.architecture();
         int dModel = (int) v.lng(f + ".embedding_length", 0);
         int heads = (int) v.lng(f + ".attention.head_count", 0);
         int blocks = (int) v.lng(f + ".block_count", 0);
         int context = (int) v.lng(f + ".context_length", 0);
-        int keyMla = (int) v.lng(f + ".attention.key_length_mla", heads > 0 ? dModel / heads : 0);
-        int valueMla = (int) v.lng(f + ".attention.value_length_mla", keyMla);
+        int keyMla = (int) v.lng(f + ".attention.key_length_mla", 0);
+        if (keyMla <= 0) {
+            keyMla = (int) v.lng(f + ".attention.key_length", heads > 0 ? dModel / heads : 0);
+        }
+        int valueMla = (int) v.lng(f + ".attention.value_length_mla", 0);
+        if (valueMla <= 0) {
+            valueMla = (int) v.lng(f + ".attention.value_length", keyMla);
+        }
         int ropeDim = (int) v.lng(f + ".rope.dimension_count", 0);
         int kvLora = (int) v.lng(f + ".attention.kv_lora_rank", 0);
         int qLora = (int) v.lng(f + ".attention.q_lora_rank", 0);
         int nope = Math.max(0, keyMla - ropeDim);
+        boolean legacyKvB = v.hasTensor("blk.0.attn_kv_b.weight")
+                && !v.hasTensor("blk.0.attn_k_b.weight");
         float eps = (float) v.dbl(f + ".attention.layer_norm_rms_epsilon", 1e-6);
         float theta = (float) v.dbl(f + ".rope.freq_base", 10000.0);
         int vocab = v.listSize("tokenizer.ggml.tokens");
@@ -75,6 +88,11 @@ public final class DeepSeekAdapter implements ArchitectureAdapter {
                 Capability.MLA, Capability.PARTIAL_ROPE, Capability.DENSE_SWIGLU);
         if (experts > 0) {
             required.add(Capability.MOE_TOPK);
+        }
+        if (legacyKvB) {
+            // The split attn_k_b/attn_v_b MLA executor does not implement the
+            // legacy combined attn_kv_b layout; keep the planner honest.
+            required.add(Capability.MLA_LEGACY_KV_B);
         }
         return new ArchitectureDescriptor(f, vocab, dModel, heads,
                 Math.max(1, (int) v.lng(f + ".attention.head_count_kv", 1)),

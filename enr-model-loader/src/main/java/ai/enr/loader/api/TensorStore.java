@@ -39,4 +39,8 @@ public interface TensorStore {
         }
         w.getRow(row, out);
     }
+
+    /** Drops host-side materialized caches on model unload (default: nothing cached). */
+    default void releaseCaches() {
+    }
 }

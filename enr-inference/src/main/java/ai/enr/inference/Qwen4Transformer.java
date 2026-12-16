@@ -24,7 +24,8 @@ public final class Qwen4Transformer extends Transformer {
     private final Architecture arch;
     private final ModelWeights weights;
     private final ComputeBackend backend;
-    private final java.util.Map<KVCache, State> sessions = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<KVCache, State> sessions =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private final int nEmb;
     private final int hc;
     private final int hcDim;
@@ -53,6 +54,8 @@ public final class Qwen4Transformer extends Transformer {
     private final float attentionScale;
     private final int trunkLayers;
     private final boolean[] attentionLayer;
+    /** Model's QSA indexer top-k; dense attention is exact only up to this length. */
+    private final int indexerTopK;
 
     // PLE (layer 1 only)
     private final boolean[] isPle;
@@ -99,6 +102,7 @@ public final class Qwen4Transformer extends Transformer {
         this.ropeTheta = arch.ropeTheta();
         this.attentionScale = 1.0f / (float) Math.sqrt(headDim);
         this.trunkLayers = arch.numBlocks() - Math.max(0, arch.nextnPredictLayers());
+        this.indexerTopK = arch.indexerTopK();
         this.attentionLayer = new boolean[trunkLayers];
         int interval = arch.fullAttentionInterval() > 0 ? arch.fullAttentionInterval() : 4;
         for (int i = 0; i < trunkLayers; i++) {
@@ -373,18 +377,9 @@ public final class Qwen4Transformer extends Transformer {
         return matmulQ(name, x, inDim);
     }
 
-    private static void gemvRows(QuantizedWeight w, float[] x, float[] out) {
-        int rows = w.rows();
-        int cols = w.cols();
-        float[] row = new float[cols];
-        for (int r = 0; r < rows; r++) {
-            w.getRow(r, row);
-            float acc = 0f;
-            for (int c = 0; c < cols; c++) {
-                acc += row[c] * x[c];
-            }
-            out[r] = acc;
-        }
+    private void gemvRows(QuantizedWeight w, float[] x, float[] out) {
+        FloatTensor y = backend.matmulQuantized(FloatTensor.of(x, 1, w.cols()), w);
+        System.arraycopy(y.data(), 0, out, 0, w.rows());
     }
 
     private static float dot(float[] a, float[] b, int n) {
@@ -451,6 +446,12 @@ public final class Qwen4Transformer extends Transformer {
 
     /** Dense gated GQA for one token (exact for sequences ≤ indexer top-k = 2048). */
     private float[] attention(String p, int il, float[] x, int pos, KVCache kv) {
+        int kvLen = pos + 1;
+        if (indexerTopK > 0 && kvLen > indexerTopK) {
+            throw new UnsupportedOperationException("Qwen4 attention indexer selection beyond top_k="
+                    + indexerTopK + " is not implemented; the dense attention fallback is exact only "
+                    + "for sequences up to top_k (requested " + kvLen + " tokens)");
+        }
         int qWidth = heads * headDim;
         float[] qg = matmulQ(p + "attn_q.weight", x, nEmb);   // [2*qWidth] per-head [q|gate]
         float[] k = matmulQ(p + "attn_k.weight", x, nEmb);    // [kvHeads*headDim]
@@ -471,7 +472,6 @@ public final class Qwen4Transformer extends Transformer {
             HybridOps.partialRopeHalf(q, 1, heads, headDim, ropeDim, ropeTheta, pos);
             HybridOps.partialRopeHalf(k, 1, kvHeads, headDim, ropeDim, ropeTheta, pos);
         }
-        int kvLen = pos + 1;
         int group = heads / kvHeads;
         float[] pastK = kv.keyCache(il);
         float[] pastV = kv.valueCache(il);
@@ -627,7 +627,10 @@ public final class Qwen4Transformer extends Transformer {
 
     @Override
     public float[] forward(int[] ids, KVCache kvCache) {
-        State st = sessions.computeIfAbsent(kvCache, k -> newState());
+        State st;
+        synchronized (sessions) {
+            st = sessions.computeIfAbsent(kvCache, k -> newState());
+        }
         if (kvCache.size() == 0) {
             st.reset();
         }
@@ -637,6 +640,18 @@ public final class Qwen4Transformer extends Transformer {
     @Override
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         throw new UnsupportedOperationException("Qwen4 hidden-state extraction is not implemented");
+    }
+
+    @Override
+    public void releaseSession(KVCache kvCache) {
+        if (kvCache != null) {
+            sessions.remove(kvCache);
+        }
+    }
+
+    @Override
+    public void releaseAllSessions() {
+        sessions.clear();
     }
 
     private State newState() {

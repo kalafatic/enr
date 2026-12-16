@@ -9,7 +9,9 @@ import ai.enr.manager.EnrManager;
 import ai.enr.manager.provider.ChatMessage;
 import ai.enr.manager.provider.Provider;
 import ai.enr.manager.provider.ProviderClient;
+import ai.enr.manager.router.ModelRouteException;
 import ai.enr.manager.router.ModelRouter;
+import ai.enr.manager.router.RoutingDecision;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -39,7 +41,7 @@ final class OpenAiApiHandlers {
             body.put("object", "list");
             JsonArray data = new JsonArray();
             long created = System.currentTimeMillis() / 1000;
-            for (String name : manager.router().routableNames()) {
+            for (String name : manager.routableModelNames()) {
                 JsonObject entry = new JsonObject();
                 entry.put("id", name);
                 entry.put("object", "model");
@@ -73,10 +75,16 @@ final class OpenAiApiHandlers {
                     JsonObject result = manager.chat(model, messages, options);
                     if (result.has("error")) {
                         HttpSupport.sendError(exchange, errorStatus(result), "INFERENCE_FAILED",
-                                result.getString("error", "inference failed"));
+                                result.getString("error", "inference failed"), routingExtra(result));
                         return;
                     }
-                    HttpSupport.sendJson(exchange, 200, completionResponse(model, result));
+                    JsonObject response = completionResponse(model, result);
+                    copyRoutingFields(result, response);
+                    if (result.has("backend")) {
+                        exchange.getResponseHeaders().set("X-ENR-Backend",
+                                result.getString("backend", ""));
+                    }
+                    HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
                 exchange.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
@@ -95,6 +103,12 @@ final class OpenAiApiHandlers {
                             line.put("object", "chat.completion.chunk");
                             line.put("created", created);
                             line.put("model", model);
+                            if (chunk.has("backend")) {
+                                line.put("backend", chunk.getString("backend", ""));
+                            }
+                            if (chunk.has("error")) {
+                                line.put("error", chunk.getString("error", ""));
+                            }
                             JsonArray choices = new JsonArray();
                             JsonObject choice = new JsonObject();
                             choice.put("index", 0);
@@ -145,6 +159,8 @@ final class OpenAiApiHandlers {
                 }
             } catch (EnrManager.ToolCallingUnsupportedException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (ModelRouteException e) {
+                sendRoutingError(exchange, e);
             } catch (JsonParseException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
             } catch (IllegalArgumentException e) {
@@ -174,7 +190,7 @@ final class OpenAiApiHandlers {
                         chatOptionsFrom(request, false));
                 if (result.has("error")) {
                     HttpSupport.sendError(exchange, errorStatus(result), "INFERENCE_FAILED",
-                            result.getString("error", "inference failed"));
+                            result.getString("error", "inference failed"), routingExtra(result));
                     return;
                 }
                 JsonObject response = new JsonObject();
@@ -195,9 +211,16 @@ final class OpenAiApiHandlers {
                 usage.put("total_tokens", result.getInt("prompt_tokens", 0)
                         + result.getInt("completion_tokens", 0));
                 response.put("usage", usage);
+                copyRoutingFields(result, response);
+                if (result.has("backend")) {
+                    exchange.getResponseHeaders().set("X-ENR-Backend",
+                            result.getString("backend", ""));
+                }
                 HttpSupport.sendJson(exchange, 200, response);
             } catch (JsonParseException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (ModelRouteException e) {
+                sendRoutingError(exchange, e);
             } catch (IllegalArgumentException e) {
                 HttpSupport.sendError(exchange, 404, "MODEL_NOT_FOUND", e.getMessage());
             } catch (Exception e) {
@@ -220,10 +243,10 @@ final class OpenAiApiHandlers {
             try {
                 JsonObject request = HttpSupport.parseBodyObject(exchange);
                 String model = request.getString("model", "");
-                ModelRouter.Route route = manager.router().resolve(model);
-                if (route.target() == ModelRouter.Route.Target.LOCAL) {
+                RoutingDecision route = manager.resolveRouting(model);
+                if (route.backend() == RoutingDecision.Backend.ENR_NATIVE) {
                     List<String> inputs = embeddingsInputs(request);
-                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                    JsonObject nativeEmbed = manager.embedLocal(route.canonicalModelId(), inputs);
                     JsonArray all = nativeEmbed.getArray("embeddings");
                     JsonObject response = new JsonObject();
                     response.put("object", "list");
@@ -244,7 +267,16 @@ final class OpenAiApiHandlers {
                     HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
-                Provider provider = route.provider();
+                Provider provider = route.providerId() == null ? null
+                        : manager.providers().get(route.providerId());
+                if (provider == null && route.backend() == RoutingDecision.Backend.OLLAMA_PROXY) {
+                    provider = manager.backendManager().ollamaProvider();
+                }
+                if (provider == null) {
+                    HttpSupport.sendError(exchange, 404, "MODEL_NOT_FOUND",
+                            "No provider available for model '" + model + "'");
+                    return;
+                }
                 if (provider.type() == ai.enr.manager.provider.ProviderType.ANTHROPIC
                         || provider.type() == ai.enr.manager.provider.ProviderType.GEMINI
                         || provider.type() == ai.enr.manager.provider.ProviderType.OLLAMA
@@ -256,7 +288,7 @@ final class OpenAiApiHandlers {
                     return;
                 }
                 JsonObject forwarded = new JsonObject();
-                forwarded.put("model", route.modelId());
+                forwarded.put("model", route.canonicalModelId());
                 forwarded.put("input", request.get("input"));
                 byte[] body = sendProviderEmbeddings(provider, forwarded);
                 if (body == null) {
@@ -272,6 +304,8 @@ final class OpenAiApiHandlers {
                 }
             } catch (JsonParseException e) {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (ModelRouteException e) {
+                sendRoutingError(exchange, e);
             } catch (IllegalArgumentException e) {
                 HttpSupport.sendError(exchange, 404, "MODEL_NOT_FOUND", e.getMessage());
             } catch (Exception e) {
@@ -414,9 +448,52 @@ final class OpenAiApiHandlers {
                 stop.add(stopArr.getString(i));
             }
         }
+        Integer numCtx = request.has("num_ctx") ? request.getInt("num_ctx", 0) : null;
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
-                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"));
+                temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"),
+                numCtx);
+    }
+
+    private static JsonObject routingExtra(JsonObject result) {
+        JsonObject extra = new JsonObject();
+        copyRoutingFields(result, extra);
+        return extra;
+    }
+
+    private static void copyRoutingFields(JsonObject source, JsonObject target) {
+        if (source == null || target == null) {
+            return;
+        }
+        if (source.has("backend")) {
+            target.put("backend", source.getString("backend", ""));
+        }
+        if (source.has("requested_model")) {
+            target.put("requested_model", source.getString("requested_model", ""));
+        }
+        if (source.has("canonical_model")) {
+            target.put("canonical_model", source.getString("canonical_model", ""));
+        }
+        if (source.has("routing_reason")) {
+            target.put("routing_reason", source.getString("routing_reason", ""));
+        }
+        JsonValue routing = source.get("routing");
+        if (routing != null) {
+            target.put("routing", routing);
+        }
+    }
+
+    private static void sendRoutingError(HttpExchange exchange, ModelRouteException e) throws IOException {
+        String code = switch (e.status()) {
+            case 422 -> "NATIVE_CAPABILITY_ERROR";
+            case 409 -> "AMBIGUOUS_MODEL";
+            case 400 -> "INVALID_REQUEST";
+            default -> "MODEL_NOT_FOUND";
+        };
+        JsonObject extra = new JsonObject();
+        e.decision().applyTo(extra);
+        extra.put("routing_error", e.getMessage());
+        HttpSupport.sendError(exchange, e.status(), code, e.getMessage(), extra);
     }
 
     /** Client-facing status for a chat failure, honoring a propagated provider status. */

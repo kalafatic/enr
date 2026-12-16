@@ -115,6 +115,13 @@ public final class TensorEntry {
         return store != null && store.isLoaded();
     }
 
+    /** Releases host-side cached tensor materialization on unload. */
+    public void releaseCaches() {
+        if (store != null) {
+            store.releaseCaches();
+        }
+    }
+
     @Override
     public String toString() {
         return "TensorEntry[" + name + ", dtype=" + dtype + ", shape=" + java.util.Arrays.toString(shape) + "]";

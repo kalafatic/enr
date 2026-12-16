@@ -40,7 +40,11 @@ public final class EnrRuntime {
             int generatedTokens,
             GenerationEngine.TerminationReason reason,
             long elapsedMs,
-            String error) {
+            String error,
+            double tokenizationMs,
+            double prefillMs,
+            double decodeMs,
+            double ttftMs) {
 
         public boolean failed() {
             return reason == GenerationEngine.TerminationReason.ERROR;
@@ -185,27 +189,30 @@ public final class EnrRuntime {
         }
         session.touch();
 
-        int[] promptIds = model.tokenizer().encodeToArray(prompt);
-        int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
-
-        var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
-                options.sampling(), options.stopTokenIds());
-        var timeoutTask = armTimeout(session, options.timeoutSeconds());
         model.beginGeneration();
+        var timeoutTask = armTimeout(session, options.timeoutSeconds());
         try {
+            long tok0 = System.nanoTime();
+            int[] promptIds = model.tokenizer().encodeToArray(prompt);
+            double tokenizationMs = (System.nanoTime() - tok0) / 1_000_000.0;
+            int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
+            var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
+                    options.sampling(), options.stopTokenIds());
             var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
             boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
             boolean cancelled = result.reason() == GenerationEngine.TerminationReason.CANCELLED;
+            double ttftMs = tokenizationMs + result.firstTokenMs();
             metrics.recordRequest(promptIds.length, result.generatedTokenIds().size(),
-                    result.elapsedMs(), failed, cancelled);
+                    result.elapsedMs(), failed, cancelled, tokenizationMs, result.prefillMs(),
+                    result.decodeMs(), ttftMs);
             return new TextResult(result.text(), result.generatedTokenIds(), promptIds.length,
                     result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
-                    result.error());
+                    result.error(), tokenizationMs, result.prefillMs(), result.decodeMs(), ttftMs);
         } finally {
-            model.endGeneration();
             if (timeoutTask != null) {
                 timeoutTask.cancel(false);
             }
+            model.endGeneration();
             if (ownSession) {
                 sessionManager.remove(session.id(), modelManager);
             }
@@ -261,30 +268,48 @@ public final class EnrRuntime {
         session.touch();
 
         String requestId = UUID.randomUUID().toString();
-        int[] promptIds = model.tokenizer().encodeToArray(prompt);
+        // Track tokenization as part of the active generation so a forced model
+        // unload cannot destroy the CUDA context while prompt encoding is running.
+        model.beginGeneration();
+        var timeoutTask = armTimeout(session, options.timeoutSeconds());
+        int[] promptIds;
+        long tok0 = System.nanoTime();
+        try {
+            promptIds = model.tokenizer().encodeToArray(prompt);
+        } catch (RuntimeException e) {
+            if (timeoutTask != null) {
+                timeoutTask.cancel(false);
+            }
+            model.endGeneration();
+            if (options.sessionId() == null) {
+                sessionManager.remove(session.id(), modelManager);
+            }
+            throw e;
+        }
+        double tokenizationMs = (System.nanoTime() - tok0) / 1_000_000.0;
         int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
         var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
                 options.sampling(), options.stopTokenIds());
         activeStreams.put(requestId, new ActiveStream(modelId, System.currentTimeMillis(), request));
-        var timeoutTask = armTimeout(session, options.timeoutSeconds());
 
         CompletableFuture<TextResult> future = CompletableFuture.supplyAsync(() -> {
-            model.beginGeneration();
             try {
                 var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
                 boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
                 boolean cancelled = result.reason() == GenerationEngine.TerminationReason.CANCELLED;
+                double ttftMs = tokenizationMs + result.firstTokenMs();
                 metrics.recordRequest(promptIds.length, result.generatedTokenIds().size(),
-                        result.elapsedMs(), failed, cancelled);
+                        result.elapsedMs(), failed, cancelled, tokenizationMs, result.prefillMs(),
+                        result.decodeMs(), ttftMs);
                 return new TextResult(result.text(), result.generatedTokenIds(), promptIds.length,
                         result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
-                        result.error());
+                        result.error(), tokenizationMs, result.prefillMs(), result.decodeMs(), ttftMs);
             } finally {
-                model.endGeneration();
                 if (timeoutTask != null) {
                     timeoutTask.cancel(false);
                 }
                 activeStreams.remove(requestId);
+                model.endGeneration();
                 if (options.sessionId() == null) {
                     sessionManager.remove(session.id(), modelManager);
                 }

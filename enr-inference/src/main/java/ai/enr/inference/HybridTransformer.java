@@ -7,7 +7,8 @@ import ai.enr.loader.api.Architecture;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.WeakHashMap;
 
 /**
  * Shared hybrid executor for the Qwen3.5 / Qwen3-Next ({@code qwen35} /
@@ -68,7 +69,8 @@ public final class HybridTransformer extends Transformer {
 
 
 
-    private final Map<KVCache, State> sessions = new ConcurrentHashMap<>();
+    private final Map<KVCache, State> sessions =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * Whether the shared hybrid executor can execute this architecture. Only the
@@ -179,7 +181,10 @@ public final class HybridTransformer extends Transformer {
             }
         }
 
-        State state = sessions.computeIfAbsent(kvCache, k -> new State());
+        State state;
+        synchronized (sessions) {
+            state = sessions.computeIfAbsent(kvCache, k -> new State());
+        }
         int startPos = kvCache.size();
         if (startPos == 0) {
             state.reset();
@@ -455,6 +460,18 @@ public final class HybridTransformer extends Transformer {
             return Math.exp(x);
         }
         return Math.log1p(Math.exp(x));
+    }
+
+    @Override
+    public void releaseSession(KVCache kvCache) {
+        if (kvCache != null) {
+            sessions.remove(kvCache);
+        }
+    }
+
+    @Override
+    public void releaseAllSessions() {
+        sessions.clear();
     }
 
     /** Per-session recurrence and convolution history, keyed by the caller's KV cache. */

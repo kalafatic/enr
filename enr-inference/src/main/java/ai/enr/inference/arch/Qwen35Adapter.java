@@ -31,6 +31,11 @@ public final class Qwen35Adapter implements ArchitectureAdapter {
     }
 
     @Override
+    public ExecutorKind executorKind() {
+        return ExecutorKind.HYBRID;
+    }
+
+    @Override
     public ArchitectureDescriptor describe(GgufModelView v) {
         QwenHybrid.Base b = QwenHybrid.parse(v);
         List<MlpKind> mlps = new ArrayList<>();

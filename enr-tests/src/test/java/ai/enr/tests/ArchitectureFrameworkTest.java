@@ -35,12 +35,13 @@ class ArchitectureFrameworkTest {
     void registryRecognizesBuiltInFamiliesIndependently() {
         ArchitectureRegistry registry = ArchitectureRegistry.withBuiltins();
         for (String family : new String[]{"llama", "mistral", "stablelm", "qwen2", "qwen3", "yi", "internlm2",
-                "qwen35", "qwen4exp"}) {
+                "qwen35", "qwen3next", "qwen4exp", "deepseek2"}) {
             assertTrue(registry.recognizes(family), "must recognize " + family);
         }
         assertFalse(registry.recognizes("totally-unknown"));
         assertTrue(registry.families().contains("qwen35"));
         assertTrue(registry.families().contains("qwen4exp"));
+        assertTrue(registry.families().contains("deepseek2"));
     }
 
     @Test
@@ -110,13 +111,82 @@ class ArchitectureFrameworkTest {
         assertNotNull(d.hyperConnection());
         assertEquals(4, d.hyperConnection().count());
 
+        // Qwen4's primary executor (hyper-connections, PLE, MoE, hybrid DeltaNet +
+        // dense gated attention up to the model's indexer top-k) is wired, so the
+        // planner reports it executable. MTP is an optional head, not required for
+        // primary next-token inference.
+        assertTrue(plan.executable(), "Qwen4 primary executor is wired; missing=" + plan.missing());
+        assertTrue(plan.missing().isEmpty(), "missing=" + plan.missing());
+    }
+
+    @Test
+    void legacyDeepSeekCombinedKvBIsRecognizedButNotExecutable() {
+        Map<String, Object> kv = new LinkedHashMap<>();
+        kv.put("general.architecture", "deepseek2");
+        kv.put("deepseek2.embedding_length", 2048);
+        kv.put("deepseek2.attention.head_count", 16);
+        kv.put("deepseek2.attention.head_count_kv", 16);
+        kv.put("deepseek2.block_count", 27);
+        kv.put("deepseek2.context_length", 163840);
+        kv.put("deepseek2.attention.key_length", 192);
+        kv.put("deepseek2.attention.value_length", 128);
+        kv.put("deepseek2.rope.dimension_count", 64);
+        kv.put("deepseek2.attention.kv_lora_rank", 512);
+        kv.put("deepseek2.expert_count", 64);
+        kv.put("deepseek2.expert_used_count", 6);
+        kv.put("deepseek2.expert_shared_count", 2);
+        kv.put("deepseek2.expert_feed_forward_length", 1408);
+        kv.put("deepseek2.leading_dense_block_count", 1);
+        GgufModelView view = new GgufModelView(kv,
+                List.of("blk.0.attn_kv_b.weight", "blk.0.attn_q.weight"));
+
+        ArchitectureDescriptor d = ArchitectureRegistry.withBuiltins().describe(view);
+        assertNotNull(d.mla());
+        assertEquals(128, d.mla().nopeHeadDim());
+        assertEquals(64, d.mla().ropeHeadDim());
+        assertEquals(128, d.mla().vHeadDim());
+        ExecutionPlan plan = new ExecutionPlanner().plan(d, RuntimeCapabilities.current());
+        assertFalse(plan.executable(),
+                "legacy combined attn_kv_b layout is not implemented by the split MLA executor");
+        assertMissing(plan, ArchitectureDescriptor.Capability.MLA_LEGACY_KV_B);
+    }
+
+    @Test
+    void plannerReportsUnimplementedCapability() {
+        // Missing-capability diagnostics remain explicit for capabilities the
+        // runtime does not provide (MTP/NextN execution is still not implemented).
+        ArchitectureAdapter requiresMtp = new ArchitectureAdapter() {
+            @Override
+            public String id() {
+                return "mtp-only";
+            }
+
+            @Override
+            public boolean recognizes(String family) {
+                return "mtp-only".equals(family);
+            }
+
+            @Override
+            public ArchitectureDescriptor describe(GgufModelView view) {
+                return new ArchitectureDescriptor("mtp-only", 16, 8, 1, 1, 8, 1, 16, 64, 1e-5f, false,
+                        ArchitectureDescriptor.NormVariant.RMS_NORM,
+                        new ArchitectureDescriptor.RopeSpec(ArchitectureDescriptor.RopeType.NONE, 0, 1f, 1f, List.of()),
+                        List.of(ArchitectureDescriptor.TokenMixerKind.FULL_ATTENTION),
+                        List.of(ArchitectureDescriptor.MlpKind.DENSE_SWIGLU), null, null, null, null,
+                        EnumSet.of(ArchitectureDescriptor.Capability.DENSE_SWIGLU,
+                                ArchitectureDescriptor.Capability.MTP));
+            }
+        };
+        ArchitectureRegistry registry = new ArchitectureRegistry();
+        registry.register(requiresMtp);
+        Map<String, Object> kv = new LinkedHashMap<>();
+        kv.put("general.architecture", "mtp-only");
+        ArchitectureDescriptor d = registry.describe(new GgufModelView(kv, List.of()));
+        ExecutionPlan plan = new ExecutionPlanner().plan(d, RuntimeCapabilities.current());
         assertFalse(plan.executable());
+        assertMissing(plan, ArchitectureDescriptor.Capability.MTP);
         assertFalse(plan.missing().stream().anyMatch(m ->
-                m.capability() == ArchitectureDescriptor.Capability.MOE_TOPK),
-                "MoE top-k is implemented and must not be reported missing");
-        assertMissing(plan, ArchitectureDescriptor.Capability.HYPER_CONNECTION);
-        assertMissing(plan, ArchitectureDescriptor.Capability.PER_LAYER_EMBEDDINGS);
-        assertMissing(plan, ArchitectureDescriptor.Capability.ATTENTION_INDEXER);
+                m.capability() == ArchitectureDescriptor.Capability.DENSE_SWIGLU));
     }
 
     @Test

@@ -72,7 +72,9 @@ public record ArchitectureDescriptor(
         MROPE,
         RMS_NORM_ONE_CENTERED,
         CONV1D,
-        MLA
+        MLA,
+        /** Legacy DeepSeek V2 GGUF layout with a combined {@code attn_kv_b} tensor. */
+        MLA_LEGACY_KV_B
     }
 
     /**

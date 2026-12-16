@@ -194,9 +194,13 @@ public final class GgufReader {
                 } else if (info.dims.length == 2) {
                     // Quantized 2D weight: keep packed, laid out [dims[1]][dims[0]]
                     // (output-major), consumed directly by the quantized matmul.
-                    if (elementCount > 1_000_000_000L) {
-                        // Very large 2-D tensor (e.g. the 14 GB PLE table): allow only
-                        // lazy per-row access so it is never materialized as a whole.
+                    if (requiresRowMapping(ggmlType, elementCount)) {
+                        // Tensor whose packed payload cannot even fit a Java byte[]
+                        // (e.g. the ~14 GB Qwen4 PLE table): allow only lazy per-row
+                        // access so it is never materialized as a whole. Large but
+                        // byte[]-representable weights (e.g. MiMo's 1.08 GB Q8_0
+                        // embedding/output matrices) stay on the packed quantized
+                        // path so matmulQuantized can consume them.
                         store = TensorStores.rowMapped(path, dataOffset, ggmlType, elementCount,
                                 (int) info.dims[1], (int) info.dims[0]);
                     } else {
@@ -239,6 +243,16 @@ public final class GgufReader {
         String file = path.getFileName().toString();
         int dot = file.lastIndexOf('.');
         return dot > 0 ? file.substring(0, dot) : file;
+    }
+
+    /**
+     * A 2-D quantized tensor requires lazy row-mapped access only when its packed
+     * GGUF payload cannot fit in a Java {@code byte[]}. Smaller (even multi-GB)
+     * weights remain on the packed {@code QuantizedWeight} path.
+     */
+    static boolean requiresRowMapping(int ggmlType, long elementCount) {
+        long rawSize = GgufQuant.rowSizeBytes(ggmlType, elementCount);
+        return rawSize < 0 || rawSize > (Integer.MAX_VALUE - 8L);
     }
 
     /**
@@ -424,6 +438,8 @@ public final class GgufReader {
             if (valueMla > 0) {
                 arch.valueLength(valueMla);
                 arch.vHeadDim(valueMla);
+            } else if (arch.valueLength() > 0) {
+                arch.vHeadDim(arch.valueLength());
             }
             arch.leadingDenseBlockCount((int) kvLong(kv, prefix + ".leading_dense_block_count", 0));
             arch.expertSharedCount((int) kvLong(kv, prefix + ".expert_shared_count", 0));

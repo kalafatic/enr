@@ -112,6 +112,7 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/providers", ManagerApiHandlers.providers(manager));
         apiContext("/api/v1/providers/", ManagerApiHandlers.providerRoute(manager));
         apiContext("/api/v1/chat", ManagerApiHandlers.chat(manager));
+        apiContext("/api/v1/routing", ManagerApiHandlers.routing(manager));
         apiContext("/api/v1/dashboard", ManagerApiHandlers.dashboard(manager));
         apiContext("/api/v1/backends", ManagerApiHandlers.backends(manager));
         apiContext("/api/v1/models/unified", ManagerApiHandlers.unifiedModels(manager));

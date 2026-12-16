@@ -1,0 +1,242 @@
+record_type,stage,test,engine,model,rep,size,level,prompt_tokens,eval_tokens,finish_reason,ttft_s,total_s,gen_tps,prompt_tps,server_prompt_tps,itl_ms_median,wall_s,aggregate_tps,failed,pass,status,error,notes
+loading,A_loading,cold_load,ENR,llama3.2:3b,1,,,36,1,,2.848282792001555,1.0011262569969404,,,,,,,,,OK,,api_load_s=1.8477928950014757; server_load_s=None; unload_s=0.111
+loading,A_loading,warm_second_request,ENR,llama3.2:3b,1,,,36,4,,0.0758013930026209,0.09461819900025148,,,,,,,,,OK,,
+loading,A_loading,cold_load,ENR,llama3.2:3b,2,,,36,1,,2.808568466003635,1.0224116410026909,,,,,,,,,OK,,api_load_s=1.787059499998577; server_load_s=None; unload_s=0.099
+loading,A_loading,warm_second_request,ENR,llama3.2:3b,2,,,36,4,,0.07571157499478431,0.09450006100087194,,,,,,,,,OK,,
+loading,A_loading,cold_load,ENR,llama3.2:3b,3,,,36,1,,2.976958911996917,1.0129898589948425,,,,,,,,,OK,,api_load_s=1.9645170139992842; server_load_s=None; unload_s=0.1
+loading,A_loading,warm_second_request,ENR,llama3.2:3b,3,,,36,4,,0.08192440099810483,0.10084300499875098,,,,,,,,,OK,,
+loading,A_loading,cold_load,OLLAMA,llama3.2:3b,1,,,26,1,,2.665492639003787,2.6656182970036753,,,,,,,,,OK,,api_load_s=None; server_load_s=2.572258; unload_s=0.243
+loading,A_loading,warm_second_request,OLLAMA,llama3.2:3b,1,,,26,4,,0.017499677996966057,0.03094156299630413,,,,,,,,,OK,,
+loading,A_loading,cold_load,OLLAMA,llama3.2:3b,2,,,26,1,,2.620432753006753,2.620535521004058,,,,,,,,,OK,,api_load_s=None; server_load_s=2.523088; unload_s=0.16
+loading,A_loading,warm_second_request,OLLAMA,llama3.2:3b,2,,,26,4,,0.025365916000737343,0.03815859300084412,,,,,,,,,OK,,
+loading,A_loading,cold_load,OLLAMA,llama3.2:3b,3,,,26,1,,2.4261525600013556,2.426270748001116,,,,,,,,,OK,,api_load_s=None; server_load_s=2.338407; unload_s=0.156
+loading,A_loading,warm_second_request,OLLAMA,llama3.2:3b,3,,,26,4,,0.01575115699961316,0.029245382000226527,,,,,,,,,OK,,
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,1,32,,47,8,length,0.016798119999293704,0.045335442999203224,280.335,2797.932,6816.534,4.142,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,2,32,,48,8,length,0.01446215900068637,0.04374154900142457,273.23,3319.007,7096.393,4.409,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,3,32,,47,8,length,0.02987432100053411,0.057880252999893855,285.654,1573.258,6969.158,3.921,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,4,32,,47,8,length,0.01912904000346316,0.04897226100001717,268.068,2456.997,6996.13,4.094,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,5,32,,47,8,length,0.017615495999052655,0.046436454002105165,277.576,2668.105,6993.007,4.046,,,,,OK,,backend=None
+request,B_ttft,ttft,ENR,llama3.2:3b,1,32,,57,8,length,0.09990896999806864,0.1392877519974718,203.155,570.519,623.246,5.403,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,2,32,,58,8,length,0.1006512979947729,0.13957880700036185,205.51,576.247,623.842,5.43,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,3,32,,57,8,length,0.09953521599527448,0.1388516389997676,203.477,572.662,619.823,5.424,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,4,32,,57,8,length,0.09634301000187406,0.13592559799872106,202.109,591.636,621.323,5.44,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,5,32,,57,8,length,0.09583538800507085,0.13448839200282237,206.97,594.77,620.807,5.415,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,1,128,,143,8,length,0.02315569300117204,0.053038523998111486,267.712,6175.587,11534.118,4.029,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,2,128,,144,8,length,0.03508334399521118,0.06412945799820591,275.424,4104.512,11851.852,4.291,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,3,128,,143,8,length,0.030680498006404378,0.059845640003914014,274.3,4660.941,11931.581,4.299,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,4,128,,143,8,length,0.028701780996925663,0.05792948199814418,273.713,4982.269,11842.65,4.123,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,5,128,,143,8,length,0.031894016996375285,0.060680836002575234,277.905,4483.6,11873.132,4.355,,,,,OK,,backend=None
+request,B_ttft,ttft,ENR,llama3.2:3b,1,128,,153,8,length,0.23015670399763621,0.27073817599739414,197.134,664.764,680.842,5.617,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,2,128,,154,8,length,0.2297697500034701,0.26994017900142353,199.151,670.236,684.821,5.605,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,3,128,,153,8,length,0.23379192200081889,0.2738028240055428,199.946,654.428,680.841,5.603,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,4,128,,153,8,length,0.23331602099642623,0.2733677409996744,199.742,655.763,680.154,5.61,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,5,128,,153,8,length,0.23289777799800504,0.27294139900186565,199.782,656.941,680.246,5.609,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,1,512,,527,8,length,0.05661332399904495,0.08436400999926263,288.281,9308.763,16780.767,3.731,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,2,512,,528,8,length,0.09249789400200825,0.12005288300133543,290.329,5708.238,16846.404,3.778,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,3,512,,527,8,length,0.1053812989994185,0.13374264500453137,282.074,5000.887,16011.424,3.781,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,4,512,,527,8,length,0.0900879740001983,0.11793487899558386,287.285,5849.837,16709.471,3.733,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,5,512,,527,8,length,0.09224308800185099,0.12003870400076266,287.815,5713.165,16703.645,3.792,,,,,OK,,backend=None
+request,B_ttft,ttft,ENR,llama3.2:3b,1,512,,537,8,length,0.818589479997172,0.875054285999795,141.681,656.006,668.009,7.393,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,2,512,,538,8,length,0.8173102910004673,0.8726775660034036,144.49,658.257,670.535,7.387,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,3,512,,537,8,length,0.8192700789950322,0.8750524259958183,143.415,655.462,668.004,7.42,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,4,512,,537,8,length,0.8189382040000055,0.889722180996614,113.02,655.727,667.307,7.39,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,5,512,,537,8,length,0.8184491009960766,0.8744728550009313,142.797,656.119,665.961,7.425,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,1,2048,,2063,8,length,0.20127216700348072,0.23104692900233204,268.684,10249.803,17232.162,3.964,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,2,2048,,2064,8,length,0.3114277350032353,0.3411776170032681,268.909,6627.541,19199.643,3.946,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,3,2048,,2063,8,length,0.32741501800046535,0.3581582740007434,260.22,6300.872,18103.002,3.966,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,4,2048,,2063,8,length,0.3200264819970471,0.351046032999875,257.902,6446.342,19218.05,3.997,,,,,OK,,backend=None
+request,B_ttft,ttft,OLLAMA,llama3.2:3b,5,2048,,2063,8,length,0.3212359520039172,0.35135536800225964,265.609,6422.071,19226.289,4.01,,,,,OK,,backend=None
+request,B_ttft,ttft,ENR,llama3.2:3b,1,2048,,2073,8,length,3.54883274200256,3.654847799996787,75.461,584.136,589.141,14.024,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,2,2048,,2074,8,length,3.5677920059970347,3.6728182209990337,76.171,581.312,589.366,13.937,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,3,2048,,2073,8,length,3.582248676000745,3.6890043320017867,74.937,578.687,588.522,13.999,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,4,2048,,2073,8,length,3.564890456997091,3.6701091279974207,76.032,581.505,588.382,13.993,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft,ENR,llama3.2:3b,5,2048,,2073,8,stop,3.554355544001737,3.6684297980027623,70.13,583.228,588.258,14.095,,,,,OK,,backend=ENR_NATIVE
+request,B_ttft,ttft_reverse_order_128,ENR,llama3.2:3b,1,128,,153,8,length,0.23496064400387695,0.2786253740050597,183.214,651.173,676.918,,,,,,OK,,
+request,B_ttft,ttft_reverse_order_128,ENR,llama3.2:3b,2,128,,154,8,length,0.23593309699936071,0.27979616400261875,182.386,652.727,678.118,,,,,,OK,,
+request,B_ttft,ttft_reverse_order_128,OLLAMA,llama3.2:3b,1,128,,143,8,length,0.025334707002912182,0.05210241999884602,298.868,5644.431,10260.458,,,,,,OK,,
+request,B_ttft,ttft_reverse_order_128,OLLAMA,llama3.2:3b,2,128,,144,8,length,0.03519687199877808,0.06217119099892443,296.578,4091.273,10989.011,,,,,,OK,,
+request,C_generation,generation,OLLAMA,llama3.2:3b,1,32,,46,32,length,0.031564493001496885,0.1466313299970352,278.099,,,3.66,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,2,32,,46,32,length,0.02134507300070254,0.13781797700357856,274.742,,,3.627,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,3,32,,46,32,length,0.019237898995925207,0.13278169099794468,281.83,,,3.626,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,4,32,,46,32,length,0.02038891900156159,0.14558548700006213,255.598,,,3.607,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,5,32,,46,32,length,0.020099363995541353,0.13414592899789568,280.587,,,3.623,,,,,OK,,backend=None
+request,C_generation,generation,ENR,llama3.2:3b,1,32,,56,32,length,0.0992571719980333,0.3002470040009939,159.212,,,6.202,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,2,32,,56,32,length,0.09864329199626809,0.2914333499938948,165.984,,,6.171,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,3,32,,56,32,length,0.09987358099897392,0.29104310699767666,167.391,,,6.115,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,4,32,,56,32,length,0.10025262500130339,0.37358673800190445,117.073,,,6.103,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,5,32,,56,32,length,0.09942712900374318,0.2818815910068224,175.386,,,5.857,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,OLLAMA,llama3.2:3b,1,128,,46,128,length,0.01837814300233731,0.4859679889996187,273.744,,,3.609,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,2,128,,46,128,length,0.029185842999140732,0.48433162700530374,281.229,,,3.534,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,3,128,,46,128,length,0.028207729003042914,0.48497755599964876,280.229,,,3.557,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,4,128,,46,128,length,0.02710974700312363,0.49642572500306414,272.737,,,3.555,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,5,128,,46,128,length,0.02877372999500949,0.49090817700198386,276.976,,,3.53,,,,,OK,,backend=None
+request,C_generation,generation,ENR,llama3.2:3b,1,128,,56,128,length,0.09874562099867035,0.8673975990022882,166.525,,,5.96,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,2,128,,56,128,length,0.09945079899625853,0.8742872729999362,165.196,,,5.986,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,3,128,,56,128,length,0.0993413510004757,0.8721593090012902,165.628,,,5.941,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,4,128,,56,128,length,0.0993784800011781,0.8245447040026193,176.511,,,5.66,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,5,128,,56,128,length,0.09903478500200436,0.8206415890017524,177.382,,,5.616,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,OLLAMA,llama3.2:3b,1,512,,46,512,length,0.027235014000325464,1.9150899879969074,271.207,,,3.586,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,2,512,,46,512,length,0.05815965800138656,1.9194240770011675,275.082,,,3.599,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,3,512,,46,61,stop,0.05456633799622068,0.2681325300000026,285.626,,,3.531,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,4,512,,46,512,length,0.022141659996123053,1.87663812199753,276.086,,,3.572,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,5,512,,46,512,length,0.05974179199984064,1.9253549479981302,274.441,,,3.581,,,,,OK,,backend=None
+request,C_generation,generation,ENR,llama3.2:3b,1,512,,56,512,length,0.10007603799749631,3.5170629109998117,149.84,,,6.501,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,2,512,,56,512,length,0.09966862500004936,3.375097972995718,156.315,,,6.43,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,3,512,,56,512,length,0.10039691199926892,3.448343609998119,152.93,,,6.488,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,4,512,,56,512,length,0.10019971599831479,3.6695723249940784,143.443,,,6.804,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,5,512,,56,512,length,0.1010761020006612,3.678586116002407,143.116,,,6.45,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,OLLAMA,llama3.2:3b,1,1024,,47,1024,length,0.06279940999957034,3.7984401610010536,274.116,,,3.595,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,2,1024,,47,1024,length,0.11549245999776758,3.8830463479971513,271.794,,,3.611,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,3,1024,,47,1024,length,0.10255584600236034,3.8303051210023114,274.697,,,3.602,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,4,1024,,47,1024,length,0.1023347510054009,3.9736921160001657,264.507,,,3.618,,,,,OK,,backend=None
+request,C_generation,generation,OLLAMA,llama3.2:3b,5,1024,,47,1024,length,0.1032736940032919,3.8699963399994886,271.854,,,3.63,,,,,OK,,backend=None
+request,C_generation,generation,ENR,llama3.2:3b,1,1024,,57,1024,length,0.10118266900099115,8.228521858000022,125.994,,,7.83,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,2,1024,,57,203,stop,0.10159995200228877,1.357508451998001,161.636,,,6.023,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,3,1024,,57,1024,length,0.1004367519999505,7.817937391999294,132.685,,,7.486,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,4,1024,,57,734,stop,0.10306849799962947,5.494167683005799,136.15,,,7.222,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation,ENR,llama3.2:3b,5,1024,,57,161,stop,0.09806780199869536,1.0809607429982862,163.802,,,6.047,,,,,OK,,backend=ENR_NATIVE
+request,C_generation,generation_reverse_order,ENR,llama3.2:3b,1,128,,56,128,length,0.09632147099910071,0.864296571999148,166.672,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,ENR,llama3.2:3b,2,128,,56,128,length,0.09900928600109182,0.8580091379990336,168.643,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,OLLAMA,llama3.2:3b,1,128,,46,128,length,0.012852045001636725,0.4933155699982308,266.409,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,OLLAMA,llama3.2:3b,2,128,,46,128,length,0.029968809001729824,0.5111380620001,266.019,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,ENR,llama3.2:3b,1,512,,56,512,length,0.09979020299942931,3.631146045998321,144.987,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,ENR,llama3.2:3b,2,512,,56,512,length,0.10125859900290379,3.570581988002232,147.579,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,OLLAMA,llama3.2:3b,1,512,,46,512,length,0.034374996001133695,1.9064414070016937,273.495,,,,,,,,OK,,
+request,C_generation,generation_reverse_order,OLLAMA,llama3.2:3b,2,512,,46,512,length,0.06533339800080284,1.9200167590024648,276.058,,,,,,,,OK,,
+request,D_long_context,long_context,OLLAMA,llama3.2:3b,,1024,,1054,8,length,0.09073802499915473,0.1248725449986523,234.367,11615.858,14197.581,,,,,,OK,,backend=None
+request,D_long_context,long_context,ENR,llama3.2:3b,,1024,,1064,8,length,1.6858160240008147,1.761987511999905,105.026,631.148,638.724,,,,,,OK,,backend=ENR_NATIVE
+request,D_long_context,long_context,OLLAMA,llama3.2:3b,,4096,,4126,8,length,0.33652380000421545,0.37556768800277496,204.898,12260.648,14576.724,,,,,,OK,,backend=None
+request,D_long_context,long_context,ENR,llama3.2:3b,,4096,,4136,8,length,8.30220401200495,8.469261153004481,47.888,498.181,501.68,,,,,,OK,,backend=ENR_NATIVE
+request,D_long_context,long_context,OLLAMA,llama3.2:3b,,8192,,8223,8,length,0.6900270850019297,0.7326696230011294,187.606,11916.924,13154.758,,,,,,OK,,backend=None
+request,D_long_context,long_context,ENR,llama3.2:3b,,8192,,8233,8,length,21.273350206000032,21.562452748003125,27.672,387.01,388.047,,,,,,OK,,backend=ENR_NATIVE
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,1,,1,,,,,,,,,,0.2521,253.858,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,1,48,64,length,0.021820245005073957,0.2508950300034485,279.385,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,2,,1,,,,,,,,,,0.2528,253.144,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,1,48,64,length,0.025223238997568842,0.2517903249972733,282.477,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,1,,1,,,,,,,,,,0.506,126.485,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,1,58,64,length,0.10004160999960732,0.5050379569947836,158.026,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,2,,1,,,,,,,,,,0.4504,142.1,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,1,58,64,length,0.10051732099964283,0.449501474002318,183.389,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,1,,2,,,,,,,,,,0.5096,251.17,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,2,48,64,length,0.023401018996082712,0.24666828000044916,286.652,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,2,48,64,length,0.2726911259960616,0.5081069149964605,271.859,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,2,,2,,,,,,,,,,0.5061,252.901,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,2,48,64,length,0.027667027999996208,0.25460863799526123,282.011,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,2,48,64,length,0.28035878900118405,0.5044660960047622,285.577,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,1,,2,,,,,,,,,,0.8997,142.273,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,2,58,64,length,0.21098025699757272,0.898853651000536,93.04,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,2,58,64,length,0.11608794100175146,0.8913311450014589,82.555,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,2,,2,,,,,,,,,,0.8802,145.428,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,2,58,64,length,0.1941734779975377,0.8791993389968411,93.427,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,2,58,64,length,0.10010218800016446,0.8779375000012806,82.28,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,1,,4,,,,,,,,,,0.9937,257.634,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,4,48,64,length,0.02355408699804684,0.25929015000292566,271.49,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,4,48,64,length,0.5210810589996981,0.7492666179969092,280.473,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,4,48,64,length,0.7620300740018138,0.9916096800006926,278.77,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,4,48,64,length,0.2697767749996274,0.4980120740001439,280.412,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,2,,4,,,,,,,,,,0.9922,258.015,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,4,48,64,length,0.28384501000255113,0.5072570390038891,286.466,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,4,48,64,length,0.5224137360055465,0.7485933890056913,282.961,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,4,48,64,length,0.023017835002974607,0.2650901730012265,264.384,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,4,48,64,length,0.7657013629941503,0.989984257001197,285.354,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,1,,4,,,,,,,,,,1.9503,131.261,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,4,58,64,length,0.40784337899822276,1.9492943689983804,41.519,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,4,58,64,length,0.3118447329979972,1.9415384189996985,39.271,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,4,58,64,length,0.10836577000009129,1.9472879630047828,34.803,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,4,58,64,length,0.20140042700222693,1.9235981489982805,37.162,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,2,,4,,,,,,,,,,1.7947,142.641,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,4,58,64,length,0.38348246699752053,1.7937503470020602,45.381,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,4,58,64,length,0.2883544149954105,1.7917958100006217,42.569,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,4,58,64,length,0.09947214899875689,1.7916910109997843,37.82,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,4,58,64,length,0.19283788000029745,1.7896417750016553,40.08,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,1,,8,,,,,,,,,,1.9714,259.71,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,0.022657662004348822,0.25068313399970066,280.67,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,0.2633149129978847,0.48898380400351016,283.601,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,0.500435492998804,0.7270658380002715,282.398,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,0.7379609170020558,0.9644391550027649,282.588,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,1.4882561569975223,1.708958270995936,289.984,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,1.2260758560005343,1.4613067870013765,272.073,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,0.9753913509994163,1.2069759539954248,276.357,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,1,,8,48,64,length,1.7259643880024669,1.9662856740033021,266.31,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,OLLAMA,llama3.2:3b,2,,8,,,,,,,,,,1.8577,258.388,0,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,0.02231285800371552,0.24869281700375723,282.711,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,0.5166302830039058,0.7591766629993799,263.867,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,0.7722543939962634,1.0016011139960028,279.053,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,1.0135331150013371,1.2398737449984765,282.76,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,0.2602970430016285,0.4946740290033631,273.064,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,32,stop,1.250296720994811,1.3636174679995747,282.384,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,1.3787279469979694,1.6070281939973938,280.333,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,OLLAMA,llama3.2:3b,2,,8,48,64,length,1.6243728639965411,1.8523843660004786,280.688,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,1,,8,,,,,,,,,,3.4566,138.863,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.1951845299990964,3.4516151329953573,19.653,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.10049329200410284,3.4502278569998452,19.106,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.47602523200475844,3.452966741002456,21.499,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.28788776300643804,3.450724378002633,20.235,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.38039828799810493,3.4509009050016175,20.843,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,32,stop,0.6625678860000335,2.120559229995706,21.948,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.5671523799974238,3.4514304469994386,22.189,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,1,,8,58,64,length,0.7549176940010511,3.451345888002834,23.735,,,,,,,,OK,,
+concurrency,G_concurrency,concurrency,ENR,llama3.2:3b,2,,8,,,,,,,,,,3.7738,135.674,0,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.19522641000367003,3.7692651399993338,17.907,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.10147918599977857,3.768008662002103,17.455,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.3838604900010978,3.769799820998742,18.902,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.47834401299769524,3.7702757439983543,19.441,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.759489506999671,3.770488588997978,21.255,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.5704049949999899,3.7577206130008562,20.08,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.2858048880007118,3.7668191410048166,18.385,,,,,,,,OK,,
+request,G_concurrency,concurrency_request,ENR,llama3.2:3b,2,,8,58,64,length,0.6642578480023076,3.758066137001151,20.686,,,,,,,,OK,,
+quality,I_quality,general,OLLAMA,llama3.2:3b,,,,39,2,stop,0.015745976998005062,0.021419892000267282,352.49,,,,,,,True,PASS,,Paris
+quality,I_quality,logic,OLLAMA,llama3.2:3b,,,,51,3,stop,0.01627937900047982,0.025948246999178082,310.274,,,,,,,True,PASS,,No.
+quality,I_quality,math,OLLAMA,llama3.2:3b,,,,40,2,stop,0.018197445999248885,0.02310234500328079,407.756,,,,,,,True,PASS,,391
+quality,I_quality,java,OLLAMA,llama3.2:3b,,,,57,83,stop,0.018248335996759124,0.31730253199930303,277.542,,,,,,,True,PASS,,```java public static String reverse(String s) {     char[] arr = s.toCharArray();     int left = 0;     int right = arr.length - 1;     while (left < right) { 
+quality,I_quality,debug,OLLAMA,llama3.2:3b,,,,88,51,stop,0.033952982994378544,0.21827561499958392,276.689,,,,,,,True,PASS,,```java public static int sum(int[] a) {     int s = 0;     for (int i = 0; i < a.length; i++) {         s += a[i];     }     return s; } ```
+quality,I_quality,json,OLLAMA,llama3.2:3b,,,,67,15,stop,0.029110853996826336,0.1017680709992419,206.449,,,,,,,True,PASS,,"{""name"":""enr"",""type"":""engine"",""count"":3}"
+quality,I_quality,longcontext,OLLAMA,llama3.2:3b,,,,1043,7,stop,0.09742681300122058,0.12740567300352268,233.498,,,,,,,True,PASS,,COBALT-2749
+quality,I_quality,instruction,OLLAMA,llama3.2:3b,,,,48,12,stop,0.09161682099511381,0.13340519299526932,287.161,,,,,,,True,PASS,,- 3 - 5 - 7
+quality,I_quality,general,ENR,llama3.2:3b,,,,49,2,stop,0.09858141400036402,0.10433441799978027,347.644,,,,,,,True,PASS,,Paris
+quality,I_quality,logic,ENR,llama3.2:3b,,,,61,3,stop,0.10039386400603689,0.11180720300035318,262.85,,,,,,,True,PASS,,No.
+quality,I_quality,math,ENR,llama3.2:3b,,,,50,2,stop,0.0984759849961847,0.10419567999633728,349.669,,,,,,,True,PASS,,391
+quality,I_quality,java,ENR,llama3.2:3b,,,,67,83,stop,0.1221486200010986,0.5827575590010383,180.196,,,,,,,True,PASS,,```java public static String reverse(String s) {     char[] arr = s.toCharArray();     int left = 0;     int right = arr.length - 1;     while (left < right) { 
+quality,I_quality,debug,ENR,llama3.2:3b,,,,98,51,stop,0.16725310800393345,0.5141270160020213,147.027,,,,,,,True,PASS,,```java public static int sum(int[] a) {     int s = 0;     for (int i = 0; i < a.length; i++) {         s += a[i];     }     return s; } ```
+quality,I_quality,json,ENR,llama3.2:3b,,,,77,15,stop,0.1250637019984424,0.20543080999777885,186.644,,,,,,,True,PASS,,"{""name"":""enr"",""type"":""engine"",""count"":3}"
+quality,I_quality,longcontext,ENR,llama3.2:3b,,,,1053,6,stop,1.6615597560012247,1.7317231639972306,85.515,,,,,,,False,FAIL,,COBALT-27
+quality,I_quality,instruction,ENR,llama3.2:3b,,,,58,12,stop,0.1004142630044953,0.16383440400386462,189.214,,,,,,,True,PASS,,- 3 - 5 - 7
+api,API_streaming,version_endpoint_latency,OLLAMA,llama3.2:3b,,,,,,,,,,,,,,,,,OK,,median_ms=0.357; p95_ms=1.152
+api,API_streaming,version_endpoint_latency,ENR,llama3.2:3b,,,,,,,,,,,,,,,,,OK,,median_ms=0.437; p95_ms=1.133
+api,API_streaming,unknown_model_error,OLLAMA,llama3.2:3b,,,,,,,,,,,,,,,,,404,"{""error"":""model 'definitely-not-a-model-xyz' not found""}",
+api,API_streaming,unknown_model_error,ENR,llama3.2:3b,,,,,,,,,,,,,,,,,404,"{""error"":""Model 'definitely-not-a-model-xyz' is not registered in the ENR native store, in Ollama, or by any configured provider. Import or pull it (enr pull de",
+request,API_streaming,non_streaming_chat,OLLAMA,llama3.2:3b,,,,31,2,stop,,0.015827505994820967,,,,,,,,,OK,,backend=None
+request,API_streaming,non_streaming_chat,ENR,llama3.2:3b,,,,41,2,stop,,0.09075895400019363,,,,,,,,,OK,,backend=ENR_NATIVE
+api,API_streaming,generate_endpoint,OLLAMA,llama3.2:3b,,,,,,,,0.013989355997182429,,,,,,,,,200,,
+api,API_streaming,generate_endpoint,ENR,llama3.2:3b,,,,,,,,0.08543386399833253,,,,,,,,,200,,
+api,API_streaming,cancellation_recovery,OLLAMA,llama3.2:3b,,,,,,,0.011443668998253997,,,,,,,,,,OK,,closed_after_first_chunk=True; recovery_ok=True
+api,API_streaming,cancellation_recovery,ENR,llama3.2:3b,,,,,,,0.09609074600302847,,,,,,,,,,OK,,closed_after_first_chunk=True; recovery_ok=True
+stability,H_stability_v2,continuous_requests,ENR,llama3.2:3b,,,,,282880,,,1805.95,,,,,,,0,,OK,,"requests=1105; errors=0; eval_tokens=282880; telemetry={""n"": 1638, ""vram_min_mib"": 2560.0, ""vram_max_mib"": 14943.0, ""vram_mean_mib"": 3352.2}; telemetry_isolated={""n"": 1534, ""vram_used_mib"": {""min"": 2560.0, ""max"": 5271.0, ""mean"": 2631.54, ""p95"": 2674.0}, ""gpu_util_pct"": {""min"": 0.0, ""max"": 99.0, ""mean"": 89.86, ""p95"": 94.0}, ""power_w"": {""min"": 45.34, ""max"": 279.27, ""mean"": 264.7, ""p95"": 275.51}, ""gpu_temp_c"": {""min"": 35.0, ""max"": 73.0, ""mean"": 68.43, ""p95"": 71.0}, ""enr_rss_mb"": {""min"": 6953.9, ""max"": 7669.9, ""mean"": 7652.45, ""p95"": 7669.9}, ""enr_jvm_heap_mb"": {""min"": 2383.4, ""max"": 5853.2, ""mean"": 4114.76, ""p95"": 5671.4}}; external_interference={""detected"": true, ""samples_excluded"": 104, ""reason"": ""separate Ollama llama-server worker (external PID) loaded a 12.2 GiB model during the final ~104 s of the 1800 s run; excluded from ENR VRAM/RSS attribution"", ""first_sample_epoch"": 1797365145.06108, ""last_sample_epoch"": 1797365259.1183596, ""max_total_vram_used_mib_during_interference"": 14943.0, ""excluded_ollama_rss_mb_max"": 20371.3}; recovery={""pre_loaded"": true, ""post_unloaded"": false, ""reload_elapsed_s"": 3.3620410060029826, ""recovery_ok"": true, ""recovery"": {""engine"": ""ENR"", ""http_status"": 200, ""error"": null, ""stream_error"": null, ""done"": true, ""total"": 1.581832215997565, ""headers_s"": 1.5577358359951177, ""first_chunk_s"": 1.5577676159955445, ""first_content_s"": 1.5577676159955445, ""promp"
+memory_lifecycle,M_memory_lifecycle_final,load_warm_unload_cycles,ENR,llama3.2:3b,,,,,,,,,,,,,,,,,OK,,"{""cycles"": [{""load_s"": 2.497, ""unload_s"": 0.321, ""loaded_rss_mb"": 2861.1, ""unloaded_rss_mb"": 2418.5, ""loaded_heap_mb"": 2446.1, ""unloaded_heap_mb"": 438.4, ""after_request_vram_bytes"": 2011539456, ""after_unload_vram_bytes"": 0, ""after_request_gpu_process_mib"": 2270, ""after_unload_gpu_process_mib"": null, ""warm_ok"": true}, {""load_s"": 2.893, ""unload_s"": 0.362, ""loaded_rss_mb"": 4075.3, ""unloaded_rss_mb"": 3416.3, ""loaded_heap_mb"": 2496.9, ""unloaded_heap_mb"": 471.7, ""after_request_vram_bytes"": 2011539456, ""after_unload_vram_bytes"": 0, ""after_request_gpu_process_mib"": 2270, ""after_unload_gpu_process_mib"": null, ""warm_ok"": true}], ""extra_cycles"": [{""cycle"": 2, ""pre"": {""rss"": 3417.0, ""heap"": 495.7}, ""loaded"": {""rss"": 3698.1, ""heap"": 2429.4, ""warm"": {""error"": null, ""stream_error"": null, ""done"": true, ""eval_tokens"": 4, ""final_backend"": ""ENR_NATIVE""}}, ""post_unload_3s"": {""rss"": 2748.1, ""heap"": 415.5}}, {""cycle"": 3, ""pre"": {""rss"": 2748.1, ""heap"": 415.5}, ""loaded"": {""rss"": 3897.6, ""heap"": 2418.6, ""warm"": {""error"": null, ""stream_error"": null, ""done"": true, ""eval_tokens"": 4, ""final_backend"": ""ENR_NATIVE""}}, ""post_unload_3s"": {""rss"": 3293.0, ""heap"": 408.9}}]}"
+telemetry_summary,H_stability_v2,enr_stability_telemetry,ENR,llama3.2:3b,,,,,,,,,,,,,,,,,OK,,"{""samples_full"": 1638, ""samples_isolated_enr"": 1534, ""external_independent_ollama_worker_samples_excluded"": 104, ""full"": {""gpu_util_pct"": {""n"": 1638, ""mean"": 89.9, ""min"": 0.0, ""max"": 99.0}, ""vram_used_mib"": {""n"": 1638, ""mean"": 3352.19, ""min"": 2560.0, ""max"": 14943.0}, ""power_w"": {""n"": 1638, ""mean"": 264.17, ""min"": 45.34, ""max"": 279.27}, ""gpu_temp_c"": {""n"": 1638, ""mean"": 68.43, ""min"": 35.0, ""max"": 73.0}, ""enr_rss_mb"": {""n"": 1638, ""mean"": 7653.57, ""min"": 6953.9, ""max"": 7670.4}, ""enr_jvm_heap_mb"": {""n"": 328, ""mean"": 4130.31, ""min"": 2383.4, ""max"": 5853.2}}, ""isolated_enr"": {""gpu_util_pct"": {""n"": 1534, ""mean"": 89.86, ""min"": 0.0, ""max"": 99.0}, ""vram_used_mib"": {""n"": 1534, ""mean"": 2631.54, ""min"": 2560.0, ""max"": 5271.0}, ""power_w"": {""n"": 1534, ""mean"": 264.7, ""min"": 45.34, ""max"": 279.27}, ""gpu_temp_c"": {""n"": 1534, ""mean"": 68.43, ""min"": 35.0, ""max"": 73.0}, ""enr_rss_mb"": {""n"": 1534, ""mean"": 7652.45, ""min"": 6953.9, ""max"": 7669.9}, ""enr_jvm_heap_mb"": {""n"": 307, ""mean"": 4114.76, ""min"": 2383.4, ""max"": 5853.2}}, ""external_interference"": {""detected"": true, ""samples_excluded"": 104, ""reason"": ""separate Ollama llama-server worker (external PID) loaded a 12.2 GiB model during the final ~104 s of the 1800 s run; excluded from ENR VRAM/RSS attribution"", ""first_sample_epoch"": 1797365145.06108, ""last_sample_epoch"": 1797365259.1183596, ""max_total_vram_used_mib_during_interference"": 14943.0, ""excluded_ollama_rss_mb_max"": 20371.3}}"
+telemetry_summary,env,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=0.0;max=0.0;min=0.0"", ""vram_used_mib"": ""mean=2560.0;max=2560.0;min=2560.0"", ""power_w"": ""mean=44.66;max=44.66;min=44.66"", ""gpu_temp_c"": ""mean=34.0;max=34.0;min=34.0"", ""enr_rss_mb"": ""mean=2914.1;max=2914.1;min=2914.1"", ""ollama_rss_mb"": ""mean=41.2;max=41.2;min=41.2"", ""enr_jvm_heap_mb"": ""mean=2414.7;max=2414.7;min=2414.7""}"
+telemetry_summary,loading,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=0.0;max=0.0;min=0.0"", ""vram_used_mib"": ""mean=2512.0;max=2512.0;min=2512.0"", ""power_w"": ""mean=44.69;max=44.69;min=44.69"", ""gpu_temp_c"": ""mean=34.0;max=34.0;min=34.0"", ""enr_rss_mb"": ""mean=2888.4;max=2888.4;min=2888.4"", ""ollama_rss_mb"": ""mean=41.2;max=41.2;min=41.2"", ""enr_jvm_heap_mb"": ""mean=2478.7;max=2478.7;min=2478.7""}"
+telemetry_summary,loading,telemetry,loading_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 8, ""gpu_util_pct"": ""mean=13.75;max=91.0;min=0.0"", ""vram_used_mib"": ""mean=645.38;max=1686.0;min=285.0"", ""power_w"": ""mean=59.57;max=89.76;min=43.64"", ""gpu_temp_c"": ""mean=36.0;max=46.0;min=33.0"", ""enr_rss_mb"": ""mean=5704.64;max=7674.1;min=3957.7"", ""ollama_rss_mb"": ""mean=41.39;max=41.7;min=41.2"", ""enr_jvm_heap_mb"": ""mean=5297.7;max=5297.7;min=5297.7""}"
+telemetry_summary,loading,telemetry,loading_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 8, ""gpu_util_pct"": ""mean=2.0;max=8.0;min=0.0"", ""vram_used_mib"": ""mean=1258.75;max=2766.0;min=285.0"", ""power_w"": ""mean=58.73;max=90.05;min=46.24"", ""gpu_temp_c"": ""mean=35.88;max=38.0;min=35.0"", ""enr_rss_mb"": ""mean=7570.1;max=7571.6;min=7569.1"", ""ollama_rss_mb"": ""mean=501.65;max=2355.0;min=42.1"", ""enr_jvm_heap_mb"": ""mean=7737.7;max=7745.7;min=7729.7""}"
+telemetry_summary,ttft,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=8.0;max=8.0;min=8.0"", ""vram_used_mib"": ""mean=285.0;max=285.0;min=285.0"", ""power_w"": ""mean=52.4;max=52.4;min=52.4"", ""gpu_temp_c"": ""mean=36.0;max=36.0;min=36.0"", ""enr_rss_mb"": ""mean=7573.1;max=7573.1;min=7573.1"", ""ollama_rss_mb"": ""mean=82.9;max=82.9;min=82.9"", ""enr_jvm_heap_mb"": ""mean=7745.7;max=7745.7;min=7745.7""}"
+telemetry_summary,ttft,telemetry,ttft_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 5, ""gpu_util_pct"": ""mean=15.4;max=56.0;min=0.0"", ""vram_used_mib"": ""mean=2003.2;max=3000.0;min=512.0"", ""power_w"": ""mean=88.97;max=154.25;min=45.92"", ""gpu_temp_c"": ""mean=38.6;max=47.0;min=35.0"", ""enr_rss_mb"": ""mean=7574.0;max=7574.6;min=7573.6"", ""ollama_rss_mb"": ""mean=835.88;max=1656.6;min=44.1"", ""enr_jvm_heap_mb"": ""mean=7745.7;max=7745.7;min=7745.7""}"
+telemetry_summary,ttft,telemetry,ttft_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 25, ""gpu_util_pct"": ""mean=88.36;max=100.0;min=0.0"", ""vram_used_mib"": ""mean=2753.08;max=3130.0;min=285.0"", ""power_w"": ""mean=261.68;max=299.78;min=58.71"", ""gpu_temp_c"": ""mean=60.92;max=68.0;min=37.0"", ""enr_rss_mb"": ""mean=7908.03;max=7922.6;min=7751.6"", ""ollama_rss_mb"": ""mean=49.12;max=145.8;min=43.9"", ""enr_jvm_heap_mb"": ""mean=5507.6;max=5574.8;min=5398.8""}"
+telemetry_summary,ttft,telemetry,ttft_reverse_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=89.0;max=89.0;min=89.0"", ""vram_used_mib"": ""mean=2618.0;max=2618.0;min=2618.0"", ""power_w"": ""mean=251.3;max=251.3;min=251.3"", ""gpu_temp_c"": ""mean=66.0;max=66.0;min=66.0"", ""enr_rss_mb"": ""mean=7901.8;max=7901.8;min=7901.8"", ""ollama_rss_mb"": ""mean=43.9;max=43.9;min=43.9"", ""enr_jvm_heap_mb"": null}"
+telemetry_summary,ttft,telemetry,ttft_reverse_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 2, ""gpu_util_pct"": ""mean=0.0;max=0.0;min=0.0"", ""vram_used_mib"": ""mean=1358.5;max=2432.0;min=285.0"", ""power_w"": ""mean=61.05;max=64.19;min=57.92"", ""gpu_temp_c"": ""mean=46.0;max=47.0;min=45.0"", ""enr_rss_mb"": ""mean=7798.5;max=7798.5;min=7798.5"", ""ollama_rss_mb"": ""mean=1200.7;max=2357.5;min=43.9"", ""enr_jvm_heap_mb"": null}"
+telemetry_summary,generation,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=1.0;max=1.0;min=1.0"", ""vram_used_mib"": ""mean=2996.0;max=2996.0;min=2996.0"", ""power_w"": ""mean=70.79;max=70.79;min=70.79"", ""gpu_temp_c"": ""mean=46.0;max=46.0;min=46.0"", ""enr_rss_mb"": ""mean=7799.0;max=7799.0;min=7799.0"", ""ollama_rss_mb"": ""mean=925.8;max=925.8;min=925.8"", ""enr_jvm_heap_mb"": ""mean=5622.8;max=5622.8;min=5622.8""}"
+telemetry_summary,generation,telemetry,generation_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 27, ""gpu_util_pct"": ""mean=85.78;max=89.0;min=35.0"", ""vram_used_mib"": ""mean=2996.0;max=2996.0;min=2996.0"", ""power_w"": ""mean=242.23;max=252.7;min=224.08"", ""gpu_temp_c"": ""mean=59.15;max=62.0;min=55.0"", ""enr_rss_mb"": ""mean=7799.76;max=7800.0;min=7799.0"", ""ollama_rss_mb"": ""mean=1395.59;max=1786.2;min=986.3"", ""enr_jvm_heap_mb"": ""mean=5638.8;max=5638.8;min=5638.8""}"
+telemetry_summary,generation,telemetry,generation_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 48, ""gpu_util_pct"": ""mean=80.58;max=95.0;min=0.0"", ""vram_used_mib"": ""mean=2492.15;max=2842.0;min=285.0"", ""power_w"": ""mean=220.08;max=269.47;min=33.99"", ""gpu_temp_c"": ""mean=61.73;max=66.0;min=47.0"", ""enr_rss_mb"": ""mean=9010.01;max=9344.7;min=7800.0"", ""ollama_rss_mb"": ""mean=45.01;max=45.8;min=44.4"", ""enr_jvm_heap_mb"": ""mean=5342.77;max=7142.8;min=3354.8""}"
+telemetry_summary,generation,telemetry,generation_reverse_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 8, ""gpu_util_pct"": ""mean=86.62;max=91.0;min=84.0"", ""vram_used_mib"": ""mean=2667.0;max=2730.0;min=2618.0"", ""power_w"": ""mean=244.23;max=262.22;min=223.63"", ""gpu_temp_c"": ""mean=64.5;max=67.0;min=63.0"", ""enr_rss_mb"": ""mean=9431.45;max=9464.2;min=9387.7"", ""ollama_rss_mb"": ""mean=45.74;max=45.8;min=45.3"", ""enr_jvm_heap_mb"": ""mean=7802.8;max=7802.8;min=7802.8""}"
+telemetry_summary,generation,telemetry,generation_reverse_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 7, ""gpu_util_pct"": ""mean=62.57;max=89.0;min=0.0"", ""vram_used_mib"": ""mean=2253.0;max=2992.0;min=299.0"", ""power_w"": ""mean=184.23;max=254.33;min=61.13"", ""gpu_temp_c"": ""mean=58.86;max=63.0;min=51.0"", ""enr_rss_mb"": ""mean=9346.73;max=9346.8;min=9346.3"", ""ollama_rss_mb"": ""mean=856.63;max=986.1;min=319.8"", ""enr_jvm_heap_mb"": ""mean=3346.9;max=3354.9;min=3338.9""}"
+telemetry_summary,longctx,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=87.0;max=87.0;min=87.0"", ""vram_used_mib"": ""mean=2992.0;max=2992.0;min=2992.0"", ""power_w"": ""mean=241.16;max=241.16;min=241.16"", ""gpu_temp_c"": ""mean=63.0;max=63.0;min=63.0"", ""enr_rss_mb"": ""mean=9346.8;max=9346.8;min=9346.8"", ""ollama_rss_mb"": ""mean=44.2;max=44.2;min=44.2"", ""enr_jvm_heap_mb"": ""mean=3354.9;max=3354.9;min=3354.9""}"
+telemetry_summary,longctx,telemetry,longctx_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 13, ""gpu_util_pct"": ""mean=7.77;max=99.0;min=0.0"", ""vram_used_mib"": ""mean=1397.08;max=3864.0;min=285.0"", ""power_w"": ""mean=60.36;max=133.14;min=46.97"", ""gpu_temp_c"": ""mean=48.77;max=63.0;min=46.0"", ""enr_rss_mb"": ""mean=9346.8;max=9346.8;min=9346.8"", ""ollama_rss_mb"": ""mean=528.27;max=2357.5;min=44.1"", ""enr_jvm_heap_mb"": ""mean=3354.9;max=3354.9;min=3354.9""}"
+telemetry_summary,longctx,telemetry,longctx_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 34, ""gpu_util_pct"": ""mean=86.12;max=100.0;min=0.0"", ""vram_used_mib"": ""mean=3530.35;max=4408.0;min=285.0"", ""power_w"": ""mean=243.75;max=299.12;min=32.36"", ""gpu_temp_c"": ""mean=65.0;max=70.0;min=45.0"", ""enr_rss_mb"": ""mean=3670.45;max=9347.3;min=2609.0"", ""ollama_rss_mb"": ""mean=48.17;max=195.3;min=42.9"", ""enr_jvm_heap_mb"": ""mean=2374.14;max=2683.9;min=627.6""}"
+telemetry_summary,concurrency,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=64.0;max=64.0;min=64.0"", ""vram_used_mib"": ""mean=2518.0;max=2518.0;min=2518.0"", ""power_w"": ""mean=180.57;max=180.57;min=180.57"", ""gpu_temp_c"": ""mean=55.0;max=55.0;min=55.0"", ""enr_rss_mb"": ""mean=3468.8;max=3468.8;min=3468.8"", ""ollama_rss_mb"": ""mean=43.9;max=43.9;min=43.9"", ""enr_jvm_heap_mb"": ""mean=2699.9;max=2699.9;min=2699.9""}"
+telemetry_summary,concurrency,telemetry,concurrency_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 9, ""gpu_util_pct"": ""mean=60.44;max=87.0;min=0.0"", ""vram_used_mib"": ""mean=2488.78;max=2766.0;min=299.0"", ""power_w"": ""mean=188.93;max=239.39;min=54.17"", ""gpu_temp_c"": ""mean=56.0;max=60.0;min=47.0"", ""enr_rss_mb"": ""mean=3380.52;max=3382.3;min=3378.8"", ""ollama_rss_mb"": ""mean=893.1;max=1060.1;min=316.2"", ""enr_jvm_heap_mb"": ""mean=2699.9;max=2699.9;min=2699.9""}"
+telemetry_summary,concurrency,telemetry,concurrency_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 16, ""gpu_util_pct"": ""mean=64.81;max=97.0;min=0.0"", ""vram_used_mib"": ""mean=2379.94;max=3024.0;min=285.0"", ""power_w"": ""mean=212.83;max=284.64;min=46.55"", ""gpu_temp_c"": ""mean=59.94;max=70.0;min=46.0"", ""enr_rss_mb"": ""mean=5153.59;max=5321.6;min=3762.8"", ""ollama_rss_mb"": ""mean=43.86;max=44.3;min=42.8"", ""enr_jvm_heap_mb"": ""mean=3161.32;max=3430.1;min=2646.1""}"
+telemetry_summary,quality,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=55.0;max=55.0;min=55.0"", ""vram_used_mib"": ""mean=2524.0;max=2524.0;min=2524.0"", ""power_w"": ""mean=222.15;max=222.15;min=222.15"", ""gpu_temp_c"": ""mean=64.0;max=64.0;min=64.0"", ""enr_rss_mb"": ""mean=5257.7;max=5257.7;min=5257.7"", ""ollama_rss_mb"": ""mean=44.3;max=44.3;min=44.3"", ""enr_jvm_heap_mb"": ""mean=2822.1;max=2822.1;min=2822.1""}"
+telemetry_summary,quality,telemetry,quality_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 3, ""gpu_util_pct"": ""mean=28.33;max=84.0;min=0.0"", ""vram_used_mib"": ""mean=2081.67;max=2996.0;min=285.0"", ""power_w"": ""mean=91.81;max=158.47;min=53.16"", ""gpu_temp_c"": ""mean=51.67;max=56.0;min=49.0"", ""enr_rss_mb"": ""mean=5165.5;max=5165.5;min=5165.5"", ""ollama_rss_mb"": ""mean=672.6;max=924.7;min=298.0"", ""enr_jvm_heap_mb"": null}"
+telemetry_summary,quality,telemetry,quality_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 8, ""gpu_util_pct"": ""mean=36.88;max=100.0;min=0.0"", ""vram_used_mib"": ""mean=1858.38;max=2836.0;min=285.0"", ""power_w"": ""mean=150.46;max=274.64;min=46.93"", ""gpu_temp_c"": ""mean=53.88;max=69.0;min=46.0"", ""enr_rss_mb"": ""mean=5869.19;max=6052.0;min=5166.0"", ""ollama_rss_mb"": ""mean=44.42;max=44.8;min=44.3"", ""enr_jvm_heap_mb"": ""mean=3933.2;max=4470.1;min=3396.3""}"
+telemetry_summary,api,telemetry,idle,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 1, ""gpu_util_pct"": ""mean=0.0;max=0.0;min=0.0"", ""vram_used_mib"": ""mean=2560.0;max=2560.0;min=2560.0"", ""power_w"": ""mean=57.02;max=57.02;min=57.02"", ""gpu_temp_c"": ""mean=48.0;max=48.0;min=48.0"", ""enr_rss_mb"": ""mean=6052.5;max=6052.5;min=6052.5"", ""ollama_rss_mb"": ""mean=44.8;max=44.8;min=44.8"", ""enr_jvm_heap_mb"": ""mean=3396.3;max=3396.3;min=3396.3""}"
+telemetry_summary,api,telemetry,cancellation_OLLAMA,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 3, ""gpu_util_pct"": ""mean=0.33;max=1.0;min=0.0"", ""vram_used_mib"": ""mean=1263.33;max=2766.0;min=512.0"", ""power_w"": ""mean=52.01;max=60.84;min=47.38"", ""gpu_temp_c"": ""mean=47.0;max=47.0;min=47.0"", ""enr_rss_mb"": ""mean=5941.6;max=5941.6;min=5941.6"", ""ollama_rss_mb"": ""mean=451.6;max=887.2;min=45.3"", ""enr_jvm_heap_mb"": null}"
+telemetry_summary,api,telemetry,cancellation_ENR,,,,,,,,,,,,,,,,,,OK,,"{""samples"": 11, ""gpu_util_pct"": ""mean=10.91;max=47.0;min=0.0"", ""vram_used_mib"": ""mean=997.82;max=2766.0;min=285.0"", ""power_w"": ""mean=56.69;max=93.31;min=42.11"", ""gpu_temp_c"": ""mean=45.45;max=49.0;min=44.0"", ""enr_rss_mb"": ""mean=6795.49;max=6949.4;min=6213.6"", ""ollama_rss_mb"": ""mean=136.27;max=431.6;min=44.2"", ""enr_jvm_heap_mb"": ""mean=3072.4;max=3248.4;min=2896.4""}"

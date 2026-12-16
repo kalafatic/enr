@@ -137,6 +137,18 @@ final class ApiHandlers {
         };
     }
 
+    private static void putNativeTimings(JsonObject response, EnrRuntime.TextResult result) {
+        response.put("tokenization_ms", result.tokenizationMs());
+        response.put("prefill_ms", result.prefillMs());
+        response.put("decode_ms", result.decodeMs());
+        response.put("ttft_ms", result.ttftMs());
+        response.put("prefill_tokens_per_second", result.prefillMs() > 0.0
+                ? result.promptTokens() * 1000.0 / result.prefillMs() : 0.0);
+        int decodeTokens = Math.max(0, result.generatedTokens() - 1);
+        response.put("decode_tokens_per_second", result.decodeMs() > 0.0
+                ? decodeTokens * 1000.0 / result.decodeMs() : 0.0);
+    }
+
     static HttpHandler infer(EnrRuntime runtime) {
         return exchange -> {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
@@ -166,6 +178,7 @@ final class ApiHandlers {
                 response.put("generated_tokens", result.generatedTokens());
                 response.put("reason", result.reason().name());
                 response.put("elapsed_ms", result.elapsedMs());
+                putNativeTimings(response, result);
                 if (result.failed()) {
                     response.put("error", result.error() == null ? "native inference failed" : result.error());
                 }

@@ -60,6 +60,7 @@ public final class BackendManager implements AutoCloseable {
     private volatile boolean ollamaAvailable;
     private volatile boolean ollamaEverAvailable;
     private volatile List<String> ollamaModels = List.of();
+    private volatile List<ProviderClient.OllamaModelInfo> ollamaInfos = List.of();
     private volatile long lastProbeAt;
     private volatile String lastProbeError = "";
     private volatile boolean closed;
@@ -103,9 +104,11 @@ public final class BackendManager implements AutoCloseable {
 
         boolean available = false;
         List<String> models = List.of();
+        List<ProviderClient.OllamaModelInfo> infos = List.of();
         String error = "";
         try {
-            models = client.listModels(implicitProvider());
+            infos = client.ollamaModelInfos(implicitProvider());
+            models = infos.stream().map(ProviderClient.OllamaModelInfo::name).toList();
             available = true;
         } catch (Exception e) {
             error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
@@ -115,6 +118,7 @@ public final class BackendManager implements AutoCloseable {
         lastProbeError = available ? "" : error;
         ollamaAvailable = available;
         ollamaModels = available ? List.copyOf(models) : List.of();
+        ollamaInfos = available ? List.copyOf(infos) : List.of();
         if (available) {
             ollamaEverAvailable = true;
         }
@@ -160,6 +164,16 @@ public final class BackendManager implements AutoCloseable {
     /** Model names currently exposed by the Ollama backend. */
     public List<String> ollamaModels() {
         return ollamaModels;
+    }
+
+    /** Full metadata (digest/size/architecture/quantization) of the Ollama catalog. */
+    public List<ProviderClient.OllamaModelInfo> ollamaModelInfos() {
+        return ollamaInfos;
+    }
+
+    /** The implicit Ollama provider pointing at the configured endpoint. */
+    public Provider ollamaProvider() {
+        return implicitProvider();
     }
 
     public long lastProbeAt() {
@@ -208,21 +222,37 @@ public final class BackendManager implements AutoCloseable {
      */
     public JsonObject unifiedModels() {
         JsonArray models = new JsonArray();
+        java.util.Set<String> seen = new java.util.HashSet<>();
         for (ModelStore.StoredModel stored : store.list()) {
+            boolean ollamaSource = stored.manifest().source() != null
+                    && stored.manifest().source().startsWith("ollama");
             JsonObject entry = new JsonObject();
             entry.put("id", stored.id());
-            entry.put("backend", "native");
+            entry.put("backend", ollamaSource ? "ollama" : "native");
+            entry.put("registration", ollamaSource ? "ollama" : "enr-native");
+            entry.put("selected_backend", ollamaSource ? "OLLAMA_PROXY" : "ENR_NATIVE");
             entry.put("format", stored.manifest().format());
             entry.put("size_bytes", stored.manifest().sizeBytes());
-            entry.put("runnable", stored.artifactPresent());
+            entry.put("runnable", ollamaSource
+                    ? stored.artifactPresent() && ollamaAvailable
+                    : stored.artifactPresent());
             models.add(entry);
+            seen.add(stored.id());
         }
-        for (String name : ollamaModels) {
+        for (ProviderClient.OllamaModelInfo info : ollamaInfos) {
+            String name = info.name();
+            if (!seen.add(name)) {
+                continue;
+            }
             JsonObject entry = new JsonObject();
             entry.put("id", name);
             entry.put("backend", "ollama");
+            entry.put("registration", "ollama");
+            entry.put("selected_backend", "OLLAMA_PROXY");
             entry.put("format", "gguf");
-            entry.put("size_bytes", -1);
+            entry.put("size_bytes", info.sizeBytes());
+            entry.put("family", info.family());
+            entry.put("quantization", info.quantization());
             entry.put("runnable", ollamaAvailable);
             models.add(entry);
         }

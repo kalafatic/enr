@@ -117,6 +117,11 @@ public final class TensorStores {
         }
 
         @Override
+        public void releaseCaches() {
+            cache = null;
+        }
+
+        @Override
         public boolean isLoaded() {
             return cache != null;
         }
@@ -153,6 +158,11 @@ public final class TensorStores {
                 }
                 return cache.clone();
             }
+        }
+
+        @Override
+        public void releaseCaches() {
+            cache = null;
         }
 
         @Override
@@ -194,6 +204,11 @@ public final class TensorStores {
                 }
                 return cache.clone();
             }
+        }
+
+        @Override
+        public void releaseCaches() {
+            cache = null;
         }
 
         @Override
@@ -251,6 +266,11 @@ public final class TensorStores {
                 }
             }
             return canonical;
+        }
+
+        @Override
+        public void releaseCaches() {
+            cached = null;
         }
 
         @Override
@@ -365,6 +385,11 @@ public final class TensorStores {
         }
 
         @Override
+        public void releaseCaches() {
+            cached = null;
+        }
+
+        @Override
         public boolean isLoaded() {
             return cached != null;
         }
@@ -415,6 +440,11 @@ public final class TensorStores {
             } catch (IOException e) {
                 throw new IllegalStateException("Failed to memory-map tensor data from " + file, e);
             }
+        }
+
+        @Override
+        public void releaseCaches() {
+            cache = null;
         }
 
         @Override

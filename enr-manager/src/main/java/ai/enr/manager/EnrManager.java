@@ -17,10 +17,14 @@ import ai.enr.manager.provider.Provider;
 import ai.enr.manager.provider.ProviderClient;
 import ai.enr.manager.provider.ProviderRegistry;
 import ai.enr.manager.provider.ProviderType;
+import ai.enr.manager.router.ModelRouteException;
 import ai.enr.manager.router.ModelRouter;
+import ai.enr.manager.router.NativeCapabilityException;
+import ai.enr.manager.router.RoutingDecision;
 import ai.enr.manager.store.GgufInspector;
 import ai.enr.manager.store.ModelManifest;
 import ai.enr.manager.store.ModelStore;
+import ai.enr.manager.store.NativeReadiness;
 import ai.enr.runtime.EnrRuntime;
 import ai.enr.runtime.ModelInstance;
 import ai.enr.runtime.RuntimeConfig;
@@ -32,9 +36,18 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.logging.FileHandler;
@@ -51,10 +64,17 @@ public final class EnrManager implements AutoCloseable {
 
     public record ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
                               Float repeatPenalty, Long seed, List<String> stop, boolean stream,
-                              JsonArray tools) {
+                              JsonArray tools, Integer numCtx) {
+
+        /** Backwards-compatible constructor without explicit context configuration. */
+        public ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
+                           Float repeatPenalty, Long seed, List<String> stop, boolean stream,
+                           JsonArray tools) {
+            this(maxTokens, temperature, topP, topK, repeatPenalty, seed, stop, stream, tools, null);
+        }
 
         public static ChatOptions defaults() {
-            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null);
+            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null, null);
         }
     }
 
@@ -84,7 +104,20 @@ public final class EnrManager implements AutoCloseable {
     private final BackendManager backendManager;
     private final long startedAt = System.currentTimeMillis();
     private final AtomicReference<FileHandler> logFileHandler = new AtomicReference<>();
+    /** Bounded observability history of routing decisions (most recent last). */
+    private final Deque<JsonObject> recentRouting = new ArrayDeque<>();
+    private static final int MAX_ROUTING_HISTORY = 200;
+    /** Native readiness cache keyed by model file path. */
+    private final Map<String, CachedReadiness> readinessCache = new ConcurrentHashMap<>();
+    /** GGUF header metadata cache keyed by model file path. */
+    private final Map<String, CachedMetadata> metadataCache = new ConcurrentHashMap<>();
     private volatile boolean closed = false;
+
+    private record CachedReadiness(long size, long mtime, NativeReadiness readiness) {
+    }
+
+    private record CachedMetadata(long size, long mtime, JsonObject metadata) {
+    }
 
     public EnrManager(EnrConfig config) {
         this.config = config;
@@ -233,53 +266,350 @@ public final class EnrManager implements AutoCloseable {
 
     // ------------------------------------------------------------ models
 
-    /** Installed models merged with live runtime state (loaded/backend). */
+    /** Installed models merged with live runtime state and authoritative routing metadata. */
     public JsonObject listModels() {
         JsonObject root = new JsonObject();
+        Map<String, JsonObject> byId = new LinkedHashMap<>();
+        List<ModelStore.StoredModel> storedList = store.list();
+        for (ModelStore.StoredModel stored : storedList) {
+            byId.put(stored.id(), buildListingEntry(stored));
+        }
+        // Ollama models known only through the explicitly configured live Ollama
+        // catalog (/api/tags). Locally discovered Ollama artifacts are already in
+        // the model store above; this adds models exposed only by the endpoint.
+        if (ollamaCatalogListingEnabled()) {
+            for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+                if (byId.containsKey(info.name())) {
+                    continue;
+                }
+                if (matchesStoredIdentity(info, storedList)) {
+                    continue;
+                }
+                byId.put(info.name(), syntheticOllamaEntry(info));
+            }
+        }
+        List<String> ids = new ArrayList<>(byId.keySet());
+        ids.sort(Comparator.naturalOrder());
         JsonArray arr = new JsonArray();
-        for (ModelStore.StoredModel stored : store.list()) {
-            JsonObject obj = stored.manifest().toJson();
-            obj.put("artifact_present", stored.artifactPresent());
-            ModelInstance loaded = runtime.models().get(stored.id());
-            obj.put("loaded", loaded != null);
-            obj.put("state", loaded == null ? "not_loaded" : loaded.state().name().toLowerCase());
-            obj.put("backend", loaded == null ? "" : loaded.backend().name());
-            obj.put("execution_path", loaded == null ? "" : loaded.executionPath());
-            obj.put("fused", loaded != null && loaded.fused());
-            obj.put("active_sessions", loaded == null ? 0 : loaded.activeSessions());
-            arr.add(obj);
+        for (String id : ids) {
+            arr.add(byId.get(id));
         }
         root.put("models", arr);
         root.put("models_dir", config.modelsDir().toString());
         return root;
     }
 
+    private record OllamaListingMatch(String providerId, String name, String digest,
+                                      long sizeBytes, String family, String quantization) {
+    }
+
+    /** Implicit Ollama identity match by normalized name or artifact digest. */
+    private OllamaListingMatch implicitOllamaMatch(String requested, String digest) {
+        Map<String, ProviderClient.OllamaModelInfo> infoByName = new LinkedHashMap<>();
+        for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+            infoByName.put(info.name(), info);
+        }
+        Set<String> names = new LinkedHashSet<>(infoByName.keySet());
+        for (ModelStore.StoredModel stored : store.list()) {
+            if (isOllamaSource(stored.manifest().source())) {
+                names.add(stored.id());
+            }
+        }
+        names.addAll(backendManager.ollamaModels());
+
+        String wantedDigest = normalizeDigest(digest);
+        String bestName = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (String name : names) {
+            int rank = ollamaRank(requested, name);
+            if (rank >= 0 && rank < bestRank) {
+                bestRank = rank;
+                bestName = name;
+            }
+        }
+        if (bestName == null && !wantedDigest.isEmpty()) {
+            for (String name : names) {
+                ProviderClient.OllamaModelInfo info = infoByName.get(name);
+                if (info != null && normalizeDigest(info.digest()).equals(wantedDigest)) {
+                    bestName = name;
+                    break;
+                }
+            }
+            if (bestName == null) {
+                for (ModelStore.StoredModel stored : store.list()) {
+                    if (isOllamaSource(stored.manifest().source())
+                            && normalizeDigest(stored.manifest().digest()).equals(wantedDigest)) {
+                        bestName = stored.id();
+                        break;
+                    }
+                }
+            }
+        }
+        if (bestName == null) {
+            return null;
+        }
+        ProviderClient.OllamaModelInfo info = infoByName.get(bestName);
+        ModelStore.StoredModel stored = store.find(bestName);
+        String matchDigest = info != null && info.digest() != null && !info.digest().isBlank()
+                ? info.digest()
+                : stored != null ? stored.manifest().digest() : "";
+        long size = info != null ? info.sizeBytes()
+                : stored != null ? stored.manifest().sizeBytes() : -1;
+        return new OllamaListingMatch("ollama", bestName, matchDigest, size,
+                info != null ? info.family() : "",
+                info != null ? info.quantization() : "");
+    }
+
+    /** Deterministic ENR native registration matching an artifact digest (alias). */
+    private ModelStore.StoredModel nativeAliasFor(String digest, String excludeId) {
+        String wanted = normalizeDigest(digest);
+        if (wanted.isEmpty()) {
+            return null;
+        }
+        for (ModelStore.StoredModel stored : store.list()) {
+            if (isOllamaSource(stored.manifest().source()) || !stored.artifactPresent()) {
+                continue;
+            }
+            if (stored.id().equals(excludeId)) {
+                continue;
+            }
+            String candidate = normalizeDigest(stored.manifest().digest());
+            if (!candidate.isEmpty() && candidate.equals(wanted)) {
+                return stored;
+            }
+        }
+        return null;
+    }
+
+    private static String canonicalTagName(String name) {
+        return name.indexOf(':') < 0 ? name + ":latest" : name;
+    }
+
+    private static boolean matchesStoredIdentity(ProviderClient.OllamaModelInfo info,
+                                                 List<ModelStore.StoredModel> storedList) {
+        String wantedName = canonicalTagName(info.name());
+        String wantedDigest = normalizeDigest(info.digest());
+        for (ModelStore.StoredModel stored : storedList) {
+            if (stored.id().equals(info.name())
+                    || canonicalTagName(stored.id()).equals(wantedName)) {
+                return true;
+            }
+            String digest = normalizeDigest(stored.manifest().digest());
+            if (!wantedDigest.isEmpty() && digest.equals(wantedDigest)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private JsonObject syntheticOllamaEntry(ProviderClient.OllamaModelInfo info) {
+        JsonObject obj = new JsonObject();
+        obj.put("id", info.name());
+        obj.put("canonical_model", info.name());
+        obj.put("file_name", "");
+        obj.put("format", "gguf");
+        obj.put("digest", info.digest() == null ? "" : info.digest());
+        obj.put("size_bytes", info.sizeBytes());
+        obj.put("source", "ollama");
+        obj.put("installed_at", 0);
+        obj.put("verified", false);
+        obj.put("metadata", (ai.enr.core.json.JsonValue) null);
+        obj.put("artifact_present", false);
+        obj.put("local_available", false);
+        obj.put("loaded", false);
+        obj.put("state", "not_loaded");
+        obj.put("backend", "");
+        obj.put("execution_path", "");
+        obj.put("fused", false);
+        obj.put("active_sessions", 0);
+        obj.put("registration", "ollama");
+        obj.put("enr_registered", false);
+        obj.put("enr_id", "");
+        obj.put("ollama_registered", true);
+        obj.put("ollama_model", info.name());
+        obj.put("ollama_available", backendManager.ollamaAvailable());
+        obj.put("duplicate_in_ollama", false);
+        obj.put("native_ready", false);
+        obj.put("native_capable", false);
+        obj.put("native_executable", false);
+        JsonArray missing = new JsonArray();
+        obj.put("native_missing", missing);
+        obj.put("native_readiness_reason", "registered in Ollama only; no local ENR native registration");
+        obj.put("architecture", info.family() == null ? "" : info.family());
+        obj.put("quantization", info.quantization() == null ? "" : info.quantization());
+        obj.put("selected_backend", RoutingDecision.Backend.OLLAMA_PROXY.name());
+        obj.put("routing_backend", RoutingDecision.Backend.OLLAMA_PROXY.name());
+        obj.put("routing_reason", "registered in Ollama ('" + info.name()
+                + "'); not registered as a usable local native ENR model");
+        obj.put("native_priority", false);
+        return obj;
+    }
+
+    /** Builds one enriched catalog entry (registration, routing, readiness, runtime state). */
+    private JsonObject buildListingEntry(ModelStore.StoredModel stored) {
+        JsonObject obj = stored.manifest().toJson();
+        boolean artifactPresent = stored.artifactPresent();
+        boolean ollamaSource = isOllamaSource(stored.manifest().source());
+        boolean nativeSource = !ollamaSource;
+        obj.put("artifact_present", artifactPresent);
+
+        OllamaListingMatch match = implicitOllamaMatch(stored.id(), stored.manifest().digest());
+        boolean ollamaRegistered = ollamaSource || match != null;
+        String ollamaModel = match != null ? match.name() : (ollamaSource ? stored.id() : "");
+        ModelStore.StoredModel nativeAlias = ollamaSource
+                ? nativeAliasFor(stored.manifest().digest(), stored.id()) : null;
+        boolean nativeRegistered = nativeSource || nativeAlias != null;
+        String effectiveNativeId = nativeSource ? stored.id()
+                : nativeAlias != null ? nativeAlias.id() : "";
+        boolean both = nativeRegistered && ollamaRegistered;
+
+        obj.put("registration", both ? "both" : nativeSource ? "enr-native" : "ollama");
+        obj.put("enr_registered", nativeRegistered);
+        obj.put("enr_id", effectiveNativeId);
+        obj.put("ollama_registered", ollamaRegistered);
+        obj.put("ollama_model", ollamaModel);
+        obj.put("duplicate_in_ollama", both);
+        obj.put("local_available", artifactPresent);
+        obj.put("ollama_available", ollamaRegistered && backendManager.ollamaAvailable());
+
+        ModelInstance loaded = runtime.models().get(stored.id());
+        obj.put("loaded", loaded != null);
+        obj.put("state", loaded == null ? "not_loaded" : loaded.state().name().toLowerCase());
+        obj.put("backend", loaded == null ? "" : loaded.backend().name());
+        obj.put("execution_path", loaded == null ? "" : loaded.executionPath());
+        obj.put("fused", loaded != null && loaded.fused());
+        obj.put("active_sessions", loaded == null ? 0 : loaded.activeSessions());
+        obj.put("load_ms", loaded == null ? 0 : loaded.loadDurationMs());
+        obj.put("vram_bytes", loaded == null ? 0 : loaded.vramBytes());
+        obj.put("peak_vram_bytes", loaded == null ? 0 : loaded.peakVramBytes());
+        obj.put("session_device_bytes", loaded == null ? 0 : loaded.transformer().sessionDeviceBytes());
+
+        ModelStore.StoredModel readinessSource = nativeSource ? stored
+                : nativeAlias != null ? nativeAlias : stored;
+        boolean readinessPresent = nativeSource ? artifactPresent
+                : nativeAlias != null || artifactPresent;
+        Path readinessFile = readinessPresent ? readinessSource.manifest().modelFile() : null;
+        NativeReadiness readiness = readinessPresent
+                ? readinessFor(readinessFile, readinessSource.manifest().format())
+                : NativeReadiness.missingArtifact();
+
+        String architecture = readiness.architecture() == null ? "" : readiness.architecture();
+        String quantization = "";
+        JsonObject meta = stored.manifest().metadata();
+        if (meta == null && artifactPresent && "gguf".equalsIgnoreCase(stored.manifest().format())) {
+            meta = cachedGgufMetadata(stored);
+        }
+        if (meta != null) {
+            if (architecture.isBlank()) {
+                architecture = meta.getString("architecture", "");
+            }
+            quantization = meta.getString("file_type", "");
+        }
+        if (architecture.isBlank() && match != null) {
+            architecture = match.family() == null ? "" : match.family();
+        }
+        if (quantization.isBlank() && match != null && match.quantization() != null) {
+            quantization = match.quantization();
+        }
+        obj.put("architecture", architecture);
+        obj.put("quantization", quantization);
+
+        boolean nativeUsable = nativeRegistered && artifactPresent && readiness.executable();
+        obj.put("native_ready", nativeUsable);
+        obj.put("native_capable", readiness.executable());
+        obj.put("native_executable", readiness.executable());
+        JsonArray missing = new JsonArray();
+        for (String gap : readiness.missing()) {
+            missing.add(gap);
+        }
+        obj.put("native_missing", missing);
+        obj.put("native_readiness_reason", readiness.reason());
+
+        String selected;
+        String reason;
+        String routingError = null;
+        if (loaded != null) {
+            selected = RoutingDecision.Backend.ENR_NATIVE.name();
+            reason = "model is loaded in the ENR native runtime";
+        } else if (nativeRegistered && artifactPresent) {
+            if (readiness.executable()) {
+                selected = RoutingDecision.Backend.ENR_NATIVE.name();
+                reason = both
+                        ? "ENR native registration takes precedence over the Ollama registration"
+                        : "registered locally in the ENR native store";
+            } else {
+                selected = RoutingDecision.Backend.ENR_NATIVE.name();
+                reason = "ENR native registration selected but not executable by the native engine";
+                routingError = readiness.reason();
+            }
+        } else if (nativeRegistered && !artifactPresent) {
+            if (ollamaRegistered) {
+                selected = RoutingDecision.Backend.OLLAMA_PROXY.name();
+                reason = "ENR native registration artifact is missing; Ollama registration selected";
+            } else {
+                selected = RoutingDecision.Backend.UNAVAILABLE.name();
+                reason = "ENR native registration artifact is missing";
+                routingError = "artifact missing: " + stored.manifest().modelFile();
+            }
+        } else if (ollamaRegistered) {
+            selected = RoutingDecision.Backend.OLLAMA_PROXY.name();
+            reason = "registered in Ollama ('" + ollamaModel
+                    + "'); not registered as a usable local native ENR model";
+        } else {
+            selected = RoutingDecision.Backend.UNAVAILABLE.name();
+            reason = "no usable registration";
+            routingError = "no usable registration";
+        }
+        obj.put("selected_backend", selected);
+        obj.put("routing_backend", selected);
+        obj.put("routing_reason", reason);
+        if (routingError != null) {
+            obj.put("routing_error", routingError);
+        }
+        obj.put("native_priority", both && RoutingDecision.Backend.ENR_NATIVE.name().equals(selected));
+        obj.put("canonical_model", nativeRegistered && RoutingDecision.Backend.ENR_NATIVE.name().equals(selected)
+                ? effectiveNativeId : ollamaRegistered ? ollamaModel : stored.id());
+        return obj;
+    }
+
     public JsonObject modelDetails(String id) {
         ModelStore.StoredModel stored = store.find(id);
-        if (stored == null) {
+        if (stored == null && ollamaCatalogListingEnabled()) {
+            // Ollama-only models are addressable through the same details surface
+            // when the live Ollama endpoint is explicitly configured.
+            for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+                if (info.name().equals(id) || canonicalTagName(info.name()).equals(canonicalTagName(id))) {
+                    JsonObject synthetic = syntheticOllamaEntry(info);
+                    synthetic.put("parameters", 0);
+                    synthetic.put("max_seq_len", info.contextLength());
+                    return synthetic;
+                }
+            }
+            OllamaListingMatch match = implicitOllamaMatch(id, null);
+            if (match != null) {
+                JsonObject synthetic = syntheticOllamaEntry(new ProviderClient.OllamaModelInfo(
+                        match.name(), match.digest(), match.sizeBytes(), match.family(),
+                        match.quantization(), 0));
+                return synthetic;
+            }
             throw new IllegalArgumentException("Model not installed: " + id);
         }
-        JsonObject obj = stored.manifest().toJson();
-        obj.put("artifact_present", stored.artifactPresent());
+        JsonObject obj = buildListingEntry(stored);
         JsonObject meta = ggufMetadata(stored);
         if (meta != null) {
-            obj.put("architecture", meta.getString("architecture", ""));
+            if (obj.getString("architecture", "").isBlank()) {
+                obj.put("architecture", meta.getString("architecture", ""));
+            }
             obj.put("parameters", meta.getLong("parameter_count", 0));
             obj.put("max_seq_len", meta.getLong("context_length", 0));
-            obj.put("quantization", meta.getString("file_type", ""));
+            if (obj.getString("quantization", "").isBlank()) {
+                obj.put("quantization", meta.getString("file_type", ""));
+            }
         }
         ModelInstance loaded = runtime.models().get(id);
-        obj.put("loaded", loaded != null);
         if (loaded != null) {
-            obj.put("state", loaded.state().name().toLowerCase());
-            obj.put("backend", loaded.backend().name());
-            obj.put("execution_path", loaded.executionPath());
-            obj.put("fused", loaded.fused());
-            if (!loaded.fused()) {
-                obj.put("fused_fallback_reason", loaded.fusedFallbackReason());
-            }
+            obj.put("fused_fallback_reason", loaded.fused() ? null : loaded.fusedFallbackReason());
             obj.put("vram_bytes", loaded.vramBytes());
-            obj.put("active_sessions", loaded.activeSessions());
             obj.put("total_requests", loaded.totalRequests());
             obj.put("parameters", loaded.loadedModel().totalParameters());
             obj.put("architecture", loaded.loadedModel().architecture().family());
@@ -290,12 +620,21 @@ public final class EnrManager implements AutoCloseable {
 
     /** Loads (starts) an installed model; verifies the real runtime state. */
     public JsonObject startModel(String id, String backend) throws Exception {
-        Path file = store.modelFile(id);
+        ModelStore.StoredModel stored = store.find(id);
+        Path file = stored == null ? store.modelFile(id) : stored.manifest().modelFile();
         if (file == null) {
             throw new IllegalArgumentException("Model not installed: " + id);
         }
         if (!Files.isRegularFile(file)) {
-            throw new IllegalStateException("Model artifact missing for " + id + ": " + file);
+            throw new NativeCapabilityException("ENR native model '" + id
+                    + "' artifact is missing: " + file);
+        }
+        if (stored != null) {
+            NativeReadiness readiness = readiness(stored);
+            if (!readiness.executable()) {
+                throw new NativeCapabilityException("ENR native model '" + id
+                        + "' is not executable by the native engine: " + readiness.reason());
+            }
         }
         ModelInstance model = runtime.loadModel(file, id,
                 backend == null || backend.isBlank() ? null : backend);
@@ -660,120 +999,587 @@ public final class EnrManager implements AutoCloseable {
         return response;
     }
 
+    // ------------------------------------------------------------ routing
+
+    /**
+     * Resolves a model name to the authoritative routing decision, records it
+     * for observability and returns it. Throws {@link ModelRouteException} with
+     * the decision attached when no route exists or a native registration is
+     * not executable. Native ENR registrations always take precedence and are
+     * never silently delegated to Ollama.
+     */
+    public RoutingDecision resolveRouting(String modelName) {
+        RoutingDecision decision;
+        try {
+            decision = computeRoute(modelName);
+        } catch (ModelRouteException e) {
+            recordRouting(e.decision());
+            throw e;
+        }
+        recordRouting(decision);
+        return decision;
+    }
+
+    /** Computes the routing decision without recording or throwing the route error. */
+    public RoutingDecision previewRouting(String modelName) {
+        try {
+            return computeRoute(modelName);
+        } catch (ModelRouteException e) {
+            return e.decision();
+        }
+    }
+
+    private RoutingDecision computeRoute(String modelName) {
+        String requested = modelName == null ? "" : modelName.strip();
+        if (requested.isEmpty()) {
+            String msg = "Missing model name";
+            RoutingDecision d = RoutingDecision.of("", "", RoutingDecision.Backend.UNAVAILABLE,
+                    "missing model name").withError(msg);
+            throw new ModelRouteException(d, 400, msg);
+        }
+
+        // Explicit provider prefix: <provider>:<model> or <provider>/<model>.
+        String[] rest = {null};
+        Provider explicit = explicitProvider(requested, rest);
+        if (explicit != null) {
+            String target = rest[0] == null ? "" : rest[0].strip();
+            boolean ollama = explicit.type() == ProviderType.OLLAMA;
+            RoutingDecision.Backend backend = ollama
+                    ? RoutingDecision.Backend.OLLAMA_PROXY
+                    : RoutingDecision.Backend.OTHER_PROVIDER;
+            if (target.isEmpty()) {
+                String msg = "Missing model name after provider prefix in '" + requested + "'";
+                RoutingDecision d = RoutingDecision.of(requested, "", backend, msg)
+                        .withProvider(explicit.id()).withError(msg);
+                throw new ModelRouteException(d, 400, msg);
+            }
+            if (!explicit.enabled()) {
+                String msg = "Provider '" + explicit.id()
+                        + "' is disabled; enable it before using model '" + requested + "'";
+                RoutingDecision d = RoutingDecision.of(requested, target, backend, msg)
+                        .withProvider(explicit.id()).withError(msg);
+                if (ollama) {
+                    d = d.withOllama(target, explicit.id());
+                }
+                throw new ModelRouteException(d, 404, msg);
+            }
+            String reason = (ollama ? "explicit Ollama provider selection" : "explicit provider selection")
+                    + " ('" + explicit.id() + ":" + target + "')";
+            RoutingDecision d = RoutingDecision.of(requested, target, backend, reason)
+                    .withProvider(explicit.id());
+            if (ollama) {
+                d = d.withOllama(target, explicit.id());
+            }
+            return d;
+        }
+
+        // Priority 1a: explicitly loaded in the ENR native runtime. This covers
+        // models started through ENR (including Ollama-discovered artifacts
+        // explicitly loaded by the user) — a usable native instance always wins.
+        ModelInstance loaded = runtime.models().get(requested);
+        if (loaded != null) {
+            ModelStore.StoredModel stored = store.find(requested);
+            String source = stored == null || stored.manifest().source() == null
+                    ? "" : stored.manifest().source();
+            String arch = loaded.loadedModel().architecture().family();
+            return RoutingDecision.of(requested, requested, RoutingDecision.Backend.ENR_NATIVE,
+                            "model is loaded in the ENR native runtime")
+                    .withNativeRegistration(requested, source, true)
+                    .withNativeExecution(arch, true, List.of());
+        }
+
+        // Priority 1b: exact ENR native registration with a present artifact.
+        ModelStore.StoredModel stored = store.find(requested);
+        ModelStore.StoredModel staleNative = null;
+        if (stored != null && !isOllamaSource(stored.manifest().source())) {
+            if (stored.artifactPresent()) {
+                return nativeDecision(requested, stored,
+                        "registered locally in ENR native store (source=" + sourceOf(stored) + ")");
+            }
+            staleNative = stored;
+        }
+
+        // Ollama registration: implicit endpoint catalog + Ollama-discovered
+        // store entries + explicitly configured Ollama-type providers.
+        OllamaCandidate ollama = findOllamaCandidate(requested);
+
+        // Deterministic alias resolution: an ENR native registration whose
+        // artifact digest equals the requested Ollama model's digest is the same
+        // model under a different name — ENR native takes precedence.
+        if (staleNative == null && ollama != null && ollama.digest() != null
+                && !ollama.digest().isBlank()) {
+            String wanted = normalizeDigest(ollama.digest());
+            for (ModelStore.StoredModel candidate : store.list()) {
+                if (isOllamaSource(candidate.manifest().source()) || !candidate.artifactPresent()) {
+                    continue;
+                }
+                String digest = normalizeDigest(candidate.manifest().digest());
+                if (!digest.isEmpty() && digest.equals(wanted)) {
+                    return nativeDecision(requested, candidate,
+                            "ENR native registration '" + candidate.id()
+                                    + "' matches the requested Ollama artifact digest (alias)");
+                }
+            }
+        }
+
+        // Priority 2: Ollama proxy for models registered only in Ollama.
+        if (ollama != null) {
+            String reason;
+            if (staleNative != null) {
+                reason = "ENR native registration '" + staleNative.id()
+                        + "' has a missing artifact; forwarding explicitly to Ollama registration '"
+                        + ollama.name() + "'";
+            } else {
+                reason = "registered in Ollama ('" + ollama.name()
+                        + "'); not registered as a usable local native ENR model";
+            }
+            RoutingDecision d = RoutingDecision.of(requested, ollama.name(),
+                            RoutingDecision.Backend.OLLAMA_PROXY, reason)
+                    .withProvider(ollama.providerId())
+                    .withOllama(ollama.name(), ollama.providerId());
+            if (staleNative != null) {
+                d = d.withNativeRegistration(staleNative.id(), sourceOf(staleNative), false);
+            }
+            return d;
+        }
+
+        if (staleNative != null) {
+            String msg = "ENR native model '" + staleNative.id()
+                    + "' is registered but its artifact is missing ("
+                    + staleNative.manifest().modelFile()
+                    + "); refusing to substitute another provider";
+            RoutingDecision d = RoutingDecision.of(requested, staleNative.id(),
+                            RoutingDecision.Backend.UNAVAILABLE,
+                            "ENR native registration artifact missing")
+                    .withNativeRegistration(staleNative.id(), sourceOf(staleNative), false)
+                    .withError(msg);
+            throw new ModelRouteException(d, 404, msg);
+        }
+
+        // Priority 3: other configured (non-Ollama) providers.
+        List<Provider> matches = new ArrayList<>();
+        for (Provider provider : providers.enabled()) {
+            if (provider.type() == ProviderType.OLLAMA || provider.type() == ProviderType.NATIVE) {
+                continue;
+            }
+            try {
+                if (providers.models(provider).contains(requested)) {
+                    matches.add(provider);
+                }
+            } catch (Exception e) {
+                log.warn("router", "Could not enumerate models of provider " + provider.id()
+                        + ": " + e.getMessage());
+            }
+        }
+        if (matches.size() == 1) {
+            Provider provider = matches.get(0);
+            return RoutingDecision.of(requested, requested, RoutingDecision.Backend.OTHER_PROVIDER,
+                            "exposed by configured provider '" + provider.id() + "'")
+                    .withProvider(provider.id());
+        }
+        if (matches.size() > 1) {
+            List<String> ids = matches.stream().map(Provider::id).sorted().toList();
+            String msg = "Model '" + requested + "' is ambiguous across providers " + ids
+                    + "; use <provider>:" + requested + " to disambiguate";
+            RoutingDecision d = RoutingDecision.of(requested, requested,
+                    RoutingDecision.Backend.UNAVAILABLE, msg).withError(msg);
+            throw new ModelRouteException(d, 409, msg);
+        }
+
+        // Priority 4: unavailable.
+        String msg = "Model '" + requested + "' is not registered in the ENR native store, in Ollama, "
+                + "or by any configured provider. Import or pull it (enr pull " + requested
+                + ") or configure a provider (enr provider add).";
+        RoutingDecision d = RoutingDecision.of(requested, requested,
+                RoutingDecision.Backend.UNAVAILABLE,
+                "no ENR native, Ollama or provider registration").withError(msg);
+        throw new ModelRouteException(d, 404, msg);
+    }
+
+    private RoutingDecision nativeDecision(String requested, ModelStore.StoredModel stored,
+                                           String reason) {
+        NativeReadiness readiness = readiness(stored);
+        RoutingDecision decision = RoutingDecision.of(requested, stored.id(),
+                        RoutingDecision.Backend.ENR_NATIVE, reason)
+                .withNativeRegistration(stored.id(), sourceOf(stored), stored.artifactPresent())
+                .withNativeExecution(readiness.architecture(), readiness.executable(),
+                        readiness.missing());
+        if (!readiness.executable()) {
+            String msg = "ENR native model '" + stored.id()
+                    + "' is not executable by the native engine: " + readiness.reason();
+            RoutingDecision error = decision.withError(msg);
+            throw new ModelRouteException(error, 422, msg);
+        }
+        return decision;
+    }
+
+    /**
+     * Returns an explicit provider for a {@code provider:model} or
+     * {@code provider/model} request. The {@code ollama:} prefix targets the
+     * configured Ollama endpoint even when it is not persisted as a provider.
+     */
+    private Provider explicitProvider(String requested, String[] restOut) {
+        int colon = requested.indexOf(':');
+        int slash = requested.indexOf('/');
+        int prefixEnd = -1;
+        if (colon > 0 && slash > 0) {
+            prefixEnd = Math.min(colon, slash);
+        } else if (colon > 0) {
+            prefixEnd = colon;
+        } else if (slash > 0) {
+            prefixEnd = slash;
+        }
+        if (prefixEnd <= 0) {
+            return null;
+        }
+        String prefix = requested.substring(0, prefixEnd);
+        String target = requested.substring(prefixEnd + 1);
+        Provider configured = providers.get(prefix);
+        if (configured != null) {
+            restOut[0] = target;
+            return configured;
+        }
+        if ("ollama".equalsIgnoreCase(prefix) && !target.isBlank()) {
+            restOut[0] = target;
+            return backendManager.ollamaProvider();
+        }
+        return null;
+    }
+
+    private record OllamaCandidate(String providerId, Provider provider, String name, String digest,
+                                   long sizeBytes, String family, String quantization, int rank) {
+    }
+
+    /** Finds the Ollama registration matching a requested model name deterministically. */
+    private OllamaCandidate findOllamaCandidate(String requested) {
+        List<OllamaCandidate> candidates = new ArrayList<>();
+
+        Map<String, ProviderClient.OllamaModelInfo> infoByName = new LinkedHashMap<>();
+        for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+            infoByName.put(info.name(), info);
+        }
+        Map<String, ModelStore.StoredModel> storeOllama = new LinkedHashMap<>();
+        for (ModelStore.StoredModel stored : store.list()) {
+            if (isOllamaSource(stored.manifest().source())) {
+                storeOllama.putIfAbsent(stored.id(), stored);
+            }
+        }
+        Set<String> implicitNames = new LinkedHashSet<>();
+        implicitNames.addAll(infoByName.keySet());
+        implicitNames.addAll(storeOllama.keySet());
+        implicitNames.addAll(backendManager.ollamaModels());
+        Provider implicit = backendManager.ollamaProvider();
+        for (String name : implicitNames) {
+            int rank = ollamaRank(requested, name);
+            if (rank < 0) {
+                continue;
+            }
+            ProviderClient.OllamaModelInfo info = infoByName.get(name);
+            ModelStore.StoredModel stored = storeOllama.get(name);
+            String digest = info != null && info.digest() != null && !info.digest().isBlank()
+                    ? info.digest()
+                    : stored != null ? stored.manifest().digest() : "";
+            long size = info != null ? info.sizeBytes()
+                    : stored != null ? stored.manifest().sizeBytes() : -1;
+            String family = info != null ? info.family() : "";
+            String quantization = info != null ? info.quantization() : "";
+            candidates.add(new OllamaCandidate("ollama", implicit, name, digest, size, family,
+                    quantization, rank));
+        }
+
+        for (Provider provider : providers.enabled()) {
+            if (provider.type() != ProviderType.OLLAMA) {
+                continue;
+            }
+            List<String> models;
+            try {
+                models = providers.models(provider);
+            } catch (Exception e) {
+                log.warn("router", "Could not enumerate Ollama provider " + provider.id()
+                        + ": " + e.getMessage());
+                continue;
+            }
+            for (String name : models) {
+                int rank = ollamaRank(requested, name);
+                if (rank >= 0) {
+                    candidates.add(new OllamaCandidate(provider.id(), provider, name, "", -1, "", "",
+                            rank));
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return null;
+        }
+        candidates.sort(Comparator.comparingInt(OllamaCandidate::rank)
+                .thenComparing(OllamaCandidate::providerId)
+                .thenComparing(OllamaCandidate::name));
+        OllamaCandidate best = candidates.get(0);
+        List<String> tiedProviders = candidates.stream()
+                .filter(c -> c.rank() == best.rank())
+                .map(OllamaCandidate::providerId)
+                .distinct()
+                .toList();
+        if (tiedProviders.size() > 1) {
+            String msg = "Model '" + requested + "' is ambiguous across Ollama providers "
+                    + tiedProviders + "; use <provider>:" + requested + " to disambiguate";
+            RoutingDecision d = RoutingDecision.of(requested, requested,
+                    RoutingDecision.Backend.UNAVAILABLE, msg).withError(msg);
+            throw new ModelRouteException(d, 409, msg);
+        }
+        return best;
+    }
+
+    /**
+     * Ollama name matching: exact name, a missing {@code :latest} tag on the
+     * request, or the request carrying {@code :latest} while Ollama lists the
+     * bare name.
+     */
+    private static int ollamaRank(String requested, String candidate) {
+        if (candidate.equals(requested)) {
+            return 0;
+        }
+        if (requested.indexOf(':') < 0 && candidate.equals(requested + ":latest")) {
+            return 1;
+        }
+        if (requested.endsWith(":latest")) {
+            String bare = requested.substring(0, requested.length() - ":latest".length());
+            if (candidate.equals(bare)) {
+                return 2;
+            }
+        }
+        return -1;
+    }
+
+    private boolean ollamaCatalogListingEnabled() {
+        return config.modelProviders() != null && config.modelProviders().has("ollama.endpoint");
+    }
+
+    private static boolean isOllamaSource(String source) {
+        return source != null && source.startsWith("ollama");
+    }
+
+    private static String sourceOf(ModelStore.StoredModel stored) {
+        String source = stored.manifest().source();
+        return source == null ? "" : source;
+    }
+
+    private static String normalizeDigest(String digest) {
+        if (digest == null) {
+            return "";
+        }
+        String d = digest.strip().toLowerCase(java.util.Locale.ROOT);
+        return d.startsWith("sha256:") ? d.substring("sha256:".length()) : d;
+    }
+
+    private Provider providerFor(RoutingDecision decision) {
+        if (decision.providerId() != null && !decision.providerId().isBlank()) {
+            Provider configured = providers.get(decision.providerId());
+            if (configured != null) {
+                return configured;
+            }
+            if ("ollama".equals(decision.providerId())) {
+                return backendManager.ollamaProvider();
+            }
+        }
+        if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY) {
+            return backendManager.ollamaProvider();
+        }
+        throw new IllegalStateException("No provider available for routing decision: "
+                + decision.toJson());
+    }
+
+    private void recordRouting(RoutingDecision decision) {
+        JsonObject record = decision.toJson();
+        record.put("timestamp_ms", System.currentTimeMillis());
+        synchronized (recentRouting) {
+            recentRouting.addLast(record);
+            while (recentRouting.size() > MAX_ROUTING_HISTORY) {
+                recentRouting.removeFirst();
+            }
+        }
+        log.info("routing", "requested=" + decision.requestedModel()
+                + " canonical=" + decision.canonicalModelId()
+                + " backend=" + decision.backend().name()
+                + " reason=" + decision.reason()
+                + (decision.providerId() == null ? "" : " provider=" + decision.providerId())
+                + (decision.architecture() == null || decision.architecture().isBlank()
+                        ? "" : " architecture=" + decision.architecture())
+                + (decision.nativeExecutable() ? " native_executable=true" : "")
+                + (decision.error() == null ? "" : " error=" + decision.error()));
+    }
+
+    private JsonArray recentRoutingJson() {
+        JsonArray arr = new JsonArray();
+        synchronized (recentRouting) {
+            for (JsonObject entry : recentRouting) {
+                arr.add(entry);
+            }
+        }
+        return arr;
+    }
+
+    private NativeReadiness readiness(ModelStore.StoredModel stored) {
+        return readinessFor(stored.manifest().modelFile(), stored.manifest().format());
+    }
+
+    private NativeReadiness readinessFor(Path file, String format) {
+        if (file == null) {
+            return NativeReadiness.missingArtifact();
+        }
+        String key = file.toAbsolutePath().normalize().toString();
+        long size = -1;
+        long mtime = 0;
+        try {
+            if (Files.isRegularFile(file)) {
+                size = Files.size(file);
+                mtime = Files.getLastModifiedTime(file).toMillis();
+            }
+        } catch (IOException ignored) {
+            // treat as missing/unchanged metadata
+        }
+        CachedReadiness cached = readinessCache.get(key);
+        if (cached != null && cached.size() == size && cached.mtime() == mtime) {
+            return cached.readiness();
+        }
+        NativeReadiness readiness = NativeReadiness.evaluate(file, format);
+        readinessCache.put(key, new CachedReadiness(size, mtime, readiness));
+        return readiness;
+    }
+
     // ------------------------------------------------------------ chat
 
     public JsonObject chat(String modelName, List<ChatMessage> messages, ChatOptions options) {
         long started = System.currentTimeMillis();
-        validateTools(modelName, options);
-        ModelRouter.Route route = resolve(modelName);
-        logRequest(modelName, route, messages, options);
-        if (route.target() == ModelRouter.Route.Target.LOCAL) {
-            return chatLocal(route.modelId(), messages, options, started);
+        RoutingDecision decision = resolveRouting(modelName);
+        validateTools(decision, options);
+        logRequest(decision, messages, options);
+        if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+            return chatLocal(decision, messages, options, started);
         }
-        return chatProvider(route, messages, options, started, null);
+        if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY
+                || decision.backend() == RoutingDecision.Backend.OTHER_PROVIDER) {
+            return chatProvider(decision, messages, options, started);
+        }
+        String msg = decision.error() == null ? "Model unavailable" : decision.error();
+        throw new ModelRouteException(decision, 404, msg);
     }
 
-    /**
-     * Resolves a model name, falling back to the automatically discovered
-     * Ollama backend when the name is not installed locally and not exposed by
-     * a configured provider. The implicit Ollama provider is not persisted and
-     * only exists while the Ollama backend is actually available.
-     */
-    private ModelRouter.Route resolve(String modelName) {
-        try {
-            return router.resolve(modelName);
-        } catch (IllegalArgumentException e) {
-            if (backendManager.ollamaAvailable()
-                    && backendManager.ollamaModels().contains(modelName)) {
-                return new ModelRouter.Route(ModelRouter.Route.Target.PROVIDER, modelName,
-                        new Provider("ollama", ProviderType.OLLAMA, "Ollama",
-                                backendManager.endpoint(), "", true));
-            }
-            throw e;
-        }
-    }
-
-    private void logRequest(String modelName, ModelRouter.Route route,
-                            List<ChatMessage> messages, ChatOptions options) {
-        log.info("chat", "request model=" + modelName
-                + " target=" + route.target().name().toLowerCase()
-                + (route.provider() != null ? " provider=" + route.provider().id() : "")
+    private void logRequest(RoutingDecision decision, List<ChatMessage> messages,
+                            ChatOptions options) {
+        log.info("chat", "request model=" + decision.requestedModel()
+                + " canonical=" + decision.canonicalModelId()
+                + " backend=" + decision.backend().name()
+                + (decision.providerId() == null ? "" : " provider=" + decision.providerId())
                 + " messages=" + messages.size()
                 + " tools=" + (options.tools() == null ? 0 : options.tools().size())
                 + " stream=" + options.stream());
     }
 
-    /** Streams chat output; final chunk has done=true. */
+    /** Streams chat output; final chunk has done=true and carries the routing decision. */
     public void chatStream(String modelName, List<ChatMessage> messages, ChatOptions options,
-                           Consumer<JsonObject> onChunk) throws IOException {
+                           Consumer<JsonObject> onChunk) {
         long started = System.currentTimeMillis();
-        validateTools(modelName, options);
-        ModelRouter.Route route = resolve(modelName);
-        logRequest(modelName, route, messages, options);
-        if (route.target() == ModelRouter.Route.Target.LOCAL) {
-            chatLocalStream(route.modelId(), messages, options, started, onChunk);
-        } else {
-            try {
-                providerClient.chatStream(route.provider(), route.modelId(), messages,
-                        new ProviderClient.ChatOptions(options.maxTokens(), options.temperature(),
-                                options.topP(), options.topK(), options.seed(), options.stop(),
-                                options.stream(), options.tools()), chunk -> {
-                            JsonObject obj = new JsonObject();
-                            obj.put("content", chunk.content());
-                            obj.put("done", chunk.done());
-                            String finish = chunk.finishReason();
-                            if ((finish == null || finish.isBlank()) && chunk.toolCalls() != null) {
-                                finish = "tool_calls";
-                            }
-                            obj.put("finish_reason", finish == null ? "" : finish);
-                            if (chunk.toolCalls() != null) {
-                                obj.put("tool_calls", chunk.toolCalls());
-                            }
-                            if (chunk.reasoningContent() != null) {
-                                obj.put("reasoning_content", chunk.reasoningContent());
-                            }
-                            obj.put("prompt_tokens", chunk.promptTokens());
-                            obj.put("completion_tokens", chunk.completionTokens());
-                            obj.put("elapsed_ms", System.currentTimeMillis() - started);
-                            onChunk.accept(obj);
-                        });
-            } catch (Exception e) {
-                String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                JsonObject obj = new JsonObject();
-                obj.put("content", "");
-                obj.put("done", true);
-                obj.put("finish_reason", "error");
-                obj.put("error", message);
-                onChunk.accept(obj);
+        RoutingDecision decision = null;
+        try {
+            decision = resolveRouting(modelName);
+            validateTools(decision, options);
+            logRequest(decision, messages, options);
+            if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+                chatLocalStream(decision, messages, options, started, onChunk);
+            } else if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY
+                    || decision.backend() == RoutingDecision.Backend.OTHER_PROVIDER) {
+                streamProvider(decision, messages, options, started, onChunk);
+            } else {
+                String msg = decision.error() == null ? "Model unavailable" : decision.error();
+                throw new ModelRouteException(decision, 404, msg);
             }
+        } catch (ModelRouteException e) {
+            String msg = e.getMessage() == null ? "Model unavailable" : e.getMessage();
+            emitStreamError(onChunk, e.decision().withError(msg), msg);
+        } catch (RuntimeException e) {
+            String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            RoutingDecision base = decision != null ? decision
+                    : RoutingDecision.of(modelName == null ? "" : modelName, "",
+                    RoutingDecision.Backend.UNAVAILABLE, "routing failed");
+            emitStreamError(onChunk, base.withError(msg), msg);
         }
     }
 
-    private JsonObject chatLocal(String modelId, List<ChatMessage> messages, ChatOptions options,
-                                 long started) {
-        ensureLoaded(modelId);
-        String prompt = buildPromptFor(modelId, messages);
-        EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
-                options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
-                samplingFrom(options), stopTokensFrom(modelId, options), null, null);
-        EnrRuntime.TextResult result = runtime.infer(modelId, prompt, inferenceOptions, null);
-        JsonObject response = new JsonObject();
-        response.put("content", result.text());
-        response.put("model", modelId);
-        response.put("local", true);
-        response.put("finish_reason", finishReason(result.reason()));
-        response.put("prompt_tokens", result.promptTokens());
-        response.put("completion_tokens", result.generatedTokens());
-        response.put("elapsed_ms", System.currentTimeMillis() - started);
-        if (result.failed()) {
-            response.put("error", result.error() == null ? "native inference failed" : result.error());
-            response.put("error_status", 500);
-        }
-        return response;
+    private void emitStreamError(Consumer<JsonObject> onChunk, RoutingDecision decision,
+                                 String message) {
+        JsonObject obj = new JsonObject();
+        obj.put("content", "");
+        obj.put("done", true);
+        obj.put("finish_reason", "error");
+        obj.put("error", message);
+        decision.applyTo(obj);
+        onChunk.accept(obj);
     }
 
-    private void chatLocalStream(String modelId, List<ChatMessage> messages, ChatOptions options,
-                                 long started, Consumer<JsonObject> onChunk) {
+    /** Adds native runtime timing breakdown fields (additive, API-compatible). */
+    private static void putNativeTimings(JsonObject response, EnrRuntime.TextResult result) {
+        response.put("tokenization_ms", result.tokenizationMs());
+        response.put("prefill_ms", result.prefillMs());
+        response.put("decode_ms", result.decodeMs());
+        response.put("ttft_ms", result.ttftMs());
+        response.put("prefill_tokens_per_second", result.prefillMs() > 0.0
+                ? result.promptTokens() * 1000.0 / result.prefillMs() : 0.0);
+        int decodeTokens = Math.max(0, result.generatedTokens() - 1);
+        response.put("decode_tokens_per_second", result.decodeMs() > 0.0
+                ? decodeTokens * 1000.0 / result.decodeMs() : 0.0);
+        response.put("tokenization_tokens_per_second", result.tokenizationMs() > 0.0
+                ? result.promptTokens() * 1000.0 / result.tokenizationMs() : 0.0);
+    }
+
+    private JsonObject chatLocal(RoutingDecision decision, List<ChatMessage> messages,
+                                 ChatOptions options, long started) {
+        String modelId = decision.canonicalModelId();
+        try {
+            ensureLoaded(modelId);
+            String prompt = buildPromptFor(modelId, messages);
+            EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
+                    options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
+                    samplingFrom(options), stopTokensFrom(modelId, options), null, null);
+            EnrRuntime.TextResult result = runtime.infer(modelId, prompt, inferenceOptions, null);
+            JsonObject response = new JsonObject();
+            response.put("content", result.text());
+            response.put("model", modelId);
+            response.put("local", true);
+            response.put("finish_reason", finishReason(result.reason()));
+            response.put("prompt_tokens", result.promptTokens());
+            response.put("completion_tokens", result.generatedTokens());
+            response.put("elapsed_ms", System.currentTimeMillis() - started);
+            putNativeTimings(response, result);
+            if (result.failed()) {
+                String error = result.error() == null ? "native inference failed" : result.error();
+                response.put("error", error);
+                response.put("error_status", 500);
+                decision.withError(error).applyTo(response);
+            } else {
+                decision.applyTo(response);
+            }
+            return response;
+        } catch (RuntimeException e) {
+            String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            int status = e instanceof NativeCapabilityException || e instanceof ModelRouteException
+                    ? 422 : 500;
+            JsonObject response = new JsonObject();
+            response.put("content", "");
+            response.put("model", modelId);
+            response.put("local", true);
+            response.put("finish_reason", "error");
+            response.put("error", msg);
+            response.put("error_status", status);
+            response.put("elapsed_ms", System.currentTimeMillis() - started);
+            decision.withError(msg).applyTo(response);
+            return response;
+        }
+    }
+
+    private void chatLocalStream(RoutingDecision decision, List<ChatMessage> messages,
+                                 ChatOptions options, long started, Consumer<JsonObject> onChunk) {
+        String modelId = decision.canonicalModelId();
         ensureLoaded(modelId);
         String prompt = buildPromptFor(modelId, messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
@@ -785,6 +1591,9 @@ public final class EnrManager implements AutoCloseable {
                     obj.put("content", piece);
                     obj.put("done", false);
                     obj.put("finish_reason", "");
+                    obj.put("backend", decision.backend().name());
+                    obj.put("canonical_model", modelId);
+                    obj.put("routing_reason", decision.reason());
                     obj.put("elapsed_ms", System.currentTimeMillis() - started);
                     onChunk.accept(obj);
                 }).future().join();
@@ -795,22 +1604,64 @@ public final class EnrManager implements AutoCloseable {
         obj.put("prompt_tokens", result.promptTokens());
         obj.put("completion_tokens", result.generatedTokens());
         obj.put("elapsed_ms", System.currentTimeMillis() - started);
+        putNativeTimings(obj, result);
         if (result.failed()) {
-            obj.put("error", result.error() == null ? "native inference failed" : result.error());
+            String error = result.error() == null ? "native inference failed" : result.error();
+            obj.put("error", error);
+            decision.withError(error).applyTo(obj);
+        } else {
+            decision.applyTo(obj);
         }
         onChunk.accept(obj);
     }
 
-    private JsonObject chatProvider(ModelRouter.Route route, List<ChatMessage> messages,
-                                    ChatOptions options, long started, Object unused) {
-        ProviderClient.ChatResult result = providerClient.chat(route.provider(), route.modelId(),
-                messages, new ProviderClient.ChatOptions(options.maxTokens(), options.temperature(),
-                        options.topP(), options.topK(), options.seed(), options.stop(), options.stream(),
-                        options.tools()));
+    private void streamProvider(RoutingDecision decision, List<ChatMessage> messages,
+                                ChatOptions options, long started, Consumer<JsonObject> onChunk) {
+        Provider provider = providerFor(decision);
+        try {
+            providerClient.chatStream(provider, decision.canonicalModelId(), messages,
+                    providerOptions(options, true), chunk -> {
+                        JsonObject obj = new JsonObject();
+                        obj.put("content", chunk.content());
+                        obj.put("done", chunk.done());
+                        String finish = chunk.finishReason();
+                        if ((finish == null || finish.isBlank()) && chunk.toolCalls() != null) {
+                            finish = "tool_calls";
+                        }
+                        obj.put("finish_reason", finish == null ? "" : finish);
+                        if (chunk.toolCalls() != null) {
+                            obj.put("tool_calls", chunk.toolCalls());
+                        }
+                        if (chunk.reasoningContent() != null) {
+                            obj.put("reasoning_content", chunk.reasoningContent());
+                        }
+                        obj.put("prompt_tokens", chunk.promptTokens());
+                        obj.put("completion_tokens", chunk.completionTokens());
+                        obj.put("elapsed_ms", System.currentTimeMillis() - started);
+                        if (chunk.done()) {
+                            decision.applyTo(obj);
+                        } else {
+                            obj.put("backend", decision.backend().name());
+                            obj.put("canonical_model", decision.canonicalModelId());
+                            obj.put("routing_reason", decision.reason());
+                        }
+                        onChunk.accept(obj);
+                    });
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            emitStreamError(onChunk, decision.withError(message), message);
+        }
+    }
+
+    private JsonObject chatProvider(RoutingDecision decision, List<ChatMessage> messages,
+                                    ChatOptions options, long started) {
+        Provider provider = providerFor(decision);
+        ProviderClient.ChatResult result = providerClient.chat(provider,
+                decision.canonicalModelId(), messages, providerOptions(options, false));
         JsonObject response = new JsonObject();
         response.put("content", result.content());
-        response.put("model", route.modelId());
-        response.put("provider", route.provider().id());
+        response.put("model", decision.canonicalModelId());
+        response.put("provider", provider.id());
         response.put("local", false);
         response.put("finish_reason", result.finishReason());
         if (result.toolCalls() != null) {
@@ -822,11 +1673,21 @@ public final class EnrManager implements AutoCloseable {
         response.put("prompt_tokens", result.promptTokens());
         response.put("completion_tokens", result.completionTokens());
         response.put("elapsed_ms", System.currentTimeMillis() - started);
+        RoutingDecision effective = result.ok() ? decision : decision.withError(result.error());
+        effective.applyTo(response);
         if (!result.ok()) {
             response.put("error", result.error());
             response.put("error_status", result.status());
         }
         return response;
+    }
+
+    private ProviderClient.ChatOptions providerOptions(ChatOptions options, boolean stream) {
+        Integer timeout = config.requestTimeoutSeconds() > 0
+                ? config.requestTimeoutSeconds() : null;
+        return new ProviderClient.ChatOptions(options.maxTokens(), options.temperature(),
+                options.topP(), options.topK(), options.repeatPenalty(), options.seed(),
+                options.stop(), stream, options.tools(), options.numCtx(), timeout);
     }
 
     /**
@@ -840,13 +1701,20 @@ public final class EnrManager implements AutoCloseable {
         if (options.tools() == null || options.tools().size() == 0) {
             return;
         }
-        ModelRouter.Route route = resolve(modelName);
-        if (route.target() == ModelRouter.Route.Target.LOCAL) {
-            throw new ToolCallingUnsupportedException("Model '" + modelName
+        validateTools(previewRouting(modelName), options);
+    }
+
+    private void validateTools(RoutingDecision decision, ChatOptions options) {
+        if (options.tools() == null || options.tools().size() == 0) {
+            return;
+        }
+        if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+            throw new ToolCallingUnsupportedException("Model '" + decision.requestedModel()
                     + "' does not support tools (local ENR models are text-only)");
         }
-        ProviderType type = route.provider().type();
-        if (type == ProviderType.ANTHROPIC || type == ProviderType.GEMINI || type == ProviderType.NATIVE) {
+        ProviderType type = providerFor(decision).type();
+        if (type == ProviderType.ANTHROPIC || type == ProviderType.GEMINI
+                || type == ProviderType.NATIVE) {
             throw new ToolCallingUnsupportedException("Tool calling is not supported for provider type "
                     + type.id());
         }
@@ -862,7 +1730,7 @@ public final class EnrManager implements AutoCloseable {
         String chatTemplate = model == null || model.loadedModel().tokenizer() == null
                 ? "" : model.loadedModel().tokenizer().chatTemplate();
         if (ChatTemplates.isLlama3(chatTemplate)) {
-            return ChatTemplates.renderLlama3(messages);
+            return ChatTemplates.renderLlama3Template(messages, null);
         }
         if (ChatTemplates.isChatML(chatTemplate)) {
             return ChatTemplates.renderChatML(messages);
@@ -870,22 +1738,34 @@ public final class EnrManager implements AutoCloseable {
         return ChatTemplates.renderPlain(messages);
     }
 
-    /** Lazily loads a local model when a chat request targets it. */
+    /**
+     * Lazily loads a native model after consulting the shared execution planner.
+     * A native registration that is not executable yields an explicit
+     * {@link NativeCapabilityException} — never an Ollama fallback.
+     */
     private void ensureLoaded(String modelId) {
         if (runtime.models().get(modelId) != null) {
             return;
         }
-        Path file = store.modelFile(modelId);
-        if (file == null) {
-            throw new IllegalArgumentException("Model not installed: " + modelId);
+        ModelStore.StoredModel stored = store.find(modelId);
+        Path file = stored == null ? null : stored.manifest().modelFile();
+        if (file == null || !Files.isRegularFile(file)) {
+            throw new NativeCapabilityException("ENR native model '" + modelId
+                    + "' artifact is missing" + (file == null ? "" : ": " + file));
+        }
+        NativeReadiness readiness = readiness(stored);
+        if (!readiness.executable()) {
+            throw new NativeCapabilityException("ENR native model '" + modelId
+                    + "' is not executable by the native engine: " + readiness.reason());
         }
         try {
             runtime.loadModel(file, modelId, null);
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to auto-load model " + modelId + ": " + e.getMessage(), e);
+            throw new NativeCapabilityException("Failed to load ENR native model " + modelId
+                    + ": " + e.getMessage(), e);
         }
         if (runtime.models().get(modelId) == null) {
-            throw new IllegalStateException("Model " + modelId + " failed to load");
+            throw new NativeCapabilityException("ENR native model " + modelId + " failed to load");
         }
     }
 
@@ -1037,12 +1917,71 @@ public final class EnrManager implements AutoCloseable {
             checks.add(failure);
         }
         root.put("health_checks", checks);
+        root.put("routing", recentRoutingJson());
+        JsonObject routingCounts = new JsonObject();
+        synchronized (recentRouting) {
+            for (RoutingDecision.Backend backend : RoutingDecision.Backend.values()) {
+                int count = 0;
+                for (JsonObject entry : recentRouting) {
+                    if (backend.name().equals(entry.getString("backend", ""))) {
+                        count++;
+                    }
+                }
+                routingCounts.put(backend.name(), count);
+            }
+        }
+        root.put("routing_counts", routingCounts);
         return root;
     }
 
     /** Unified model catalog: native + Ollama models with backend availability. */
     public JsonObject unifiedModels() {
         return backendManager.unifiedModels();
+    }
+
+    /**
+     * All routable model names for OpenAI-style listing: ENR native ids,
+     * Ollama model names (implicit endpoint + discovered registrations) and
+     * configured provider-prefixed models, deduplicated and deterministically
+     * sorted.
+     */
+    public List<String> routableModelNames() {
+        Set<String> names = new LinkedHashSet<>();
+        for (ModelStore.StoredModel stored : store.list()) {
+            if (!isOllamaSource(stored.manifest().source())) {
+                if (stored.artifactPresent()) {
+                    names.add(stored.id());
+                }
+            } else {
+                names.add(stored.id());
+            }
+        }
+        for (ModelInstance model : runtime.models().list()) {
+            names.add(model.id());
+        }
+        for (String name : backendManager.ollamaModels()) {
+            names.add(name);
+        }
+        for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+            names.add(info.name());
+        }
+        for (Provider provider : providers.enabled()) {
+            try {
+                for (String model : providers.models(provider)) {
+                    if (provider.type() == ProviderType.OLLAMA && "ollama".equals(provider.id())) {
+                        names.add(model);
+                    } else {
+                        names.add(provider.id() + ":" + model);
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("router", "Could not enumerate models of provider " + provider.id()
+                        + ": " + e.getMessage());
+            }
+        }
+        List<String> sorted = new ArrayList<>(names);
+        sorted.sort(Comparator.naturalOrder());
+        return sorted;
     }
 
     private JsonObject healthJson() {
@@ -1077,7 +2016,8 @@ public final class EnrManager implements AutoCloseable {
     /** Pulls all local artifacts into one view for UI + Ollama /api/tags. */
     public JsonArray ollamaTags() {
         JsonArray models = new JsonArray();
-        for (ModelStore.StoredModel stored : store.list()) {
+        List<ModelStore.StoredModel> storedList = store.list();
+        for (ModelStore.StoredModel stored : storedList) {
             JsonObject entry = new JsonObject();
             entry.put("name", stored.id());
             entry.put("model", stored.id());
@@ -1092,10 +2032,37 @@ public final class EnrManager implements AutoCloseable {
             details.put("parameter_size", "");
             details.put("quantization_level", "");
             entry.put("details", details);
+            entry.put("backend", isOllamaSource(stored.manifest().source())
+                    ? RoutingDecision.Backend.OLLAMA_PROXY.name()
+                    : RoutingDecision.Backend.ENR_NATIVE.name());
             JsonArray capabilities = new JsonArray();
             capabilities.add("completion");
             entry.put("capabilities", capabilities);
             models.add(entry);
+        }
+        if (ollamaCatalogListingEnabled()) {
+            for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+                if (matchesStoredIdentity(info, storedList)) {
+                    continue;
+                }
+            JsonObject entry = new JsonObject();
+            entry.put("name", info.name());
+            entry.put("model", info.name());
+            entry.put("modified_at", java.time.Instant.now().toString());
+            entry.put("size", Math.max(info.sizeBytes(), 0));
+            entry.put("digest", info.digest() == null ? "" : info.digest());
+            JsonObject details = new JsonObject();
+            details.put("format", "gguf");
+            details.put("family", info.family() == null ? "" : info.family());
+            details.put("parameter_size", "");
+            details.put("quantization_level", info.quantization() == null ? "" : info.quantization());
+            entry.put("details", details);
+            entry.put("backend", RoutingDecision.Backend.OLLAMA_PROXY.name());
+            JsonArray capabilities = new JsonArray();
+            capabilities.add("completion");
+                entry.put("capabilities", capabilities);
+                models.add(entry);
+            }
         }
         return models;
     }
@@ -1103,6 +2070,25 @@ public final class EnrManager implements AutoCloseable {
     public JsonObject ollamaShow(String name) {
         ModelStore.StoredModel stored = store.find(name);
         if (stored == null) {
+            // Ollama-only model: forward the metadata request to Ollama when it owns it.
+            OllamaListingMatch match = implicitOllamaMatch(name, null);
+            if (match == null && !backendManager.ollamaModels().isEmpty()) {
+                for (String candidate : backendManager.ollamaModels()) {
+                    if (ollamaRank(name, candidate) >= 0) {
+                        match = new OllamaListingMatch("ollama", candidate, "", -1, "", "");
+                        break;
+                    }
+                }
+            }
+            if (match != null) {
+                try {
+                    return providerClient.ollamaShow(backendManager.ollamaProvider(), match.name());
+                } catch (Exception e) {
+                    String error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    throw new IllegalArgumentException("Model not installed: " + name
+                            + " (Ollama metadata request failed: " + error + ")");
+                }
+            }
             throw new IllegalArgumentException("Model not installed: " + name);
         }
         JsonObject response = new JsonObject();
@@ -1148,23 +2134,43 @@ public final class EnrManager implements AutoCloseable {
         return response;
     }
 
-    /** GGUF header metadata for a model: cached manifest metadata or on-demand inspection. */
+    /** GGUF header metadata for a model: cached manifest metadata or cached inspection. */
     private JsonObject ggufMetadata(ModelStore.StoredModel stored) {
         JsonObject meta = stored.manifest().metadata();
         if (meta != null) {
             return meta;
         }
-        if ("gguf".equals(stored.manifest().format())) {
-            Path file = stored.manifest().modelFile();
-            if (file != null && Files.isRegularFile(file)) {
-                try {
-                    return GgufInspector.inspect(file);
-                } catch (IOException ignored) {
-                    return null;
-                }
-            }
+        return cachedGgufMetadata(stored);
+    }
+
+    private JsonObject cachedGgufMetadata(ModelStore.StoredModel stored) {
+        if (!"gguf".equalsIgnoreCase(stored.manifest().format())) {
+            return null;
         }
-        return null;
+        Path file = stored.manifest().modelFile();
+        if (file == null || !Files.isRegularFile(file)) {
+            return null;
+        }
+        String key = file.toAbsolutePath().normalize().toString();
+        long size = -1;
+        long mtime = 0;
+        try {
+            size = Files.size(file);
+            mtime = Files.getLastModifiedTime(file).toMillis();
+        } catch (IOException ignored) {
+            // treat as unchanged
+        }
+        CachedMetadata cached = metadataCache.get(key);
+        if (cached != null && cached.size() == size && cached.mtime() == mtime) {
+            return cached.metadata();
+        }
+        try {
+            JsonObject inspected = GgufInspector.inspect(file);
+            metadataCache.put(key, new CachedMetadata(size, mtime, inspected));
+            return inspected;
+        } catch (IOException ignored) {
+            return null;
+        }
     }
 
     public JsonObject ollamaPs() {

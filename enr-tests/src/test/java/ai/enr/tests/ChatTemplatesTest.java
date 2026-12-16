@@ -50,6 +50,37 @@ class ChatTemplatesTest {
     }
 
     @Test
+    void rendersLlama3TemplateWithDatePreamble() {
+        String prompt = ChatTemplates.renderLlama3Template(List.of(
+                ChatMessage.of("user", "What is 2+2?")), "15 Dec 2026");
+        assertEquals(
+                "<|begin_of_text|>"
+                        + "<|start_header_id|>system<|end_header_id|>\n\n"
+                        + "Cutting Knowledge Date: December 2023\n"
+                        + "Today Date: 15 Dec 2026\n\n"
+                        + "<|eot_id|>"
+                        + "<|start_header_id|>user<|end_header_id|>\n\nWhat is 2+2?<|eot_id|>"
+                        + "<|start_header_id|>assistant<|end_header_id|>\n\n",
+                prompt);
+    }
+
+    @Test
+    void rendersLlama3TemplateHoistsSystemMessage() {
+        String prompt = ChatTemplates.renderLlama3Template(List.of(
+                ChatMessage.of("system", " You are helpful. "),
+                ChatMessage.of("user", "hi")), "15 Dec 2026");
+        assertEquals(
+                "<|begin_of_text|>"
+                        + "<|start_header_id|>system<|end_header_id|>\n\n"
+                        + "Cutting Knowledge Date: December 2023\n"
+                        + "Today Date: 15 Dec 2026\n\n"
+                        + "You are helpful.<|eot_id|>"
+                        + "<|start_header_id|>user<|end_header_id|>\n\nhi<|eot_id|>"
+                        + "<|start_header_id|>assistant<|end_header_id|>\n\n",
+                prompt);
+    }
+
+    @Test
     void rendersPlainFallback() {
         assertEquals("User: hi\nAssistant: ", ChatTemplates.renderPlain(List.of(ChatMessage.of("user", "hi"))));
     }

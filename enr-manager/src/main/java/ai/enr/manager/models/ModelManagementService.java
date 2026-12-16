@@ -209,11 +209,11 @@ public final class ModelManagementService implements AutoCloseable {
         }
     }
 
-    public Optional<DownloadStatus> getDownloadStatus(String jobId) {
+    public synchronized Optional<DownloadStatus> getDownloadStatus(String jobId) {
         return Optional.ofNullable(jobs.get(jobId));
     }
 
-    public List<DownloadStatus> listDownloads() {
+    public synchronized List<DownloadStatus> listDownloads() {
         return jobs.values().stream()
                 .sorted((a, b) -> Long.compare(b.startedAt(), a.startedAt()))
                 .toList();
@@ -311,7 +311,7 @@ public final class ModelManagementService implements AutoCloseable {
                 initial.startedAt());
     }
 
-    public boolean cancelDownload(String jobId) {
+    public synchronized boolean cancelDownload(String jobId) {
         DownloadStatus current = jobs.get(jobId);
         if (current == null || current.terminal()) {
             return false;
@@ -399,7 +399,7 @@ public final class ModelManagementService implements AutoCloseable {
         }
     }
 
-    private void applyProgress(String jobId, DownloadProgress progress) {
+    private synchronized void applyProgress(String jobId, DownloadProgress progress) {
         DownloadStatus current = jobs.get(jobId);
         if (current == null || current.terminal()
                 || current.state() == DownloadState.CANCEL_REQUESTED) {
@@ -417,10 +417,10 @@ public final class ModelManagementService implements AutoCloseable {
                 progress.layers()));
     }
 
-    private boolean isCancellationRequested(String jobId) {
+    private synchronized boolean isCancellationRequested(String jobId) {
         DownloadStatus current = jobs.get(jobId);
-        return current != null && (current.state() == DownloadState.CANCEL_REQUESTED
-                || current.state() == DownloadState.CANCELLED);
+        return closed.get() || (current != null && (current.state() == DownloadState.CANCEL_REQUESTED
+                || current.terminal()));
     }
 
     private DownloadStatus snapshot(DownloadStatus current, DownloadState state, String operation,
@@ -445,7 +445,12 @@ public final class ModelManagementService implements AutoCloseable {
                 error, layers == null ? List.of() : layers);
     }
 
-    private DownloadStatus update(String jobId, DownloadStatus next) {
+    /**
+     * Atomically publishes the new status and notifies listeners before observers
+     * can read the updated state, so a terminal status is never visible before its
+     * terminal notification has fired.
+     */
+    private synchronized DownloadStatus update(String jobId, DownloadStatus next) {
         jobs.put(jobId, next);
         persist();
         if (next.terminal()) {

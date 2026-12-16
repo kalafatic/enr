@@ -55,11 +55,18 @@ public final class HttpSupport {
     }
 
     public static void sendError(HttpExchange exchange, int status, String code, String message) throws IOException {
-        JsonObject error = new JsonObject();
-        JsonObject body = new JsonObject();
-        body.put("error", error);
-        error.put("code", code);
-        error.put("message", message);
+        sendError(exchange, status, code, message, null);
+    }
+
+    /** Sends a standard error object plus extra top-level fields (e.g. routing diagnostics). */
+    public static void sendError(HttpExchange exchange, int status, String code, String message,
+                                 JsonObject extra) throws IOException {
+        JsonObject body = errorBody(code, message);
+        if (extra != null) {
+            for (java.util.Map.Entry<String, JsonValue> entry : extra.entries()) {
+                body.put(entry.getKey(), entry.getValue());
+            }
+        }
         sendJson(exchange, status, body);
     }
 

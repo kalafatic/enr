@@ -63,6 +63,7 @@ public final class WebUiHandler implements HttpHandler {
         }
         String resource = switch (path) {
             case "/", "/index.html" -> "/web/index.html";
+            case "/evo.css" -> "/web/evo.css";
             case "/style.css" -> "/web/style.css";
             case "/app.js" -> "/web/app.js";
             default -> null;

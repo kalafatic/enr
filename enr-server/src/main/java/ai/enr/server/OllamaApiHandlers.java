@@ -10,7 +10,9 @@ import ai.enr.manager.provider.ChatMessage;
 import ai.enr.manager.provider.Provider;
 import ai.enr.manager.provider.ProviderClient;
 import ai.enr.manager.provider.ProviderType;
+import ai.enr.manager.router.ModelRouteException;
 import ai.enr.manager.router.ModelRouter;
+import ai.enr.manager.router.RoutingDecision;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
@@ -217,6 +219,22 @@ final class OllamaApiHandlers {
         };
     }
 
+    /** Copies native timing breakdown into Ollama-compatible duration fields (ns). */
+    private static void copyNativeTimingFields(JsonObject src, JsonObject dst) {
+        if (src.has("prefill_ms")) {
+            dst.put("prompt_eval_duration", Math.round(src.getDouble("prefill_ms", 0.0) * 1_000_000.0));
+        }
+        if (src.has("decode_ms")) {
+            dst.put("eval_duration", Math.round(src.getDouble("decode_ms", 0.0) * 1_000_000.0));
+        }
+        if (src.has("tokenization_ms")) {
+            dst.put("tokenization_duration", Math.round(src.getDouble("tokenization_ms", 0.0) * 1_000_000.0));
+        }
+        if (src.has("ttft_ms")) {
+            dst.put("ttft_duration", Math.round(src.getDouble("ttft_ms", 0.0) * 1_000_000.0));
+        }
+    }
+
     static HttpHandler chat(EnrManager manager) {
         return exchange -> {
             if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
@@ -237,7 +255,8 @@ final class OllamaApiHandlers {
                 if (!stream) {
                     JsonObject result = manager.chat(model, messages, options);
                     if (result.has("error")) {
-                        sendOllamaError(exchange, errorStatus(result), result.getString("error", "inference failed"));
+                        sendOllamaErrorWithRouting(exchange, errorStatus(result),
+                                result.getString("error", "inference failed"), result);
                         return;
                     }
                     JsonObject response = new JsonObject();
@@ -260,6 +279,8 @@ final class OllamaApiHandlers {
                     response.put("total_duration", result.getLong("elapsed_ms", 0) * 1_000_000);
                     response.put("prompt_eval_count", result.getInt("prompt_tokens", 0));
                     response.put("eval_count", result.getInt("completion_tokens", 0));
+                    copyNativeTimingFields(result, response);
+                    copyRoutingFields(result, response);
                     HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
@@ -286,11 +307,21 @@ final class OllamaApiHandlers {
                             }
                             line.put("message", message);
                             line.put("done", chunk.getBoolean("done", false));
+                            if (chunk.has("backend")) {
+                                line.put("backend", chunk.getString("backend", ""));
+                            }
+                            if (chunk.has("routing_reason")) {
+                                line.put("routing_reason", chunk.getString("routing_reason", ""));
+                            }
+                            if (chunk.has("error")) {
+                                line.put("error", chunk.getString("error", ""));
+                            }
                             if (chunk.getBoolean("done", false)) {
                                 line.put("done_reason", chunk.getString("finish_reason", "stop"));
                                 line.put("total_duration", chunk.getLong("elapsed_ms", 0) * 1_000_000);
                                 line.put("prompt_eval_count", chunk.getInt("prompt_tokens", 0));
                                 line.put("eval_count", chunk.getInt("completion_tokens", 0));
+                                copyNativeTimingFields(chunk, line);
                             }
                             HttpSupport.sendNdJson(out, line);
                         } catch (IOException e) {
@@ -302,6 +333,8 @@ final class OllamaApiHandlers {
                 }
             } catch (EnrManager.ToolCallingUnsupportedException e) {
                 sendOllamaError(exchange, 400, e.getMessage());
+            } catch (ModelRouteException e) {
+                sendOllamaRoutingError(exchange, e);
             } catch (JsonParseException e) {
                 sendOllamaError(exchange, 400, e.getMessage());
             } catch (IllegalArgumentException e) {
@@ -332,7 +365,8 @@ final class OllamaApiHandlers {
                 if (!stream) {
                     JsonObject result = manager.chat(model, messages, options);
                     if (result.has("error")) {
-                        sendOllamaError(exchange, errorStatus(result), result.getString("error", "inference failed"));
+                        sendOllamaErrorWithRouting(exchange, errorStatus(result),
+                                result.getString("error", "inference failed"), result);
                         return;
                     }
                     JsonObject response = new JsonObject();
@@ -344,6 +378,8 @@ final class OllamaApiHandlers {
                     response.put("total_duration", result.getLong("elapsed_ms", 0) * 1_000_000);
                     response.put("prompt_eval_count", result.getInt("prompt_tokens", 0));
                     response.put("eval_count", result.getInt("completion_tokens", 0));
+                    copyNativeTimingFields(result, response);
+                    copyRoutingFields(result, response);
                     HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
@@ -357,11 +393,21 @@ final class OllamaApiHandlers {
                             line.put("created_at", java.time.Instant.now().toString());
                             line.put("response", chunk.getString("content", ""));
                             line.put("done", chunk.getBoolean("done", false));
+                            if (chunk.has("backend")) {
+                                line.put("backend", chunk.getString("backend", ""));
+                            }
+                            if (chunk.has("routing_reason")) {
+                                line.put("routing_reason", chunk.getString("routing_reason", ""));
+                            }
+                            if (chunk.has("error")) {
+                                line.put("error", chunk.getString("error", ""));
+                            }
                             if (chunk.getBoolean("done", false)) {
                                 line.put("done_reason", chunk.getString("finish_reason", "stop"));
                                 line.put("total_duration", chunk.getLong("elapsed_ms", 0) * 1_000_000);
                                 line.put("prompt_eval_count", chunk.getInt("prompt_tokens", 0));
                                 line.put("eval_count", chunk.getInt("completion_tokens", 0));
+                                copyNativeTimingFields(chunk, line);
                             }
                             HttpSupport.sendNdJson(out, line);
                         } catch (IOException e) {
@@ -373,6 +419,8 @@ final class OllamaApiHandlers {
                 }
             } catch (EnrManager.ToolCallingUnsupportedException e) {
                 sendOllamaError(exchange, 400, e.getMessage());
+            } catch (ModelRouteException e) {
+                sendOllamaRoutingError(exchange, e);
             } catch (JsonParseException e) {
                 sendOllamaError(exchange, 400, e.getMessage());
             } catch (IllegalArgumentException e) {
@@ -512,9 +560,9 @@ final class OllamaApiHandlers {
                     sendOllamaError(exchange, 400, "Missing 'input' field");
                     return;
                 }
-                ModelRouter.Route route = manager.router().resolve(model);
-                if (route.target() == ModelRouter.Route.Target.LOCAL) {
-                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                RoutingDecision route = manager.resolveRouting(model);
+                if (route.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+                    JsonObject nativeEmbed = manager.embedLocal(route.canonicalModelId(), inputs);
                     JsonObject response = new JsonObject();
                     response.put("model", model);
                     response.put("embeddings", nativeEmbed.get("embeddings"));
@@ -522,17 +570,18 @@ final class OllamaApiHandlers {
                     HttpSupport.sendJson(exchange, 200, response);
                     return;
                 }
-                Provider provider = route.provider();
-                if (provider.type() != ProviderType.DEEPSEEK
+                Provider provider = providerFor(manager, route);
+                if (provider == null || (provider.type() != ProviderType.DEEPSEEK
                         && provider.type() != ProviderType.OPENAI
-                        && provider.type() != ProviderType.OPENAI_COMPAT) {
+                        && provider.type() != ProviderType.OPENAI_COMPAT)) {
                     sendOllamaError(exchange, 501,
-                            "Provider '" + provider.id() + "' (" + provider.type().id()
+                            "Provider '" + (provider == null ? "?" : provider.id()) + "' ("
+                                    + (provider == null ? "?" : provider.type().id())
                                     + ") does not support embeddings");
                     return;
                 }
                 JsonObject forwarded = new JsonObject();
-                forwarded.put("model", route.modelId());
+                forwarded.put("model", route.canonicalModelId());
                 forwarded.put("input", request.get("input"));
                 byte[] body;
                 try (ProviderClient client = new ProviderClient()) {
@@ -591,24 +640,25 @@ final class OllamaApiHandlers {
                     sendOllamaError(exchange, 400, "Missing 'input'/'prompt' field");
                     return;
                 }
-                ModelRouter.Route route = manager.router().resolve(model);
+                RoutingDecision route = manager.resolveRouting(model);
                 JsonArray embedding;
-                if (route.target() == ModelRouter.Route.Target.LOCAL) {
-                    JsonObject nativeEmbed = manager.embedLocal(route.modelId(), inputs);
+                if (route.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+                    JsonObject nativeEmbed = manager.embedLocal(route.canonicalModelId(), inputs);
                     JsonArray all = nativeEmbed.getArray("embeddings");
                     embedding = all == null || all.size() == 0 ? new JsonArray() : (JsonArray) all.get(0);
                 } else {
-                    Provider provider = route.provider();
-                    if (provider.type() != ProviderType.DEEPSEEK
+                    Provider provider = providerFor(manager, route);
+                    if (provider == null || (provider.type() != ProviderType.DEEPSEEK
                             && provider.type() != ProviderType.OPENAI
-                            && provider.type() != ProviderType.OPENAI_COMPAT) {
+                            && provider.type() != ProviderType.OPENAI_COMPAT)) {
                         sendOllamaError(exchange, 501,
-                                "Provider '" + provider.id() + "' (" + provider.type().id()
+                                "Provider '" + (provider == null ? "?" : provider.id()) + "' ("
+                                        + (provider == null ? "?" : provider.type().id())
                                         + ") does not support embeddings");
                         return;
                     }
                     JsonObject forwarded = new JsonObject();
-                    forwarded.put("model", route.modelId());
+                    forwarded.put("model", route.canonicalModelId());
                     forwarded.put("input", inputs.get(0));
                     byte[] body;
                     try (ProviderClient client = new ProviderClient()) {
@@ -773,6 +823,7 @@ final class OllamaApiHandlers {
         Integer maxTokens = null;
         Long seed = null;
         List<String> stop = List.of();
+        Integer numCtx = null;
         if (options != null) {
             temperature = options.has("temperature") ? options.getFloat("temperature", 0.7f) : null;
             topP = options.has("top_p") ? options.getFloat("top_p", 0.9f) : null;
@@ -780,6 +831,7 @@ final class OllamaApiHandlers {
             repeatPenalty = options.has("repeat_penalty") ? options.getFloat("repeat_penalty", 1.1f) : null;
             maxTokens = options.has("num_predict") ? options.getInt("num_predict", -1) : null;
             seed = options.has("seed") ? options.getLong("seed", 0) : null;
+            numCtx = options.has("num_ctx") ? options.getInt("num_ctx", 0) : null;
             if (options.has("stop")) {
                 JsonArray stopArr = options.getArray("stop");
                 List<String> stops = new ArrayList<>();
@@ -796,7 +848,7 @@ final class OllamaApiHandlers {
         }
         int effectiveMaxTokens = maxTokens != null ? maxTokens : defaults.maxTokens();
         return new EnrManager.ChatOptions(effectiveMaxTokens, temperature, topP, topK,
-                repeatPenalty, seed, stop, stream, request.getArray("tools"));
+                repeatPenalty, seed, stop, stream, request.getArray("tools"), numCtx);
     }
 
     private static JsonObject errorLine(String message) {
@@ -816,6 +868,59 @@ final class OllamaApiHandlers {
         JsonObject body = new JsonObject();
         body.put("error", message == null ? "unknown error" : message);
         HttpSupport.sendJson(exchange, status, body);
+    }
+
+    /** Ollama-format error plus routing diagnostics from a failed inference result. */
+    private static void sendOllamaErrorWithRouting(HttpExchange exchange, int status, String message,
+                                                   JsonObject result) throws IOException {
+        JsonObject body = new JsonObject();
+        body.put("error", message == null ? "unknown error" : message);
+        copyRoutingFields(result, body);
+        HttpSupport.sendJson(exchange, status, body);
+    }
+
+    /** Explicit routing failure (unavailable / native capability) with the decision attached. */
+    private static void sendOllamaRoutingError(HttpExchange exchange, ModelRouteException e)
+            throws IOException {
+        JsonObject body = new JsonObject();
+        body.put("error", e.getMessage() == null ? "model routing failed" : e.getMessage());
+        e.decision().applyTo(body);
+        HttpSupport.sendJson(exchange, e.status(), body);
+    }
+
+    private static Provider providerFor(EnrManager manager, RoutingDecision route) {
+        if (route.providerId() != null && !route.providerId().isBlank()) {
+            Provider configured = manager.providers().get(route.providerId());
+            if (configured != null) {
+                return configured;
+            }
+        }
+        if (route.backend() == RoutingDecision.Backend.OLLAMA_PROXY) {
+            return manager.backendManager().ollamaProvider();
+        }
+        return null;
+    }
+
+    private static void copyRoutingFields(JsonObject source, JsonObject target) {
+        if (source == null) {
+            return;
+        }
+        if (source.has("backend")) {
+            target.put("backend", source.getString("backend", ""));
+        }
+        if (source.has("routing_reason")) {
+            target.put("routing_reason", source.getString("routing_reason", ""));
+        }
+        if (source.has("canonical_model")) {
+            target.put("canonical_model", source.getString("canonical_model", ""));
+        }
+        if (source.has("requested_model")) {
+            target.put("requested_model", source.getString("requested_model", ""));
+        }
+        JsonValue routing = source.get("routing");
+        if (routing != null) {
+            target.put("routing", routing);
+        }
     }
 
     /** Client-facing status for a chat/generate failure, honoring a propagated provider status. */

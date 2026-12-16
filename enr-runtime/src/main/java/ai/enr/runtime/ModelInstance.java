@@ -13,6 +13,7 @@ import ai.enr.loader.api.LoadedModel;
 import ai.enr.tokenizer.EvoBpeTokenizer;
 
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -36,7 +37,10 @@ public final class ModelInstance implements AutoCloseable {
     private final AtomicLong activeSessions = new AtomicLong();
     private final AtomicLong activeGenerations = new AtomicLong();
     private final AtomicLong totalRequests = new AtomicLong();
+    private final AtomicBoolean closed = new AtomicBoolean();
+    private final AtomicBoolean closeRequested = new AtomicBoolean();
     private final long loadedAt = System.currentTimeMillis();
+    private volatile long loadDurationMs;
 
     public ModelInstance(String id, Path path, LoadedModel loadedModel, ComputeBackend backend) {
         this.id = id;
@@ -45,21 +49,9 @@ public final class ModelInstance implements AutoCloseable {
         this.backend = backend;
         TransformerConfig config = TransformerConfig.from(loadedModel.architecture());
         ModelWeights weights = new ModelWeights(loadedModel);
-        // Hybrid Qwen3.5/Qwen3-Next models use the shared hybrid executor. All
-        // other models use the fused GPU-resident transformer when the CUDA
-        // backend is active (it falls back to the per-operation path internally
-        // when unsupported), otherwise the portable per-operation transformer.
-        if ("qwen4exp".equals(loadedModel.architecture().family())) {
-            this.transformer = new Qwen4Transformer(loadedModel.architecture(), config, weights, backend);
-        } else if ("deepseek2".equals(loadedModel.architecture().family())) {
-            this.transformer = new DeepSeekTransformer(loadedModel.architecture(), config, weights, backend);
-        } else if (HybridTransformer.supports(loadedModel.architecture())) {
-            this.transformer = new HybridTransformer(loadedModel.architecture(), config, weights, backend);
-        } else {
-            this.transformer = backend instanceof ai.enr.compute.cuda.CudaBackend
-                    ? new GpuTransformer(config, weights, backend)
-                    : new Transformer(config, weights, backend);
-        }
+        // Adapter-driven executor selection from the shared architecture registry.
+        this.transformer = ArchitectureExecutors.create(
+                loadedModel.architecture(), config, weights, backend);
         this.tokenizer = new EvoBpeTokenizer(
                 loadedModel.tokenizer().tokenToId(),
                 loadedModel.tokenizer().bosTokenId(),
@@ -123,6 +115,21 @@ public final class ModelInstance implements AutoCloseable {
         return 0;
     }
 
+    public long peakVramBytes() {
+        if (backend instanceof ai.enr.compute.cuda.CudaBackend c) {
+            return c.peakAllocatedVramBytes();
+        }
+        return 0;
+    }
+
+    public long loadDurationMs() {
+        return loadDurationMs;
+    }
+
+    void loadDurationMs(long loadDurationMs) {
+        this.loadDurationMs = loadDurationMs;
+    }
+
     public State state() {
         return state;
     }
@@ -163,7 +170,10 @@ public final class ModelInstance implements AutoCloseable {
 
     /** Marks the end of an in-flight generation. */
     public void endGeneration() {
-        activeGenerations.decrementAndGet();
+        long remaining = activeGenerations.decrementAndGet();
+        if (remaining <= 0 && closeRequested.get()) {
+            closeNow();
+        }
     }
 
     /** Number of generations currently executing against this model. */
@@ -201,23 +211,61 @@ public final class ModelInstance implements AutoCloseable {
     }
 
     public GenerationEngine newGenerationEngine() {
+        if (closed.get() || state == State.UNLOADING || state == State.UNLOADED) {
+            throw new IllegalStateException("Model " + id + " is closing or unloaded");
+        }
         return new GenerationEngine(transformer);
     }
 
     /**
-     * Releases everything this instance owns. The compute backend is closed,
-     * which for the CUDA backend destroys the device context and returns all
-     * VRAM allocated for the model's weights, KV cache and inference buffers.
-     * Removing an instance from the model registry alone is not enough.
+     * Request release of everything this instance owns. If a generation is still
+     * in flight (forced unload), the backend close is deferred until the last
+     * generation completes so native device pointers are never freed while in use.
      */
     @Override
     public void close() {
+        closeRequested.set(true);
+        state(State.UNLOADING);
+        if (activeGenerations.get() <= 0) {
+            closeNow();
+        }
+    }
+
+    /** Returns true when no generation is active and close is complete. */
+    public boolean isClosed() {
+        return closed.get();
+    }
+
+    /** Immediately closes only when the backend is idle; safe to call repeatedly. */
+    public void closeIfIdle() {
+        close();
+    }
+
+    private void closeNow() {
+        if (!closed.compareAndSet(false, true)) {
+            return;
+        }
         state = State.UNLOADED;
+        try {
+            transformer.releaseAllSessions();
+        } catch (RuntimeException ignored) {
+            // session cleanup must not prevent backend release
+        }
+        try {
+            transformer.weights().clearCache();
+            loadedModel.releaseHostCaches();
+        } catch (RuntimeException ignored) {
+            // best-effort host cache release
+        }
         try {
             backend.close();
         } catch (RuntimeException e) {
             error = "Backend close failed: " + e.getMessage();
         }
+        // Model host tensors are now unreachable from the runtime registry; nudge
+        // the JVM to reclaim large packed weight arrays promptly after unload so
+        // idle RSS does not stay pinned by uncollected old-generation objects.
+        System.gc();
     }
 
     @Override

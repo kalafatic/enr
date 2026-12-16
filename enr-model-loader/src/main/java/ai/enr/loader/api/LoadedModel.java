@@ -85,6 +85,13 @@ public final class LoadedModel {
         return entry;
     }
 
+    /** Releases host-side cached materialized tensors on model unload. */
+    public void releaseHostCaches() {
+        for (TensorEntry entry : tensors) {
+            entry.releaseCaches();
+        }
+    }
+
     public long totalParameters() {
         long total = 0;
         for (TensorEntry t : tensors) {
