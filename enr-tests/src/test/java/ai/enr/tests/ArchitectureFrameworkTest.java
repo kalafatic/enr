@@ -120,7 +120,7 @@ class ArchitectureFrameworkTest {
     }
 
     @Test
-    void legacyDeepSeekCombinedKvBIsRecognizedButNotExecutable() {
+    void legacyDeepSeekCombinedKvBIsExecutable() {
         Map<String, Object> kv = new LinkedHashMap<>();
         kv.put("general.architecture", "deepseek2");
         kv.put("deepseek2.embedding_length", 2048);
@@ -146,9 +146,12 @@ class ArchitectureFrameworkTest {
         assertEquals(64, d.mla().ropeHeadDim());
         assertEquals(128, d.mla().vHeadDim());
         ExecutionPlan plan = new ExecutionPlanner().plan(d, RuntimeCapabilities.current());
-        assertFalse(plan.executable(),
-                "legacy combined attn_kv_b layout is not implemented by the split MLA executor");
-        assertMissing(plan, ArchitectureDescriptor.Capability.MLA_LEGACY_KV_B);
+        assertTrue(plan.executable(),
+                "legacy combined attn_kv_b layout is now executed by the shared MLA executor: "
+                        + plan.missing());
+        assertFalse(plan.missing().stream()
+                        .anyMatch(m -> m.capability() == ArchitectureDescriptor.Capability.MLA_LEGACY_KV_B),
+                "legacy combined attn_kv_b must not be reported missing");
     }
 
     @Test

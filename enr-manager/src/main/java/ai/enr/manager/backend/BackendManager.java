@@ -64,6 +64,8 @@ public final class BackendManager implements AutoCloseable {
     private volatile long lastProbeAt;
     private volatile String lastProbeError = "";
     private volatile boolean closed;
+    /** Guards the one-shot initial probe scheduled by {@link #initialize()}. */
+    private boolean initialProbePending;
 
     public BackendManager(String endpoint, ProviderClient client, ModelStore store, LogBuffer log) {
         this.endpoint = endpoint == null || endpoint.isBlank() ? DEFAULT_OLLAMA_ENDPOINT : endpoint.strip();
@@ -79,9 +81,27 @@ public final class BackendManager implements AutoCloseable {
 
     /** Probes Ollama on the monitor thread and starts the periodic monitor. */
     public void initialize() {
-        monitor.execute(this::safeProbe);
+        synchronized (this) {
+            initialProbePending = true;
+        }
+        monitor.execute(this::runInitialProbe);
         monitor.scheduleWithFixedDelay(this::safeProbe, PROBE_INTERVAL_SECONDS, PROBE_INTERVAL_SECONDS,
                 TimeUnit.SECONDS);
+    }
+
+    /**
+     * Runs the one-shot startup probe unless an explicit {@link #probe()} has
+     * already supplied a fresh result, avoiding a redundant background probe
+     * overwriting the state observed right after the explicit probe.
+     */
+    private void runInitialProbe() {
+        synchronized (this) {
+            if (!initialProbePending) {
+                return;
+            }
+            initialProbePending = false;
+        }
+        safeProbe();
     }
 
     private void safeProbe() {
@@ -96,6 +116,7 @@ public final class BackendManager implements AutoCloseable {
 
     /** Performs one Ollama availability probe and updates state. */
     public synchronized void probe() {
+        initialProbePending = false;
         if (closed) {
             return;
         }

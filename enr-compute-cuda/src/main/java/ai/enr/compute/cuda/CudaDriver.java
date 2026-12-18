@@ -95,6 +95,10 @@ public final class CudaDriver {
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
     private static final MethodHandle CU_MEMCPY_DTO_D = handle("cuMemcpyDtoD_v2",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
+    private static final MethodHandle CU_MEM_HOST_ALLOC = handle("cuMemHostAlloc",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_MEM_HOST_FREE = handle("cuMemFreeHost",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_MODULE_LOAD_DATA = handle("cuModuleLoadData",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
     private static final MethodHandle CU_MODULE_GET_FUNCTION = handle("cuModuleGetFunction",
@@ -106,6 +110,16 @@ public final class CudaDriver {
                     ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
     private static final MethodHandle CU_MODULE_UNLOAD = handle("cuModuleUnload",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_EVENT_CREATE = handle("cuEventCreate",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_EVENT_RECORD = handle("cuEventRecord",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_EVENT_ELAPSED_TIME = handle("cuEventElapsedTime",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_EVENT_DESTROY = handle("cuEventDestroy_v2",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_FUNC_GET_ATTRIBUTE = handle("cuFuncGetAttribute",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
     private CudaDriver() {
     }
@@ -216,6 +230,23 @@ public final class CudaDriver {
         return (int) CU_MEM_FREE.invoke(ptr);
     }
 
+    /** Allocates page-locked (pinned) host memory for fast H2D/D2H transfers. */
+    public static long cuMemHostAlloc(long bytes) throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment ptr = local.allocate(ValueLayout.ADDRESS);
+            int rc = (int) CU_MEM_HOST_ALLOC.invoke(ptr, bytes, 0);
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuMemHostAlloc failed: " + rc);
+            }
+            return ptr.get(ValueLayout.ADDRESS, 0).address();
+        }
+    }
+
+    public static int cuMemHostFree(long hostPtr) throws Throwable {
+        if (hostPtr == 0L) return CUDA_SUCCESS;
+        return (int) CU_MEM_HOST_FREE.invoke(MemorySegment.ofAddress(hostPtr));
+    }
+
     public static int cuMemcpyHtoD(long devicePtr, MemorySegment host, long bytes) throws Throwable {
         MemorySegment d = MemorySegment.ofAddress(devicePtr);
         return (int) CU_MEMCPY_HTO_D.invoke(d, host, bytes);
@@ -259,6 +290,51 @@ public final class CudaDriver {
         MemorySegment f = MemorySegment.ofAddress(function);
         CU_LAUNCH_KERNEL.invoke(f, gridX, gridY, gridZ, blockX, blockY, blockZ,
                 sharedMem, MemorySegment.NULL, kernelParams, MemorySegment.NULL);
+    }
+
+    public static long cuEventCreate() throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment ev = local.allocate(ValueLayout.ADDRESS);
+            int rc = (int) CU_EVENT_CREATE.invoke(ev, 0);
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuEventCreate failed: " + rc);
+            }
+            return ev.get(ValueLayout.ADDRESS, 0).address();
+        }
+    }
+
+    public static int cuEventRecord(long event, long stream) throws Throwable {
+        return (int) CU_EVENT_RECORD.invoke(MemorySegment.ofAddress(event),
+                stream == 0L ? MemorySegment.NULL : MemorySegment.ofAddress(stream));
+    }
+
+    public static float cuEventElapsedTime(long start, long end) throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment ms = local.allocate(ValueLayout.JAVA_FLOAT);
+            int rc = (int) CU_EVENT_ELAPSED_TIME.invoke(ms, MemorySegment.ofAddress(start),
+                    MemorySegment.ofAddress(end));
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuEventElapsedTime failed: " + rc);
+            }
+            return ms.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    public static int cuEventDestroy(long event) throws Throwable {
+        return (int) CU_EVENT_DESTROY.invoke(MemorySegment.ofAddress(event));
+    }
+
+    /** Queries a CUfunction attribute (0=max threads, 1=shared, 2=local, 4=registers). */
+    public static int cuFuncGetAttribute(int attribute, long function) throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment out = local.allocate(ValueLayout.JAVA_INT);
+            int rc = (int) CU_FUNC_GET_ATTRIBUTE.invoke(out, attribute,
+                    MemorySegment.ofAddress(function));
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuFuncGetAttribute failed: " + rc);
+            }
+            return out.get(ValueLayout.JAVA_INT, 0);
+        }
     }
 
     public static int cuModuleUnload(long module) throws Throwable {

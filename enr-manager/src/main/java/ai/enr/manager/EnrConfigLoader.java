@@ -40,6 +40,8 @@ public final class EnrConfigLoader {
             builder.sessionIdleTimeoutSeconds(runtime.getInt("session_idle_timeout_seconds", 1800));
             builder.requestTimeoutSeconds(runtime.getInt("request_timeout_seconds", 300));
             builder.enableMetrics(runtime.getBoolean("enable_metrics", true));
+            builder.providerMode(runtime.getString("provider_mode", "AUTO"));
+            builder.allowProviderFallback(runtime.getBoolean("allow_provider_fallback", false));
             builder.modelDirectories(pathList(runtime.getArray("model_directories")));
         }
         JsonObject storage = config.getObject("storage");

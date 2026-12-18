@@ -12,10 +12,12 @@ import java.util.Locale;
  * {@code tokenizer.chat_template} is a Jinja2 template which ENR does not
  * interpret; instead ENR recognises the supported template families and renders
  * them structurally. The Llama 3.x family (identified by
- * {@code <|start_header_id|>}) and the ChatML family used by Qwen2/Qwen3 and
- * Qwen-derived models such as MiMo (identified by {@code <|im_start|>}) are
- * understood; every other template falls back to a plain-role wrapper so an
- * unknown template is never silently treated as a known one.
+ * {@code <|start_header_id|>}), the Qwen4 family (ChatML markers plus the
+ * template's mandatory reasoning-effort system turn and {@code <think>}
+ * generation prompt) and the ChatML family used by Qwen2/Qwen3 and Qwen-derived
+ * models such as MiMo (identified by {@code <|im_start|>}) are understood; every
+ * other template falls back to a plain-role wrapper so an unknown template is
+ * never silently treated as a known one.
  */
 public final class ChatTemplates {
 
@@ -27,12 +29,27 @@ public final class ChatTemplates {
     static final String CHATML_IM_START = "<|im_start|>";
     static final String CHATML_IM_END = "<|im_end|>";
 
+    /** Marker of the Qwen4 (qwen4exp) template's always-emitted system turn. */
+    static final String QWEN4_EFFORT_MARKER = "Reasoning effort is set to ";
+
     private ChatTemplates() {
     }
 
     /** Whether the raw GGUF chat template is the Llama 3.x family. */
     public static boolean isLlama3(String chatTemplate) {
         return chatTemplate != null && chatTemplate.contains("<|start_header_id|>");
+    }
+
+    /**
+     * Whether the raw GGUF chat template is the Qwen4 ({@code qwen4exp}) template:
+     * it uses ChatML markers but additionally always emits a
+     * {@code "Reasoning effort is set to high."} system turn and opens the
+     * generation prompt with {@code <think>}.
+     */
+    public static boolean isQwen4(String chatTemplate) {
+        return chatTemplate != null
+                && chatTemplate.contains("<|im_start|>")
+                && chatTemplate.contains(QWEN4_EFFORT_MARKER);
     }
 
     /**
@@ -118,6 +135,48 @@ public final class ChatTemplates {
                     .append(CHATML_IM_END).append('\n');
         }
         sb.append(CHATML_IM_START).append("assistant").append('\n');
+        return sb.toString();
+    }
+
+    /**
+     * Renders the Qwen4 ({@code qwen4exp}) chat format faithfully to its embedded
+     * GGUF template with the template's defaults ({@code reasoning_effort=high}):
+     * a mandatory {@code "Reasoning effort is set to high."} system turn, the
+     * {@code <|im_start|>role\ncontent<|im_end|>\n} turns (assistant turns carry
+     * an empty {@code <think></think>} reasoning block, tool turns end with a
+     * newline before {@code <|im_end|>}), and the open generation prompt
+     * {@code <|im_start|>assistant\n<think>}.
+     */
+    public static String renderQwen4(List<ChatMessage> messages) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(CHATML_IM_START).append("system\n")
+                .append(QWEN4_EFFORT_MARKER).append("high.")
+                .append(CHATML_IM_END).append('\n');
+        for (ChatMessage message : messages) {
+            String role = normalizeRole(message.role());
+            if ("developer".equals(role)) {
+                role = "system";
+            }
+            if (!("system".equals(role) || "user".equals(role)
+                    || "assistant".equals(role) || "tool".equals(role))) {
+                role = "user";
+            }
+            String content = message.content() == null ? "" : message.content();
+            if ("assistant".equals(role)) {
+                sb.append(CHATML_IM_START).append("assistant\n<think></think>")
+                        .append(content)
+                        .append(CHATML_IM_END).append('\n');
+            } else if ("tool".equals(role)) {
+                sb.append(CHATML_IM_START).append("tool\n")
+                        .append(content).append('\n')
+                        .append(CHATML_IM_END).append('\n');
+            } else {
+                sb.append(CHATML_IM_START).append(role).append('\n')
+                        .append(content)
+                        .append(CHATML_IM_END).append('\n');
+            }
+        }
+        sb.append(CHATML_IM_START).append("assistant\n<think>");
         return sb.toString();
     }
 

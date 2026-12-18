@@ -322,6 +322,7 @@ final class OllamaApiHandlers {
                                 line.put("prompt_eval_count", chunk.getInt("prompt_tokens", 0));
                                 line.put("eval_count", chunk.getInt("completion_tokens", 0));
                                 copyNativeTimingFields(chunk, line);
+                                copyRoutingFields(chunk, line);
                             }
                             HttpSupport.sendNdJson(out, line);
                         } catch (IOException e) {
@@ -408,6 +409,7 @@ final class OllamaApiHandlers {
                                 line.put("prompt_eval_count", chunk.getInt("prompt_tokens", 0));
                                 line.put("eval_count", chunk.getInt("completion_tokens", 0));
                                 copyNativeTimingFields(chunk, line);
+                                copyRoutingFields(chunk, line);
                             }
                             HttpSupport.sendNdJson(out, line);
                         } catch (IOException e) {
@@ -847,8 +849,9 @@ final class OllamaApiHandlers {
             maxTokens = request.getInt("num_predict", -1);
         }
         int effectiveMaxTokens = maxTokens != null ? maxTokens : defaults.maxTokens();
+        String providerMode = providerModeFrom(request, options);
         return new EnrManager.ChatOptions(effectiveMaxTokens, temperature, topP, topK,
-                repeatPenalty, seed, stop, stream, request.getArray("tools"), numCtx);
+                repeatPenalty, seed, stop, stream, request.getArray("tools"), numCtx, providerMode);
     }
 
     private static JsonObject errorLine(String message) {
@@ -917,6 +920,33 @@ final class OllamaApiHandlers {
         if (source.has("requested_model")) {
             target.put("requested_model", source.getString("requested_model", ""));
         }
+        if (source.has("provider")) {
+            target.put("provider", source.getString("provider", ""));
+        }
+        if (source.has("selected_provider")) {
+            target.put("selected_provider", source.getString("selected_provider", ""));
+        }
+        if (source.has("requested_provider_mode")) {
+            target.put("requested_provider_mode", source.getString("requested_provider_mode", ""));
+        }
+        if (source.has("fallback")) {
+            target.put("fallback", source.getBoolean("fallback", false));
+        }
+        if (source.has("fallback_reason")) {
+            target.put("fallback_reason", source.getString("fallback_reason", ""));
+        }
+        if (source.has("original_error")) {
+            target.put("original_error", source.getString("original_error", ""));
+        }
+        if (source.has("provider_latency_ms")) {
+            target.put("provider_latency_ms", source.getLong("provider_latency_ms", 0));
+        }
+        if (source.has("enr_registered")) {
+            target.put("enr_registered", source.getBoolean("enr_registered", false));
+        }
+        if (source.has("ollama_registered")) {
+            target.put("ollama_registered", source.getBoolean("ollama_registered", false));
+        }
         JsonValue routing = source.get("routing");
         if (routing != null) {
             target.put("routing", routing);
@@ -926,5 +956,20 @@ final class OllamaApiHandlers {
     /** Client-facing status for a chat/generate failure, honoring a propagated provider status. */
     private static int errorStatus(JsonObject result) {
         return result.has("error_status") ? result.getInt("error_status", 502) : 502;
+    }
+
+    /** Reads additive provider selection mode from request or nested options. */
+    private static String providerModeFrom(JsonObject request, JsonObject options) {
+        for (String key : new String[]{"provider_mode", "provider"}) {
+            if (request != null && request.has(key)) {
+                String v = request.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+            if (options != null && options.has(key)) {
+                String v = options.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+        }
+        return null;
     }
 }

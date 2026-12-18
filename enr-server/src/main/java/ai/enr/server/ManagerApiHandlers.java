@@ -795,10 +795,11 @@ final class ManagerApiHandlers {
         if (numCtx == null && nested != null && nested.has("num_ctx")) {
             numCtx = nested.getInt("num_ctx", 0);
         }
+        String providerMode = providerModeFrom(request, nested);
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
                 temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"),
-                numCtx);
+                numCtx, providerMode);
     }
 
     private static String queryParam(HttpExchange exchange, String name, String defaultValue) {
@@ -830,5 +831,20 @@ final class ManagerApiHandlers {
     private static String pathId(HttpExchange exchange, String prefix) {
         String path = exchange.getRequestURI().getPath();
         return path.length() > prefix.length() ? path.substring(prefix.length()) : "";
+    }
+
+    /** Reads additive provider selection mode from request or nested options. */
+    private static String providerModeFrom(JsonObject request, JsonObject options) {
+        for (String key : new String[]{"provider_mode", "provider"}) {
+            if (request != null && request.has(key)) {
+                String v = request.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+            if (options != null && options.has(key)) {
+                String v = options.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+        }
+        return null;
     }
 }

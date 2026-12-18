@@ -125,4 +125,47 @@ class ChatTemplatesTest {
         String prompt = ChatTemplates.renderLlama3(List.of(ChatMessage.of("tool", "x")));
         assertTrue(prompt.contains("<|start_header_id|>user<|end_header_id|>"), prompt);
     }
+
+    @Test
+    void detectsQwen4Template() {
+        String qwen4 = "{#- Qwen4 Jinja chat template -#}"
+                + "{{- '<|im_start|>system\\n' + 'Reasoning effort is set to ' + effort + '.' -}}"
+                + "{{- '<|im_start|>' + role + '\\n' + content + '<|im_end|>\\n' -}}";
+        assertTrue(ChatTemplates.isQwen4(qwen4));
+        // Plain ChatML (MiMo/Qwen3.5) has no reasoning-effort system turn.
+        assertFalse(ChatTemplates.isQwen4("<|im_start|>{{ message.content }}<|im_end|>"));
+        assertFalse(ChatTemplates.isQwen4("<|start_header_id|>"));
+        assertFalse(ChatTemplates.isQwen4(""));
+        assertFalse(ChatTemplates.isQwen4(null));
+        // Qwen4 is also still classified as ChatML-marked but is routed before it.
+        assertTrue(ChatTemplates.isChatML(qwen4));
+    }
+
+    @Test
+    void rendersQwen4GenerationPromptWithEffortSystemAndThink() {
+        String prompt = ChatTemplates.renderQwen4(List.of(
+                ChatMessage.of("user", "The capital of France is")));
+        assertEquals(
+                "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n"
+                        + "<|im_start|>user\nThe capital of France is<|im_end|>\n"
+                        + "<|im_start|>assistant\n<think>",
+                prompt);
+    }
+
+    @Test
+    void rendersQwen4MultiTurnAndRoles() {
+        String prompt = ChatTemplates.renderQwen4(List.of(
+                ChatMessage.of("developer", "Be brief."),
+                ChatMessage.of("user", "a"),
+                ChatMessage.of("assistant", "b"),
+                ChatMessage.of("tool", "r")));
+        assertEquals(
+                "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n"
+                        + "<|im_start|>system\nBe brief.<|im_end|>\n"
+                        + "<|im_start|>user\na<|im_end|>\n"
+                        + "<|im_start|>assistant\n<think></think>b<|im_end|>\n"
+                        + "<|im_start|>tool\nr\n<|im_end|>\n"
+                        + "<|im_start|>assistant\n<think>",
+                prompt);
+    }
 }

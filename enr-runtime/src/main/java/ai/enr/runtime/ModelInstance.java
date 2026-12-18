@@ -59,7 +59,8 @@ public final class ModelInstance implements AutoCloseable {
                 loadedModel.tokenizer().unkTokenId(),
                 loadedModel.tokenizer().padTokenId(),
                 loadedModel.tokenizer().merges(),
-                loadedModel.tokenizer().tokenTypes());
+                loadedModel.tokenizer().tokenTypes(),
+                loadedModel.tokenizer().preTokenizer());
     }
 
     public String id() {

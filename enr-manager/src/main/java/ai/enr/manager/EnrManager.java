@@ -64,17 +64,24 @@ public final class EnrManager implements AutoCloseable {
 
     public record ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
                               Float repeatPenalty, Long seed, List<String> stop, boolean stream,
-                              JsonArray tools, Integer numCtx) {
+                              JsonArray tools, Integer numCtx, String providerMode) {
 
-        /** Backwards-compatible constructor without explicit context configuration. */
+        /** Backwards-compatible constructor without explicit context/provider configuration. */
         public ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
                            Float repeatPenalty, Long seed, List<String> stop, boolean stream,
                            JsonArray tools) {
-            this(maxTokens, temperature, topP, topK, repeatPenalty, seed, stop, stream, tools, null);
+            this(maxTokens, temperature, topP, topK, repeatPenalty, seed, stop, stream, tools, null, null);
+        }
+
+        /** Backwards-compatible constructor without explicit provider mode. */
+        public ChatOptions(int maxTokens, Float temperature, Float topP, Integer topK,
+                           Float repeatPenalty, Long seed, List<String> stop, boolean stream,
+                           JsonArray tools, Integer numCtx) {
+            this(maxTokens, temperature, topP, topK, repeatPenalty, seed, stop, stream, tools, numCtx, null);
         }
 
         public static ChatOptions defaults() {
-            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null, null);
+            return new ChatOptions(256, null, null, null, null, null, List.of(), false, null, null, null);
         }
     }
 
@@ -1009,9 +1016,14 @@ public final class EnrManager implements AutoCloseable {
      * never silently delegated to Ollama.
      */
     public RoutingDecision resolveRouting(String modelName) {
+        return resolveRouting(modelName, null);
+    }
+
+    /** Resolves routing with an explicit provider mode override (ENR_NATIVE/OLLAMA/AUTO/FALLBACK). */
+    public RoutingDecision resolveRouting(String modelName, String providerMode) {
         RoutingDecision decision;
         try {
-            decision = computeRoute(modelName);
+            decision = computeRoute(modelName, providerMode);
         } catch (ModelRouteException e) {
             recordRouting(e.decision());
             throw e;
@@ -1022,14 +1034,127 @@ public final class EnrManager implements AutoCloseable {
 
     /** Computes the routing decision without recording or throwing the route error. */
     public RoutingDecision previewRouting(String modelName) {
+        return previewRouting(modelName, null);
+    }
+
+    public RoutingDecision previewRouting(String modelName, String providerMode) {
         try {
-            return computeRoute(modelName);
+            return computeRoute(modelName, providerMode);
         } catch (ModelRouteException e) {
             return e.decision();
         }
     }
 
+    private String normalizeProviderMode(String requested) {
+        String raw = requested == null || requested.isBlank() ? config.providerMode() : requested;
+        String m = raw == null ? "AUTO" : raw.strip().toUpperCase(java.util.Locale.ROOT);
+        if (m.equals("NATIVE") || m.equals("ENR-NATIVE") || m.equals("ENR_NATIVE")) return "ENR_NATIVE";
+        if (m.equals("OLLAMA") || m.equals("OLLAMA_PROXY")) return "OLLAMA";
+        if (m.equals("AUTO")) return "AUTO";
+        if (m.equals("FALLBACK")) return "FALLBACK";
+        return null;
+    }
+
+    private String requestedProviderMode(ChatOptions options) {
+        String requested = options == null ? null : options.providerMode();
+        String mode = normalizeProviderMode(requested);
+        if (mode == null) {
+            String msg = "Invalid provider mode '" + requested
+                    + "'; expected AUTO, ENR_NATIVE, OLLAMA or FALLBACK";
+            RoutingDecision d = RoutingDecision.of("", "", RoutingDecision.Backend.UNAVAILABLE,
+                    "invalid provider mode").withError(msg);
+            throw new ModelRouteException(d, 400, msg);
+        }
+        return mode;
+    }
+
+    private boolean fallbackAllowed(String mode) {
+        return "FALLBACK".equals(mode) || ("AUTO".equals(mode) && config.allowProviderFallback());
+    }
+
+    private RoutingDecision fallbackDecision(String requested, String originalReason, String originalError) {
+        OllamaCandidate candidate = findOllamaCandidate(requested);
+        if (candidate == null) {
+            return null;
+        }
+        return RoutingDecision.of(requested, candidate.name(),
+                        RoutingDecision.Backend.OLLAMA_PROXY,
+                        "fallback to Ollama after native route/execution failure: " + originalReason)
+                .withProvider(candidate.providerId())
+                .withOllama(candidate.name(), candidate.providerId())
+                .withFallback("native-failure-fallback-to-ollama", originalError);
+    }
+
+    private RoutingDecision computeRoute(String modelName, String providerMode) {
+        String requested = modelName == null ? "" : modelName.strip();
+        String mode = normalizeProviderMode(providerMode);
+        if (mode == null) {
+            String msg = "Invalid provider mode '" + providerMode
+                    + "'; expected AUTO, ENR_NATIVE, OLLAMA or FALLBACK";
+            RoutingDecision d = RoutingDecision.of(requested, requested,
+                    RoutingDecision.Backend.UNAVAILABLE, "invalid provider mode").withError(msg);
+            throw new ModelRouteException(d, 400, msg);
+        }
+        if ("OLLAMA".equals(mode)) {
+            String target = requested;
+            if (target.startsWith("ollama:") || target.startsWith("ollama/")) {
+                target = target.substring(7).strip();
+            }
+            if (target.isEmpty()) {
+                String msg = "Missing model name for provider mode OLLAMA";
+                RoutingDecision d = RoutingDecision.of(requested, "", RoutingDecision.Backend.OLLAMA_PROXY,
+                        msg).withError(msg);
+                throw new ModelRouteException(d, 400, msg);
+            }
+            OllamaCandidate candidate = findOllamaCandidate(target);
+            if (candidate == null) {
+                String msg = "Provider mode OLLAMA requested but model '" + target
+                        + "' is not available from the configured Ollama endpoint";
+                RoutingDecision d = RoutingDecision.of(requested, target, RoutingDecision.Backend.OLLAMA_PROXY,
+                        "model unavailable in Ollama").withError(msg);
+                throw new ModelRouteException(d, 404, msg);
+            }
+            return RoutingDecision.of(requested, candidate.name(), RoutingDecision.Backend.OLLAMA_PROXY,
+                            "explicit provider mode OLLAMA")
+                    .withProvider(candidate.providerId())
+                    .withOllama(candidate.name(), candidate.providerId());
+        }
+        if ("ENR_NATIVE".equals(mode)) {
+            try {
+                RoutingDecision base = computeBaseRoute(requested, false);
+                if (base.backend() == RoutingDecision.Backend.ENR_NATIVE) {
+                    return base;
+                }
+            } catch (ModelRouteException e) {
+                throw e;
+            }
+            String msg = "Provider mode ENR_NATIVE requested but model '" + requested
+                    + "' is not available from the ENR native runtime";
+            RoutingDecision d = RoutingDecision.of(requested, requested, RoutingDecision.Backend.ENR_NATIVE,
+                    "native model unavailable").withError(msg);
+            throw new ModelRouteException(d, 404, msg);
+        }
+        boolean allowFallback = fallbackAllowed(mode);
+        try {
+            return computeBaseRoute(modelName, allowFallback);
+        } catch (ModelRouteException e) {
+            RoutingDecision failed = e.decision();
+            if (allowFallback && failed != null && failed.enrRegistered()) {
+                String err = e.getMessage() == null ? failed.originalError() : e.getMessage();
+                RoutingDecision fb = fallbackDecision(requested, failed.reason(), err);
+                if (fb != null) {
+                    return fb;
+                }
+            }
+            throw e;
+        }
+    }
+
     private RoutingDecision computeRoute(String modelName) {
+        return computeRoute(modelName, null);
+    }
+
+    private RoutingDecision computeBaseRoute(String modelName, boolean allowFallback) {
         String requested = modelName == null ? "" : modelName.strip();
         if (requested.isEmpty()) {
             String msg = "Missing model name";
@@ -1124,21 +1249,39 @@ public final class EnrManager implements AutoCloseable {
 
         // Priority 2: Ollama proxy for models registered only in Ollama.
         if (ollama != null) {
+            if (staleNative != null && !allowFallback) {
+                String msg = "ENR native model '" + staleNative.id()
+                        + "' is registered but its artifact is missing ("
+                        + staleNative.manifest().modelFile()
+                        + "); provider fallback is disabled";
+                RoutingDecision d = RoutingDecision.of(requested, staleNative.id(),
+                                RoutingDecision.Backend.UNAVAILABLE,
+                                "ENR native registration artifact missing; fallback disabled")
+                        .withNativeRegistration(staleNative.id(), sourceOf(staleNative), false)
+                        .withError(msg);
+                throw new ModelRouteException(d, 404, msg);
+            }
             String reason;
+            RoutingDecision d;
             if (staleNative != null) {
+                String original = "ENR native registration '" + staleNative.id()
+                        + "' has a missing artifact (" + staleNative.manifest().modelFile() + ")";
                 reason = "ENR native registration '" + staleNative.id()
-                        + "' has a missing artifact; forwarding explicitly to Ollama registration '"
+                        + "' has a missing artifact; fallback to Ollama registration '"
                         + ollama.name() + "'";
+                d = RoutingDecision.of(requested, ollama.name(),
+                                RoutingDecision.Backend.OLLAMA_PROXY, reason)
+                        .withProvider(ollama.providerId())
+                        .withOllama(ollama.name(), ollama.providerId())
+                        .withNativeRegistration(staleNative.id(), sourceOf(staleNative), false)
+                        .withFallback("stale-enr-artifact-fallback-to-ollama", original);
             } else {
                 reason = "registered in Ollama ('" + ollama.name()
                         + "'); not registered as a usable local native ENR model";
-            }
-            RoutingDecision d = RoutingDecision.of(requested, ollama.name(),
-                            RoutingDecision.Backend.OLLAMA_PROXY, reason)
-                    .withProvider(ollama.providerId())
-                    .withOllama(ollama.name(), ollama.providerId());
-            if (staleNative != null) {
-                d = d.withNativeRegistration(staleNative.id(), sourceOf(staleNative), false);
+                d = RoutingDecision.of(requested, ollama.name(),
+                                RoutingDecision.Backend.OLLAMA_PROXY, reason)
+                        .withProvider(ollama.providerId())
+                        .withOllama(ollama.name(), ollama.providerId());
             }
             return d;
         }
@@ -1451,18 +1594,33 @@ public final class EnrManager implements AutoCloseable {
 
     public JsonObject chat(String modelName, List<ChatMessage> messages, ChatOptions options) {
         long started = System.currentTimeMillis();
-        RoutingDecision decision = resolveRouting(modelName);
+        String mode = requestedProviderMode(options);
+        RoutingDecision decision = resolveRouting(modelName, mode);
         validateTools(decision, options);
         logRequest(decision, messages, options);
+        JsonObject response;
         if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
-            return chatLocal(decision, messages, options, started);
-        }
-        if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY
+            response = chatLocal(decision, messages, options, started);
+            if (response.has("error") && fallbackAllowed(mode)) {
+                String original = response.getString("error", "native inference failed");
+                RoutingDecision fallback = fallbackDecision(modelName, decision.reason(), original);
+                if (fallback != null) {
+                    response = chatProvider(fallback, messages, options, started);
+                    response.put("fallback", true);
+                    response.put("fallback_reason", fallback.fallbackReason());
+                    response.put("original_error", original);
+                    response.put("fallback_executed", true);
+                }
+            }
+        } else if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY
                 || decision.backend() == RoutingDecision.Backend.OTHER_PROVIDER) {
-            return chatProvider(decision, messages, options, started);
+            response = chatProvider(decision, messages, options, started);
+        } else {
+            String msg = decision.error() == null ? "Model unavailable" : decision.error();
+            throw new ModelRouteException(decision, 404, msg);
         }
-        String msg = decision.error() == null ? "Model unavailable" : decision.error();
-        throw new ModelRouteException(decision, 404, msg);
+        response.put("requested_provider_mode", mode);
+        return response;
     }
 
     private void logRequest(RoutingDecision decision, List<ChatMessage> messages,
@@ -1481,12 +1639,45 @@ public final class EnrManager implements AutoCloseable {
                            Consumer<JsonObject> onChunk) {
         long started = System.currentTimeMillis();
         RoutingDecision decision = null;
+        String mode = null;
         try {
-            decision = resolveRouting(modelName);
+            mode = requestedProviderMode(options);
+            decision = resolveRouting(modelName, mode);
             validateTools(decision, options);
             logRequest(decision, messages, options);
             if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
-                chatLocalStream(decision, messages, options, started, onChunk);
+                java.util.concurrent.atomic.AtomicBoolean emittedContent =
+                        new java.util.concurrent.atomic.AtomicBoolean(false);
+                EnrRuntime.TextResult result;
+                StringBuilder reasoningAcc = new StringBuilder();
+                try {
+                    result = runLocalStream(decision, messages, options, started, reasoningAcc, chunk -> {
+                        if (!chunk.getString("content", "").isEmpty()) {
+                            emittedContent.set(true);
+                        }
+                        onChunk.accept(chunk);
+                    });
+                } catch (RuntimeException e) {
+                    if (!emittedContent.get() && fallbackAllowed(mode)) {
+                        String original = e.getMessage() == null
+                                ? e.getClass().getSimpleName() : e.getMessage();
+                        RoutingDecision fallback = fallbackDecision(modelName, decision.reason(), original);
+                        if (fallback != null) {
+                            streamProvider(fallback, messages, options, started, onChunk);
+                            return;
+                        }
+                    }
+                    throw e;
+                }
+                if (result.failed() && !emittedContent.get() && fallbackAllowed(mode)) {
+                    String original = result.error() == null ? "native inference failed" : result.error();
+                    RoutingDecision fallback = fallbackDecision(modelName, decision.reason(), original);
+                    if (fallback != null) {
+                        streamProvider(fallback, messages, options, started, onChunk);
+                        return;
+                    }
+                }
+                emitLocalFinal(decision, result, reasoningAcc.toString(), started, mode, onChunk);
             } else if (decision.backend() == RoutingDecision.Backend.OLLAMA_PROXY
                     || decision.backend() == RoutingDecision.Backend.OTHER_PROVIDER) {
                 streamProvider(decision, messages, options, started, onChunk);
@@ -1542,14 +1733,21 @@ public final class EnrManager implements AutoCloseable {
                     options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
                     samplingFrom(options), stopTokensFrom(modelId, options), null, null);
             EnrRuntime.TextResult result = runtime.infer(modelId, prompt, inferenceOptions, null);
+            ReasoningContent.Split reasoning = ReasoningContent.split(result.text());
             JsonObject response = new JsonObject();
-            response.put("content", result.text());
+            response.put("content", reasoning.content());
+            if (reasoning.hasReasoning()) {
+                response.put("reasoning_content", reasoning.reasoning());
+                response.put("thinking", reasoning.reasoning());
+            }
             response.put("model", modelId);
             response.put("local", true);
             response.put("finish_reason", finishReason(result.reason()));
             response.put("prompt_tokens", result.promptTokens());
             response.put("completion_tokens", result.generatedTokens());
-            response.put("elapsed_ms", System.currentTimeMillis() - started);
+            long elapsed = System.currentTimeMillis() - started;
+            response.put("elapsed_ms", elapsed);
+            response.put("provider_latency_ms", elapsed);
             putNativeTimings(response, result);
             if (result.failed()) {
                 String error = result.error() == null ? "native inference failed" : result.error();
@@ -1577,33 +1775,58 @@ public final class EnrManager implements AutoCloseable {
         }
     }
 
-    private void chatLocalStream(RoutingDecision decision, List<ChatMessage> messages,
-                                 ChatOptions options, long started, Consumer<JsonObject> onChunk) {
+    private EnrRuntime.TextResult runLocalStream(RoutingDecision decision, List<ChatMessage> messages,
+                                                 ChatOptions options, long started,
+                                                 StringBuilder reasoningAcc,
+                                                 Consumer<JsonObject> onChunk) {
         String modelId = decision.canonicalModelId();
         ensureLoaded(modelId);
         String prompt = buildPromptFor(modelId, messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
                 options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
                 samplingFrom(options), stopTokensFrom(modelId, options), null, null);
+        ReasoningContent.Streaming splitter = ReasoningContent.streaming();
+        ReasoningContent.Streaming.Sink emit = (isReasoning, segment) -> {
+            JsonObject obj = new JsonObject();
+            if (isReasoning) {
+                obj.put("reasoning_content", segment);
+                obj.put("thinking", segment);
+                obj.put("content", "");
+                reasoningAcc.append(segment);
+            } else {
+                obj.put("content", segment);
+            }
+            obj.put("done", false);
+            obj.put("finish_reason", "");
+            obj.put("backend", decision.backend().name());
+            obj.put("canonical_model", modelId);
+            obj.put("routing_reason", decision.reason());
+            obj.put("elapsed_ms", System.currentTimeMillis() - started);
+            onChunk.accept(obj);
+        };
         EnrRuntime.TextResult result = runtime.inferStream(modelId, prompt, inferenceOptions,
-                (tokenId, piece) -> {
-                    JsonObject obj = new JsonObject();
-                    obj.put("content", piece);
-                    obj.put("done", false);
-                    obj.put("finish_reason", "");
-                    obj.put("backend", decision.backend().name());
-                    obj.put("canonical_model", modelId);
-                    obj.put("routing_reason", decision.reason());
-                    obj.put("elapsed_ms", System.currentTimeMillis() - started);
-                    onChunk.accept(obj);
-                }).future().join();
+                (tokenId, piece) -> splitter.feed(piece, emit)).future().join();
+        // Flush any trailing partial marker buffered across the final chunk.
+        splitter.finish(emit);
+        return result;
+    }
+
+    private void emitLocalFinal(RoutingDecision decision, EnrRuntime.TextResult result,
+                                String reasoning, long started, String mode,
+                                Consumer<JsonObject> onChunk) {
         JsonObject obj = new JsonObject();
         obj.put("content", "");
+        if (reasoning != null && !reasoning.isBlank()) {
+            obj.put("reasoning_content", reasoning);
+            obj.put("thinking", reasoning);
+        }
         obj.put("done", true);
         obj.put("finish_reason", finishReason(result.reason()));
         obj.put("prompt_tokens", result.promptTokens());
         obj.put("completion_tokens", result.generatedTokens());
         obj.put("elapsed_ms", System.currentTimeMillis() - started);
+        obj.put("provider_latency_ms", System.currentTimeMillis() - started);
+        obj.put("requested_provider_mode", mode);
         putNativeTimings(obj, result);
         if (result.failed()) {
             String error = result.error() == null ? "native inference failed" : result.error();
@@ -1638,6 +1861,7 @@ public final class EnrManager implements AutoCloseable {
                         obj.put("prompt_tokens", chunk.promptTokens());
                         obj.put("completion_tokens", chunk.completionTokens());
                         obj.put("elapsed_ms", System.currentTimeMillis() - started);
+                        obj.put("requested_provider_mode", modeForResponse(options));
                         if (chunk.done()) {
                             decision.applyTo(obj);
                         } else {
@@ -1656,8 +1880,10 @@ public final class EnrManager implements AutoCloseable {
     private JsonObject chatProvider(RoutingDecision decision, List<ChatMessage> messages,
                                     ChatOptions options, long started) {
         Provider provider = providerFor(decision);
+        long call0 = System.nanoTime();
         ProviderClient.ChatResult result = providerClient.chat(provider,
                 decision.canonicalModelId(), messages, providerOptions(options, false));
+        long providerMs = (System.nanoTime() - call0) / 1_000_000L;
         JsonObject response = new JsonObject();
         response.put("content", result.content());
         response.put("model", decision.canonicalModelId());
@@ -1673,6 +1899,8 @@ public final class EnrManager implements AutoCloseable {
         response.put("prompt_tokens", result.promptTokens());
         response.put("completion_tokens", result.completionTokens());
         response.put("elapsed_ms", System.currentTimeMillis() - started);
+        response.put("provider_latency_ms", providerMs);
+        response.put("requested_provider_mode", modeForResponse(options));
         RoutingDecision effective = result.ok() ? decision : decision.withError(result.error());
         effective.applyTo(response);
         if (!result.ok()) {
@@ -1680,6 +1908,11 @@ public final class EnrManager implements AutoCloseable {
             response.put("error_status", result.status());
         }
         return response;
+    }
+
+    private String modeForResponse(ChatOptions options) {
+        String m = normalizeProviderMode(options == null ? null : options.providerMode());
+        return m == null ? "AUTO" : m;
     }
 
     private ProviderClient.ChatOptions providerOptions(ChatOptions options, boolean stream) {
@@ -1701,7 +1934,7 @@ public final class EnrManager implements AutoCloseable {
         if (options.tools() == null || options.tools().size() == 0) {
             return;
         }
-        validateTools(previewRouting(modelName), options);
+        validateTools(previewRouting(modelName, options == null ? null : options.providerMode()), options);
     }
 
     private void validateTools(RoutingDecision decision, ChatOptions options) {
@@ -1731,6 +1964,9 @@ public final class EnrManager implements AutoCloseable {
                 ? "" : model.loadedModel().tokenizer().chatTemplate();
         if (ChatTemplates.isLlama3(chatTemplate)) {
             return ChatTemplates.renderLlama3Template(messages, null);
+        }
+        if (ChatTemplates.isQwen4(chatTemplate)) {
+            return ChatTemplates.renderQwen4(messages);
         }
         if (ChatTemplates.isChatML(chatTemplate)) {
             return ChatTemplates.renderChatML(messages);

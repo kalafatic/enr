@@ -498,6 +498,7 @@ public final class GgufReader {
         tok.eosTokenId((int) kvLong(kv, "tokenizer.ggml.eos_token_id", 2));
         tok.unkTokenId((int) kvLong(kv, "tokenizer.ggml.unknown_token_id", 0));
         tok.padTokenId((int) kvLong(kv, "tokenizer.ggml.padding_token_id", 0));
+        tok.preTokenizer(kvString(kv, "tokenizer.ggml.pre", ""));
         tok.chatTemplate(kvString(kv, "tokenizer.chat_template", ""));
 
         Object tokensObj = kv.get("tokenizer.ggml.tokens");

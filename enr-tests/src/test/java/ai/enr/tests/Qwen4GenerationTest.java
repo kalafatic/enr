@@ -40,7 +40,8 @@ class Qwen4GenerationTest {
                 model.tokenizer().tokenToId(), model.tokenizer().bosTokenId(),
                 model.tokenizer().eosTokenId(), model.tokenizer().unkTokenId(),
                 model.tokenizer().padTokenId(), model.tokenizer().merges(),
-                model.tokenizer().tokenTypes());
+                model.tokenizer().tokenTypes(),
+                model.tokenizer().preTokenizer());
         int[] prompt = tok.encodeToArray("The capital of France is");
         Assumptions.assumeTrue(prompt.length > 0, "empty tokenization");
 

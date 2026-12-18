@@ -31,7 +31,8 @@ class GpuPrefillAndLifecycleTest {
                 model.tokenizer().tokenToId(), model.tokenizer().bosTokenId(),
                 model.tokenizer().eosTokenId(), model.tokenizer().unkTokenId(),
                 model.tokenizer().padTokenId(), model.tokenizer().merges(),
-                model.tokenizer().tokenTypes());
+                model.tokenizer().tokenTypes(),
+                model.tokenizer().preTokenizer());
         StringBuilder prompt = new StringBuilder();
         for (int i = 0; i < 90; i++) {
             prompt.append("the quick brown fox jumps over the lazy dog ");

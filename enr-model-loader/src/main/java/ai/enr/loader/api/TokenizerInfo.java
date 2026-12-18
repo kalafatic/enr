@@ -19,6 +19,7 @@ public final class TokenizerInfo {
     private final List<String> merges = new ArrayList<>();
     private byte[] tokenTypes;
     private String chatTemplate = "";
+    private String preTokenizer = "";
 
     public String type() {
         return type;
@@ -113,6 +114,20 @@ public final class TokenizerInfo {
 
     public TokenizerInfo tokenTypes(byte[] tokenTypes) {
         this.tokenTypes = tokenTypes;
+        return this;
+    }
+
+    /**
+     * GGUF {@code tokenizer.ggml.pre} pre-tokenizer name (e.g. {@code llama-bpe},
+     * {@code qwen35}, {@code qwen4}), or empty when absent. The pre-tokenizer
+     * controls how text is split before byte-level BPE merges are applied.
+     */
+    public String preTokenizer() {
+        return preTokenizer;
+    }
+
+    public TokenizerInfo preTokenizer(String preTokenizer) {
+        this.preTokenizer = preTokenizer == null ? "" : preTokenizer;
         return this;
     }
 

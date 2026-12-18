@@ -24,7 +24,8 @@ class PrefillPerformanceTest {
                 model.tokenizer().tokenToId(), model.tokenizer().bosTokenId(),
                 model.tokenizer().eosTokenId(), model.tokenizer().unkTokenId(),
                 model.tokenizer().padTokenId(), model.tokenizer().merges(),
-                model.tokenizer().tokenTypes());
+                model.tokenizer().tokenTypes(),
+                model.tokenizer().preTokenizer());
         String text = "the quick brown fox jumps over the lazy dog ".repeat(1200);
         for (int target : new int[]{1024, 4096, 8192}) {
             String p = "x ".repeat(target) + ".";

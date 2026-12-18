@@ -28,7 +28,10 @@ public record RuntimeCapabilities(Set<Capability> executable, Set<Capability> pr
                 Capability.CONV1D,
                 Capability.MROPE,
                 // Shared MLA executor (DeepSeek V2/V3/R1) and packed quantized MoE.
+                // Both the split attn_k_b/attn_v_b and the legacy combined
+                // attn_kv_b layouts are executed by the shared MLA executor.
                 Capability.MLA,
+                Capability.MLA_LEGACY_KV_B,
                 Capability.MOE_TOPK,
                 // Qwen4 shared hybrid executor: hyper-connections and per-layer
                 // embeddings are wired. ATTENTION_INDEXER is served by the exact

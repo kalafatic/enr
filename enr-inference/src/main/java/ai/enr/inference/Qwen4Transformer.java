@@ -1,6 +1,7 @@
 package ai.enr.inference;
 
 import ai.enr.compute.ComputeBackend;
+import ai.enr.compute.HybridKernels;
 import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
 import ai.enr.loader.api.Architecture;
@@ -26,6 +27,8 @@ public final class Qwen4Transformer extends Transformer {
     private final ComputeBackend backend;
     private final java.util.Map<KVCache, State> sessions =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private final java.util.concurrent.locks.ReentrantLock executionLock =
+            new java.util.concurrent.locks.ReentrantLock();
     private final int nEmb;
     private final int hc;
     private final int hcDim;
@@ -69,6 +72,9 @@ public final class Qwen4Transformer extends Transformer {
     private final long[] pleMult;
     private final int pleEos;
     private final int pleConvDim;
+    private final HybridKernels hybridKernels;
+    private final java.util.Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     public Qwen4Transformer(Architecture arch, ModelWeights weights, ComputeBackend backend) {
         this(arch, TransformerConfig.from(arch), weights, backend);
@@ -80,6 +86,8 @@ public final class Qwen4Transformer extends Transformer {
         this.arch = arch;
         this.weights = weights;
         this.backend = backend;
+        this.hybridKernels = (backend instanceof HybridKernels hk && hk.hybridCudaAvailable())
+                ? hk : null;
         this.nEmb = arch.dModel();
         this.hc = arch.hcCount();
         this.hcDim = nEmb * hc;
@@ -286,8 +294,15 @@ public final class Qwen4Transformer extends Transformer {
         float[] z = new float[valueDim];
         System.arraycopy(qkvz, convDim, z, 0, valueDim);
         float[] kernel = weights.get(p + "ssm_conv1d.weight").data();
-        float[] convOut = HybridOps.causalDepthwiseConv1d(qkv, 1, convDim, kernel,
-                convKernel, state.conv[il], true);
+        float[] convOut;
+        if (hybridKernels != null) {
+            convOut = hybridKernels.causalConv1dBatch(qkv, 1, convDim, kernel,
+                    convKernel, state.conv[il], true);
+        } else {
+            cpuFallback("conv1d_causal_silu");
+            convOut = HybridOps.causalDepthwiseConv1d(qkv, 1, convDim, kernel,
+                    convKernel, state.conv[il], true);
+        }
 
         float[] qExp = new float[numVHeads * headKDim];
         float[] kExp = new float[numVHeads * headKDim];
@@ -301,18 +316,29 @@ public final class Qwen4Transformer extends Transformer {
         if (state.recurrent[il] == null) {
             state.recurrent[il] = new float[numVHeads * headKDim * headVDim];
         }
-        GatedDeltaNet.Result r = GatedDeltaNet.recurrent(qExp, kExp, v, g, beta, 1,
-                numVHeads, headKDim, headVDim, state.recurrent[il], true);
-        state.recurrent[il] = r.finalState();
-
-        float[] core = r.out(); // [numVHeads][headVDim]
+        float[] core;
+        if (hybridKernels != null) {
+            core = hybridKernels.deltaRuleBatch(qExp, kExp, v, g, beta, 1,
+                    numVHeads, headKDim, headVDim, state.recurrent[il], true);
+        } else {
+            cpuFallback("gated_delta_rule");
+            GatedDeltaNet.Result r = GatedDeltaNet.recurrent(qExp, kExp, v, g, beta, 1,
+                    numVHeads, headKDim, headVDim, state.recurrent[il], true);
+            state.recurrent[il] = r.finalState();
+            core = r.out(); // [numVHeads][headVDim]
+        }
         float[] ssmNorm = weights.get(p + "ssm_norm.weight").data();
-        for (int hv = 0; hv < numVHeads; hv++) {
-            int rowOff = hv * headVDim;
-            HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
-            for (int d = 0; d < headVDim; d++) {
-                // Qwen4 uses a sigmoid output gate (not silu)
-                core[rowOff + d] *= (float) (1.0 / (1.0 + Math.exp(-z[hv * headVDim + d])));
+        if (hybridKernels != null) {
+            hybridKernels.gatedRmsNormSigmoid(core, z, ssmNorm, numVHeads, headVDim, eps);
+        } else {
+            cpuFallback("rmsnorm_gated_sigmoid");
+            for (int hv = 0; hv < numVHeads; hv++) {
+                int rowOff = hv * headVDim;
+                HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
+                for (int d = 0; d < headVDim; d++) {
+                    // Qwen4 uses a sigmoid output gate (not silu)
+                    core[rowOff + d] *= (float) (1.0 / (1.0 + Math.exp(-z[hv * headVDim + d])));
+                }
             }
         }
         return matmulQ(p + "ssm_out.weight", core, valueDim);
@@ -348,8 +374,13 @@ public final class Qwen4Transformer extends Transformer {
         // shared expert (gated)
         float[] sg = matmulQ2(p + "ffn_gate_shexp.weight", x, nEmb, nExpFfn);
         float[] su = matmulQ2(p + "ffn_up_shexp.weight", x, nEmb, nExpFfn);
-        for (int j = 0; j < nExpFfn; j++) {
-            h[j] = (float) (sg[j] / (1.0 + Math.exp(-sg[j]))) * su[j];
+        if (hybridKernels != null) {
+            h = hybridKernels.swiGlu(sg, su);
+        } else {
+            cpuFallback("moe_swiglu");
+            for (int j = 0; j < nExpFfn; j++) {
+                h[j] = (float) (sg[j] / (1.0 + Math.exp(-sg[j]))) * su[j];
+            }
         }
         float[] shared = new float[nEmb];
         gemvRows(weights.quantizedWeight(p + "ffn_down_shexp.weight"), h, shared);
@@ -408,6 +439,15 @@ public final class Qwen4Transformer extends Transformer {
 
     /** Runs the whole trunk for {@code ids} and returns the last token's logits. */
     public float[] forward(int[] ids, KVCache kv, State st) {
+        executionLock.lock();
+        try {
+            return forwardLocked(ids, kv, st);
+        } finally {
+            executionLock.unlock();
+        }
+    }
+
+    private float[] forwardLocked(int[] ids, KVCache kv, State st) {
         float[] logits = null;
         for (int idx = 0; idx < ids.length; idx++) {
             int tok = ids[idx];
@@ -469,8 +509,14 @@ public final class Qwen4Transformer extends Transformer {
             HybridOps.rmsNorm(k, kh * headDim, headDim, kNorm, 0, eps);
         }
         if (ropeDim > 0) {
-            HybridOps.partialRopeHalf(q, 1, heads, headDim, ropeDim, ropeTheta, pos);
-            HybridOps.partialRopeHalf(k, 1, kvHeads, headDim, ropeDim, ropeTheta, pos);
+            if (hybridKernels != null) {
+                hybridKernels.partialRopeHalf(q, 1, heads, headDim, ropeDim, ropeTheta, pos);
+                hybridKernels.partialRopeHalf(k, 1, kvHeads, headDim, ropeDim, ropeTheta, pos);
+            } else {
+                cpuFallback("partial_rope_half");
+                HybridOps.partialRopeHalf(q, 1, heads, headDim, ropeDim, ropeTheta, pos);
+                HybridOps.partialRopeHalf(k, 1, kvHeads, headDim, ropeDim, ropeTheta, pos);
+            }
         }
         int group = heads / kvHeads;
         float[] pastK = kv.keyCache(il);
@@ -490,35 +536,47 @@ public final class Qwen4Transformer extends Transformer {
                 }
             }
         }
-        float[] out = new float[qWidth];
-        float[] scores = new float[kvLen];
-        for (int h = 0; h < heads; h++) {
-            int qOff = h * headDim;
-            int kOff = h * kvLen * headDim;
-            float max = Float.NEGATIVE_INFINITY;
-            for (int c = 0; c < kvLen; c++) {
-                float dot = 0f;
-                for (int d = 0; d < headDim; d++) {
-                    dot += q[qOff + d] * keys[kOff + c * headDim + d];
+        float[] out;
+        if (hybridKernels != null) {
+            FloatTensor attn = backend().attention(
+                    FloatTensor.of(q, heads, 1, headDim),
+                    FloatTensor.of(keys, heads, kvLen, headDim),
+                    FloatTensor.of(values, heads, kvLen, headDim),
+                    attentionScale, pos);
+            out = attn.data();
+            hybridKernels.sigmoidMul(out, gate, qWidth);
+        } else {
+            cpuFallback("attention_core");
+            out = new float[qWidth];
+            float[] scores = new float[kvLen];
+            for (int h = 0; h < heads; h++) {
+                int qOff = h * headDim;
+                int kOff = h * kvLen * headDim;
+                float max = Float.NEGATIVE_INFINITY;
+                for (int c = 0; c < kvLen; c++) {
+                    float dot = 0f;
+                    for (int d = 0; d < headDim; d++) {
+                        dot += q[qOff + d] * keys[kOff + c * headDim + d];
+                    }
+                    dot *= attentionScale;
+                    scores[c] = dot;
+                    max = Math.max(max, dot);
                 }
-                dot *= attentionScale;
-                scores[c] = dot;
-                max = Math.max(max, dot);
-            }
-            float sum = 0f;
-            for (int c = 0; c < kvLen; c++) {
-                scores[c] = (float) Math.exp(scores[c] - max);
-                sum += scores[c];
-            }
-            for (int c = 0; c < kvLen; c++) {
-                float pv = scores[c] / sum;
-                for (int d = 0; d < headDim; d++) {
-                    out[qOff + d] += pv * values[kOff + c * headDim + d];
+                float sum = 0f;
+                for (int c = 0; c < kvLen; c++) {
+                    scores[c] = (float) Math.exp(scores[c] - max);
+                    sum += scores[c];
+                }
+                for (int c = 0; c < kvLen; c++) {
+                    float pv = scores[c] / sum;
+                    for (int d = 0; d < headDim; d++) {
+                        out[qOff + d] += pv * values[kOff + c * headDim + d];
+                    }
                 }
             }
-        }
-        for (int i = 0; i < qWidth; i++) {
-            out[i] *= (float) (1.0 / (1.0 + Math.exp(-gate[i])));
+            for (int i = 0; i < qWidth; i++) {
+                out[i] *= (float) (1.0 / (1.0 + Math.exp(-gate[i])));
+            }
         }
         kv.append(il, k, v, 1);
         return matmulQ(p + "attn_output.weight", out, qWidth);
@@ -640,6 +698,18 @@ public final class Qwen4Transformer extends Transformer {
     @Override
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         throw new UnsupportedOperationException("Qwen4 hidden-state extraction is not implemented");
+    }
+
+    /** Diagnostics: portable CPU fallback counters for tracked Qwen4 ops. */
+    public java.util.Map<String, Long> cpuFallbackCounts() {
+        java.util.Map<String, Long> out = new java.util.TreeMap<>();
+        for (var e : cpuFallbacks.entrySet()) out.put(e.getKey(), e.getValue().get());
+        return out;
+    }
+
+    private void cpuFallback(String op) {
+        cpuFallbacks.computeIfAbsent(op, k -> new java.util.concurrent.atomic.AtomicLong())
+                .incrementAndGet();
     }
 
     @Override

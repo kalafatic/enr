@@ -134,7 +134,7 @@ public final class CpuBackend implements ComputeBackend {
         byte[] wd = w.data();
         float[] result = new float[seqLen * outFeatures];
         float[] tmp = new float[blockSize];
-        int rawOff = 0;
+        int rawOff = w.byteOffset();
         for (int block = 0; block < w.blockCount(); block++, rawOff += blockBytes) {
             int row = block / blocksPerRow;
             int colStart = (block % blocksPerRow) * blockSize;
@@ -197,8 +197,9 @@ public final class CpuBackend implements ComputeBackend {
         boolean fusedQ4K = seqLen == 1 && ggmlType == GgufQuant.GGML_TYPE_Q4_K;
         boolean fusedQ6K = seqLen == 1 && ggmlType == GgufQuant.GGML_TYPE_Q6_K;
         float[] tmp = (fusedQ4K || fusedQ6K) ? null : new float[blockSize];
+        int wBase = w.byteOffset();
         for (int row = rowStart; row < rowEnd; row++) {
-            int rawOff = row * blocksPerRow * blockBytes;
+            int rawOff = wBase + row * blocksPerRow * blockBytes;
             if (fusedQ4K) {
                 float acc = 0f;
                 for (int b = 0; b < blocksPerRow; b++) {

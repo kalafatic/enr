@@ -193,7 +193,7 @@ class PrefillKernelsTest {
             cuda.launchRaw(cuda.fnAttentionPrefill(), new long[]{dq, ck, cv, dout},
                     new int[]{seq, heads, kvHeads, headDim, capacity, pos0,
                             Float.floatToIntBits(scale)},
-                    (seq + 15) / 16, heads, 256, 1, 2 * 32 * headDim * 4);
+                    (seq + 15) / 16, heads, 256, 1, headDim * 81 * 4);
             cuda.syncDevice();
             float[] got = cuda.downloadFloats(dout, seq * heads * headDim);
 
@@ -236,6 +236,44 @@ class PrefillKernelsTest {
             cuda.freeDevicePtr(dk, kFlat.length * 4L);
             cuda.freeDevicePtr(dv, vFlat.length * 4L);
             cuda.freeDevicePtr(dout, (long) seq * heads * headDim * 4L);
+        } finally {
+            cuda.close();
+            cpu.close();
+        }
+    }
+
+    @Test
+    void tensorCorePrefillGemmMatchesCpuWithinFp16Tolerance() throws Exception {
+        LoadedModel model = ModelSources.open(Path.of(System.getProperty("enr.model.path")));
+        CudaBackend cuda = new CudaBackend();
+        Assumptions.assumeTrue(cuda.deviceInfo().available(), "no CUDA");
+        CpuBackend cpu = new CpuBackend(1);
+        try {
+            QuantizedWeight w = model.requireTensor("blk.0.attn_q.weight").quantizedWeight();
+            int in = w.cols(), out = w.rows(), seq = 16;
+            float[] x = rand(seq * in, 61);
+            FloatTensor ref = cpu.matmulQuantized(FloatTensor.of(x, seq, in), w);
+            long dx = cuda.uploadRawFloats(x);
+            long dw = cuda.quantizedWeightDevicePtr(w);
+            long dwF16 = cuda.allocateDevice((long) out * in * 2L);
+            long dy = cuda.allocateDevice((long) seq * out * 4L);
+            cuda.launchRaw(cuda.fnDequantQ4KF16(), new long[]{dw, dwF16},
+                    new int[]{in, out}, out, 1, 256, 1, 0);
+            int shared = (128 * 72 + 64 * 72) * 2;
+            cuda.launchRaw(cuda.fnGemmF16Mma(), new long[]{dx, dwF16, dy},
+                    new int[]{in, out, seq}, (out + 63) / 64, (seq + 127) / 128,
+                    256, 1, shared);
+            cuda.syncDevice();
+            float[] got = cuda.downloadFloats(dy, seq * out);
+            double maxd = maxAbsDiff(ref.data(), got);
+            double maxAbs = 0;
+            for (float v : ref.data()) maxAbs = Math.max(maxAbs, Math.abs(v));
+            double rel = maxd / Math.max(1.0, maxAbs);
+            System.out.println("tensor-core prefill q4_k maxDiff=" + maxd + " rel=" + rel);
+            assertTrue(rel < 2e-3, "tensor-core prefill error too large: maxDiff=" + maxd + " rel=" + rel);
+            cuda.freeDevicePtr(dx, (long) x.length * 4L);
+            cuda.freeDevicePtr(dwF16, (long) out * in * 2L);
+            cuda.freeDevicePtr(dy, (long) seq * out * 4L);
         } finally {
             cuda.close();
             cpu.close();

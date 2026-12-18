@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Tokenizer with two modes:
@@ -67,6 +69,16 @@ public final class EvoBpeTokenizer {
     private final boolean byteLevelBpe;
     private final Map<String, Integer> mergeRanks = new HashMap<>();
     private final boolean[] specialTokenIds;
+    /**
+     * GGUF pre-tokenizer family ({@code tokenizer.ggml.pre}). Empty preserves the
+     * legacy byte-level BPE behaviour; {@code llama-bpe} applies the Llama 3 /
+     * tiktoken cl100k split (contractions, optional-space letters, max-3 digit
+     * groups, punctuation, whitespace) before merges, matching llama.cpp.
+     */
+    private final String preTokenizer;
+    private static final Pattern LLAMA_BPE_PATTERN = Pattern.compile(
+            "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}{1,3}"
+                    + "| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+");
     /** Special-token string forms (e.g. {@code <|im_start|>}), longest first. */
     private final List<String> specialTokenStrings = new ArrayList<>();
     /** Special-token candidates indexed by first character, longest first. */
@@ -87,6 +99,17 @@ public final class EvoBpeTokenizer {
     /** Byte-level BPE tokenizer when {@code merges} is non-empty; greedy otherwise. */
     public EvoBpeTokenizer(Map<String, Integer> vocabulary, int bosTokenId, int eosTokenId,
                            int unkTokenId, int padTokenId, List<String> merges, byte[] tokenTypes) {
+        this(vocabulary, bosTokenId, eosTokenId, unkTokenId, padTokenId, merges, tokenTypes, "");
+    }
+
+    /**
+     * Byte-level BPE tokenizer with an explicit GGUF pre-tokenizer family
+     * (e.g. {@code llama-bpe}). When {@code merges} is empty this is a greedy tokenizer.
+     */
+    public EvoBpeTokenizer(Map<String, Integer> vocabulary, int bosTokenId, int eosTokenId,
+                           int unkTokenId, int padTokenId, List<String> merges, byte[] tokenTypes,
+                           String preTokenizer) {
+        this.preTokenizer = preTokenizer == null ? "" : preTokenizer;
         this.vocab.putAll(vocabulary);
         for (Map.Entry<String, Integer> entry : this.vocab.entrySet()) {
             idToToken.putIfAbsent(entry.getValue(), entry.getKey());
@@ -272,6 +295,39 @@ public final class EvoBpeTokenizer {
      * leftmost pair) of the reference scan.</p>
      */
     private List<Integer> bpeEncode(String text) {
+        if ("llama-bpe".equals(preTokenizer) || "llama3".equals(preTokenizer)) {
+            return bpeEncodeLlama(text);
+        }
+        return bpeEncodeRaw(text);
+    }
+
+    /**
+     * Applies the Llama 3 / tiktoken cl100k pre-tokenizer split before byte-level
+     * BPE. This is required for correctness on numeric runs (digits are grouped
+     * in at most 3, so "2023" -> "202" + "3", "2749" -> "274" + "9") and on
+     * whitespace/letter boundaries, matching llama.cpp's {@code llama-bpe}.
+     */
+    private List<Integer> bpeEncodeLlama(String text) {
+        Matcher matcher = LLAMA_BPE_PATTERN.matcher(text);
+        List<Integer> out = new ArrayList<>(Math.max(8, text.length() / 3));
+        int last = 0;
+        while (matcher.find()) {
+            int start = matcher.start();
+            if (start > last) {
+                out.addAll(bpeEncodeRaw(text.substring(last, start)));
+            }
+            if (matcher.end() > start) {
+                out.addAll(bpeEncodeRaw(text.substring(start, matcher.end())));
+            }
+            last = matcher.end();
+        }
+        if (last < text.length()) {
+            out.addAll(bpeEncodeRaw(text.substring(last)));
+        }
+        return out;
+    }
+
+    private List<Integer> bpeEncodeRaw(String text) {
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
         int n = bytes.length;
         if (n == 0) {

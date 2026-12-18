@@ -449,10 +449,12 @@ final class OpenAiApiHandlers {
             }
         }
         Integer numCtx = request.has("num_ctx") ? request.getInt("num_ctx", 0) : null;
+        JsonObject nested = request.getObject("options");
+        String providerMode = providerModeFrom(request, nested);
         return new EnrManager.ChatOptions(
                 maxTokens == null ? defaults.maxTokens() : maxTokens,
                 temperature, topP, topK, repeatPenalty, seed, stop, stream, request.getArray("tools"),
-                numCtx);
+                numCtx, providerMode);
     }
 
     private static JsonObject routingExtra(JsonObject result) {
@@ -477,6 +479,27 @@ final class OpenAiApiHandlers {
         if (source.has("routing_reason")) {
             target.put("routing_reason", source.getString("routing_reason", ""));
         }
+        if (source.has("provider")) {
+            target.put("provider", source.getString("provider", ""));
+        }
+        if (source.has("selected_provider")) {
+            target.put("selected_provider", source.getString("selected_provider", ""));
+        }
+        if (source.has("requested_provider_mode")) {
+            target.put("requested_provider_mode", source.getString("requested_provider_mode", ""));
+        }
+        if (source.has("fallback")) {
+            target.put("fallback", source.getBoolean("fallback", false));
+        }
+        if (source.has("fallback_reason")) {
+            target.put("fallback_reason", source.getString("fallback_reason", ""));
+        }
+        if (source.has("original_error")) {
+            target.put("original_error", source.getString("original_error", ""));
+        }
+        if (source.has("provider_latency_ms")) {
+            target.put("provider_latency_ms", source.getLong("provider_latency_ms", 0));
+        }
         JsonValue routing = source.get("routing");
         if (routing != null) {
             target.put("routing", routing);
@@ -499,5 +522,20 @@ final class OpenAiApiHandlers {
     /** Client-facing status for a chat failure, honoring a propagated provider status. */
     private static int errorStatus(JsonObject result) {
         return result.has("error_status") ? result.getInt("error_status", 502) : 502;
+    }
+
+    /** Reads additive provider selection mode from request or nested options. */
+    private static String providerModeFrom(JsonObject request, JsonObject options) {
+        for (String key : new String[]{"provider_mode", "provider"}) {
+            if (request != null && request.has(key)) {
+                String v = request.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+            if (options != null && options.has(key)) {
+                String v = options.getString(key, "");
+                if (!v.isBlank()) return v;
+            }
+        }
+        return null;
     }
 }

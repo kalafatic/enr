@@ -144,3 +144,304 @@ extern "C" __global__ void sigmoid_mul(float* __restrict__ x, const float* __res
     if (i >= n) return;
     x[i] = x[i] / (1.0f + expf(-gate[i]));
 }
+
+// ---------------------------------------------------------------- batched hybrid kernels
+__device__ __forceinline__ float h_warp_sum(float v) {
+#pragma unroll
+    for (int off = 16; off > 0; off >>= 1) v += __shfl_xor_sync(0xffffffffu, v, off);
+    return v;
+}
+
+// Gated DeltaNet recurrent pass over L tokens in one launch (one block/head).
+// q,k: [L][H][Dk]; v: [L][H][Dv]; g,beta: [L][H]; state: [H][Dk][Dv] in/out;
+// out: [L][H][Dv]. Matches GatedDeltaNet.recurrent (l2norm + qscale).
+extern "C" __global__ void delta_rule_batch(
+        const float* __restrict__ q,
+        const float* __restrict__ k,
+        const float* __restrict__ v,
+        const float* __restrict__ g,
+        const float* __restrict__ beta,
+        float* __restrict__ state,
+        float* __restrict__ out,
+        int L, int H, int Dk, int Dv, int l2norm) {
+    const int h = blockIdx.x;
+    const float qscale = 1.0f / sqrtf((float)Dk);
+    float* sh = state + (long long)h * Dk * Dv;
+    for (int j = threadIdx.x; j < Dv; j += blockDim.x) {
+        for (int t = 0; t < L; t++) {
+            const int qkBase = (t * H + h) * Dk;
+            const int vBase = (t * H + h) * Dv;
+            float qinv = 1.0f, kinv = 1.0f;
+            if (l2norm) {
+                float qn = 0.0f, kn = 0.0f;
+                for (int i = 0; i < Dk; i++) {
+                    float qi = q[qkBase + i];
+                    float ki = k[qkBase + i];
+                    qn += qi * qi;
+                    kn += ki * ki;
+                }
+                qinv = 1.0f / sqrtf(qn + 1.0e-6f);
+                kinv = 1.0f / sqrtf(kn + 1.0e-6f);
+            }
+            float decay = expf(g[t * H + h]);
+            float b = beta[t * H + h];
+            float kv = 0.0f;
+            for (int i = 0; i < Dk; i++) {
+                float ki = k[qkBase + i] * kinv;
+                int row = i * Dv + j;
+                float s = sh[row] * decay;
+                sh[row] = s;
+                kv += s * ki;
+            }
+            float delta = (v[vBase + j] - kv) * b;
+            float o = 0.0f;
+            for (int i = 0; i < Dk; i++) {
+                float ki = k[qkBase + i] * kinv;
+                int row = i * Dv + j;
+                float s = sh[row] + ki * delta;
+                sh[row] = s;
+                o += s * (q[qkBase + i] * qinv * qscale);
+            }
+            out[vBase + j] = o;
+        }
+    }
+}
+
+// Causal depthwise conv1d over L tokens with carry state, optional SiLU.
+// x/out: [L][channels]; kernel: [K][channels]; state: [K-1][channels].
+extern "C" __global__ void conv1d_batch_causal_silu(
+        const float* __restrict__ x,
+        float* __restrict__ state,
+        const float* __restrict__ kernel,
+        float* __restrict__ out,
+        int L, int channels, int K, int silu) {
+    const int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= channels) return;
+    const int keep = K - 1;
+    for (int s = 0; s < L; s++) {
+        float acc = 0.0f;
+        for (int kk = 0; kk < K; kk++) {
+            int tt = s - (K - 1 - kk);
+            float xv;
+            if (tt >= 0) xv = x[tt * channels + c];
+            else xv = state[(keep + tt) * channels + c];
+            acc += kernel[kk * channels + c] * xv;
+        }
+        if (silu) acc = acc / (1.0f + expf(-acc));
+        out[s * channels + c] = acc;
+    }
+    if (keep > 0) {
+        if (L >= keep) {
+            for (int r = 0; r < keep; r++) {
+                int src = L - keep + r;
+                state[r * channels + c] = x[src * channels + c];
+            }
+        } else {
+            int move = keep - L;
+            for (int r = 0; r < move; r++) {
+                state[r * channels + c] = state[(r + L) * channels + c];
+            }
+            for (int r = 0; r < L; r++) {
+                state[(move + r) * channels + c] = x[r * channels + c];
+            }
+        }
+    }
+}
+
+// Per-head RMSNorm + SiLU gate: core[row]=rmsnorm(core[row])*w * silu(z[row]).
+extern "C" __global__ void rmsnorm_gated_silu(
+        float* __restrict__ core,
+        const float* __restrict__ z,
+        const float* __restrict__ w,
+        int rows, int dim, float eps) {
+    const int row = blockIdx.x;
+    if (row >= rows) return;
+    float* x = core + (long long)row * dim;
+    const float* zz = z + (long long)row * dim;
+    float ss = 0.0f;
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) ss += x[i] * x[i];
+    ss = h_warp_sum(ss);
+    __shared__ float sh[32];
+    int lane = threadIdx.x & 31;
+    int warp = threadIdx.x >> 5;
+    if (lane == 0) sh[warp] = ss;
+    __syncthreads();
+    if (warp == 0) {
+        float v = (threadIdx.x < (blockDim.x + 31) / 32) ? sh[threadIdx.x] : 0.0f;
+        v = h_warp_sum(v);
+        if (threadIdx.x == 0) sh[0] = v;
+    }
+    __syncthreads();
+    float scale = 1.0f / sqrtf(sh[0] / (float)dim + eps);
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) {
+        float v = x[i] * scale * w[i];
+        float zv = zz[i];
+        x[i] = v * (zv / (1.0f + expf(-zv)));
+    }
+}
+
+// Batched rotate-half partial RoPE over [L][heads][headDim].
+extern "C" __global__ void rope_half_batch(
+        float* __restrict__ x,
+        int L, int heads, int headDim, int rotDim, int startPos, float theta) {
+    int pairs = rotDim / 2;
+    long long total = (long long)L * heads * pairs;
+    long long idx = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= total) return;
+    int pair = (int)(idx % pairs);
+    long long t = idx / pairs;
+    int h = (int)(t % heads);
+    int s = (int)(t / heads);
+    float invFreq = 1.0f / powf(theta, (2.0f * pair) / (float)rotDim);
+    float ang = (float)(startPos + s) * invFreq;
+    float c = cosf(ang), sn = sinf(ang);
+    float* row = x + ((long long)s * heads + h) * headDim;
+    float a = row[pair];
+    float b = row[pair + rotDim / 2];
+    row[pair] = a * c - b * sn;
+    row[pair + rotDim / 2] = a * sn + b * c;
+}
+
+// Per-head RMSNorm + sigmoid gate (Qwen4 gated output): core[r] *= sigmoid(z[r]).
+extern "C" __global__ void rmsnorm_gated_sigmoid(
+        float* __restrict__ core,
+        const float* __restrict__ z,
+        const float* __restrict__ w,
+        int rows, int dim, float eps) {
+    const int row = blockIdx.x;
+    if (row >= rows) return;
+    float* x = core + (long long)row * dim;
+    const float* zz = z + (long long)row * dim;
+    float ss = 0.0f;
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) ss += x[i] * x[i];
+    ss = h_warp_sum(ss);
+    __shared__ float sh[32];
+    int lane = threadIdx.x & 31;
+    int warp = threadIdx.x >> 5;
+    if (lane == 0) sh[warp] = ss;
+    __syncthreads();
+    if (warp == 0) {
+        float v = (threadIdx.x < (blockDim.x + 31) / 32) ? sh[threadIdx.x] : 0.0f;
+        v = h_warp_sum(v);
+        if (threadIdx.x == 0) sh[0] = v;
+    }
+    __syncthreads();
+    float scale = 1.0f / sqrtf(sh[0] / (float)dim + eps);
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) {
+        float v = x[i] * scale * w[i];
+        x[i] = v / (1.0f + expf(-zz[i]));
+    }
+}
+
+// Compact GQA causal attention for the hybrid executor.
+// q/out: [seq][heads][headDim] token-major; cacheK/cacheV: [kvLen][kvHeads][headDim]
+// token-major compact prefix. Each block handles one head and up to 8 queries;
+// one warp per query, tiled online softmax over 16 keys. Supports headDim <= 256.
+__device__ __forceinline__ float ha_warp_max(float v) {
+#pragma unroll
+    for (int off = 16; off > 0; off >>= 1) v = fmaxf(v, __shfl_xor_sync(0xffffffffu, v, off));
+    return v;
+}
+extern "C" __global__ void hybrid_attention(
+        const float* __restrict__ q,
+        const float* __restrict__ cacheK,
+        const float* __restrict__ cacheV,
+        float* __restrict__ out,
+        int seq, int heads, int kvHeads, int headDim,
+        int kvLen, int pos0, float scale) {
+    const int QT = 8;
+    const int KT = 16;
+    extern __shared__ float sh[];
+    float* shQ = sh;                              // [QT][headDim]
+    float* shKt = shQ + QT * headDim;             // [headDim][KT+1]
+    const int tid = threadIdx.x;
+    const int lane = tid & 31;
+    const int warp = tid >> 5;
+    const int head = blockIdx.y;
+    const int group = heads / kvHeads;
+    const int kvHead = head / group;
+    const int qBase = blockIdx.x * QT;
+    const int nq = seq - qBase < QT ? seq - qBase : QT;
+    if (nq <= 0) return;
+    for (int idx = tid; idx < QT * headDim; idx += blockDim.x) {
+        int qi = idx / headDim;
+        int d = idx - qi * headDim;
+        float v = 0.0f;
+        if (qi < nq) {
+            long long off = ((long long)(qBase + qi) * heads + head) * headDim + d;
+            v = q[off];
+        }
+        shQ[idx] = v;
+    }
+    __syncthreads();
+    const int qslot = warp;
+    const int qvalid = qslot < nq;
+    const int qpos = pos0 + qBase + qslot;
+    const int maxQpos = pos0 + qBase + nq - 1;
+    const int dpl = (headDim + 31) >> 5;
+    float m = -3.402823466e+38f;
+    float l = 0.0f;
+    float oo[8];
+#pragma unroll
+    for (int j = 0; j < 8; j++) oo[j] = 0.0f;
+    for (int c0 = 0; c0 <= maxQpos; c0 += KT) {
+        for (int idx = tid; idx < KT * headDim; idx += blockDim.x) {
+            int r = idx / headDim;
+            int d = idx - r * headDim;
+            int c = c0 + r;
+            float kv = 0.0f;
+            if (c < kvLen) {
+                long long off = ((long long)c * kvHeads + kvHead) * headDim + d;
+                kv = cacheK[off];
+            }
+            shKt[d * (KT + 1) + r] = kv;
+        }
+        __syncthreads();
+        if (qvalid) {
+            float s = -1.0e30f;
+            if (lane < KT) {
+                int c = c0 + lane;
+                if (c < kvLen && c <= qpos) {
+                    float dot = 0.0f;
+                    const float* qr = shQ + qslot * headDim;
+                    for (int d = 0; d < headDim; d++) dot += qr[d] * shKt[d * (KT + 1) + lane];
+                    s = dot * scale;
+                }
+            }
+            float tmax = ha_warp_max(s);
+            float newM = fmaxf(m, tmax);
+            float alpha = 1.0f;
+            if (newM > m) {
+                alpha = (m <= -1.0e29f) ? 0.0f : expf(m - newM);
+                m = newM;
+            }
+            float p = (s <= -1.0e29f) ? 0.0f : expf(s - m);
+            float tsum = h_warp_sum(p);
+            l = l * alpha + tsum;
+            if (alpha != 1.0f) {
+#pragma unroll
+                for (int j = 0; j < 8; j++) oo[j] *= alpha;
+            }
+            for (int r = 0; r < KT; r++) {
+                int c = c0 + r;
+                if (c >= kvLen || c > qpos) break;
+                float pr = __shfl_sync(0xffffffffu, p, r);
+                if (pr == 0.0f) continue;
+                const float* vr = cacheV + ((long long)c * kvHeads + kvHead) * headDim;
+                for (int j = 0; j < dpl; j++) {
+                    int d = lane + 32 * j;
+                    if (d < headDim) oo[j] += pr * vr[d];
+                }
+            }
+        }
+        __syncthreads();
+    }
+    if (qvalid) {
+        long long ooff = ((long long)(qBase + qslot) * heads + head) * headDim;
+        float inv = l > 0.0f ? 1.0f / l : 0.0f;
+        for (int j = 0; j < dpl; j++) {
+            int d = lane + 32 * j;
+            if (d < headDim) out[ooff + d] = oo[j] * inv;
+        }
+    }
+}

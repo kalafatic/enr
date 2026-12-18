@@ -1,6 +1,7 @@
 package ai.enr.inference;
 
 import ai.enr.compute.ComputeBackend;
+import ai.enr.compute.MlaKernels;
 import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
 import ai.enr.loader.api.Architecture;
@@ -67,10 +68,15 @@ public final class DeepSeekTransformer extends Transformer {
     private final boolean quantizedExperts;
     /** MLA per-head projections are model constants; materialize once per layer/name. */
     private final Map<String, float[]> headProjectionCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final MlaKernels mlaKernels;
+    private final java.util.Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Per-session latent MLA cache, weakly keyed so released sessions are reclaimed. */
     private final Map<KVCache, State> sessions =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private final java.util.concurrent.locks.ReentrantLock executionLock =
+            new java.util.concurrent.locks.ReentrantLock();
 
     public DeepSeekTransformer(Architecture arch, TransformerConfig config,
                                ModelWeights weights, ComputeBackend backend) {
@@ -78,6 +84,7 @@ public final class DeepSeekTransformer extends Transformer {
         this.arch = arch;
         this.weights = weights;
         this.backend = backend;
+        this.mlaKernels = (backend instanceof MlaKernels mk && mk.mlaCudaAvailable()) ? mk : null;
 
         this.nEmb = arch.dModel();
         this.nHead = arch.numHeads();
@@ -220,6 +227,15 @@ public final class DeepSeekTransformer extends Transformer {
 
     @Override
     public float[] forward(int[] ids, KVCache kvCache) {
+        executionLock.lock();
+        try {
+            return forwardLocked(ids, kvCache);
+        } finally {
+            executionLock.unlock();
+        }
+    }
+
+    private float[] forwardLocked(int[] ids, KVCache kvCache) {
         State st;
         synchronized (sessions) {
             st = sessions.get(kvCache);
@@ -321,16 +337,34 @@ public final class DeepSeekTransformer extends Transformer {
         System.arraycopy(kvC, 0, pastC, pos * kvLora, kvLora);
         System.arraycopy(kPe, 0, pastP, pos * ropeDim, ropeDim);
 
-        float[] wkB = layerHeads(p + "attn_k_b.weight", nopeDim, kvLora);
-        float[] wvB = layerHeads(p + "attn_v_b.weight", kvLora, vHeadDim);
+        float[] wkB;
+        float[] wvB;
+        if (weights.hasTensor(p + "attn_kv_b.weight") && !weights.hasTensor(p + "attn_k_b.weight")) {
+            // Legacy DeepSeek V2 GGUF: the per-head K_nope and V up-projections are
+            // folded into one combined attn_kv_b [kvLora -> nHead*(nopeDim+vDim)].
+            LegacyKvB combined = layerHeadsLegacy(p + "attn_kv_b.weight", nopeDim, vHeadDim, kvLora);
+            wkB = combined.wkB();
+            wvB = combined.wvB();
+        } else {
+            wkB = layerHeads(p + "attn_k_b.weight", nopeDim, kvLora);
+            wvB = layerHeads(p + "attn_v_b.weight", kvLora, vHeadDim);
+        }
 
         float scale = kqScale;
         if (attnTempScale != 0f && attnTempLength > 0) {
             scale *= 1.0f + attnTempScale
                     * (float) Math.log1p(Math.floor((double) pos / attnTempLength));
         }
-        float[] core = MlaAttention.decode(qNope, qPe, kvCSeq, kPeSeq, wkB, wvB,
-                nHead, nopeDim, ropeDim, kvLora, vHeadDim, seq, scale);
+        float[] core;
+        if (mlaKernels != null) {
+            core = mlaKernels.mlaDecode(qNope, qPe, kvCSeq, kPeSeq, wkB, wvB,
+                    nHead, nopeDim, ropeDim, kvLora, vHeadDim, seq, scale);
+        } else {
+            cpuFallbacks.computeIfAbsent("mla_decode",
+                    k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+            core = MlaAttention.decode(qNope, qPe, kvCSeq, kPeSeq, wkB, wvB,
+                    nHead, nopeDim, ropeDim, kvLora, vHeadDim, seq, scale);
+        }
 
         return linear(p + "attn_output.weight", core, nHead * vHeadDim);
     }
@@ -458,6 +492,53 @@ public final class DeepSeekTransformer extends Transformer {
         return raced != null ? raced : computed;
     }
 
+    /** Combined per-head K_nope + V projections from the legacy {@code attn_kv_b} tensor. */
+    private record LegacyKvB(float[] wkB, float[] wvB) {
+    }
+
+    private final java.util.Map<String, LegacyKvB> legacyKvCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private LegacyKvB layerHeadsLegacy(String name, int nopeDim, int vDim, int kvLora) {
+        LegacyKvB cached = legacyKvCache.get(name);
+        if (cached != null) {
+            return cached;
+        }
+        LegacyKvB computed = layerHeadsLegacyUncached(name, nopeDim, vDim, kvLora);
+        LegacyKvB raced = legacyKvCache.putIfAbsent(name, computed);
+        return raced != null ? raced : computed;
+    }
+
+    private LegacyKvB layerHeadsLegacyUncached(String name, int nopeDim, int vDim, int kvLora) {
+        TensorEntry entry = weights.model().tensor(name).orElseThrow(
+                () -> new IllegalStateException("Missing tensor: " + name));
+        float[] src = entry.quantizedWeight() != null
+                ? entry.quantizedWeight().dequantize()
+                : entry.loadFloats();
+        // attn_kv_b is 2-D: out rows = nHead*(nopeDim+vDim), in cols = kvLora
+        // (ne0 fastest = kvLora), per-head block [k_nope(0..nopeDim) | v(nopeDim..)].
+        int headBlock = nopeDim + vDim;
+        int in = kvLora;
+        float[] wkB = new float[nHead * nopeDim * kvLora]; // [h][nopeDim][kvLora]
+        float[] wvB = new float[nHead * kvLora * vDim];    // [h][kvLora][vDim]
+        for (int h = 0; h < nHead; h++) {
+            int block = h * headBlock;
+            for (int i = 0; i < nopeDim; i++) {
+                int row = (block + i) * in;
+                int dstBase = (h * nopeDim + i) * kvLora;
+                for (int j = 0; j < kvLora; j++) {
+                    wkB[dstBase + j] = src[row + j];
+                }
+            }
+            for (int v = 0; v < vDim; v++) {
+                int row = (block + nopeDim + v) * in;
+                for (int j = 0; j < kvLora; j++) {
+                    wvB[(h * kvLora + j) * vDim + v] = src[row + j];
+                }
+            }
+        }
+        return new LegacyKvB(wkB, wvB);
+    }
+
     private float[] layerHeadsUncached(String name, int dims0, int dims1) {
         TensorEntry entry = weights.model().tensor(name).orElseThrow(
                 () -> new IllegalStateException("Missing tensor: " + name));
@@ -497,6 +578,15 @@ public final class DeepSeekTransformer extends Transformer {
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         throw new UnsupportedOperationException(
                 "DeepSeek hidden-state extraction is not implemented");
+    }
+
+    /** Diagnostics: CPU-fallback operation counters (e.g. mla_decode on non-CUDA). */
+    public Map<String, Long> cpuFallbackCounts() {
+        Map<String, Long> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, java.util.concurrent.atomic.AtomicLong> e : cpuFallbacks.entrySet()) {
+            out.put(e.getKey(), e.getValue().get());
+        }
+        return out;
     }
 
     @Override

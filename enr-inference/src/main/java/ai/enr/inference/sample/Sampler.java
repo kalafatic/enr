@@ -15,6 +15,15 @@ public final class Sampler {
     private final SamplingConfig config;
     private final Random rng;
 
+    // Per-request scratch, reused across the tokens of one generation (the
+    // engine builds one Sampler per request). At MIMO's 248K-token vocabulary
+    // each of these is ~1 MB, so allocating them per token caused most of the
+    // sampler's GC and copy cost.
+    private float[] logitsBuf;
+    private float[] probsBuf;
+    private float[] sortedBuf;
+    private int[] countsBuf;
+
     public Sampler(SamplingConfig config) {
         this.config = config;
         this.rng = config.seed() != null ? new Random(config.seed()) : new Random();
@@ -22,14 +31,35 @@ public final class Sampler {
 
     public int sample(float[] rawLogits, List<Integer> tokenHistory) {
         int vocabSize = rawLogits.length;
-        float[] logits = rawLogits.clone();
-
         float repeatPenalty = config.repeatPenalty();
         float freqPenalty = config.frequencyPenalty();
         float presPenalty = config.presencePenalty();
+        boolean penaltiesActive = repeatPenalty > 1.0f
+                || freqPenalty != 0.0f || presPenalty != 0.0f;
 
-        if (!tokenHistory.isEmpty()) {
-            int[] counts = new int[vocabSize];
+        // Greedy with inactive penalties mutates nothing: argmax straight on
+        // the caller's array, no vocab-sized copy, count buffer or scan.
+        if (config.greedy() && !penaltiesActive) {
+            int argmax = 0;
+            float maxVal = rawLogits[0];
+            for (int i = 1; i < vocabSize; i++) {
+                if (rawLogits[i] > maxVal) {
+                    maxVal = rawLogits[i];
+                    argmax = i;
+                }
+            }
+            return argmax;
+        }
+
+        float[] logits = ensure(logitsBuf, vocabSize);
+        logitsBuf = logits;
+        System.arraycopy(rawLogits, 0, logits, 0, vocabSize);
+
+        // With inactive penalties this whole block is a numerical no-op
+        // (counts are multiplied by 0 and nothing else reads them), so it is
+        // skipped entirely rather than allocating and scanning the vocabulary.
+        if (!tokenHistory.isEmpty() && penaltiesActive) {
+            int[] counts = ensureCounts(vocabSize);
             for (int token : tokenHistory) {
                 if (token >= 0 && token < vocabSize) {
                     counts[token]++;
@@ -70,7 +100,8 @@ public final class Sampler {
             }
         }
 
-        float[] probs = new float[vocabSize];
+        float[] probs = ensure(probsBuf, vocabSize);
+        probsBuf = probs;
         float sumExp = 0f;
         for (int i = 0; i < vocabSize; i++) {
             probs[i] = (float) Math.exp(logits[i] - maxLogit);
@@ -82,8 +113,10 @@ public final class Sampler {
 
         int topK = config.topK();
         if (topK > 0 && topK < vocabSize) {
-            float[] sorted = probs.clone();
-            Arrays.sort(sorted);
+            float[] sorted = ensure(sortedBuf, vocabSize);
+            sortedBuf = sorted;
+            System.arraycopy(probs, 0, sorted, 0, vocabSize);
+            Arrays.sort(sorted, 0, vocabSize);
             float cutoff = sorted[vocabSize - topK];
             float newSum = 0f;
             for (int i = 0; i < vocabSize; i++) {
@@ -141,5 +174,25 @@ public final class Sampler {
 
     public static List<Integer> copyHistory(List<Integer> history) {
         return new ArrayList<>(history);
+    }
+
+    /** Reusable {@code float[n]} scratch (grown monotonically, never shrunk). */
+    private static float[] ensure(float[] buf, int n) {
+        return (buf != null && buf.length >= n) ? buf : new float[n];
+    }
+
+    /**
+     * Reusable {@code int[n]} occurrence counter, zeroed over {@code [0,n)} —
+     * every caller observes a fresh count array, exactly like the previous
+     * per-call allocation.
+     */
+    private int[] ensureCounts(int n) {
+        int[] counts = countsBuf;
+        if (counts == null || counts.length < n) {
+            counts = new int[n];
+            countsBuf = counts;
+        }
+        Arrays.fill(counts, 0, n, 0);
+        return counts;
     }
 }

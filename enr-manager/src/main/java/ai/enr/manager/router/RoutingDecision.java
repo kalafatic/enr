@@ -37,7 +37,9 @@ public record RoutingDecision(
         String architecture,
         boolean nativeExecutable,
         List<String> missingCapabilities,
-        String error) {
+        String error,
+        String fallbackReason,
+        String originalError) {
 
     public enum Backend {
         ENR_NATIVE,
@@ -49,25 +51,26 @@ public record RoutingDecision(
     public static RoutingDecision of(String requested, String canonical, Backend backend, String reason) {
         return new RoutingDecision(requested, canonical, backend, reason,
                 backend == Backend.ENR_NATIVE, null, null, false, false, null, null, null,
-                false, List.of(), null);
+                false, List.of(), null, null, null);
     }
 
     public RoutingDecision withNativeRegistration(String enrId, String source, boolean artifactPresent) {
         return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
                 true, enrId, source, artifactPresent, ollamaRegistered, ollamaModel, providerId,
-                architecture, nativeExecutable, missingCapabilities, error);
+                architecture, nativeExecutable, missingCapabilities, error, fallbackReason, originalError);
     }
 
     public RoutingDecision withOllama(String ollamaModel, String providerId) {
         return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
                 enrRegistered, enrId, enrSource, enrArtifactPresent, true, ollamaModel, providerId,
-                architecture, nativeExecutable, missingCapabilities, error);
+                architecture, nativeExecutable, missingCapabilities, error, fallbackReason, originalError);
     }
 
     public RoutingDecision withProvider(String providerId) {
         return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
                 enrRegistered, enrId, enrSource, enrArtifactPresent, ollamaRegistered, ollamaModel,
-                providerId, architecture, nativeExecutable, missingCapabilities, error);
+                providerId, architecture, nativeExecutable, missingCapabilities, error,
+                fallbackReason, originalError);
     }
 
     public RoutingDecision withNativeExecution(String architecture, boolean executable,
@@ -75,13 +78,21 @@ public record RoutingDecision(
         return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
                 enrRegistered, enrId, enrSource, enrArtifactPresent, ollamaRegistered, ollamaModel,
                 providerId, architecture, executable, missing == null ? List.of() : List.copyOf(missing),
-                error);
+                error, fallbackReason, originalError);
     }
 
     public RoutingDecision withError(String error) {
         return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
                 enrRegistered, enrId, enrSource, enrArtifactPresent, ollamaRegistered, ollamaModel,
-                providerId, architecture, nativeExecutable, missingCapabilities, error);
+                providerId, architecture, nativeExecutable, missingCapabilities, error,
+                fallbackReason, originalError);
+    }
+
+    public RoutingDecision withFallback(String fallback, String original) {
+        return new RoutingDecision(requestedModel, canonicalModelId, backend, reason,
+                enrRegistered, enrId, enrSource, enrArtifactPresent, ollamaRegistered, ollamaModel,
+                providerId, architecture, nativeExecutable, missingCapabilities, error,
+                fallback, original);
     }
 
     public JsonObject toJson() {
@@ -107,17 +118,17 @@ public record RoutingDecision(
         if (error != null) {
             obj.put("error", error);
         }
-        String fallback;
-        if (backend == Backend.OLLAMA_PROXY && enrRegistered) {
-            fallback = "stale-enr-artifact-forwarded-to-ollama";
-        } else if (backend == Backend.ENR_NATIVE) {
-            fallback = "none";
-        } else if (backend == Backend.UNAVAILABLE) {
-            fallback = "none";
-        } else {
-            fallback = "none";
-        }
+        String fallback = fallbackReason != null ? fallbackReason
+                : (backend == Backend.OLLAMA_PROXY && enrRegistered
+                        ? "stale-enr-artifact-forwarded-to-ollama" : "none");
         obj.put("fallback", fallback);
+        obj.put("fallback_occurred", fallbackReason != null);
+        if (fallbackReason != null) {
+            obj.put("fallback_reason", fallbackReason);
+        }
+        if (originalError != null) {
+            obj.put("original_error", originalError);
+        }
         return obj;
     }
 
@@ -129,6 +140,17 @@ public record RoutingDecision(
         response.put("routing_reason", reason == null ? "" : reason);
         response.put("enr_registered", enrRegistered);
         response.put("ollama_registered", ollamaRegistered);
+        response.put("selected_provider", backend == Backend.ENR_NATIVE ? "enr-native"
+                : (providerId == null || providerId.isBlank()
+                        ? (backend == Backend.OLLAMA_PROXY ? "ollama" : "")
+                        : providerId));
+        response.put("fallback", fallbackReason != null);
+        if (fallbackReason != null) {
+            response.put("fallback_reason", fallbackReason);
+        }
+        if (originalError != null) {
+            response.put("original_error", originalError);
+        }
         response.put("routing", toJson());
     }
 }

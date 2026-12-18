@@ -64,6 +64,11 @@ class TwoModeRoutingTest {
 
     private void boot(boolean ollamaAvailable, List<String> ollamaModels, int timeoutSeconds)
             throws Exception {
+        bootPolicy(ollamaAvailable, ollamaModels, timeoutSeconds, "AUTO", false);
+    }
+
+    private void bootPolicy(boolean ollamaAvailable, List<String> ollamaModels, int timeoutSeconds,
+                            String providerMode, boolean allowProviderFallback) throws Exception {
         ollama = new MockServers.OllamaMock();
         ollama.available = ollamaAvailable;
         ollama.installed.addAll(ollamaModels);
@@ -82,6 +87,8 @@ class TwoModeRoutingTest {
                 .preferredBackend("cpu")
                 .defaultMaxTokens(8)
                 .requestTimeoutSeconds(timeoutSeconds)
+                .providerMode(providerMode)
+                .allowProviderFallback(allowProviderFallback)
                 .build();
         manager = new EnrManager(config);
         closables.add(manager);
@@ -319,17 +326,109 @@ class TwoModeRoutingTest {
     }
 
     @Test
-    void staleEnrRegistrationWithOllamaRegistrationRoutesExplicitlyToProxy() throws Exception {
+    void staleEnrRegistrationWithOllamaRegistrationRequiresExplicitFallbackPolicy() throws Exception {
         boot(true, List.of("stale-both"));
         writeNativeManifest("stale-both", "import", "stale.gguf", null);
 
+        ModelRouteException e = assertThrows(ModelRouteException.class, () -> chat("stale-both"));
+        assertEquals(404, e.status());
+        assertEquals(RoutingDecision.Backend.UNAVAILABLE, e.decision().backend());
+        assertTrue(e.decision().enrRegistered());
+        assertEquals(0, ollama.chatCalls,
+                "fallback must be disabled by default");
+        assertNull(manager.runtime().models().get("stale-both"));
+    }
+
+    @Test
+    void staleEnrRegistrationFallsBackWhenConfiguredAndRecordsDiagnostics() throws Exception {
+        bootPolicy(true, List.of("stale-both"), 15, "FALLBACK", false);
+        writeNativeManifest("stale-both", "import", "stale.gguf", null);
+        ollama.chatContent = "fallback-text";
+
         JsonObject result = chat("stale-both");
         assertEquals("OLLAMA_PROXY", result.getString("backend", ""));
-        assertTrue(result.getString("routing_reason", "").contains("missing artifact"),
-                result.getString("routing_reason", ""));
+        assertEquals("fallback-text", result.getString("content", ""));
         assertTrue(result.getBoolean("enr_registered", false));
+        assertTrue(result.getBoolean("fallback", false), result.toString());
+        assertTrue(result.getString("fallback_reason", "").contains("fallback"),
+                result.toString());
+        assertNotNull(result.getString("original_error", null));
+        assertEquals("ollama", result.getString("selected_provider", ""));
+        assertEquals("FALLBACK", result.getString("requested_provider_mode", ""));
         assertEquals(1, ollama.chatCalls);
-        assertNull(manager.runtime().models().get("stale-both"));
+    }
+
+    @Test
+    void explicitProviderModeOllamaForcesProxyWithoutLoadingNative() throws Exception {
+        boot(true, List.of("tiny-evo"));
+        importTinyEvo("tiny-evo");
+        ollama.chatContent = "forced-proxy";
+        EnrManager.ChatOptions options = new EnrManager.ChatOptions(
+                8, null, null, null, null, null, List.of(), false, null, null, "OLLAMA");
+
+        JsonObject result = manager.chat("tiny-evo",
+                List.of(ChatMessage.of("user", "hi")), options);
+        assertEquals("OLLAMA_PROXY", result.getString("backend", ""));
+        assertEquals("forced-proxy", result.getString("content", ""));
+        assertEquals("ollama", result.getString("provider", ""));
+        assertEquals(1, ollama.chatCalls);
+        assertNull(manager.runtime().models().get("tiny-evo"),
+                "OLLAMA mode must not load the native runtime");
+    }
+
+    @Test
+    void explicitProviderModeNativeRejectsUnknownNativeWithoutOllamaCall() throws Exception {
+        boot(true, List.of("llama3:8b"));
+        EnrManager.ChatOptions options = new EnrManager.ChatOptions(
+                8, null, null, null, null, null, List.of(), false, null, null, "ENR_NATIVE");
+
+        ModelRouteException e = assertThrows(ModelRouteException.class,
+                () -> manager.chat("llama3:8b", List.of(ChatMessage.of("user", "hi")), options));
+        assertEquals(404, e.status());
+        assertEquals(0, ollama.chatCalls,
+                "strict ENR_NATIVE mode must never invoke Ollama");
+    }
+
+    @Test
+    void autoModeFallbackEnabledFallsBackOnNativeCapabilityFailure() throws Exception {
+        bootPolicy(true, List.of("broken-native"), 15, "AUTO", true);
+        writeNativeManifest("broken-native", "import", "broken.gguf",
+                "not a gguf artifact".getBytes(StandardCharsets.UTF_8));
+        ollama.chatContent = "fallback-after-native-failure";
+
+        JsonObject result = chat("broken-native");
+        assertEquals("OLLAMA_PROXY", result.getString("backend", ""));
+        assertEquals("fallback-after-native-failure", result.getString("content", ""));
+        assertTrue(result.getBoolean("fallback", false));
+        assertTrue(result.getString("original_error", "").contains("not executable"),
+                result.toString());
+        assertEquals("AUTO", result.getString("requested_provider_mode", ""));
+        assertEquals(1, ollama.chatCalls);
+    }
+
+    @Test
+    void streamingFallbackBeforeAnyContentUsesOllamaWithoutDuplicateOutput() throws Exception {
+        bootPolicy(true, List.of("broken-native"), 15, "AUTO", true);
+        writeNativeManifest("broken-native", "import", "broken.gguf",
+                "not a gguf artifact".getBytes(StandardCharsets.UTF_8));
+        ollama.chatContent = "stream-fallback";
+
+        List<JsonObject> chunks = new ArrayList<>();
+        manager.chatStream("broken-native", List.of(ChatMessage.of("user", "hi")),
+                new EnrManager.ChatOptions(8, null, null, null, null, null, List.of(), true, null, null, "AUTO"),
+                chunks::add);
+
+        StringBuilder content = new StringBuilder();
+        JsonObject last = null;
+        for (JsonObject chunk : chunks) {
+            if (!chunk.getBoolean("done", false)) content.append(chunk.getString("content", ""));
+            else last = chunk;
+        }
+        assertEquals("stream-fallback", content.toString());
+        assertNotNull(last);
+        assertEquals("OLLAMA_PROXY", last.getString("backend", ""));
+        assertTrue(last.getBoolean("fallback", false), last.toString());
+        assertEquals(1, ollama.chatCalls);
     }
 
     @Test
@@ -538,7 +637,57 @@ class TwoModeRoutingTest {
         assertEquals(callsBefore, ollama.chatCalls);
     }
 
-    // ------------------------------------------------------------ provider priority / errors
+    @Test
+    void httpProviderModeSelectsOllamaAndNeverLoadsNative() throws Exception {
+        boot(true, List.of("tiny-evo"));
+        importTinyEvo("tiny-evo");
+        ollama.chatContent = "http-forced-proxy";
+        HttpResponse<String> response = post("/api/chat",
+                "{\"model\":\"tiny-evo\",\"stream\":false,"
+                        + "\"provider_mode\":\"OLLAMA\","
+                        + "\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}");
+        assertEquals(200, response.statusCode(), response.body());
+        JsonObject body = Json.parseObject(response.body());
+        assertEquals("OLLAMA_PROXY", body.getString("backend", ""));
+        assertEquals("http-forced-proxy", body.getObject("message").getString("content", ""));
+        assertEquals("OLLAMA", body.getString("requested_provider_mode", ""));
+        assertEquals(1, ollama.chatCalls);
+        assertNull(manager.runtime().models().get("tiny-evo"));
+    }
+
+    @Test
+    void httpProviderModeNativeRejectsProxyOnlyModelWithoutOllamaCall() throws Exception {
+        boot(true, List.of("llama3:8b"));
+        HttpResponse<String> response = post("/api/chat",
+                "{\"model\":\"llama3:8b\",\"stream\":false,"
+                        + "\"provider\":\"ENR_NATIVE\","
+                        + "\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}");
+        assertEquals(404, response.statusCode(), response.body());
+        assertEquals(0, ollama.chatCalls);
+    }
+
+    @Test
+    void httpFallbackModeExposesFallbackTraceAndProviderIdentity() throws Exception {
+        bootPolicy(true, List.of("broken-native"), 15, "AUTO", false);
+        writeNativeManifest("broken-native", "import", "broken.gguf",
+                "not a gguf artifact".getBytes(StandardCharsets.UTF_8));
+        ollama.chatContent = "http-fallback";
+        HttpResponse<String> response = post("/api/chat",
+                "{\"model\":\"broken-native\",\"stream\":false,"
+                        + "\"provider_mode\":\"FALLBACK\","
+                        + "\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}");
+        assertEquals(200, response.statusCode(), response.body());
+        JsonObject body = Json.parseObject(response.body());
+        assertEquals("OLLAMA_PROXY", body.getString("backend", ""));
+        assertEquals("http-fallback", body.getObject("message").getString("content", ""));
+        assertEquals("FALLBACK", body.getString("requested_provider_mode", ""));
+        assertEquals("ollama", body.getString("selected_provider", ""));
+        assertTrue(body.getBoolean("fallback", false));
+        assertNotNull(body.getString("original_error", null));
+        assertEquals(1, ollama.chatCalls);
+    }
+
+    // ------------------------------------------------------------ provider priority / errors    // ------------------------------------------------------------ provider priority / errors
 
     @Test
     void ollamaPrecedesOtherConfiguredProvidersAndExplicitPrefixStillWorks() throws Exception {

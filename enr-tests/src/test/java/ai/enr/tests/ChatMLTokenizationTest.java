@@ -34,7 +34,8 @@ class ChatMLTokenizationTest {
                 model.tokenizer().tokenToId(), model.tokenizer().bosTokenId(),
                 model.tokenizer().eosTokenId(), model.tokenizer().unkTokenId(),
                 model.tokenizer().padTokenId(), model.tokenizer().merges(),
-                model.tokenizer().tokenTypes());
+                model.tokenizer().tokenTypes(),
+                model.tokenizer().preTokenizer());
         int[] ids = t.encodeToArray("<|im_start|>");
         assertEquals(1, ids.length, "control token must encode to a single token");
         assertEquals((int) imStartId, ids[0], "must map to the special <|im_start|> id");

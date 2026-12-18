@@ -1,6 +1,7 @@
 package ai.enr.inference;
 
 import ai.enr.compute.ComputeBackend;
+import ai.enr.compute.HybridKernels;
 import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
 import ai.enr.loader.api.Architecture;
@@ -9,6 +10,7 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Collections;
 import java.util.WeakHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Shared hybrid executor for the Qwen3.5 / Qwen3-Next ({@code qwen35} /
@@ -71,6 +73,11 @@ public final class HybridTransformer extends Transformer {
 
     private final Map<KVCache, State> sessions =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private final HybridKernels hybridKernels;
+    private final ReentrantLock executionLock = new ReentrantLock();
+    private static final int PREFILL_CHUNK_TOKENS = 512;
+    private final Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Whether the shared hybrid executor can execute this architecture. Only the
@@ -81,15 +88,20 @@ public final class HybridTransformer extends Transformer {
         if (!arch.isHybrid()) {
             return false;
         }
-        return switch (arch.family()) {
-            case "qwen35", "qwen3next" -> true;
-            default -> false;
-        };
+        // Delegate family selection to the adapter registry so this executor does
+        // not hardcode a family list: the shared hybrid executor is selected for
+        // exactly the families whose adapter declares ExecutorKind.HYBRID.
+        return ai.enr.inference.arch.ArchitectureRegistry.withBuiltins()
+                .find(arch.family())
+                .map(a -> a.executorKind() == ai.enr.inference.arch.ArchitectureAdapter.ExecutorKind.HYBRID)
+                .orElse(false);
     }
 
     public HybridTransformer(Architecture arch, TransformerConfig config, ModelWeights weights,
                              ComputeBackend backend) {
         super(config, weights, backend);
+        this.hybridKernels = (backend instanceof HybridKernels hk && hk.hybridCudaAvailable())
+                ? hk : null;
         this.dModel = arch.dModel();
         this.heads = arch.numHeads();
         this.kvHeads = arch.numKvHeads();
@@ -144,12 +156,45 @@ public final class HybridTransformer extends Transformer {
 
     @Override
     public float[] forward(int[] ids, KVCache kvCache) {
-        return run(ids, kvCache, false);
+        executionLock.lock();
+        try {
+            if (ids.length <= PREFILL_CHUNK_TOKENS) {
+                return runLayersLocked(ids, kvCache, numBlocks, false);
+            }
+            // Large prompts are processed in bounded chunks so per-request Java
+            // scratch allocations stay bounded and GC can reclaim between chunks.
+            // Recurrent/conv state and the KV cache carry across chunks.
+            float[] logits = null;
+            for (int pos = 0; pos < ids.length; pos += PREFILL_CHUNK_TOKENS) {
+                int n = Math.min(PREFILL_CHUNK_TOKENS, ids.length - pos);
+                int[] chunk = Arrays.copyOfRange(ids, pos, pos + n);
+                boolean last = pos + n == ids.length;
+                logits = runLayersLocked(chunk, kvCache, numBlocks, !last);
+            }
+            return logits;
+        } finally {
+            executionLock.unlock();
+        }
     }
 
     @Override
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
-        return run(ids, kvCache, true);
+        executionLock.lock();
+        try {
+            if (ids.length <= PREFILL_CHUNK_TOKENS) {
+                return runLayersLocked(ids, kvCache, numBlocks, true);
+            }
+            float[] all = new float[ids.length * dModel];
+            for (int pos = 0; pos < ids.length; pos += PREFILL_CHUNK_TOKENS) {
+                int n = Math.min(PREFILL_CHUNK_TOKENS, ids.length - pos);
+                int[] chunk = Arrays.copyOfRange(ids, pos, pos + n);
+                float[] hidden = runLayersLocked(chunk, kvCache, numBlocks, true);
+                System.arraycopy(hidden, 0, all, pos * dModel, n * dModel);
+            }
+            return all;
+        } finally {
+            executionLock.unlock();
+        }
     }
 
     private float[] run(int[] ids, KVCache kvCache, boolean hiddenOnly) {
@@ -170,6 +215,15 @@ public final class HybridTransformer extends Transformer {
     }
 
     private float[] runLayers(int[] ids, KVCache kvCache, int stopAfter, boolean hiddenOnly) {
+        executionLock.lock();
+        try {
+            return runLayersLocked(ids, kvCache, stopAfter, hiddenOnly);
+        } finally {
+            executionLock.unlock();
+        }
+    }
+
+    private float[] runLayersLocked(int[] ids, KVCache kvCache, int stopAfter, boolean hiddenOnly) {
         int seq = ids.length;
         if (seq == 0) {
             throw new IllegalArgumentException("Empty token sequence");
@@ -252,8 +306,15 @@ public final class HybridTransformer extends Transformer {
         if (state.conv[b] == null) {
             state.conv[b] = new float[(convKernel - 1) * convDim];
         }
-        float[] convOut = HybridOps.causalDepthwiseConv1d(qkv, seq, convDim, kernel,
-                convKernel, state.conv[b], true);
+        float[] convOut;
+        if (hybridKernels != null) {
+            convOut = hybridKernels.causalConv1dBatch(qkv, seq, convDim, kernel,
+                    convKernel, state.conv[b], true);
+        } else {
+            cpuFallback("conv1d_causal_silu");
+            convOut = HybridOps.causalDepthwiseConv1d(qkv, seq, convDim, kernel,
+                    convKernel, state.conv[b], true);
+        }
 
         float[] qExp = new float[seq * numVHeads * headKDim];
         float[] kExp = new float[seq * numVHeads * headKDim];
@@ -279,21 +340,33 @@ public final class HybridTransformer extends Transformer {
         if (state.recurrent[b] == null) {
             state.recurrent[b] = new float[numVHeads * headKDim * headVDim];
         }
-        GatedDeltaNet.Result result = GatedDeltaNet.recurrent(qExp, kExp, v, g, beta, seq,
-                numVHeads, headKDim, headVDim, state.recurrent[b], true);
-        state.recurrent[b] = result.finalState();
+        float[] core;
+        if (hybridKernels != null) {
+            core = hybridKernels.deltaRuleBatch(qExp, kExp, v, g, beta, seq,
+                    numVHeads, headKDim, headVDim, state.recurrent[b], true);
+        } else {
+            cpuFallback("gated_delta_rule");
+            GatedDeltaNet.Result result = GatedDeltaNet.recurrent(qExp, kExp, v, g, beta, seq,
+                    numVHeads, headKDim, headVDim, state.recurrent[b], true);
+            state.recurrent[b] = result.finalState();
+            core = result.out();
+        }
 
-        float[] core = result.out(); // [seq][num_v_heads][head_v_dim]
         float[] ssmNorm = weights().get(p + "ssm_norm.weight").data();
-        for (int t = 0; t < seq; t++) {
-            for (int h = 0; h < numVHeads; h++) {
-                int rowOff = (t * numVHeads + h) * headVDim;
-                int zOff = t * valueDim + h * headVDim;
-                // Reference RMSNormGated: RMSNorm (with weight) first, then silu(z).
-                HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
-                for (int d = 0; d < headVDim; d++) {
-                    float zv = z[zOff + d];
-                    core[rowOff + d] *= (float) (zv / (1.0 + Math.exp(-zv)));
+        if (hybridKernels != null) {
+            hybridKernels.gatedRmsNormSilu(core, z, ssmNorm, seq * numVHeads, headVDim, eps);
+        } else {
+            cpuFallback("rmsnorm_gated_silu");
+            for (int t = 0; t < seq; t++) {
+                for (int h = 0; h < numVHeads; h++) {
+                    int rowOff = (t * numVHeads + h) * headVDim;
+                    int zOff = t * valueDim + h * headVDim;
+                    // Reference RMSNormGated: RMSNorm (with weight) first, then silu(z).
+                    HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
+                    for (int d = 0; d < headVDim; d++) {
+                        float zv = z[zOff + d];
+                        core[rowOff + d] *= (float) (zv / (1.0 + Math.exp(-zv)));
+                    }
                 }
             }
         }
@@ -331,10 +404,29 @@ public final class HybridTransformer extends Transformer {
         }
 
         if (ropeDim > 0) {
-            HybridOps.partialRopeHalf(q, seq, heads, headDim, ropeDim, ropeTheta, startPos);
-            HybridOps.partialRopeHalf(k, seq, kvHeads, headDim, ropeDim, ropeTheta, startPos);
+            if (hybridKernels != null) {
+                hybridKernels.partialRopeHalf(q, seq, heads, headDim, ropeDim, ropeTheta, startPos);
+                hybridKernels.partialRopeHalf(k, seq, kvHeads, headDim, ropeDim, ropeTheta, startPos);
+            } else {
+                cpuFallback("partial_rope_half");
+                HybridOps.partialRopeHalf(q, seq, heads, headDim, ropeDim, ropeTheta, startPos);
+                HybridOps.partialRopeHalf(k, seq, kvHeads, headDim, ropeDim, ropeTheta, startPos);
+            }
         }
 
+        if (hybridKernels != null && headDim <= 256) {
+            // Compact GPU attention path: append the new token-major K/V to the
+            // session cache and attend directly over the compact cache prefix.
+            // No per-head replicated K/V arrays or O(seq^2) score tensors are
+            // materialised on the host.
+            kvCache.append(b, k, v, seq);
+            int kvLen = startPos + seq;
+            float[] flat = hybridKernels.attentionHybrid(q, kvCache.keyCache(b),
+                    kvCache.valueCache(b), seq, heads, kvHeads, headDim, kvLen,
+                    startPos, attentionScale);
+            hybridKernels.sigmoidMul(flat, gate, flat.length);
+            return matmul(p + "attn_output.weight", flat, seq, qWidth);
+        }
         int kvLen = startPos + seq;
         float[] keys = new float[heads * kvLen * headDim];
         float[] values = new float[heads * kvLen * headDim];
@@ -375,8 +467,13 @@ public final class HybridTransformer extends Transformer {
                 System.arraycopy(attnData, (h * seq + r) * headDim, flat, r * qWidth + h * headDim, headDim);
             }
         }
-        for (int i = 0; i < flat.length; i++) {
-            flat[i] *= (float) sigmoid(gate[i]);
+        if (hybridKernels != null) {
+            hybridKernels.sigmoidMul(flat, gate, flat.length);
+        } else {
+            cpuFallback("attention_sigmoid_mul");
+            for (int i = 0; i < flat.length; i++) {
+                flat[i] *= (float) sigmoid(gate[i]);
+            }
         }
 
         float[] out = matmul(p + "attn_output.weight", flat, seq, qWidth);
@@ -398,12 +495,33 @@ public final class HybridTransformer extends Transformer {
     // ---- dense SwiGLU MLP ----
 
     private float[] denseMlp(String p, float[] xn, int seq) {
+        // Q8 models take the fused device MLP for decode (seq==1, compact-Q8
+        // GEMVs keep the intermediates resident: 2 host<->device round trips
+        // per block instead of 9) and for prefill (seq>=16, dequant+MMA, the
+        // existing behaviour). Intermediate sizes (2..15 tokens, e.g. a short
+        // final prefill chunk) keep the per-matrix fallback exactly as before
+        // so their numerical behaviour is untouched.
+        if (hybridKernels != null && (seq == 1 || seq >= 16)) {
+            QuantizedWeight gw = weights().quantizedWeight(p + "ffn_gate.weight");
+            QuantizedWeight uw = weights().quantizedWeight(p + "ffn_up.weight");
+            QuantizedWeight dw = weights().quantizedWeight(p + "ffn_down.weight");
+            float[] fused = hybridKernels.denseMlpQ8(xn, gw, uw, dw, seq, dModel, dff);
+            if (fused != null) {
+                return fused;
+            }
+        }
         float[] gate = matmul(p + "ffn_gate.weight", xn, seq, dModel);
         float[] up = matmul(p + "ffn_up.weight", xn, seq, dModel);
-        float[] h = new float[seq * dff];
-        for (int i = 0; i < h.length; i++) {
-            float g = gate[i];
-            h[i] = (float) (g / (1.0 + Math.exp(-g))) * up[i];
+        float[] h;
+        if (hybridKernels != null) {
+            h = hybridKernels.swiGlu(gate, up);
+        } else {
+            cpuFallback("dense_mlp_swiglu");
+            h = new float[seq * dff];
+            for (int i = 0; i < h.length; i++) {
+                float g = gate[i];
+                h[i] = (float) (g / (1.0 + Math.exp(-g))) * up[i];
+            }
         }
         return matmul(p + "ffn_down.weight", h, seq, dff);
     }
@@ -462,16 +580,55 @@ public final class HybridTransformer extends Transformer {
         return Math.log1p(Math.exp(x));
     }
 
+    /** Diagnostics: count of operations that executed through portable CPU fallback. */
+    public Map<String, Long> cpuFallbackCounts() {
+        Map<String, Long> out = new java.util.TreeMap<>();
+        for (Map.Entry<String, java.util.concurrent.atomic.AtomicLong> e : cpuFallbacks.entrySet()) {
+            out.put(e.getKey(), e.getValue().get());
+        }
+        return out;
+    }
+
+    private void cpuFallback(String op) {
+        cpuFallbacks.computeIfAbsent(op, k -> new java.util.concurrent.atomic.AtomicLong())
+                .incrementAndGet();
+    }
+
     @Override
     public void releaseSession(KVCache kvCache) {
-        if (kvCache != null) {
-            sessions.remove(kvCache);
+        if (kvCache == null) return;
+        State removed;
+        synchronized (sessions) {
+            removed = sessions.remove(kvCache);
+        }
+        if (hybridKernels != null && removed != null) {
+            for (int b = 0; b < numBlocks; b++) {
+                if (removed.recurrent[b] != null) hybridKernels.releaseResidentBuffer(removed.recurrent[b]);
+                if (removed.conv[b] != null) hybridKernels.releaseResidentBuffer(removed.conv[b]);
+                float[] kc = kvCache.keyCache(b);
+                float[] vc = kvCache.valueCache(b);
+                if (kc != null) hybridKernels.releaseResidentBuffer(kc);
+                if (vc != null) hybridKernels.releaseResidentBuffer(vc);
+            }
         }
     }
 
     @Override
     public void releaseAllSessions() {
-        sessions.clear();
+        java.util.List<State> states;
+        synchronized (sessions) {
+            states = new java.util.ArrayList<>(sessions.values());
+            sessions.clear();
+        }
+        if (hybridKernels != null) {
+            for (State st : states) {
+                for (int b = 0; b < numBlocks; b++) {
+                    if (st.recurrent[b] != null) hybridKernels.releaseResidentBuffer(st.recurrent[b]);
+                    if (st.conv[b] != null) hybridKernels.releaseResidentBuffer(st.conv[b]);
+                }
+            }
+            hybridKernels.clearResidentBuffers();
+        }
     }
 
     /** Per-session recurrence and convolution history, keyed by the caller's KV cache. */
@@ -487,9 +644,11 @@ public final class HybridTransformer extends Transformer {
         void reset() {
             for (int i = 0; i < recurrent.length; i++) {
                 if (recurrent[i] != null) {
+                    if (hybridKernels != null) hybridKernels.releaseResidentBuffer(recurrent[i]);
                     Arrays.fill(recurrent[i], 0f);
                 }
                 if (conv[i] != null) {
+                    if (hybridKernels != null) hybridKernels.releaseResidentBuffer(conv[i]);
                     Arrays.fill(conv[i], 0f);
                 }
             }

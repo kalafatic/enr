@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-18",
+  "host": "petr-rome2-epyc",
+  "os": "Ubuntu 24.04.5 LTS",
+  "cpu": "AMD EPYC 7302 16-Core Processor (64 threads)",
+  "ram_gb": 121,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti (16303 MiB)",
+  "driver": "595.112.07",
+  "cuda": "13.2",
+  "java": "openjdk 25.0.5.1 2026-11-17 (/usr/lib/jvm/java-25-openjdk-amd64)",
+  "enr_version": "2.6.12",
+  "enr_api": "http://127.0.0.1:28780",
+  "ollama_version": "0.40.16",
+  "ollama_api": "http://127.0.0.1:11434",
+  "gpu_contamination": {
+    "note": "An unrelated Eclipse RCP JVM (PID 1823557) held 93-97% GPU SM utilization throughout this benchmark window (nvidia-smi pmon). It was NOT terminated (unrelated process). All throughput/bandwidth/prefill/decode-latency stages are therefore flagged CONTAMINATED; correctness/numerical/quality/adapter/isolation/memory stages are contamination-independent and reported.",
+    "compute_apps": [
+      {"pid": 14652, "name": "/usr/libexec/gnome-remote-desktop-daemon", "used_gpu_memory_mib": 225},
+      {"pid": 1823557, "name": "Eclipse RCP JVM", "used_gpu_memory_mib": 1417, "sm_util_pct": "96"}
+    ],
+    "gpu_state_at_capture": {"memory_used_mib": 1717, "memory_free_mib": 14125, "util_pct": 100, "power_w": 143.36, "clocks_sm_mhz": 2895, "temp_c": 55}
+  },
+  "models": [
+    {"id": "llama3.2:3b", "path": "/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff", "arch": "llama", "quant": "Q4_K_M", "tensors": 255, "size_bytes": 2019377376, "sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff", "adapter": "llama-layout", "executor": "STANDARD", "executable": true},
+    {"id": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0", "path": "/home/petr/.enr/models/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf", "arch": "qwen35", "quant": "Q8_0", "tensors": 427, "size_bytes": 9527497632, "sha256": "c97c89c47c99b41bada8544236693deb8f40e2bc4979daf14a9acd9b153c787b", "adapter": "qwen35", "executor": "HYBRID", "executable": true},
+    {"id": "qwen4", "path": "/home/petr/.enr/models/qwen4/qwen4.gguf", "arch": "qwen4exp", "quant": "Q4_K_M", "tensors": 912, "size_bytes": 36078191648, "sha256": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5", "adapter": "qwen4exp", "executor": "QWEN4", "executable": true},
+    {"id": "deepseek-coder-v2:16b-lite-instruct-q4_K_M", "path": "/usr/share/ollama/.ollama/models/blobs/sha256-50ec78036433265965ed1afd0667c00c71c12aa70bcf383be462cb8e159db6c0", "arch": "deepseek2", "quant": "Q4_K_M", "tensors": 377, "size_bytes": 10364416480, "sha256": "50ec78036433265965ed1afd0667c00c71c12aa70bcf383be462cb8e159db6c0", "adapter": "deepseek2", "executor": "DEEPSEEK", "executable": true, "generation": "FAIL (defect, see remediation report)"}
+  ],
+  "commands": [
+    "mvn -q install -DskipTests  (rebuild current working tree into ~/.m2)",
+    "service restart via /tmp/opencode/enr_cmd.args; health GET /api/v1/health",
+    "mvn test -pl enr-tests -Denr.mimo.path=<MIMO> -Denr.model.path=<MIMO> -Dtest='MiMoCudaPathTest,MiMoHybridOracleTest,MiMoCudaOracleTest'",
+    "mvn test -pl enr-tests -Denr.model.path=<LLAMA> -Dtest=GpuTransformerCorrectnessTest",
+    "java -cp <jars> Introspect (adapter selection per model)",
+    "python3 deepseek_native_verify / deepseek_cpu_verify / reasoning_split_verify"
+  ],
+  "evidence": {
+    "adapter_selection": "/tmp/opencode/Introspect.java + output above",
+    "deepseek_native": "/tmp/opencode/deepseek_native_verify.log",
+    "deepseek_cpu": "/tmp/opencode/deepseek_cpu_verify.log",
+    "reasoning_split": "/tmp/opencode/reasoning_split_verify.log",
+    "mimo_gates": "/tmp/opencode/bench_mimo_gates.log",
+    "llama_gate": "/tmp/opencode/bench_llama_gate2.log (clean re-run PASS; first run transient 700 after deepseek invalid-context attempt)",
+    "service_log": "/tmp/opencode/enr_service_bench.log",
+    "frozen_clean_benchmark": "ENR_OLLAMA_MIMO_BENCHMARK.json (+ _PREVIOUS_2026-12-16.json) from 2026-12-17"
+  }
+}

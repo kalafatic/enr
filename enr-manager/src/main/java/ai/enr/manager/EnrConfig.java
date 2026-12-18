@@ -34,7 +34,9 @@ public record EnrConfig(
         JsonObject modelProviders,
         boolean webUiEnabled,
         boolean webUiAutoStart,
-        int webPort) {
+        int webPort,
+        String providerMode,
+        boolean allowProviderFallback) {
 
     /** Authoritative ENR API port (headless runtime + all API surfaces). */
     public static final int DEFAULT_API_PORT = 28780;
@@ -55,7 +57,8 @@ public record EnrConfig(
                 preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
                 sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics, authToken,
                 ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl, huggingFaceToken,
-                ollamaModelsDir, downloadTimeoutMs, modelProviders, enabled, autoStart, webPort);
+                ollamaModelsDir, downloadTimeoutMs, modelProviders, enabled, autoStart, webPort,
+                providerMode, allowProviderFallback);
     }
 
     public static final class Builder {
@@ -83,6 +86,8 @@ public record EnrConfig(
         private JsonObject modelProviders = new JsonObject();
         private boolean webUiEnabled = true;
         private boolean webUiAutoStart = true;
+        private String providerMode = "AUTO";
+        private boolean allowProviderFallback = false;
 
         public Builder host(String host) {
             this.host = host;
@@ -204,13 +209,23 @@ public record EnrConfig(
             return this;
         }
 
+        public Builder providerMode(String mode) {
+            this.providerMode = mode == null || mode.isBlank() ? "AUTO" : mode.strip();
+            return this;
+        }
+
+        public Builder allowProviderFallback(boolean allow) {
+            this.allowProviderFallback = allow;
+            return this;
+        }
+
         public EnrConfig build() {
             return new EnrConfig(host, port, dataDir, modelsDir, logDir, modelDirectories,
                     preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
                     sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics,
                     authToken, ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl,
                     huggingFaceToken, ollamaModelsDir, downloadTimeoutMs, modelProviders,
-                    webUiEnabled, webUiAutoStart, webPort);
+                    webUiEnabled, webUiAutoStart, webPort, providerMode, allowProviderFallback);
         }
 
         /** The default Ollama model storage directory (respects {@code OLLAMA_MODELS}). */
