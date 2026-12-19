@@ -1,0 +1,5 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+CASE prompt=44 gen=64 mismatches=0 lastLogitsMaxDiff=0.0
+CASE prompt=17 gen=128 mismatches=0 lastLogitsMaxDiff=0.0
+CASE prompt=200 gen=96 mismatches=0 lastLogitsMaxDiff=0.0
+GREEDY_VERIFY {"graphsEnabledBackend":false,"supportsGreedy":true,"cases":[{"prompt":44,"gen":64,"mismatches":0,"token0G":13,"token0F":13,"lastLogitsMaxDiff":0.00000000,"lastTokenG":836,"lastTokenF":836},{"prompt":17,"gen":128,"mismatches":0,"token0G":374,"token0F":374,"lastLogitsMaxDiff":0.00000000,"lastTokenG":128006,"lastTokenF":128006},{"prompt":200,"gen":96,"mismatches":0,"token0G":315,"token0F":315,"lastLogitsMaxDiff":0.00000000,"lastTokenG":374,"lastTokenF":374}],"graphsRemaining":0,"graphFailure":""}

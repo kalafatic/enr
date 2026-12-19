@@ -1,0 +1,29 @@
+=== chat quality enr
+chatquality enr general status=200 pt=39 ct=2 finish=stop pass=True len=5 wall=44.3 err=None
+chatquality enr logic status=200 pt=61 ct=44 finish=stop pass=False len=191 wall=219.9 err=None
+chatquality enr math status=200 pt=69 ct=137 finish=stop pass=True len=465 wall=580.1 err=None
+chatquality enr java status=200 pt=65 ct=107 finish=stop pass=False len=367 wall=1037.5 err=None
+chatquality enr debug status=200 pt=114 ct=106 finish=stop pass=True len=355 wall=1073.4 err=None
+chatquality enr json status=200 pt=77 ct=25 finish=stop pass=True len=63 wall=133.6 err=None
+chatquality enr instructions status=200 pt=56 ct=87 finish=stop pass=True len=467 wall=392.1 err=None
+chatquality enr long_context status=200 pt=2904 ct=6 finish=stop pass=True len=10 wall=318.2 err=None
+=== chat quality llama
+chatquality llama general status=200 pt=49 ct=2 finish=stop pass=True len=5 wall=53.4 err=None
+chatquality llama logic status=200 pt=71 ct=57 finish=stop pass=False len=201 wall=234.8 err=None
+chatquality llama math status=200 pt=79 ct=137 finish=stop pass=True len=465 wall=561.2 err=None
+chatquality llama java status=200 pt=75 ct=107 finish=stop pass=False len=375 wall=1033.0 err=None
+chatquality llama debug status=200 pt=124 ct=138 finish=stop pass=False len=494 wall=1125.5 err=None
+chatquality llama json status=200 pt=87 ct=25 finish=stop pass=True len=63 wall=149.9 err=None
+chatquality llama instructions status=200 pt=66 ct=84 finish=stop pass=True len=487 wall=342.9 err=None
+chatquality llama long_context status=200 pt=2914 ct=6 finish=stop pass=True len=10 wall=262.7 err=None
+=== chat quality ollama
+chatquality ollama general status=200 pt=39 ct=2 finish=stop pass=True len=5 wall=4017.1 err=None
+chatquality ollama logic status=200 pt=61 ct=44 finish=stop pass=False len=191 wall=187.2 err=None
+chatquality ollama math status=200 pt=69 ct=137 finish=stop pass=True len=465 wall=568.6 err=None
+chatquality ollama java status=200 pt=65 ct=107 finish=stop pass=False len=367 wall=1036.5 err=None
+chatquality ollama debug status=200 pt=114 ct=106 finish=stop pass=True len=355 wall=1007.3 err=None
+chatquality ollama json status=200 pt=77 ct=25 finish=stop pass=True len=63 wall=196.4 err=None
+chatquality ollama instructions status=200 pt=56 ct=94 finish=stop pass=True len=490 wall=378.8 err=None
+chatquality ollama long_context status=200 pt=2904 ct=6 finish=stop pass=True len=10 wall=295.1 err=None
+SUMMARY {'categories': 8, 'pass_enr': 6, 'pass_llama': 5, 'pass_ollama': 6, 'text_equal_enr_llama': 4, 'text_equal_enr_ollama': 7}
+DONE /tmp/opencode/threeway_2026-12-19/raw/chat_quality_8categories.json

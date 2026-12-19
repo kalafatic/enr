@@ -1,0 +1,183 @@
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/prefill_kernels.cu.baseline	2026-12-19 16:33:37.248251550 +0100
++++ enr-compute-cuda/src/main/cuda/prefill_kernels.cu	2026-12-19 16:33:42.161503179 +0100
+@@ -3777,3 +3777,44 @@
+     gemm_q6_k_mmq_mma_impl<64, true>(yq, w, y, in, out, seq, smem_mma);
+ }
+ 
++// J=128 token-tile variants matching llama.cpp's selected MMQ config for
++// batches >= 128 tokens (ggml_cuda_mmq_switch_J selects J=128 up to the
++// maximum configured J; Ampere/Blackwell Q4_K/Q6_K configs use 256 threads,
++// occupancy 1, I=128, J=128). Kept as separate entry points so J=64 remains
++// the tested fallback for small batches.
++extern "C" __global__ void __launch_bounds__(256, 1) gemm_q4_k_mmq_mma_j128(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_q4_k_mmq_mma_impl<128>(yq, w, y, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 1) gemm_q6_k_mmq_mma_j128(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_q6_k_mmq_mma_impl<128>(yq, w, y, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 1) gemm_q4_k_mmq_mma_add_j128(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_q4_k_mmq_mma_impl<128, true>(yq, w, y, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 1) gemm_q6_k_mmq_mma_add_j128(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_q6_k_mmq_mma_impl<128, true>(yq, w, y, in, out, seq, smem_mma);
++}
++
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/CudaBackend.java.baseline	2026-12-19 16:33:37.251653947 +0100
++++ enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java	2026-12-19 16:33:47.320389218 +0100
+@@ -195,6 +195,10 @@
+     private long fnGemmQ6KMmqMma;
+     private long fnGemmQ4KMmqMmaAdd;
+     private long fnGemmQ6KMmqMmaAdd;
++    private long fnGemmQ4KMmqMmaJ128;
++    private long fnGemmQ6KMmqMmaJ128;
++    private long fnGemmQ4KMmqMmaAddJ128;
++    private long fnGemmQ6KMmqMmaAddJ128;
+     private long fnGemvQ4KQkv;
+     private long fnGemvQ6KQkv;
+     private long fnGemvQ4KAdd;
+@@ -329,6 +333,11 @@
+                 && (k & 255) == 0 && seq >= 2;
+     }
+ 
++    /** Dynamic shared-memory bytes for the INT8-MMA MMQ kernel tile (I=128, J tokens). */
++    public int mmqMmaSharedBytes(int j) {
++        return (j * 36 + 128 * 76) * 4;
++    }
++
+     /**
+      * Capability contract for the multi-warp FP16-MMA prefill attention kernel
+      * ({@code attention_prefill_mma_mw}). Supported shape: standard dense causal
+@@ -568,6 +577,21 @@
+             fnGemmQ6KMmqMma = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma");
+             fnGemmQ4KMmqMmaAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_add");
+             fnGemmQ6KMmqMmaAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_add");
++            fnGemmQ4KMmqMmaJ128 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_j128");
++            fnGemmQ6KMmqMmaJ128 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_j128");
++            fnGemmQ4KMmqMmaAddJ128 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_add_j128");
++            fnGemmQ6KMmqMmaAddJ128 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_add_j128");
++            // J=128 MMQ tiles use 57,344 B dynamic shared memory (>48 KiB default).
++            int mmqJ128Shared = mmqMmaSharedBytes(128);
++            for (long fn : new long[]{fnGemmQ4KMmqMmaJ128, fnGemmQ6KMmqMmaJ128,
++                    fnGemmQ4KMmqMmaAddJ128, fnGemmQ6KMmqMmaAddJ128}) {
++                int rcAttr = CudaDriver.cuFuncSetAttribute(
++                        CudaDriver.CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES,
++                        fn, mmqJ128Shared);
++                if (rcAttr != CudaDriver.CUDA_SUCCESS) {
++                    throw new IllegalStateException("cuFuncSetAttribute(gemm_*_mmq_mma_j128) failed: " + rcAttr);
++                }
++            }
+             fnGemvQ4KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_qkv");
+             fnGemvQ6KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_qkv");
+             fnGemvQ4KAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_add");
+@@ -696,6 +720,10 @@
+             kernelNames.put(fnGemmQ6KMmqMma, "gemm_q6_k_mmq_mma");
+             kernelNames.put(fnGemmQ4KMmqMmaAdd, "gemm_q4_k_mmq_mma_add");
+             kernelNames.put(fnGemmQ6KMmqMmaAdd, "gemm_q6_k_mmq_mma_add");
++            kernelNames.put(fnGemmQ4KMmqMmaJ128, "gemm_q4_k_mmq_mma_j128");
++            kernelNames.put(fnGemmQ6KMmqMmaJ128, "gemm_q6_k_mmq_mma_j128");
++            kernelNames.put(fnGemmQ4KMmqMmaAddJ128, "gemm_q4_k_mmq_mma_add_j128");
++            kernelNames.put(fnGemmQ6KMmqMmaAddJ128, "gemm_q6_k_mmq_mma_add_j128");
+             kernelNames.put(fnGemvQ4KQkv, "gemv_q4_k_qkv");
+             kernelNames.put(fnGemvQ6KQkv, "gemv_q6_k_qkv");
+             kernelNames.put(fnGemvQ4KAdd, "gemv_q4_k_add");
+@@ -1951,6 +1979,10 @@
+     public long fnGemmQ6KMmqMma() { return fnGemmQ6KMmqMma; }
+     public long fnGemmQ4KMmqMmaAdd() { return fnGemmQ4KMmqMmaAdd; }
+     public long fnGemmQ6KMmqMmaAdd() { return fnGemmQ6KMmqMmaAdd; }
++    public long fnGemmQ4KMmqMmaJ128() { return fnGemmQ4KMmqMmaJ128; }
++    public long fnGemmQ6KMmqMmaJ128() { return fnGemmQ6KMmqMmaJ128; }
++    public long fnGemmQ4KMmqMmaAddJ128() { return fnGemmQ4KMmqMmaAddJ128; }
++    public long fnGemmQ6KMmqMmaAddJ128() { return fnGemmQ6KMmqMmaAddJ128; }
+     public long fnGemvQ4KQkv() { return fnGemvQ4KQkv; }
+     public long fnGemvQ6KQkv() { return fnGemvQ6KQkv; }
+     public long fnGemvQ4KAdd() { return fnGemvQ4KAdd; }
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/GpuTransformer.java.baseline	2026-12-19 16:33:37.255432716 +0100
++++ enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java	2026-12-19 16:33:56.092058306 +0100
+@@ -437,26 +437,39 @@
+                 new int[]{in, seq, ds4}, seq, qGridY, 128, 1, 0);
+     }
+ 
++    /** MMQ token-tile size selected for the batch size (llama.cpp MMQ config). */
++    private static int mmqTileJ(int seq) {
++        return seq > 64 ? 128 : 64;
++    }
++
+     private void gemvBatchMmq(long xqMmq, long wPtr, int wType, long yPtr,
+                               int in, int out, int seq) {
+-        long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+-                ? cuda.fnGemmQ4KMmqMma() : cuda.fnGemmQ6KMmqMma();
++        int j = mmqTileJ(seq);
++        long fn;
++        if (wType == GgufQuant.GGML_TYPE_Q4_K) {
++            fn = j == 128 ? cuda.fnGemmQ4KMmqMmaJ128() : cuda.fnGemmQ4KMmqMma();
++        } else {
++            fn = j == 128 ? cuda.fnGemmQ6KMmqMmaJ128() : cuda.fnGemmQ6KMmqMma();
++        }
+         int gridX = (out + 127) / 128;
+-        int gridY = (seq + 63) / 64;
+-        int shared = (64 * 36 + 128 * 76) * 4;
++        int gridY = (seq + j - 1) / j;
+         cuda.launchRaw(fn, new long[]{xqMmq, wPtr, yPtr},
+-                new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
++                new int[]{in, out, seq}, gridX, gridY, 256, 1, cuda.mmqMmaSharedBytes(j));
+     }
+ 
+     private void gemvBatchMmqAdd(long xqMmq, long wPtr, int wType, long yPtr,
+                                  int in, int out, int seq) {
+-        long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+-                ? cuda.fnGemmQ4KMmqMmaAdd() : cuda.fnGemmQ6KMmqMmaAdd();
++        int j = mmqTileJ(seq);
++        long fn;
++        if (wType == GgufQuant.GGML_TYPE_Q4_K) {
++            fn = j == 128 ? cuda.fnGemmQ4KMmqMmaAddJ128() : cuda.fnGemmQ4KMmqMmaAdd();
++        } else {
++            fn = j == 128 ? cuda.fnGemmQ6KMmqMmaAddJ128() : cuda.fnGemmQ6KMmqMmaAdd();
++        }
+         int gridX = (out + 127) / 128;
+-        int gridY = (seq + 63) / 64;
+-        int shared = (64 * 36 + 128 * 76) * 4;
++        int gridY = (seq + j - 1) / j;
+         cuda.launchRaw(fn, new long[]{xqMmq, wPtr, yPtr},
+-                new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
++                new int[]{in, out, seq}, gridX, gridY, 256, 1, cuda.mmqMmaSharedBytes(j));
+     }
+ 
+     private void gemvBatchPrepared(long xPtr, long wPtr, int wType, long yPtr,
+@@ -484,13 +497,7 @@
+             int qGridY = (in / 4 + 127) / 128;
+             cuda.launchRaw(cuda.fnQuantizeXMmqQ8_1(), new long[]{xPtr, xqMmq},
+                     new int[]{in, seq, ds4}, seq, qGridY, 128, 1, 0);
+-            long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+-                    ? cuda.fnGemmQ4KMmqMma() : cuda.fnGemmQ6KMmqMma();
+-            int gridX = (out + 127) / 128;
+-            int gridY = (seq + 63) / 64;
+-            int shared = (64 * 36 + 128 * 76) * 4;
+-            cuda.launchRaw(fn, new long[]{xqMmq, wPtr, yPtr},
+-                    new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
++            gemvBatchMmq(xqMmq, wPtr, wType, yPtr, in, out, seq);
+             return;
+         }
+         if (useMmq && wType == GgufQuant.GGML_TYPE_Q4_K && (in & 255) == 0

@@ -1,0 +1,58 @@
+=== memory enr baseline_gpu=1259.0
+mem enr ctx=4096 pt=4097 peak=4711.0 loaded=3539.0 delta=1172.0 prefill_ms=326.526612 status=200 err=None
+mem enr ctx=8192 pt=8193 peak=5859.0 loaded=3539.0 delta=2320.0 prefill_ms=730.389031 status=200 err=None
+mem enr ctx=16384 pt=16385 peak=8135.0 loaded=3539.0 delta=4596.0 prefill_ms=1802.572513 status=200 err=None
+mem enr ctx=32768 pt=32769 peak=10151.0 loaded=3539.0 delta=6612.0 prefill_ms=4974.282668 status=200 err=None
+mem-decode enr peak=3627.0 loaded=3539.0 delta=88.0 gen=512 dec_ms=2108.378436 status=200
+=== memory ollama baseline_gpu=1259.0
+mem ollama ctx=4096 pt=4097 peak=8389.0 loaded=8369.0 delta=20.0 prefill_ms=348.045 status=200 err=None
+mem ollama ctx=8192 pt=8193 peak=8391.0 loaded=8369.0 delta=22.0 prefill_ms=647.995 status=200 err=None
+mem ollama ctx=16384 pt=16385 peak=8393.0 loaded=8369.0 delta=24.0 prefill_ms=1585.705 status=200 err=None
+mem ollama ctx=32768 pt=32769 peak=8395.0 loaded=8369.0 delta=26.0 prefill_ms=4784.039 status=200 err=None
+mem-decode ollama peak=8399.0 loaded=8369.0 delta=30.0 gen=512 dec_ms=1968.18 status=200
+=== memory llama baseline_gpu=1259.0
+mem llama ctx=4096 pt=4097 peak=8035.0 loaded=8027.0 delta=8.0 prefill_ms=312.663 status=200 err=None
+mem llama ctx=8192 pt=8193 peak=8035.0 loaded=8027.0 delta=8.0 prefill_ms=659.483 status=200 err=None
+mem llama ctx=16384 pt=16385 peak=8035.0 loaded=8027.0 delta=8.0 prefill_ms=1632.886 status=200 err=None
+mem llama ctx=32768 pt=32769 peak=8035.0 loaded=8027.0 delta=8.0 prefill_ms=4832.614 status=200 err=None
+mem-decode llama peak=8037.0 loaded=8027.0 delta=10.0 gen=512 dec_ms=2554.154 status=200
+=== lifecycle enr cycles=100 base_gpu=1259.0
+lifecycle enr cycle=1 ok=True load_ms=3857.052 unload_ms=198.055 gpu=1487.0 first_infer_ms=53.2819
+lifecycle enr cycle=10 ok=True load_ms=2787.326 unload_ms=193.295 gpu=1487.0 first_infer_ms=17.9971
+lifecycle enr cycle=20 ok=True load_ms=2829.545 unload_ms=217.769 gpu=1487.0 first_infer_ms=16.9212
+lifecycle enr cycle=30 ok=True load_ms=2779.063 unload_ms=191.374 gpu=1487.0 first_infer_ms=16.9875
+lifecycle enr cycle=40 ok=True load_ms=2776.479 unload_ms=197.361 gpu=1487.0 first_infer_ms=16.3977
+lifecycle enr cycle=50 ok=True load_ms=2747.375 unload_ms=198.091 gpu=1487.0 first_infer_ms=16.694
+lifecycle enr cycle=60 ok=True load_ms=2774.549 unload_ms=198.285 gpu=1487.0 first_infer_ms=16.8059
+lifecycle enr cycle=70 ok=True load_ms=2780.922 unload_ms=205.483 gpu=1487.0 first_infer_ms=17.2294
+lifecycle enr cycle=80 ok=True load_ms=2794.58 unload_ms=192.642 gpu=1487.0 first_infer_ms=16.7117
+lifecycle enr cycle=90 ok=True load_ms=2792.39 unload_ms=193.734 gpu=1487.0 first_infer_ms=16.4554
+lifecycle enr cycle=100 ok=True load_ms=2802.311 unload_ms=199.683 gpu=1487.0 first_infer_ms=33.7182
+lifecycle summary enr {'cycles': 100, 'successful': 100, 'failed': 0, 'load_ms_median': 2783.088, 'unload_ms_median': 197.892, 'gpu_checkpoint_min': 1487.0, 'gpu_checkpoint_max': 1487.0, 'gpu_drift_mib': 0.0}
+=== lifecycle ollama cycles=100 base_gpu=1259.0
+lifecycle ollama cycle=1 ok=True load_ms=3046.802 unload_ms=646.158 gpu=1259.0 first_infer_ms=3046.7362
+lifecycle ollama cycle=10 ok=True load_ms=3068.295 unload_ms=721.375 gpu=1283.0 first_infer_ms=3068.1947
+lifecycle ollama cycle=20 ok=True load_ms=3116.687 unload_ms=647.069 gpu=1259.0 first_infer_ms=3116.5377
+lifecycle ollama cycle=30 ok=True load_ms=2878.934 unload_ms=663.881 gpu=1275.0 first_infer_ms=2878.7792
+lifecycle ollama cycle=40 ok=True load_ms=3142.318 unload_ms=666.542 gpu=1275.0 first_infer_ms=3142.239
+lifecycle ollama cycle=50 ok=True load_ms=2835.896 unload_ms=673.717 gpu=1275.0 first_infer_ms=2835.7755
+lifecycle ollama cycle=60 ok=True load_ms=2956.714 unload_ms=680.927 gpu=1277.0 first_infer_ms=2956.6317
+lifecycle ollama cycle=70 ok=True load_ms=3027.393 unload_ms=711.596 gpu=1275.0 first_infer_ms=3027.2955
+lifecycle ollama cycle=80 ok=True load_ms=3032.668 unload_ms=696.127 gpu=1279.0 first_infer_ms=3032.5823
+lifecycle ollama cycle=90 ok=True load_ms=2921.589 unload_ms=682.446 gpu=1274.0 first_infer_ms=2921.5061
+lifecycle ollama cycle=100 ok=True load_ms=3169.522 unload_ms=664.333 gpu=1274.0 first_infer_ms=3169.4324
+lifecycle summary ollama {'cycles': 100, 'successful': 100, 'failed': 0, 'load_ms_median': 2959.592, 'unload_ms_median': 655.57, 'gpu_checkpoint_min': 1259.0, 'gpu_checkpoint_max': 1283.0, 'gpu_drift_mib': 24.0}
+=== lifecycle llama cycles=100 base_gpu=1259.0
+lifecycle llama cycle=1 ok=True load_ms=1431.647 unload_ms=264.107 gpu=1259.0 first_infer_ms=22.3654
+lifecycle llama cycle=10 ok=True load_ms=1325.316 unload_ms=314.666 gpu=1259.0 first_infer_ms=22.1655
+lifecycle llama cycle=20 ok=True load_ms=1313.794 unload_ms=270.719 gpu=1259.0 first_infer_ms=21.0677
+lifecycle llama cycle=30 ok=True load_ms=1337.846 unload_ms=264.055 gpu=1259.0 first_infer_ms=22.7597
+lifecycle llama cycle=40 ok=True load_ms=1321.689 unload_ms=265.095 gpu=1259.0 first_infer_ms=21.8578
+lifecycle llama cycle=50 ok=True load_ms=1329.166 unload_ms=264.137 gpu=1259.0 first_infer_ms=21.8425
+lifecycle llama cycle=60 ok=True load_ms=1332.756 unload_ms=264.051 gpu=1259.0 first_infer_ms=21.7105
+lifecycle llama cycle=70 ok=True load_ms=1335.384 unload_ms=264.225 gpu=1259.0 first_infer_ms=21.7078
+lifecycle llama cycle=80 ok=True load_ms=1325.424 unload_ms=264.103 gpu=1259.0 first_infer_ms=21.2232
+lifecycle llama cycle=90 ok=True load_ms=1330.871 unload_ms=264.037 gpu=1259.0 first_infer_ms=21.3451
+lifecycle llama cycle=100 ok=True load_ms=1328.343 unload_ms=264.131 gpu=1259.0 first_infer_ms=21.5585
+lifecycle summary llama {'cycles': 100, 'successful': 100, 'failed': 0, 'load_ms_median': 1326.026, 'unload_ms_median': 264.216, 'gpu_checkpoint_min': 1259.0, 'gpu_checkpoint_max': 1259.0, 'gpu_drift_mib': 0.0}
+DONE /tmp/opencode/llama_adapter_2026-12-19_v2/raw/lifecycle_memory_raw.json

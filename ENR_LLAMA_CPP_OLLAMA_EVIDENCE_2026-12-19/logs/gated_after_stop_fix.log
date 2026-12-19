@@ -1,0 +1,478 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1mReactor Build Order:[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] EVO Native Runtime (ENR)                                           [pom]
+[[1;34mINFO[m] ENR Core                                                           [jar]
+[[1;34mINFO[m] ENR Model Loader                                                   [jar]
+[[1;34mINFO[m] ENR Tokenizer                                                      [jar]
+[[1;34mINFO[m] ENR Compute                                                        [jar]
+[[1;34mINFO[m] ENR Compute CPU                                                    [jar]
+[[1;34mINFO[m] ENR Compute CUDA                                                   [jar]
+[[1;34mINFO[m] ENR Inference                                                      [jar]
+[[1;34mINFO[m] ENR Runtime                                                        [jar]
+[[1;34mINFO[m] ENR Manager                                                        [jar]
+[[1;34mINFO[m] ENR Server                                                         [jar]
+[[1;34mINFO[m] ENR Java API                                                       [jar]
+[[1;34mINFO[m] ENR Tests                                                          [jar]
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-parent[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding EVO Native Runtime (ENR) 2.6.12-SNAPSHOT                 [1/13][m
+[[1;34mINFO[m] [1m--------------------------------[ pom ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-core[0;1m >---------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Core 2.6.12-SNAPSHOT                                 [2/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-core/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-core/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m----------------------< [0;36mai.enr:enr-model-loader[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Model Loader 2.6.12-SNAPSHOT                         [3/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-model-loader/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 10 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-tokenizer[0;1m >------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tokenizer 2.6.12-SNAPSHOT                            [4/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tokenizer/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tokenizer/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-compute[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute 2.6.12-SNAPSHOT                              [5/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-----------------------< [0;36mai.enr:enr-compute-cpu[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute CPU 2.6.12-SNAPSHOT                          [6/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute-cpu/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m----------------------< [0;36mai.enr:enr-compute-cuda[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute CUDA 2.6.12-SNAPSHOT                         [7/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 6 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute-cuda/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.compute.cuda.[1mCudaContextLifecycleTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.635 s -- in ai.enr.compute.cuda.[1mCudaContextLifecycleTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 2, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-inference[0;1m >------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Inference 2.6.12-SNAPSHOT                            [8/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-inference/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-inference/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-runtime[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Runtime 2.6.12-SNAPSHOT                              [9/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-runtime/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 2 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-manager[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Manager 2.6.12-SNAPSHOT                             [10/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-manager/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-server[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Server 2.6.12-SNAPSHOT                              [11/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 4 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-server/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-java-api[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Java API 2.6.12-SNAPSHOT                            [12/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-java-api/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-java-api/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-tests[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tests 2.6.12-SNAPSHOT                               [13/13][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tests/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuConcurrentTest[m
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 11:09:31 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+concurrent ok=8/8
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.950 s -- in ai.enr.tests.[1mGpuConcurrentTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuAcceptanceTest[m
+baseline_vram_mib=1259
+Dec 19, 2026 11:09:35 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+cycle=0 fused=true backend=cuda
+stream_32 tokens=32 failed=false text= A neural network is a machine learning model composed of multiple layers of int...
+infer_128 generated=128 failed=false elapsed_ms=508
+Dec 19, 2026 11:09:36 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 11:09:38 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+cycle=1 fused=true backend=cuda
+infer_32 generated=32 failed=false elapsed_ms=180
+Dec 19, 2026 11:09:39 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 11:09:41 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+cycle=2 fused=true backend=cuda
+infer_32 generated=32 failed=false elapsed_ms=170
+Dec 19, 2026 11:09:41 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 11:09:43 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+cycle=3 fused=true backend=cuda
+infer_32 generated=32 failed=false elapsed_ms=132
+Dec 19, 2026 11:09:44 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 11:09:46 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+cycle=4 fused=true backend=cuda
+infer_32 generated=32 failed=false elapsed_ms=139
+Dec 19, 2026 11:09:46 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+final_vram_mib=1487
+vram_after_load=[3539, 3537, 3537, 3537, 3537]
+vram_after_unload=[1487, 1487, 1487, 1487, 1487]
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.95 s -- in ai.enr.tests.[1mGpuAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.269 s -- in ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealQuantizedCudaTest[m
+checked 197 tensors, 0 mismatches
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.167 s -- in ai.enr.tests.[1mRealQuantizedCudaTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPrefillKernelsTest[m
+kv append layout OK
+rope maxDiff=7.450580596923828E-9
+blk.0.attn_q.weight batch maxDiff=3.8743019104003906E-7 sample got=0.6014104 ref=0.6014103
+blk.0.ffn_gate.weight batch maxDiff=1.6391277313232422E-7 sample got=0.0016912073 ref=0.0016911756
+blk.0.attn_k.weight batch maxDiff=5.364418029785156E-7 sample got=0.118343465 ref=0.11834349
+embedding row 0 maxDiff=0.0
+embedding row 1 maxDiff=0.0
+embedding row 2 maxDiff=0.0
+embedding row 3 maxDiff=0.0
+tensor-core prefill q4_k maxDiff=4.4167041778564453E-4 rel=2.0479230577895698E-4
+attention prefill maxDiff=2.9802322387695312E-8
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.761 s -- in ai.enr.tests.[1mPrefillKernelsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+Dec 19, 2026 11:10:06 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model http-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:06 AM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41277
+Dec 19, 2026 11:10:06 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model http-model (compute backend released)
+Dec 19, 2026 11:10:09 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model isolation-failure from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:09 AM ai.enr.inference.GenerationEngine generateLocked
+SEVERE: Native inference failed for model session isolation-failure after 1 generated token(s): controlled listener failure
+java.lang.IllegalStateException: controlled listener failure
+	at ai.enr.tests.CriticalRemediationRealGpuTest.lambda$oneFailedRequestDoesNotInvalidateOtherConcurrentRequests$1(CriticalRemediationRealGpuTest.java:336)
+	at ai.enr.inference.GenerationEngine.generateLocked(GenerationEngine.java:167)
+	at ai.enr.inference.GenerationEngine.generate(GenerationEngine.java:82)
+	at ai.enr.runtime.EnrRuntime.infer(EnrRuntime.java:239)
+	at ai.enr.tests.CriticalRemediationRealGpuTest.lambda$oneFailedRequestDoesNotInvalidateOtherConcurrentRequests$0(CriticalRemediationRealGpuTest.java:334)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.base/java.util.concurrent.ThreadPerTaskExecutor$ThreadBoundFuture.run(ThreadPerTaskExecutor.java:323)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:460)
+
+Dec 19, 2026 11:10:09 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model isolation-failure (compute backend released)
+Dec 19, 2026 11:10:11 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:12 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:14 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:14 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:16 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:17 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:19 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:19 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:21 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:21 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:23 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model concurrent-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:24 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model concurrent-model (compute backend released)
+Dec 19, 2026 11:10:26 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model isolation-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:27 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model isolation-model (compute backend released)
+Dec 19, 2026 11:10:29 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model reload-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:30 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model reload-model (compute backend released)
+Dec 19, 2026 11:10:32 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model reload-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:32 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model reload-model (compute backend released)
+Dec 19, 2026 11:10:34 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model reload-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:34 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model reload-model (compute backend released)
+Dec 19, 2026 11:10:36 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model reload-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:37 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model reload-model (compute backend released)
+Dec 19, 2026 11:10:39 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model reload-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:39 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model reload-model (compute backend released)
+Dec 19, 2026 11:10:41 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model cancel-model from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:42 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model cancel-model (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.44 s -- in ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMmqMmaNumericalTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.480 s -- in ai.enr.tests.[1mMmqMmaNumericalTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+Dec 19, 2026 11:10:44 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 11:10:45 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+post-unload generation reason=CANCELLED tokens=68 failed=false
+vram baseline=3611 after_unload=1563
+Dec 19, 2026 11:10:48 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+reload inference generated=16 failed=false
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.794 s -- in ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLlamaQualityRegressionTest[m
+quality regression answer: COBALT-2749
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.515 s -- in ai.enr.tests.[1mLlamaQualityRegressionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+prefill tokens=300 maxDiff=0.2636756896972656 argmax 39935 vs 39935 vram_after_warm=2011772928 vram_after_release=2011772928
+vram_after_8_sessions=2011772928
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.427 s -- in ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 22, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1mReactor Summary for EVO Native Runtime (ENR) 2.6.12-SNAPSHOT:[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] EVO Native Runtime (ENR) ........................... [1;32mSUCCESS[m [  0.001 s]
+[[1;34mINFO[m] ENR Core ........................................... [1;32mSUCCESS[m [  0.566 s]
+[[1;34mINFO[m] ENR Model Loader ................................... [1;32mSUCCESS[m [  0.039 s]
+[[1;34mINFO[m] ENR Tokenizer ...................................... [1;32mSUCCESS[m [  0.019 s]
+[[1;34mINFO[m] ENR Compute ........................................ [1;32mSUCCESS[m [  0.015 s]
+[[1;34mINFO[m] ENR Compute CPU .................................... [1;32mSUCCESS[m [  0.019 s]
+[[1;34mINFO[m] ENR Compute CUDA ................................... [1;32mSUCCESS[m [  1.329 s]
+[[1;34mINFO[m] ENR Inference ...................................... [1;32mSUCCESS[m [  0.026 s]
+[[1;34mINFO[m] ENR Runtime ........................................ [1;32mSUCCESS[m [  0.023 s]
+[[1;34mINFO[m] ENR Manager ........................................ [1;32mSUCCESS[m [  0.022 s]
+[[1;34mINFO[m] ENR Server ......................................... [1;32mSUCCESS[m [  0.018 s]
+[[1;34mINFO[m] ENR Java API ....................................... [1;32mSUCCESS[m [  0.013 s]
+[[1;34mINFO[m] ENR Tests .......................................... [1;32mSUCCESS[m [01:28 min]
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  01:31 min
+[[1;34mINFO[m] Finished at: 2026-12-19T11:10:55+01:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

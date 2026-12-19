@@ -42,4 +42,14 @@ public interface ArchitectureAdapter {
     default ExecutorKind executorKind() {
         return ExecutorKind.STANDARD;
     }
+
+    /**
+     * Tensor-mapping contract used by the shared standard dense executor.
+     * Adapters that use the standard explicit execution plan return their
+     * layout here; non-standard executors return {@code null} and own their
+     * own tensor mapping inside that executor.
+     */
+    default DenseTransformerLayout denseTransformerLayout() {
+        return executorKind() == ExecutorKind.STANDARD ? DenseTransformerLayout.standard() : null;
+    }
 }

@@ -1,0 +1,30 @@
+server:
+  host: 127.0.0.1
+  port: 28793
+web_server:
+  enabled: false
+  auto_start: false
+  port: 28893
+runtime:
+  preferred_backend: cuda
+  allow_cuda_fallback: false
+  provider_mode: ENR_NATIVE
+  allow_provider_fallback: false
+  model_directories: []
+  max_concurrent_sessions: 64
+  default_max_tokens: 256
+  session_idle_timeout_seconds: 3600
+  request_timeout_seconds: 3600
+  enable_metrics: true
+  llama3_chat_date: off
+storage:
+  data_dir: /tmp/opencode/llama_adapter_2026-12-19_v2/enr/data
+  models_dir: /home/petr/.enr/models
+  log_dir: /tmp/opencode/llama_adapter_2026-12-19_v2/enr/logs
+catalogs:
+  ollama_registry: https://registry.ollama.ai
+  ollama_search: https://ollama.com
+  huggingface_api: https://huggingface.co
+model_providers:
+  ollama.endpoint: http://localhost:11434
+  ollama.enabled: false

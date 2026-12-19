@@ -2,6 +2,7 @@ package ai.enr.server;
 
 import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
+import ai.enr.core.json.JsonParseException;
 import ai.enr.core.json.JsonString;
 import ai.enr.core.json.JsonValue;
 import ai.enr.inference.GenerationEngine;
@@ -154,6 +155,10 @@ final class FamilyApiHandlers {
                     sendFamilyError(exchange, 400, "VALIDATION_FAILED", "Missing 'model' field");
                     return;
                 }
+                if (runtime.models().get(modelId) == null) {
+                    sendFamilyError(exchange, 404, "NOT_FOUND", "Model not loaded: " + modelId);
+                    return;
+                }
                 EnrRuntime.InferenceOptions options = familyOptions(body);
                 long started = System.currentTimeMillis();
                 EnrRuntime.TextResult result = runtime.infer(modelId, prompt, options, null);
@@ -197,11 +202,21 @@ final class FamilyApiHandlers {
                 sendFamilyError(exchange, 405, "VALIDATION_FAILED", "Only POST allowed");
                 return;
             }
-            JsonValue body = HttpSupport.parseBody(exchange);
+            JsonValue body;
+            try {
+                body = HttpSupport.parseBody(exchange);
+            } catch (JsonParseException e) {
+                sendFamilyError(exchange, 400, "VALIDATION_FAILED", e.getMessage());
+                return;
+            }
             String modelId = stringField(body, "model");
             String prompt = messagesToPrompt(body);
             if (modelId == null || modelId.isBlank()) {
                 sendFamilyError(exchange, 400, "VALIDATION_FAILED", "Missing 'model' field");
+                return;
+            }
+            if (runtime.models().get(modelId) == null) {
+                sendFamilyError(exchange, 404, "NOT_FOUND", "Model not loaded: " + modelId);
                 return;
             }
             EnrRuntime.InferenceOptions options = familyOptions(body);

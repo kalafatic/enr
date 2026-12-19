@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+dump_ok /tmp/opencode/enr_decode_opt_2026-12-19/raw/logits_fp.bin

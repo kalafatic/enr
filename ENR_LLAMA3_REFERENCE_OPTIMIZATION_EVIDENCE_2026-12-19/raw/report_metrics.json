@@ -1,0 +1,665 @@
+{
+  "decode": {
+    "32": {
+      "baseline_enr": 257.0222,
+      "run1_enr": 256.6587,
+      "run2_enr": 258.921,
+      "baseline_ollama": 258.4939,
+      "run1_ollama": 264.5175,
+      "run2_ollama": 263.7196,
+      "run2_change_pct": 0.74,
+      "run2_ratio": 0.9818
+    },
+    "128": {
+      "baseline_enr": 247.5752,
+      "run1_enr": 257.6773,
+      "run2_enr": 250.2237,
+      "baseline_ollama": 268.3725,
+      "run1_ollama": 236.7131,
+      "run2_ollama": 264.8672,
+      "run2_change_pct": 1.07,
+      "run2_ratio": 0.9447
+    },
+    "256": {
+      "baseline_enr": 253.1297,
+      "run1_enr": 248.4364,
+      "run2_enr": 257.6017,
+      "baseline_ollama": 265.0164,
+      "run1_ollama": 264.6457,
+      "run2_ollama": 261.5172,
+      "run2_change_pct": 1.77,
+      "run2_ratio": 0.985
+    },
+    "512": {
+      "baseline_enr": 253.1721,
+      "run1_enr": 246.5437,
+      "run2_enr": 244.6704,
+      "baseline_ollama": 260.6552,
+      "run1_ollama": 257.8953,
+      "run2_ollama": 261.2927,
+      "run2_change_pct": -3.36,
+      "run2_ratio": 0.9364
+    },
+    "1024": {
+      "baseline_enr": 242.9791,
+      "run1_enr": 238.563,
+      "run2_enr": 244.7117,
+      "baseline_ollama": 258.6361,
+      "run1_ollama": 257.8557,
+      "run2_ollama": 257.4309,
+      "run2_change_pct": 0.71,
+      "run2_ratio": 0.9506
+    }
+  },
+  "prefill": {
+    "128": {
+      "baseline_enr": 6831.6138,
+      "run1_enr": 9073.135,
+      "run2_enr": 8780.6495,
+      "baseline_ollama": 9264.0247,
+      "run1_ollama": 9128.4503,
+      "run2_ollama": 8174.2129,
+      "run1_change_pct": 32.81,
+      "run2_change_pct": 28.53,
+      "run2_ratio": 1.0742
+    },
+    "512": {
+      "baseline_enr": 10791.9868,
+      "run1_enr": 11340.351,
+      "run2_enr": 11385.4358,
+      "baseline_ollama": 13275.1316,
+      "run1_ollama": 12549.5696,
+      "run2_ollama": 13260.092,
+      "run1_change_pct": 5.08,
+      "run2_change_pct": 5.5,
+      "run2_ratio": 0.8586
+    },
+    "1024": {
+      "baseline_enr": 13054.1687,
+      "run1_enr": 12950.1983,
+      "run2_enr": 12929.3514,
+      "baseline_ollama": 14590.22,
+      "run1_ollama": 14561.3811,
+      "run2_ollama": 14586.0635,
+      "run1_change_pct": -0.8,
+      "run2_change_pct": -0.96,
+      "run2_ratio": 0.8864
+    },
+    "2048": {
+      "baseline_enr": 13262.9492,
+      "run1_enr": 13325.0764,
+      "run2_enr": 13299.559,
+      "baseline_ollama": 13521.5048,
+      "run1_ollama": 13576.4417,
+      "run2_ollama": 13532.6546,
+      "run1_change_pct": 0.47,
+      "run2_change_pct": 0.28,
+      "run2_ratio": 0.9828
+    },
+    "4096": {
+      "baseline_enr": 12546.9155,
+      "run1_enr": 12544.9893,
+      "run2_enr": 12544.0521,
+      "baseline_ollama": 13786.5898,
+      "run1_ollama": 13743.6106,
+      "run2_ollama": 13628.7802,
+      "run1_change_pct": -0.02,
+      "run2_change_pct": -0.02,
+      "run2_ratio": 0.9204
+    },
+    "8192": {
+      "baseline_enr": 11053.511,
+      "run1_enr": 11086.1165,
+      "run2_enr": 11041.3332,
+      "baseline_ollama": 12613.4429,
+      "run1_ollama": 12599.1038,
+      "run2_ollama": 12622.4995,
+      "run1_change_pct": 0.29,
+      "run2_change_pct": -0.11,
+      "run2_ratio": 0.8747
+    }
+  },
+  "prefill_profile": {
+    "128": {
+      "baseline": {
+        "wall_ms": 24.825762,
+        "kernel_ms": 19.166591914370656,
+        "host_ms": 4.497219000000001,
+        "calls": 507,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 126,
+            "kms": 7.3935039937496185,
+            "hms": 1.2038210000000003
+          },
+          "gemm_q4_k_mmq_mma_add": {
+            "calls": 42,
+            "kms": 3.528191965073347,
+            "hms": 0.336691
+          },
+          "gemm_q6_k_mmq_mma_add": {
+            "calls": 14,
+            "kms": 3.433568000793457,
+            "hms": 0.10071999999999999
+          },
+          "gemm_q6_k_mmq_mma": {
+            "calls": 14,
+            "kms": 1.2318719774484634,
+            "hms": 0.106308
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 0.6851840037852526,
+            "hms": 0.2864340000000001
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.6796479893382639,
+            "hms": 0.5342350000000001
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.6638399856165051,
+            "hms": 0.36954899999999996
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.5484480056911707,
+            "hms": 0.8244089999999997
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.3959679901599884,
+            "hms": 0.00654
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.3923840036150068,
+            "hms": 0.45864
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.14726399770006537,
+            "hms": 0.22371299999999997
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.06672000139951706,
+            "hms": 0.046159
+          }
+        }
+      },
+      "final_steady": {
+        "wall_ms": 16.092815,
+        "kernel_ms": 13.41459198994562,
+        "host_ms": 4.076834000000001,
+        "calls": 647,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 56,
+            "kms": 3.9382080361247063,
+            "hms": 0.324362
+          },
+          "gemm_q4_k_mmq_mma_stream_k_add": {
+            "calls": 42,
+            "kms": 2.2272639758884907,
+            "hms": 0.24702699999999997
+          },
+          "gemm_q4_k_mmq_mma_stream_k": {
+            "calls": 70,
+            "kms": 1.7081919834017754,
+            "hms": 0.413474
+          },
+          "gemm_q6_k_mmq_mma_stream_k_add": {
+            "calls": 14,
+            "kms": 1.5897600054740906,
+            "hms": 0.08825900000000002
+          },
+          "gemm_mmq_stream_k_fixup": {
+            "calls": 140,
+            "kms": 1.3012160006910563,
+            "hms": 0.7897950000000001
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 0.6277439966797829,
+            "hms": 0.204596
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.4198400010354817,
+            "hms": 0.6046720000000002
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.39695999026298523,
+            "hms": 0.01625
+          },
+          "gemm_q6_k_mmq_mma_stream_k": {
+            "calls": 14,
+            "kms": 0.33187199756503105,
+            "hms": 0.149788
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.3164480021223426,
+            "hms": 0.515619
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.26806400064378977,
+            "hms": 0.34454500000000005
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.15865599969401956,
+            "hms": 0.17143399999999998
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.10473600076511502,
+            "hms": 0.19025400000000003
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.025631999596953392,
+            "hms": 0.016759
+          }
+        }
+      },
+      "final_all_walls": [
+        24.757807,
+        15.85743,
+        16.092815
+      ],
+      "final_all_kernels": [
+        17.65510400850326,
+        13.44387198286131,
+        13.41459198994562
+      ]
+    },
+    "517": {
+      "final_steady": {
+        "wall_ms": 47.015828,
+        "kernel_ms": 41.47568004997447,
+        "host_ms": 2.511066,
+        "calls": 647,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 56,
+            "kms": 15.602335959672928,
+            "hms": 0.20535499999999998
+          },
+          "gemm_q4_k_mmq_mma_stream_k_add": {
+            "calls": 42,
+            "kms": 7.858816027641296,
+            "hms": 0.16882699999999995
+          },
+          "gemm_q6_k_mmq_mma_stream_k_add": {
+            "calls": 14,
+            "kms": 5.8706240355968475,
+            "hms": 0.0521
+          },
+          "gemm_q4_k_mmq_mma_stream_k": {
+            "calls": 70,
+            "kms": 5.257984012365341,
+            "hms": 0.254115
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 2.0393600314855576,
+            "hms": 0.14149899999999999
+          },
+          "gemm_mmq_stream_k_fixup": {
+            "calls": 140,
+            "kms": 1.0590080027468503,
+            "hms": 0.5405170000000001
+          },
+          "gemm_q6_k_mmq_mma_stream_k": {
+            "calls": 14,
+            "kms": 0.8533119894564152,
+            "hms": 0.04908800000000001
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.6181760025210679,
+            "hms": 0.4471529999999998
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.6141759976744652,
+            "hms": 0.100388
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.5742720030248165,
+            "hms": 0.198396
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.5508479955606163,
+            "hms": 0.21504300000000007
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.4010559916496277,
+            "hms": 0.00448
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.15388800017535686,
+            "hms": 0.125055
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.021824000403285027,
+            "hms": 0.00905
+          }
+        }
+      },
+      "all_walls": [
+        49.093731,
+        47.076938,
+        47.015828
+      ]
+    },
+    "1025": {
+      "final_steady": {
+        "wall_ms": 79.600302,
+        "kernel_ms": 74.07740792864934,
+        "host_ms": 1.8929439999999995,
+        "calls": 507,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 126,
+            "kms": 36.4767679348588,
+            "hms": 0.453563
+          },
+          "gemm_q4_k_mmq_mma_add": {
+            "calls": 42,
+            "kms": 13.97660805284977,
+            "hms": 0.14968699999999996
+          },
+          "gemm_q6_k_mmq_mma_add": {
+            "calls": 14,
+            "kms": 11.429247975349426,
+            "hms": 0.051599000000000006
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 5.581599995493889,
+            "hms": 0.131787
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 1.8862079754471779,
+            "hms": 0.103169
+          },
+          "gemm_q6_k_mmq_mma": {
+            "calls": 14,
+            "kms": 1.4156160056591034,
+            "hms": 0.046648999999999996
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.9583359956741333,
+            "hms": 0.19716699999999995
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.9319360041990876,
+            "hms": 0.4337709999999999
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.789023996796459,
+            "hms": 0.21173599999999998
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.39695999026298523,
+            "hms": 0.0048
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.21081600151956081,
+            "hms": 0.10047700000000002
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.024288000538945198,
+            "hms": 0.008539
+          }
+        }
+      },
+      "all_walls": [
+        79.268578,
+        79.600302
+      ]
+    }
+  },
+  "ablation": {
+    "no-sk": {
+      "128": {
+        "walls": [
+          23.8,
+          20.46,
+          20.22,
+          20.29,
+          19.92
+        ],
+        "kernels": [
+          19.18,
+          17.83,
+          17.91,
+          17.79,
+          17.76
+        ],
+        "median_wall_lastn": 20.26,
+        "median_kernel_lastn": 17.81,
+        "calls": 507
+      },
+      "256": {
+        "walls": [
+          26.47,
+          26.49,
+          27.05,
+          26.63
+        ],
+        "kernels": [
+          23.95,
+          23.93,
+          24.21,
+          24.0
+        ],
+        "median_wall_lastn": 26.63,
+        "median_kernel_lastn": 24.0,
+        "calls": 507
+      },
+      "512": {
+        "walls": [
+          46.41,
+          46.25,
+          47.94
+        ],
+        "kernels": [
+          40.04,
+          40.08,
+          39.97
+        ],
+        "median_wall_lastn": 47.1,
+        "median_kernel_lastn": 40.02,
+        "calls": 507
+      }
+    },
+    "occ140": {
+      "128": {
+        "walls": [
+          40.72,
+          16.68,
+          15.98,
+          21.33,
+          16.59
+        ],
+        "kernels": [
+          17.72,
+          13.51,
+          13.47,
+          13.4,
+          13.53
+        ],
+        "median_wall_lastn": 16.63,
+        "median_kernel_lastn": 13.49,
+        "calls": 647
+      },
+      "256": {
+        "walls": [
+          24.08,
+          23.86,
+          23.88,
+          23.82
+        ],
+        "kernels": [
+          21.06,
+          21.12,
+          21.13,
+          21.15
+        ],
+        "median_wall_lastn": 23.86,
+        "median_kernel_lastn": 21.13,
+        "calls": 647
+      },
+      "512": {
+        "walls": [
+          47.88,
+          54.11,
+          46.02
+        ],
+        "kernels": [
+          39.89,
+          44.71,
+          40.34
+        ],
+        "median_wall_lastn": 50.06,
+        "median_kernel_lastn": 42.53,
+        "calls": 507
+      }
+    },
+    "nsm70": {
+      "128": {
+        "walls": [
+          37.08,
+          18.08,
+          17.66,
+          18.3,
+          17.66
+        ],
+        "kernels": [
+          18.46,
+          14.63,
+          14.67,
+          14.69,
+          14.83
+        ],
+        "median_wall_lastn": 17.87,
+        "median_kernel_lastn": 14.68,
+        "calls": 647
+      },
+      "256": {
+        "walls": [
+          27.78,
+          27.72,
+          27.66,
+          28.12
+        ],
+        "kernels": [
+          24.85,
+          24.89,
+          24.91,
+          24.86
+        ],
+        "median_wall_lastn": 27.72,
+        "median_kernel_lastn": 24.89,
+        "calls": 647
+      },
+      "512": {
+        "walls": [
+          46.94,
+          46.34,
+          46.23
+        ],
+        "kernels": [
+          39.98,
+          40.1,
+          40.41
+        ],
+        "median_wall_lastn": 46.28,
+        "median_kernel_lastn": 40.25,
+        "calls": 507
+      }
+    },
+    "no-sk2": {
+      "128": {
+        "walls": [
+          29.17,
+          21.3,
+          20.28,
+          20.24,
+          30.68
+        ],
+        "kernels": [
+          20.77,
+          17.85,
+          17.76,
+          17.78,
+          18.1
+        ],
+        "median_wall_lastn": 20.79,
+        "median_kernel_lastn": 17.82,
+        "calls": 507
+      },
+      "256": {
+        "walls": [
+          26.58,
+          26.54,
+          26.63,
+          26.47
+        ],
+        "kernels": [
+          23.93,
+          23.91,
+          23.94,
+          23.96
+        ],
+        "median_wall_lastn": 26.54,
+        "median_kernel_lastn": 23.94,
+        "calls": 507
+      },
+      "512": {
+        "walls": [
+          46.57,
+          46.28,
+          46.12
+        ],
+        "kernels": [
+          39.81,
+          39.97,
+          40.05
+        ],
+        "median_wall_lastn": 46.2,
+        "median_kernel_lastn": 40.01,
+        "calls": 507
+      }
+    }
+  },
+  "decode_gateup_pair_trial": {
+    "baseline_gate_up_ms": 161.99356947094202,
+    "pair_gate_up_ms": 169.38300697505474,
+    "baseline_gate_up_avg_us": 45.2,
+    "pair_gate_up_avg_us": 47.26
+  },
+  "dp4a_trial": {
+    "default": "decode128=247.3 tok/s, decode256=243.4 tok/s",
+    "dp4a_enabled": "decode128=227.8 tok/s, decode256=208.2 tok/s"
+  }
+}

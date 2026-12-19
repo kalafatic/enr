@@ -1,0 +1,29 @@
+0.00.049.617 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.049.755 I srv          init: The UI is disabled
+0.00.049.765 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.049.839 W srv  llama_server: -----------------
+0.00.049.841 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.049.841 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.049.842 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.049.842 W srv  llama_server: -----------------
+0.00.051.298 I srv    load_model: loading model '/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+0.01.111.140 I cmn          init: llama threadpool init, n_threads = 32
+0.01.202.205 I srv    load_model: initializing, n_slots = 8, n_ctx_slot = 40960, kv_unified = 'true'
+0.01.209.184 I srv  llama_server: model loaded
+0.01.209.195 I srv  llama_server: listening on http://127.0.0.1:28794
+0.48.252.054 I slot get_availabl: id  7 | task -1 | selected slot by LRU, t_last = -1
+0.48.252.139 I slot launch_slot_: id  7 | task 0 | processing task, is_child = 0
+0.48.306.309 I slot print_timing: id  7 | task 0 | prompt eval time =      40.04 ms /    15 tokens (    2.67 ms per token,   374.63 tokens per second)
+0.48.306.314 I slot print_timing: id  7 | task 0 |        eval time =      13.68 ms /     3 tokens (    6.84 ms per token,   146.20 tokens per second)
+0.48.306.315 I slot print_timing: id  7 | task 0 |       total time =      53.72 ms /    18 tokens
+0.48.306.319 I slot print_timing: id  7 | task 0 |    graphs reused =          2
+0.48.306.388 I slot      release: id  7 | task 0 | stop processing: n_tokens = 17, truncated = 0
+0.48.324.120 W check_double_bos_eos: Added a BOS token to the prompt as specified by the model but the prompt also starts with a BOS token. So now the final prompt starts with 2 BOS tokens. Are you sure this is what you want?
+0.48.325.710 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = -1
+0.48.325.738 I slot launch_slot_: id  6 | task 4 | processing task, is_child = 0
+0.48.348.435 I slot print_timing: id  6 | task 4 | prompt eval time =       7.02 ms /    16 tokens (    0.44 ms per token,  2280.50 tokens per second)
+0.48.348.439 I slot print_timing: id  6 | task 4 |        eval time =      13.31 ms /     4 tokens (    4.44 ms per token,   225.33 tokens per second)
+0.48.348.442 I slot print_timing: id  6 | task 4 |       total time =      20.33 ms /    20 tokens
+0.48.348.443 I slot print_timing: id  6 | task 4 |    graphs reused =          4
+0.48.348.454 I slot      release: id  6 | task 4 | stop processing: n_tokens = 19, truncated = 0
+1.16.048.023 I srv    operator(): operator(): cleaning up before exit...

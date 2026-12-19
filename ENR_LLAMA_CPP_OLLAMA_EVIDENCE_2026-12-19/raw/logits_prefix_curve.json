@@ -1,0 +1,56 @@
+[
+  {
+    "max_abs": 0.3935,
+    "rel_rms": 0.0343,
+    "argmax_match": true,
+    "argmax_enr": 279,
+    "argmax_llama": 279,
+    "top5_overlap": 5,
+    "n_tokens": 128
+  },
+  {
+    "max_abs": 0.4678,
+    "rel_rms": 0.0426,
+    "argmax_match": true,
+    "argmax_enr": 578,
+    "argmax_llama": 578,
+    "top5_overlap": 5,
+    "n_tokens": 256
+  },
+  {
+    "max_abs": 1.0917,
+    "rel_rms": 0.0792,
+    "argmax_match": true,
+    "argmax_enr": 39935,
+    "argmax_llama": 39935,
+    "top5_overlap": 5,
+    "n_tokens": 512
+  },
+  {
+    "max_abs": 1.0979,
+    "rel_rms": 0.0973,
+    "argmax_match": true,
+    "argmax_enr": 3221,
+    "argmax_llama": 3221,
+    "top5_overlap": 4,
+    "n_tokens": 1024
+  },
+  {
+    "max_abs": 2.3771,
+    "rel_rms": 0.1624,
+    "argmax_match": true,
+    "argmax_enr": 279,
+    "argmax_llama": 279,
+    "top5_overlap": 4,
+    "n_tokens": 1536
+  },
+  {
+    "max_abs": 1.523,
+    "rel_rms": 0.138,
+    "argmax_match": true,
+    "argmax_enr": 35231,
+    "argmax_llama": 35231,
+    "top5_overlap": 5,
+    "n_tokens": 2048
+  }
+]

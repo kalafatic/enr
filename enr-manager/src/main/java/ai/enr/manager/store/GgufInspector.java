@@ -9,9 +9,11 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Lightweight GGUF v2/v3 header reader used to validate a downloaded or
@@ -55,6 +57,12 @@ public final class GgufInspector {
             Map<String, Object> kv = new LinkedHashMap<>();
             for (long i = 0; i < kvCount; i++) {
                 String key = in.readString();
+                if (key.isEmpty()) {
+                    throw new IOException("GGUF metadata key " + i + " is empty");
+                }
+                if (kv.containsKey(key)) {
+                    throw new IOException("Duplicate GGUF metadata key: " + key);
+                }
                 int type = in.readInt();
                 kv.put(key, readValue(in, type));
             }
@@ -62,18 +70,39 @@ public final class GgufInspector {
             int dominantType = -1;
             int dominantCount = 0;
             Map<Integer, Integer> typeCounts = new LinkedHashMap<>();
+            Set<String> tensorNames = new HashSet<>();
             for (long i = 0; i < tensorCount; i++) {
                 String name = in.readString();
+                if (name.isEmpty()) {
+                    throw new IOException("GGUF tensor " + i + " has an empty name");
+                }
+                if (!tensorNames.add(name)) {
+                    throw new IOException("Duplicate GGUF tensor name: " + name);
+                }
                 int nDims = in.readInt();
                 if (nDims < 1 || nDims > 8) {
                     throw new IOException("GGUF tensor " + name + " has invalid dim count " + nDims);
                 }
                 long elements = 1;
                 for (int d = 0; d < nDims; d++) {
-                    elements *= in.readLong();
+                    long dim = in.readLong();
+                    if (dim <= 0) {
+                        throw new IOException("GGUF tensor " + name
+                                + " has non-positive dimension " + dim);
+                    }
+                    if (elements > Long.MAX_VALUE / dim) {
+                        throw new IOException("GGUF tensor " + name + " element count overflows");
+                    }
+                    elements *= dim;
+                }
+                if (totalElements > Long.MAX_VALUE - elements) {
+                    throw new IOException("GGUF total element count overflows");
                 }
                 int ggmlType = in.readInt();
-                in.readLong(); // offset
+                long offset = in.readLong(); // offset
+                if (offset < 0) {
+                    throw new IOException("GGUF tensor " + name + " has negative offset " + offset);
+                }
                 totalElements += elements;
                 if (ggmlType != GgufQuant.GGML_TYPE_F32) {
                     int count = typeCounts.merge(ggmlType, 1, Integer::sum);

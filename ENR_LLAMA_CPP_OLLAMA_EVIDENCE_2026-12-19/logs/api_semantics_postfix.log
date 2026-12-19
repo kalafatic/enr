@@ -1,0 +1,16 @@
+=== api semantics enr
+stop enr ' Paris' {'status': 200, 'content': 'Paris.', 'finish_reason': 'stop', 'completion_tokens': 3, 'error': None}
+stop enr 'Paris' {'status': 200, 'content': '', 'finish_reason': 'stop', 'completion_tokens': 1, 'error': None}
+stream enr first_ms 32.36 content_events 60 done_ms 276.639 reason EOS_REACHED len 72
+cancel enr {"status": 200, "events": 3, "token_events": 1, "request_id": "6e009581-6580-491f-bd74-4bcd344ba886", "cancel_sent_ms": 18.042, "cancel_response": {"status": 200, "json": {"cancelled": true}}, "events_after_cancel": 0, "done": {"request_id": "6e009581-6580-491f-bd74-4bcd344ba886", "reason": "CANCELLED", "prompt_tokens": 17, "generated_tokens": 1, "elapsed_ms": 20, "full_text": " Alabama"}, "done_ms": 22.525, "wall_ms": 22.649, "error": null, "text_len_after_cancel": 0, "generated_text_len": 8}
+=== api semantics llama
+stop llama ' Paris' {'status': 200, 'content': 'Paris.', 'finish_reason': 'stop', 'completion_tokens': 3, 'error': None}
+stop llama 'Paris' {'status': 200, 'content': '', 'finish_reason': 'stop', 'completion_tokens': 1, 'error': None}
+stream llama first_ms 18.58 content_events 60 done_ms 304.688 reason eos len 71
+cancel llama {"status": 200, "first_content_ms": 18.304, "closed_after_ms": 18.382, "events_before_close": 1, "note": "No explicit cancel endpoint used; client closes stream after first content token.", "slots_after_close": [{"id": 0, "n_ctx": 40960, "speculative": false, "is_processing": false}, {"id": 1, "n_ctx": 40960, "speculative": false, "is_processing": false}, {"id": 2, "n_ctx": 40960, "speculative": false, "is_processing": false}, {"id": 3, "n_ctx": 40960, "speculative": false, "is_processing": fals
+=== api semantics ollama
+stop ollama ' Paris' {'status': 200, 'content': 'Paris.', 'finish_reason': 'stop', 'completion_tokens': 3, 'error': None}
+stop ollama 'Paris' {'status': 200, 'content': '', 'finish_reason': 'stop', 'completion_tokens': 1, 'error': None}
+stream ollama first_ms 12.612 content_events 60 done_ms 250.975 reason stop len 72
+cancel ollama {"status": 200, "first_content_ms": 25.27, "closed_after_ms": 25.31, "events_before_close": 1, "note": "No explicit cancel endpoint used; client closes stream after first content token.", "ps_after_close": {"models": [{"name": "llama3.2:3b", "model": "llama3.2:3b", "size": 2561000078, "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72", "details": {"parent_model": "", "format": "gguf", "family": "llama", "families": ["llama"], "parameter_size": "3.2B", "quantization_leve
+DONE /tmp/opencode/threeway_2026-12-19/raw/api_semantics_raw.json

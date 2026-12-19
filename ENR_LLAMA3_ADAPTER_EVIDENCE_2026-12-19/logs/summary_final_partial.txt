@@ -1,0 +1,118 @@
+## API PREFILL
+|Tokens|ENR tok/s|Ollama tok/s|llama tok/s|ENR/Ollama|ENR/llama|ENR prefill ms|ENR wall ms|Baseline ENR|Delta %|
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|32|2078.6|398.0|3805.4|5.223|0.546|15.9|19.6|2138.8|-2.8|
+|128|5889.0|1395.0|8409.4|4.222|0.7|21.9|24.4|5747.6|2.5|
+|512|10823.0|4507.4|12706.5|2.401|0.852|47.4|51.9|10291.1|5.2|
+|1024|13135.7|6828.3|13896.0|1.924|0.945|78.0|83.6|12326.3|6.6|
+|2048|13017.4|8761.5|14195.7|1.486|0.917|157.4|167.1|11806.0|10.3|
+|4096|12663.3|10613.7|13788.6|1.193|0.918|323.5|347.7|10918.6|16.0|
+|8192|11383.2|11093.5|12406.6|1.026|0.918|719.8|740.0|9458.8|20.3|
+|16384|9139.3|9830.8|10025.7|0.93|0.912|1792.8|1839.8|7184.0|27.2|
+|32768|6595.1|6719.6|6759.8|0.981|0.976|4968.7|5060.7|4664.5|41.4|
+
+## API DECODE
+|Tokens|ENR tok/s|Ollama tok/s|llama tok/s|ENR/Ollama|ENR/llama|ENR wall ms|ENR wall tok/s|Baseline ENR|Delta %|
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|32|254.3|257.0|211.6|0.989|1.202|144.7|221.2|260.5|-2.4|
+|128|250.7|260.4|209.1|0.963|1.199|534.8|239.3|258.0|-2.8|
+|256|252.6|264.2|212.7|0.956|1.188|1045.5|244.9|257.3|-1.8|
+|512|257.3|262.6|211.5|0.98|1.217|2038.0|251.2|235.3|9.3|
+|1024|245.4|261.2|208.1|0.94|1.179|4249.7|241.0|227.4|7.9|
+
+## ENGINE DIRECT
+|Phase|Size|ENR baseline|ENR final|Delta %|llama-bench|
+|---|---:|---:|---:|---:|---:|
+|prefill|32|2139.1|2100.1|-1.8|4485.9|
+|prefill|128|6899.8|6768.4|-1.9|9870.4|
+|prefill|512|11210.6|11319.3|1.0|13779.3|
+|prefill|1024|12717.5|13093.7|3.0|14813.0|
+|prefill|2048|12441.0|13452.3|8.1|14640.7|
+|prefill|4096|11377.1|12612.9|10.9|13971.7|
+|prefill|8192|9734.6|11411.4|17.2|12410.6|
+|prefill|16384|7348.0|9293.3|26.5|10011.3|
+|prefill|32768|4714.6|6683.0|41.8|6781.2|
+|decode|32|250.7|249.4|-0.5|301.3|
+|decode|128|246.7|237.7|-3.6|302.2|
+|decode|256|240.1|234.9|-2.2|303.4|
+|decode|512|244.3|248.7|1.8|300.4|
+|decode|1024|222.7|237.7|6.7|296.5|
+
+## CONCURRENCY
+|Engine|Level|OK|Fail|Agg tok/s|Old agg|Per-req tok/s|p95 ms|TTFT med ms|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|enr|1|20|0|220.2|225.5|254.7|150.9|17.0|
+|enr|2|20|0|225.9|221.5|125.2|319.9|18.3|
+|enr|4|20|0|232.5|236.1|62.2|639.1|26.1|
+|enr|8|20|0|228.0|218.3|30.8|1166.4|63.6|
+|llama|1|20|0|189.1|188.7|210.3|178.7|8.7|
+|llama|2|20|0|256.5|253.3|160.2|261.8|12.5|
+|llama|4|20|0|314.2|318.2|100.9|419.8|18.8|
+|llama|8|20|0|343.7|342.4|62.8|701.8|30.0|
+|ollama|1|20|0|223.1|223.9|260.4|150.5|8.1|
+|ollama|2|20|0|229.1|236.6|259.1|293.6|8.3|
+|ollama|4|20|0|225.0|239.4|260.4|602.5|8.2|
+|ollama|8|20|0|235.0|232.3|265.0|1094.3|7.9|
+
+## MEMORY
+|Engine|Metric|Baseline MiB|Final MiB|Delta MiB|
+|---|---|---:|---:|---:|
+|enr|loaded|3537.0|3539.0|2.0|
+|enr|after_unload|1487.0|1487.0|0.0|
+|enr|ctx 4096 peak|4937.0|4711.0|-226.0|
+|enr|ctx 8192 peak|5945.0|5859.0|-86.0|
+|enr|ctx 16384 peak|7961.0|8135.0|174.0|
+|enr|ctx 32768 peak|11993.0|10151.0|-1842.0|
+|enr|decode512 peak|3711.0|3627.0|-84.0|
+|ollama|loaded|8369.0|8369.0|0.0|
+|ollama|after_unload|1274.0|1272.0|-2.0|
+|ollama|ctx 4096 peak|8389.0|8389.0|0.0|
+|ollama|ctx 8192 peak|8391.0|8391.0|0.0|
+|ollama|ctx 16384 peak|8393.0|8393.0|0.0|
+|ollama|ctx 32768 peak|8395.0|8395.0|0.0|
+|ollama|decode512 peak|8399.0|8399.0|0.0|
+|llama|loaded|8027.0|8027.0|0.0|
+|llama|after_unload|1259.0|1259.0|0.0|
+|llama|ctx 4096 peak|8035.0|8035.0|0.0|
+|llama|ctx 8192 peak|8035.0|8035.0|0.0|
+|llama|ctx 16384 peak|8035.0|8035.0|0.0|
+|llama|ctx 32768 peak|8035.0|8035.0|0.0|
+|llama|decode512 peak|8037.0|8037.0|0.0|
+
+## LIFECYCLE 100 CYCLES
+|Engine|Success|Load med ms|Unload med ms|GPU min|GPU max|Drift MiB|Baseline load|Baseline unload|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|enr|100/100|2783.088|197.892|1487.0|1487.0|0.0|2875.046|197.923|
+|ollama|100/100|2959.592|655.57|1259.0|1283.0|24.0|None|None|
+|llama|100/100|1326.026|264.216|1259.0|1259.0|0.0|1284.186|264.162|
+
+## SUSTAINED 5 MIN
+|Engine|Duration s|Requests|Success|Fail|Mean wall ms|Median wall ms|P95 wall ms|Median decode tok/s|Median prefill ms|GPU mem min|GPU mem max|Reload OK|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+|enr|None|None|None|None|None|None|None|None|None|None|None|None|
+
+## CORRECTNESS SUMMARY
+{"prompts": 20, "prompt_tokens_all_equal": true, "enr_vs_llama_text_equal": 9, "enr_vs_ollama_text_equal": 5, "enr_vs_llama_token_seq_equal": 9, "first_token_equal_enr_llama": 18, "llama_vs_ollama_text_equal": 9}
+
+## CHAT QUALITY SUMMARY
+{"categories": 8, "pass_enr": 6, "pass_llama": 5, "pass_ollama": 6, "text_equal_enr_llama": 4, "text_equal_enr_ollama": 7}
+
+## TOKENIZATION
+matches=278 mismatches=0 entries=278
+
+## LOGITS
+meta enr_kv=F32 llama_kv=['f32', 'f16']
+|Case|Tokens|max abs diff|rel RMS|argmax match|top-5 overlap|ENR ms|llama ms|
+|---|---:|---:|---:|---|---:|---:|---:|
+|capital|15|0.5996|0.0577|True|5|32.8|89.9|
+|gen|40|0.3815|0.0314|True|5|24.7|90.8|
+|ttft512|513|0.6598|0.0608|True|5|54.3|123.2|
+|ttft2048|2049|2.1338|0.1910|True|5|159.5|223.2|
+
+## DECODE PROFILE FINAL
+|Case|Prefill ms|Decode wall ms|Kernel ms|Host ms|Attn total ms|gate_up_silu ms|Others top|
+|---|---:|---:|---:|---:|---:|---:|---|
+|decode128|32.6|681.1|538.2|90.0|38.0|161.1|gemv_q4_k_add=98.8, qkv_rope_fused=72.0, gemv_q6_k_add=53.2, gemv_q6_k_warp=49.4, rmsnorm=47.7|
+|decode512|18.0|2540.9|2149.1|342.6|209.2|647.6|gemv_q4_k_add=398.1, qkv_rope_fused=288.3, gemv_q6_k_add=213.9, gemv_q6_k_warp=196.7, rmsnorm=175.1|
+|decode1024|24.5|5083.0|4363.3|691.6|519.7|1298.5|gemv_q4_k_add=811.2, qkv_rope_fused=578.7, gemv_q6_k_add=431.4, gemv_q6_k_warp=393.3, rmsnorm=305.4|
+

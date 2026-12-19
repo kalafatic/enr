@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520">
+<rect width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#111">Long-context prefill throughput vs prompt tokens (median, tok/s)</text>
+<line x1="78" y1="458.0" x2="910" y2="458.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="462.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">0.0</text>
+<line x1="78" y1="377.6" x2="910" y2="377.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="381.6" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">3010.6</text>
+<line x1="78" y1="297.2" x2="910" y2="297.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="301.2" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">6021.3</text>
+<line x1="78" y1="216.8" x2="910" y2="216.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="220.8" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">9031.9</text>
+<line x1="78" y1="136.4" x2="910" y2="136.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="140.4" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">12042.6</text>
+<line x1="78" y1="56.0" x2="910" y2="56.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="60.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">15053.2</text>
+<line x1="78" y1="56" x2="78" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78" y1="458" x2="910" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78.0" y1="458" x2="78.0" y2="463" stroke="#111"/>
+<text x="78.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">1024</text>
+<line x1="410.8" y1="458" x2="410.8" y2="463" stroke="#111"/>
+<text x="410.8" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">4096</text>
+<line x1="577.2" y1="458" x2="577.2" y2="463" stroke="#111"/>
+<text x="577.2" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">8192</text>
+<line x1="743.6" y1="458" x2="743.6" y2="463" stroke="#111"/>
+<text x="743.6" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">16384</text>
+<line x1="910.0" y1="458" x2="910.0" y2="463" stroke="#111"/>
+<text x="910.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">32768</text>
+<text x="494.0" y="506" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#111">Prompt tokens (log scale)</text>
+<text x="18" y="257.0" text-anchor="middle" transform="rotate(-90 18 257.0)" font-family="sans-serif" font-size="12" fill="#111">Prefill throughput (tok/s)</text>
+<polyline points="78.0,133.8 410.8,161.3 577.2,205.3 743.6,265.6 910.0,333.6" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="78.0" cy="133.8" r="4" fill="#2563eb"/>
+<circle cx="410.8" cy="161.3" r="4" fill="#2563eb"/>
+<circle cx="577.2" cy="205.3" r="4" fill="#2563eb"/>
+<circle cx="743.6" cy="265.6" r="4" fill="#2563eb"/>
+<circle cx="910.0" cy="333.6" r="4" fill="#2563eb"/>
+<polyline points="78.0,85.8 410.8,91.6 577.2,118.9 743.6,181.8 910.0,274.6" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+<circle cx="78.0" cy="85.8" r="4" fill="#dc2626"/>
+<circle cx="410.8" cy="91.6" r="4" fill="#dc2626"/>
+<circle cx="577.2" cy="118.9" r="4" fill="#dc2626"/>
+<circle cx="743.6" cy="181.8" r="4" fill="#dc2626"/>
+<circle cx="910.0" cy="274.6" r="4" fill="#dc2626"/>
+<line x1="86" y1="62" x2="110" y2="62" stroke="#2563eb" stroke-width="3"/>
+<circle cx="98" cy="62" r="3.2" fill="#2563eb"/>
+<text x="116" y="66" font-family="sans-serif" font-size="12" fill="#111">ENR native (prefill_ms)</text>
+<line x1="289.0" y1="62" x2="313.0" y2="62" stroke="#dc2626" stroke-width="3"/>
+<circle cx="301.0" cy="62" r="3.2" fill="#dc2626"/>
+<text x="319.0" y="66" font-family="sans-serif" font-size="12" fill="#111">Ollama (prompt_eval_duration)</text>
+</svg>

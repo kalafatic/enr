@@ -1646,19 +1646,20 @@ public final class EnrManager implements AutoCloseable {
             validateTools(decision, options);
             logRequest(decision, messages, options);
             if (decision.backend() == RoutingDecision.Backend.ENR_NATIVE) {
-                java.util.concurrent.atomic.AtomicBoolean emittedContent =
+                java.util.concurrent.atomic.AtomicBoolean emittedOutput =
                         new java.util.concurrent.atomic.AtomicBoolean(false);
                 EnrRuntime.TextResult result;
                 StringBuilder reasoningAcc = new StringBuilder();
                 try {
                     result = runLocalStream(decision, messages, options, started, reasoningAcc, chunk -> {
-                        if (!chunk.getString("content", "").isEmpty()) {
-                            emittedContent.set(true);
-                        }
+                        // Any chunk delivered to the caller has begun the stream —
+                        // content, reasoning/thinking, tool calls or an empty delta.
+                        // Provider fallback must never start after streaming began.
+                        emittedOutput.set(true);
                         onChunk.accept(chunk);
                     });
                 } catch (RuntimeException e) {
-                    if (!emittedContent.get() && fallbackAllowed(mode)) {
+                    if (!emittedOutput.get() && fallbackAllowed(mode)) {
                         String original = e.getMessage() == null
                                 ? e.getClass().getSimpleName() : e.getMessage();
                         RoutingDecision fallback = fallbackDecision(modelName, decision.reason(), original);
@@ -1669,7 +1670,7 @@ public final class EnrManager implements AutoCloseable {
                     }
                     throw e;
                 }
-                if (result.failed() && !emittedContent.get() && fallbackAllowed(mode)) {
+                if (result.failed() && !emittedOutput.get() && fallbackAllowed(mode)) {
                     String original = result.error() == null ? "native inference failed" : result.error();
                     RoutingDecision fallback = fallbackDecision(modelName, decision.reason(), original);
                     if (fallback != null) {
@@ -1963,7 +1964,7 @@ public final class EnrManager implements AutoCloseable {
         String chatTemplate = model == null || model.loadedModel().tokenizer() == null
                 ? "" : model.loadedModel().tokenizer().chatTemplate();
         if (ChatTemplates.isLlama3(chatTemplate)) {
-            return ChatTemplates.renderLlama3Template(messages, null);
+            return ChatTemplates.renderLlama3Template(messages, llama3DateString());
         }
         if (ChatTemplates.isQwen4(chatTemplate)) {
             return ChatTemplates.renderQwen4(messages);
@@ -1972,6 +1973,29 @@ public final class EnrManager implements AutoCloseable {
             return ChatTemplates.renderChatML(messages);
         }
         return ChatTemplates.renderPlain(messages);
+    }
+
+    /**
+     * Resolves the configurable Llama 3 chat-date injection policy. The default
+     * path ("off") emits the static Cutting Knowledge Date header only so the
+     * prompt matches the reference template without extra clock-dependent text.
+     * "auto" injects today's date, and any other value is treated as an explicit
+     * date string (e.g. "18 Dec 2026") for intentional date-aware behavior.
+     */
+    private String llama3DateString() {
+        String mode = config == null ? null : config.llama3ChatDate();
+        if (mode == null || mode.isBlank()) {
+            return null;
+        }
+        String trimmed = mode.strip();
+        if ("off".equalsIgnoreCase(trimmed) || "none".equalsIgnoreCase(trimmed)
+                || "false".equalsIgnoreCase(trimmed)) {
+            return null;
+        }
+        if ("auto".equalsIgnoreCase(trimmed) || "true".equalsIgnoreCase(trimmed)) {
+            return ChatTemplates.defaultLlamaDate();
+        }
+        return trimmed;
     }
 
     /**

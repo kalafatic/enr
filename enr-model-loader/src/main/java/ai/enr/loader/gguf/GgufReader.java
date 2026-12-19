@@ -19,9 +19,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * GGUF v2/v3 reader for Darwin Forge exported models (llama architecture family).
@@ -57,21 +59,44 @@ public final class GgufReader {
             }
             long tensorCount = in.readLong();
             long kvCount = in.readLong();
+            validateHeaderCounts(tensorCount, kvCount);
             Map<String, Object> kv = new LinkedHashMap<>();
             for (long i = 0; i < kvCount; i++) {
                 String key = in.readString();
+                if (key.isEmpty()) {
+                    throw new LoadException("GGUF metadata key " + i + " is empty");
+                }
+                if (kv.containsKey(key)) {
+                    throw new LoadException("Duplicate GGUF metadata key: " + key);
+                }
                 int type = in.readInt();
                 kv.put(key, readValue(in, type));
             }
             List<String> names = new ArrayList<>();
+            Set<String> seenNames = new HashSet<>();
             for (long i = 0; i < tensorCount; i++) {
-                names.add(in.readString());
+                String name = in.readString();
+                if (name.isEmpty()) {
+                    throw new LoadException("GGUF tensor " + i + " has an empty name");
+                }
+                if (!seenNames.add(name)) {
+                    throw new LoadException("Duplicate GGUF tensor name: " + name);
+                }
                 int nDims = in.readInt();
+                if (nDims < 1 || nDims > 8) {
+                    throw new LoadException("GGUF tensor " + name + " has invalid dim count " + nDims);
+                }
+                long elements = 1L;
                 for (int d = 0; d < nDims; d++) {
-                    in.readLong();
+                    long dim = in.readLong();
+                    if (dim <= 0) {
+                        throw new LoadException("GGUF tensor " + name + " has non-positive dimension " + dim);
+                    }
+                    elements = checkedElementCount(elements, dim, name);
                 }
                 in.readInt();  // ggml type
                 in.readLong(); // offset
+                names.add(name);
             }
             return new GgufMetadata(kv, names);
         } catch (IOException e) {
@@ -94,13 +119,17 @@ public final class GgufReader {
             }
             long tensorCount = in.readLong();
             long kvCount = in.readLong();
-            if (tensorCount < 0 || tensorCount > 1_000_000 || kvCount < 0 || kvCount > 1_000_000) {
-                throw new LoadException("GGUF header counts out of range: tensors=" + tensorCount + ", kv=" + kvCount);
-            }
+            validateHeaderCounts(tensorCount, kvCount);
 
             Map<String, Object> kv = new LinkedHashMap<>();
             for (long i = 0; i < kvCount; i++) {
                 String key = in.readString();
+                if (key.isEmpty()) {
+                    throw new LoadException("GGUF metadata key " + i + " is empty");
+                }
+                if (kv.containsKey(key)) {
+                    throw new LoadException("Duplicate GGUF metadata key: " + key);
+                }
                 int type = in.readInt();
                 Object value = readValue(in, type);
                 kv.put(key, value);
@@ -120,18 +149,50 @@ public final class GgufReader {
             record TensorInfo(String name, long[] dims, int ggmlType, long offset) {
             }
             List<TensorInfo> infos = new ArrayList<>();
+            Set<String> tensorNames = new HashSet<>();
             for (long i = 0; i < tensorCount; i++) {
                 String name = in.readString();
+                if (name.isEmpty()) {
+                    throw new LoadException("GGUF tensor " + i + " has an empty name");
+                }
+                if (!tensorNames.add(name)) {
+                    throw new LoadException("Duplicate GGUF tensor name: " + name);
+                }
                 int nDims = in.readInt();
                 if (nDims < 1 || nDims > 8) {
                     throw new LoadException("GGUF tensor " + name + " has invalid dim count " + nDims);
                 }
                 long[] dims = new long[nDims];
+                long elements = 1L;
                 for (int d = 0; d < nDims; d++) {
                     dims[d] = in.readLong();
+                    if (dims[d] <= 0) {
+                        throw new LoadException("GGUF tensor " + name
+                                + " has non-positive dimension " + dims[d]);
+                    }
+                    elements = checkedElementCount(elements, dims[d], name);
                 }
                 int ggmlType = in.readInt();
                 long offset = in.readLong();
+                if (offset < 0) {
+                    throw new LoadException("GGUF tensor " + name + " has negative data offset " + offset);
+                }
+                if (elements > Long.MAX_VALUE / 4L) {
+                    throw new LoadException("GGUF tensor " + name + " element count overflows byte size: " + elements);
+                }
+                if (ggmlType != GgufQuant.GGML_TYPE_F32) {
+                    if (!GgufQuant.isSupported(ggmlType)) {
+                        throw new LoadException("Tensor " + name + " uses unsupported GGML type " + ggmlType);
+                    }
+                    if (requiresBlockDivisibility(ggmlType)) {
+                        int blockSize = GgufQuant.blockSize(ggmlType);
+                        if (dims[0] % blockSize != 0) {
+                            throw new LoadException("GGUF tensor " + name + " row length " + dims[0]
+                                    + " is not a multiple of block size " + blockSize
+                                    + " for GGML type " + ggmlType);
+                        }
+                    }
+                }
                 infos.add(new TensorInfo(name, dims, ggmlType, offset));
             }
 
@@ -149,15 +210,24 @@ public final class GgufReader {
             }
 
             long alignment = kvLong(kv, "general.alignment", 32);
-            long tensorDataSectionStart = alignUp(in.position(), alignment);
+            if (alignment <= 0 || (alignment & (alignment - 1)) != 0) {
+                throw new LoadException("Invalid GGUF alignment " + alignment
+                        + " (must be a positive power of two)");
+            }
+            long tensorDataSectionStart = infos.isEmpty()
+                    ? in.position() : alignUp(in.position(), alignment);
             long fileSize = Files.size(path);
+            if (tensorDataSectionStart < 0 || tensorDataSectionStart > fileSize) {
+                throw new LoadException("GGUF tensor data section start " + tensorDataSectionStart
+                        + " is outside file size " + fileSize);
+            }
 
             List<TensorEntry> tensors = new ArrayList<>();
             for (int i = 0; i < infos.size(); i++) {
                 TensorInfo info = infos.get(i);
                 long elementCount = 1;
                 for (long d : info.dims) {
-                    elementCount *= d;
+                    elementCount = checkedElementCount(elementCount, d, info.name);
                 }
                 int ggmlType = info.ggmlType;
                 DType dtype;
@@ -172,12 +242,28 @@ public final class GgufReader {
                     dtype = DType.F32;
                     uncompressedSize = elementCount * 4L;
                     compressedSize = GgufQuant.rowSizeBytes(ggmlType, elementCount);
+                    if (compressedSize < 0) {
+                        throw new LoadException("Tensor " + info.name + " has unsupported quantized size");
+                    }
                 } else {
                     throw new LoadException("Tensor " + info.name + " uses unsupported GGML type " + ggmlType);
                 }
-                long dataOffset = tensorDataSectionStart + info.offset;
+                if (info.offset % alignment != 0) {
+                    throw new LoadException("GGUF tensor " + info.name + " offset " + info.offset
+                            + " is not aligned to " + alignment);
+                }
+                long dataOffset;
+                try {
+                    dataOffset = Math.addExact(tensorDataSectionStart, info.offset);
+                } catch (ArithmeticException e) {
+                    throw new LoadException("GGUF tensor " + info.name + " data offset overflows");
+                }
                 if (dataOffset < 0 || dataOffset >= fileSize) {
                     throw new LoadException("GGUF tensor " + info.name + " has invalid data offset " + dataOffset);
+                }
+                if (compressedSize > fileSize - dataOffset) {
+                    throw new LoadException("GGUF tensor " + info.name + " payload exceeds file size: offset "
+                            + dataOffset + ", size " + compressedSize + ", file size " + fileSize);
                 }
 
                 String canonicalName = info.name;
@@ -239,6 +325,25 @@ public final class GgufReader {
         }
     }
 
+    private static void validateHeaderCounts(long tensorCount, long kvCount) throws LoadException {
+        if (tensorCount < 0 || tensorCount > 1_000_000 || kvCount < 0 || kvCount > 1_000_000) {
+            throw new LoadException("GGUF header counts out of range: tensors=" + tensorCount
+                    + ", kv=" + kvCount);
+        }
+    }
+
+    private static long checkedElementCount(long current, long dimension, String name)
+            throws LoadException {
+        if (current <= 0 || dimension <= 0 || current > Long.MAX_VALUE / dimension) {
+            throw new LoadException("GGUF tensor " + name + " element count overflows");
+        }
+        return current * dimension;
+    }
+
+    private static boolean requiresBlockDivisibility(int ggmlType) {
+        return ggmlType != GgufQuant.GGML_TYPE_F16 && ggmlType != GgufQuant.GGML_TYPE_BF16;
+    }
+
     private static String fileNameOf(Path path) {
         String file = path.getFileName().toString();
         int dot = file.lastIndexOf('.');
@@ -286,7 +391,7 @@ public final class GgufReader {
             case "qwen2", "qwen3", "yi", "internlm2" -> family;
             // Hybrid Qwen3.5 / Qwen3-Next: Gated DeltaNet + gated full attention.
             // Executed by the shared HybridTransformer.
-            case "qwen35", "qwen3next" -> family;
+            case "qwen35", "qwen3next", "qwen3_5" -> family;
             // Qwen4 experimental hybrid (DeltaNet + QSA attention + MoE + hyper-connections).
             case "qwen4exp" -> family;
             // DeepSeek V2/V2-Lite/V3/V3.1/R1 native MLA + MoE architecture.
@@ -296,7 +401,7 @@ public final class GgufReader {
     }
 
     private static String supportedFamilies() {
-        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2, qwen35, qwen3next, qwen4exp, deepseek2";
+        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2, qwen35, qwen3next, qwen3_5, qwen4exp, deepseek2";
     }
 
     /**
@@ -320,7 +425,7 @@ public final class GgufReader {
 
     private Architecture parseArchitecture(Map<String, Object> kv, String prefix, String family)
             throws LoadException {
-        int vocabSize = (int) kvLong(kv, prefix + ".vocab_size", 0);
+        int vocabSize = kvInt(kv, prefix + ".vocab_size", 0);
         if (vocabSize <= 0) {
             // Some real-world exports (e.g. Ollama library models) omit
             // <arch>.vocab_size; the vocabulary length is authoritative.
@@ -329,18 +434,22 @@ public final class GgufReader {
                 vocabSize = list.size();
             }
         }
-        int dModel = (int) kvLong(kv, prefix + ".embedding_length", 0);
-        int dff = (int) kvLong(kv, prefix + ".feed_forward_length", 0);
-        int numBlocks = (int) kvLong(kv, prefix + ".block_count", 0);
-        int numHeads = (int) kvLong(kv, prefix + ".attention.head_count", 0);
-        int numKvHeads = (int) kvLong(kv, prefix + ".attention.head_count_kv", numHeads);
-        int context = (int) kvLong(kv, prefix + ".context_length", 0);
+        int dModel = kvInt(kv, prefix + ".embedding_length", 0);
+        int dff = kvInt(kv, prefix + ".feed_forward_length", 0);
+        int numBlocks = kvInt(kv, prefix + ".block_count", 0);
+        int numHeads = kvInt(kv, prefix + ".attention.head_count", 0);
+        int numKvHeads = kvInt(kv, prefix + ".attention.head_count_kv", numHeads);
+        int context = kvInt(kv, prefix + ".context_length", 0);
         float normEps = (float) kvDouble(kv, prefix + ".attention.layer_norm_rms_epsilon", 1e-5);
         float ropeTheta = (float) kvDouble(kv, prefix + ".rope.freq_base", 10000.0);
         long ropeDim = kvLong(kv, prefix + ".rope.dimension_count", 0);
 
         if (vocabSize <= 0 || dModel <= 0 || numHeads <= 0) {
             throw new LoadException("GGUF metadata missing required " + prefix + ".* architecture fields");
+        }
+        if (numKvHeads < 0) {
+            throw new LoadException("GGUF metadata has invalid " + prefix
+                    + ".attention.head_count_kv: " + numKvHeads);
         }
         Architecture arch = new Architecture()
                 .family(family)
@@ -583,11 +692,29 @@ public final class GgufReader {
         return defaultValue;
     }
 
-    private static long alignUp(long value, long alignment) {
-        if (alignment <= 0) {
+    private static int kvInt(Map<String, Object> kv, String key, int defaultValue)
+            throws LoadException {
+        Object v = kv.get(key);
+        if (!(v instanceof Number n)) {
+            return defaultValue;
+        }
+        long value = n.longValue();
+        if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
+            throw new LoadException("GGUF metadata " + key + " is out of range: " + value);
+        }
+        return (int) value;
+    }
+
+    private static long alignUp(long value, long alignment) throws LoadException {
+        long remainder = value % alignment;
+        if (remainder == 0) {
             return value;
         }
-        return (value + alignment - 1) / alignment * alignment;
+        long add = alignment - remainder;
+        if (value > Long.MAX_VALUE - add) {
+            throw new LoadException("GGUF alignment overflow");
+        }
+        return value + add;
     }
 
     private static final class LittleEndian {

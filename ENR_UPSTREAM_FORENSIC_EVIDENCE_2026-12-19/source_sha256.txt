@@ -1,0 +1,12 @@
+5fe0b1800366fb615e120448e4d58d47ba7c4929f4f6822996249e8160f63312  enr-compute-cuda/src/main/cuda/prefill_kernels.cu
+d7f9bac61dee489019d2b1dd57c5d4f427535abc409d3b9945a5846ea2b81f88  enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx
+267ef9a79db962550380d1bc61b5fe23051bd344466085b1981cd099c7d4ba35  enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java
+43e1d39b2b7c974fe7d958ff88d790ddc2162b8799127d0298bfa337e70cf925  enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaDriver.java
+b1884688a89f8b656fd5587f8a2e5028f033d44b2e3b14a73047686a310f4f5a  enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java
+38453549af1b31664e842515dc7b58bee85bda03ec74382f1cd4ef39b31f694a  enr-inference/src/main/java/ai/enr/inference/Transformer.java
+0d02ef5da77d62212a572ce075168f4de83606c718535c0eaa0b82da03a0ca8b  enr-inference/src/main/java/ai/enr/inference/GenerationEngine.java
+0ecc4659a2ddd6b9a6ef6afac116cfd87c0c641b0bddc20d491add5f881b1892  enr-inference/src/main/java/ai/enr/inference/sample/SamplingConfig.java
+f39e85ed228d7cb79e4d49f1ed4f5edf62bdab6c31453108b8cafd17a320040f  enr-tests/src/test/java/ai/enr/tests/ArgmaxKernelTest.java
+6b9fa4c07de6c7cf6df28f407ee3e73318050e5613708526467b71f40bd6f7ec  enr-tests/src/test/java/ai/enr/tests/DecodeGreedyArgmaxTest.java
+d668bc3a461f6480530b2a88807fa4aaa189cc10af6cabbc19337b8d713e88ca  enr-tests/src/test/java/ai/enr/tests/LongContextSplitParityTest.java
+2f3e30a8444c670aefc3950aef8c1e118fe2185b5c95526598f667f5c57b0091  enr-inference/src/test/java/ai/enr/inference/GenerationGreedyFastPathTest.java

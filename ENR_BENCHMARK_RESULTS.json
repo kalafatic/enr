@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-18",
+  "baseline": {
+    "mimo_decode_tok_s": 22.37,
+    "mimo_decode_ms_per_step": 44.7,
+    "kernel_ms_per_step": 24.3,
+    "host_launch_ms_per_step": 2.05,
+    "other_ms_per_step": 18.4,
+    "gemv_q8_0_warp_calls_per_64_steps": 15936,
+    "gemv_q8_0_warp_ms": 1338.7,
+    "gemv_q8_0_warp_us_per_call": 88.4
+  },
+  "decode_ratios_vs_ollama": {
+    "llama": {"32": 0.868, "128": 0.750, "512": 0.718, "1024": 0.708},
+    "mimo": {"32": 0.341, "128": 0.310, "512": 0.304, "1024": 0.294}
+  },
+  "llama_warm_ttft_ratio_vs_ollama": {
+    "32": 3.11, "128": 1.76, "512": 1.49, "1024": 1.48, "4096": 2.40, "8192": 3.43, "16384": 5.20, "32768": 7.22
+  },
+  "mimo_prefill_ttft_s": {"32": 0.402, "128": 1.057, "512": 2.992, "1024": 5.701},
+  "mimo_prefill_ollama_ttft_s": {"32": 0.136, "128": 0.150, "512": 0.257, "1024": 0.334},
+  "concurrency4_aggregate_tok_s": {"llama_enr": 181.82, "llama_ollama": 261.28, "mimo_enr": 22.32, "mimo_ollama": 65.22},
+  "quality": {"llama_enr": "17/20", "llama_ollama": "17/20", "mimo_enr": "19/20", "mimo_ollama": "19/20"},
+  "stability_30min": {
+    "llama_enr": {"requests": 2650, "errors": 0},
+    "llama_ollama": {"requests": 3490, "errors": 0},
+    "mimo_enr": {"requests": 690, "errors": 0},
+    "mimo_ollama": {"requests": 1235, "errors": 0}
+  },
+  "numerical": {
+    "llama_24step_max": "5.435944e-05",
+    "mimo_cuda_vs_cpu": "2.193450927734375E-5",
+    "mimo_decode_vs_prefill": "3.0279159545898438E-5"
+  },
+  "adapters": {
+    "llama": "llama-layout/STANDARD executable",
+    "mimo": "qwen35/HYBRID executable",
+    "qwen4": "qwen4exp/QWEN4 executable",
+    "deepseek": "deepseek2/DEEPSEEK executable (generation FAIL)"
+  },
+  "acceptance": {
+    "llama_decode_ge90": "FAIL", "llama_prefill_ge90": "FAIL", "llama_ttft_le1.25x": "FAIL",
+    "mimo_decode_ge50": "FAIL", "mimo_prefill_ge50": "FAIL", "concurrency4_scaling": "FAIL",
+    "numerical_unchanged": "PASS", "quality_no_regression": "PASS", "stability_zero_errors": "PASS",
+    "no_cuda_errors": "FAIL", "memory_predictable": "PARTIAL"
+  },
+  "verdict": "FUNCTIONALLY_READY_BUT_PERFORMANCE_GAP_REMAINS"
+}

@@ -1,0 +1,38 @@
+=== sustained enr duration 300.0
+sustained enr elapsed=27.2s req=50 ok=50 fail=0 last_wall=535.1796
+sustained enr elapsed=53.8s req=100 ok=100 fail=0 last_wall=510.5699
+sustained enr elapsed=79.9s req=150 ok=150 fail=0 last_wall=532.0573
+sustained enr elapsed=106.2s req=200 ok=200 fail=0 last_wall=512.8571
+sustained enr elapsed=132.3s req=250 ok=250 fail=0 last_wall=512.419
+sustained enr elapsed=158.3s req=300 ok=300 fail=0 last_wall=512.6708
+sustained enr elapsed=184.4s req=350 ok=350 fail=0 last_wall=514.7804
+sustained enr elapsed=210.8s req=400 ok=400 fail=0 last_wall=513.4486
+sustained enr elapsed=237.2s req=450 ok=450 fail=0 last_wall=521.053
+sustained enr elapsed=263.3s req=500 ok=500 fail=0 last_wall=514.7925
+sustained enr elapsed=289.5s req=550 ok=550 fail=0 last_wall=518.2333
+sustained summary enr {'actual_duration_s': 300.104, 'requests': 569, 'success': 569, 'failures': 0, 'status_hist': {'200': 569}, 'mean_wall_ms': 522.225, 'median_wall_ms': 514.488, 'p95_wall_ms': 545.012, 'median_decode_tps': 260.422, 'median_prefill_ms': 16.683, 'gpu_mem_min': 3545.0, 'gpu_mem_max': 3545.0, 'failures_sample': []} reload_ok True
+=== sustained llama duration 300.0
+sustained llama elapsed=31.4s req=50 ok=50 fail=0 last_wall=628.2259
+sustained llama elapsed=63.5s req=100 ok=100 fail=0 last_wall=636.0435
+sustained llama elapsed=95.6s req=150 ok=150 fail=0 last_wall=634.4442
+sustained llama elapsed=127.6s req=200 ok=200 fail=0 last_wall=630.8859
+sustained llama elapsed=159.7s req=250 ok=250 fail=0 last_wall=635.0118
+sustained llama elapsed=191.6s req=300 ok=300 fail=0 last_wall=625.8182
+sustained llama elapsed=223.7s req=350 ok=350 fail=0 last_wall=638.0592
+sustained llama elapsed=255.7s req=400 ok=400 fail=0 last_wall=641.2761
+sustained llama elapsed=287.9s req=450 ok=450 fail=0 last_wall=650.4505
+sustained summary llama {'actual_duration_s': 300.301, 'requests': 468, 'success': 468, 'failures': 0, 'status_hist': {'200': 468}, 'mean_wall_ms': 635.765, 'median_wall_ms': 634.311, 'p95_wall_ms': 653.088, 'median_decode_tps': 212.16, 'median_prefill_ms': 11.117, 'gpu_mem_min': 8031.0, 'gpu_mem_max': 8031.0, 'failures_sample': []} reload_ok True
+=== sustained ollama duration 300.0
+sustained ollama elapsed=25.2s req=50 ok=50 fail=0 last_wall=503.508
+sustained ollama elapsed=51.0s req=100 ok=100 fail=0 last_wall=501.2355
+sustained ollama elapsed=76.4s req=150 ok=150 fail=0 last_wall=503.9329
+sustained ollama elapsed=102.0s req=200 ok=200 fail=0 last_wall=510.4828
+sustained ollama elapsed=127.8s req=250 ok=250 fail=0 last_wall=514.542
+sustained ollama elapsed=153.5s req=300 ok=300 fail=0 last_wall=501.5602
+sustained ollama elapsed=179.2s req=350 ok=350 fail=0 last_wall=504.5507
+sustained ollama elapsed=204.8s req=400 ok=400 fail=0 last_wall=510.0726
+sustained ollama elapsed=231.0s req=450 ok=450 fail=0 last_wall=504.9802
+sustained ollama elapsed=257.6s req=500 ok=500 fail=0 last_wall=501.2913
+sustained ollama elapsed=283.5s req=550 ok=550 fail=0 last_wall=505.6628
+sustained summary ollama {'actual_duration_s': 300.137, 'requests': 581, 'success': 581, 'failures': 0, 'status_hist': {'200': 581}, 'mean_wall_ms': 510.712, 'median_wall_ms': 508.509, 'p95_wall_ms': 525.911, 'median_decode_tps': 268.399, 'median_prefill_ms': 10.184, 'gpu_mem_min': 8373.0, 'gpu_mem_max': 8373.0, 'failures_sample': []} reload_ok True
+DONE /tmp/opencode/llama_adapter_2026-12-19_v2/raw/sustained_raw.json

@@ -79,20 +79,25 @@ public final class ChatTemplates {
 
 
     /**
-     * Renders the Llama 3.x GGUF template faithfully, including the template's
-     * mandatory system header with the "Cutting Knowledge Date" and today's date
-     * preamble (the llama3.2 template always emits these lines, including when no
-     * user system message is supplied). The first system message is hoisted into
-     * that header, matching the Jinja template's message extraction order; content
-     * is trimmed as in the template.
+     * Renders the Llama 3.x chat format with the system header containing the
+     * "Cutting Knowledge Date". Date injection is explicit: when
+     * {@code dateString} is non-null/non-blank, a {@code Today Date: <date>}
+     * line is included; when it is null/blank, only the reference template's
+     * static Cutting Knowledge Date line is emitted (no extra clock-dependent
+     * system text). The first system message is hoisted into that header,
+     * matching the Jinja template's message extraction order; content is trimmed
+     * as in the template.
      */
     public static String renderLlama3Template(List<ChatMessage> messages, String dateString) {
-        String date = dateString == null || dateString.isBlank() ? defaultLlamaDate() : dateString;
+        boolean includeTodayDate = dateString != null && !dateString.isBlank();
         StringBuilder sb = new StringBuilder();
         sb.append(LLAMA3_BOS);
         sb.append(LLAMA3_START_HEADER).append("system").append(LLAMA3_END_HEADER).append("\n\n");
         sb.append("Cutting Knowledge Date: December 2023\n");
-        sb.append("Today Date: ").append(date).append("\n\n");
+        if (includeTodayDate) {
+            sb.append("Today Date: ").append(dateString.strip()).append("\n");
+        }
+        sb.append("\n");
         List<ChatMessage> rest = messages;
         if (!messages.isEmpty() && "system".equalsIgnoreCase(normalizeRole(messages.get(0).role()))) {
             String system = messages.get(0).content() == null ? "" : messages.get(0).content().trim();

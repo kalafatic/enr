@@ -15,6 +15,12 @@ import java.nio.file.StandardOpenOption;
  * a faithful port of the reference implementations in llama.cpp
  * {@code ggml/src/ggml-common.h} and {@code ggml/src/ggml-quants.c}.</p>
  *
+ * <p><b>License notice.</b> Ported from llama.cpp (https://github.com/ggml-org/llama.cpp)
+ * under the MIT License, Copyright (c) 2023-2026 The ggml authors
+ * (see the upstream {@code LICENSE} file). The port preserves the block layout
+ * and dequantization formulas of {@code dequantize_row_q4_K}, {@code _q6_K},
+ * {@code _q8_0}, etc., and {@code get_scale_min_k4}.</p>
+ *
  * <p>Supported types (GGML type codes): F16 (1), Q4_0 (2), Q4_1 (3), Q5_0 (6),
  * Q5_1 (7), Q8_0 (8), Q4_K (12), Q5_K (13), Q6_K (14). F32 (0) is handled by
  * the memory-mapped F32 path in the GGUF reader, not here.</p>
@@ -134,8 +140,29 @@ public final class GgufQuant {
     }
 
     public static float[] dequantize(int ggmlType, byte[] raw, long elementCount) {
+        if (elementCount < 0) {
+            throw new IllegalArgumentException("Negative element count: " + elementCount);
+        }
         if (elementCount > Integer.MAX_VALUE - 8) {
             throw new IllegalStateException("GGUF tensor too large for float[] storage: " + elementCount);
+        }
+        long requiredBytes = rowSizeBytes(ggmlType, elementCount);
+        if (requiredBytes < 0) {
+            throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
+        }
+        if (ggmlType != GGML_TYPE_F16 && ggmlType != GGML_TYPE_BF16
+                && elementCount % blockSize(ggmlType) != 0) {
+            throw new IllegalArgumentException("Element count " + elementCount
+                    + " is not a multiple of block size " + blockSize(ggmlType)
+                    + " for GGML type " + ggmlType);
+        }
+        if (raw == null || raw.length < requiredBytes) {
+            throw new IllegalArgumentException("Truncated GGML tensor payload for type " + ggmlType
+                    + ": required " + requiredBytes + " bytes, got "
+                    + (raw == null ? 0 : raw.length));
+        }
+        if (elementCount == 0) {
+            return new float[0];
         }
         int n = (int) elementCount;
         return switch (ggmlType) {

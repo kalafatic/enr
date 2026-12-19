@@ -36,7 +36,8 @@ public record EnrConfig(
         boolean webUiAutoStart,
         int webPort,
         String providerMode,
-        boolean allowProviderFallback) {
+        boolean allowProviderFallback,
+        String llama3ChatDate) {
 
     /** Authoritative ENR API port (headless runtime + all API surfaces). */
     public static final int DEFAULT_API_PORT = 28780;
@@ -58,7 +59,7 @@ public record EnrConfig(
                 sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics, authToken,
                 ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl, huggingFaceToken,
                 ollamaModelsDir, downloadTimeoutMs, modelProviders, enabled, autoStart, webPort,
-                providerMode, allowProviderFallback);
+                providerMode, allowProviderFallback, llama3ChatDate);
     }
 
     public static final class Builder {
@@ -88,6 +89,10 @@ public record EnrConfig(
         private boolean webUiAutoStart = true;
         private String providerMode = "AUTO";
         private boolean allowProviderFallback = false;
+        // Llama 3 chat-template date policy: "off" (default; reference template
+        // without clock-dependent text), "auto" (inject today's date), or an
+        // explicit date string such as "18 Dec 2026".
+        private String llama3ChatDate = "off";
 
         public Builder host(String host) {
             this.host = host;
@@ -219,13 +224,19 @@ public record EnrConfig(
             return this;
         }
 
+        public Builder llama3ChatDate(String mode) {
+            this.llama3ChatDate = mode == null || mode.isBlank() ? "off" : mode.strip();
+            return this;
+        }
+
         public EnrConfig build() {
             return new EnrConfig(host, port, dataDir, modelsDir, logDir, modelDirectories,
                     preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
                     sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics,
                     authToken, ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl,
                     huggingFaceToken, ollamaModelsDir, downloadTimeoutMs, modelProviders,
-                    webUiEnabled, webUiAutoStart, webPort, providerMode, allowProviderFallback);
+                    webUiEnabled, webUiAutoStart, webPort, providerMode, allowProviderFallback,
+                    llama3ChatDate);
         }
 
         /** The default Ollama model storage directory (respects {@code OLLAMA_MODELS}). */

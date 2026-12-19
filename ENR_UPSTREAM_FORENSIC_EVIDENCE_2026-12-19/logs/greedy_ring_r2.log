@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+GREEDY_BENCH {"full_logits":{mode=forwardFullLogits, tokens=64, wall_ms_median=3.4485, wall_ms_p05=3.397, wall_ms_p95=3.7775, cpu_ms_median=3.4507, alloc_bytes_median=513792, decode_tps=289.98},"greedy_fast":{mode=greedyToken, tokens=64, wall_ms_median=3.2576, wall_ms_p05=3.2041, wall_ms_p95=3.3418, cpu_ms_median=3.2565, alloc_bytes_median=696, decode_tps=306.98},"graphs":true,"graphsRemaining":0}

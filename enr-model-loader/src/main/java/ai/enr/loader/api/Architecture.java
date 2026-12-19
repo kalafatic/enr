@@ -408,6 +408,13 @@ public final class Architecture {
         if (vocabSize <= 0) throw new LoadException("Invalid vocab_size: " + vocabSize);
         if (dModel <= 0) throw new LoadException("Invalid d_model: " + dModel);
         if (numHeads <= 0) throw new LoadException("Invalid num_heads: " + numHeads);
+        if (numKvHeads < 0) throw new LoadException("Invalid num_kv_heads: " + numKvHeads);
+        int kvHeads = numKvHeads();
+        if (kvHeads <= 0 || kvHeads > numHeads || numHeads % kvHeads != 0) {
+            throw new LoadException("Invalid num_kv_heads: " + kvHeads
+                    + " (must be positive, <= num_heads " + numHeads
+                    + ", and divide num_heads)");
+        }
         if (numBlocks <= 0) throw new LoadException("Invalid num_blocks: " + numBlocks);
         if (dff <= 0 && expertFfnLength > 0) {
             dff = expertFfnLength; // MoE models have no dense feed_forward_length

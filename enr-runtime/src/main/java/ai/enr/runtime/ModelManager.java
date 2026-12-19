@@ -90,6 +90,9 @@ public final class ModelManager {
         instance.loadDurationMs((System.nanoTime() - loadStart) / 1_000_000L);
         ModelInstance raced = instances.putIfAbsent(resolvedId, instance);
         if (raced != null) {
+            // Another caller won the registration race; release the duplicate
+            // instance's CUDA modules/weights instead of leaking them.
+            try { instance.close(); } catch (RuntimeException ignored) {}
             return raced;
         }
         pathToId.put(canonicalPath, resolvedId);
@@ -229,9 +232,28 @@ public final class ModelManager {
             } catch (RuntimeException ignored) {
                 // best effort shutdown
             }
+            try {
+                instance.awaitClosed(30_000);
+            } catch (RuntimeException ignored) {
+                // best effort shutdown
+            }
+        }
+        boolean allClosed = true;
+        for (ModelInstance instance : instances.values()) {
+            if (!instance.isClosed()) {
+                allClosed = false;
+                LOG.warning(() -> "Model " + instance.id()
+                        + " still has active generations during shutdown; shared CUDA context will be retained");
+            }
         }
         instances.clear();
         pathToId.clear();
+        // Release the runtime-owned CUDA context only at full shutdown, after every
+        // model instance has released its weights and sessions. Never destroy the
+        // context underneath an in-flight generation.
+        if (allClosed) {
+            ai.enr.compute.cuda.CudaBackend.destroySharedContext();
+        }
     }
 
     private static String modelIdFromPath(Path path) {

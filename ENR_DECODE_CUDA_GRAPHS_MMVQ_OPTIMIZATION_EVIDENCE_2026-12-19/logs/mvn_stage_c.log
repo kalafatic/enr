@@ -1,0 +1,1209 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1mReactor Build Order:[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] EVO Native Runtime (ENR)                                           [pom]
+[[1;34mINFO[m] ENR Core                                                           [jar]
+[[1;34mINFO[m] ENR Model Loader                                                   [jar]
+[[1;34mINFO[m] ENR Tokenizer                                                      [jar]
+[[1;34mINFO[m] ENR Compute                                                        [jar]
+[[1;34mINFO[m] ENR Compute CPU                                                    [jar]
+[[1;34mINFO[m] ENR Compute CUDA                                                   [jar]
+[[1;34mINFO[m] ENR Inference                                                      [jar]
+[[1;34mINFO[m] ENR Runtime                                                        [jar]
+[[1;34mINFO[m] ENR Manager                                                        [jar]
+[[1;34mINFO[m] ENR Server                                                         [jar]
+[[1;34mINFO[m] ENR Java API                                                       [jar]
+[[1;34mINFO[m] ENR CLI                                                            [jar]
+[[1;34mINFO[m] ENR Tests                                                          [jar]
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-parent[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding EVO Native Runtime (ENR) 2.6.12-SNAPSHOT                 [1/14][m
+[[1;34mINFO[m] [1m--------------------------------[ pom ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-core[0;1m >---------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Core 2.6.12-SNAPSHOT                                 [2/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-core/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-core/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-core[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m----------------------< [0;36mai.enr:enr-model-loader[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Model Loader 2.6.12-SNAPSHOT                         [3/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-model-loader/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 10 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-model-loader[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.loader.[1mRealModelLoadTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.103 s -- in ai.enr.loader.[1mRealModelLoadTest[m
+[[1;34mINFO[m] Running ai.enr.loader.[1mModelSourcesTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s -- in ai.enr.loader.[1mModelSourcesTest[m
+[[1;34mINFO[m] Running ai.enr.loader.gguf.[1mGgufQuantizedModelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in ai.enr.loader.gguf.[1mGgufQuantizedModelTest[m
+[[1;34mINFO[m] Running ai.enr.loader.gguf.[1mGgufQuantInputValidationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in ai.enr.loader.gguf.[1mGgufQuantInputValidationTest[m
+[[1;34mINFO[m] Running ai.enr.loader.gguf.[1mGgufQuantTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ai.enr.loader.gguf.[1mGgufQuantTest[m
+[[1;34mINFO[m] Running ai.enr.loader.gguf.[1mGgufRowMappingPolicyTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ai.enr.loader.gguf.[1mGgufRowMappingPolicyTest[m
+[[1;34mINFO[m] Running ai.enr.loader.gguf.[1mGgufReaderValidationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in ai.enr.loader.gguf.[1mGgufReaderValidationTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 40, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-tokenizer[0;1m >------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tokenizer 2.6.12-SNAPSHOT                            [4/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tokenizer/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tokenizer/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tokenizer[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.tokenizer.[1mBpeScalingTest[m
+tokenizer ms: 4k=30 8k=92 32k=377
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.464 s -- in ai.enr.tokenizer.[1mBpeScalingTest[m
+[[1;34mINFO[m] Running ai.enr.tokenizer.[1mBpeDecoderDebugTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ai.enr.tokenizer.[1mBpeDecoderDebugTest[m
+[[1;34mINFO[m] Running ai.enr.tokenizer.[1mLlamaBpePretokenizerTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tokenizer.[1mLlamaBpePretokenizerTest[m
+[[1;34mINFO[m] Running ai.enr.tokenizer.[1mEvoBpeTokenizerTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m10[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in ai.enr.tokenizer.[1mEvoBpeTokenizerTest[m
+[[1;34mINFO[m] Running ai.enr.tokenizer.[1mByteLevelBpeTokenizerTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.tokenizer.[1mByteLevelBpeTokenizerTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 16, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-compute[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute 2.6.12-SNAPSHOT                              [5/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-----------------------< [0;36mai.enr:enr-compute-cpu[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute CPU 2.6.12-SNAPSHOT                          [6/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute-cpu/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute-cpu[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.compute.cpu.[1mCpuBackendParallelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.730 s -- in ai.enr.compute.cpu.[1mCpuBackendParallelTest[m
+[[1;34mINFO[m] Running ai.enr.compute.cpu.[1mCpuBackendOpsTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in ai.enr.compute.cpu.[1mCpuBackendOpsTest[m
+[[1;34mINFO[m] Running ai.enr.compute.cpu.[1mQuantizedSliceMatmulTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.compute.cpu.[1mQuantizedSliceMatmulTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 19, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m----------------------< [0;36mai.enr:enr-compute-cuda[0;1m >-----------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Compute CUDA 2.6.12-SNAPSHOT                         [7/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 6 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-compute-cuda/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-compute-cuda[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.compute.cuda.[1mCudaContextLifecycleTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.763 s -- in ai.enr.compute.cuda.[1mCudaContextLifecycleTest[m
+[[1;34mINFO[m] Running ai.enr.compute.cuda.[1mCudaBackendTest[m
+CUDA device: DeviceInfo[CUDA:0 'NVIDIA GeForce RTX 5070 Ti' available=true memory=15841MB free=14345MB]
+Q8_0 MMA seq=64 maxAbs=98.02166 maxDiff=0.02876091
+Q8 scratch-limit fallback: seq=32 out=65537 took 337 ms (exact batch path)
+Q8 dispatch seq=1 in=512 out=127 mma=false maxDiff=7.6293945E-6 tol=0.001
+Q8 dispatch seq=2 in=512 out=64 mma=false maxDiff=7.6293945E-6 tol=0.001
+Q8 dispatch seq=31 in=512 out=96 mma=false maxDiff=1.5258789E-5 tol=0.001
+Q8 dispatch seq=32 in=512 out=64 mma=true maxDiff=0.02094078 tol=0.41522902
+Q8 dispatch seq=33 in=512 out=65 mma=true maxDiff=0.023936272 tol=0.37368277
+Q8 dispatch seq=33 in=288 out=64 mma=false maxDiff=9.536743E-6 tol=0.001
+Q8 dispatch seq=64 in=288 out=129 mma=false maxDiff=1.1444092E-5 tol=0.001
+Q8 dispatch seq=129 in=512 out=64 mma=true maxDiff=0.029130936 tol=0.46153077
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m16[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.866 s -- in ai.enr.compute.cuda.[1mCudaBackendTest[m
+[[1;34mINFO[m] Running ai.enr.compute.cuda.[1mCudaHybridKernelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in ai.enr.compute.cuda.[1mCudaHybridKernelTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 22, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-inference[0;1m >------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Inference 2.6.12-SNAPSHOT                            [8/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-inference/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-inference/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-inference[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.inference.[1mTransformerTiedEmbeddingTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in ai.enr.inference.[1mTransformerTiedEmbeddingTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mGemvProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.inference.[1mGemvProfileTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mQuantizedMatmulTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in ai.enr.inference.[1mQuantizedMatmulTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mKVCacheTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in ai.enr.inference.[1mKVCacheTest[m
+[[1;34mINFO[m] Running ai.enr.inference.arch.[1mDenseTransformerLayoutTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in ai.enr.inference.arch.[1mDenseTransformerLayoutTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mRealModelAcceptanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.inference.[1mRealModelAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mTransformerOracleTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in ai.enr.inference.[1mTransformerOracleTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mGenerationStopTokenTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ai.enr.inference.[1mGenerationStopTokenTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mDecodeProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.inference.[1mDecodeProfileTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mTokenizerDebugTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.inference.[1mTokenizerDebugTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mQwen3TemplateTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.inference.[1mQwen3TemplateTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mGenerationErrorPropagationTest[m
+Dec 19, 2026 5:25:47 PM ai.enr.inference.GenerationEngine generateLocked
+SEVERE: Native inference failed for model session tiny after 0 generated token(s): backend exploded
+java.lang.IllegalStateException: backend exploded
+	at ai.enr.inference.GenerationErrorPropagationTest$ThrowingBackend.rmsNorm(GenerationErrorPropagationTest.java:74)
+	at ai.enr.inference.Transformer.run(Transformer.java:82)
+	at ai.enr.inference.Transformer.forward(Transformer.java:45)
+	at ai.enr.inference.GenerationEngine.generateLocked(GenerationEngine.java:123)
+	at ai.enr.inference.GenerationEngine.generate(GenerationEngine.java:82)
+	at ai.enr.inference.GenerationErrorPropagationTest.forwardFailureSurfacesErrorInsteadOfEmptyResult(GenerationErrorPropagationTest.java:42)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:151)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:155)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:141)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:139)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:138)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:95)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in ai.enr.inference.[1mGenerationErrorPropagationTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mQuantizedInferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in ai.enr.inference.[1mQuantizedInferenceTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mGqaTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ai.enr.inference.[1mGqaTest[m
+[[1;34mINFO[m] Running ai.enr.inference.[1mRealModelInferenceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.inference.[1mRealModelInferenceTest[m
+[[1;34mINFO[m] Running ai.enr.inference.sample.[1mSamplerSemanticsTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in ai.enr.inference.sample.[1mSamplerSemanticsTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;33mWARNING[m] [1;33mTests run: 49, Failures: 0, Errors: 0, Skipped: 8[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-runtime[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Runtime 2.6.12-SNAPSHOT                              [9/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-runtime/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 2 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-runtime[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.runtime.[1mEnrRuntimeTest[m
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 5:25:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 5:25:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.411 s -- in ai.enr.runtime.[1mEnrRuntimeTest[m
+[[1;34mINFO[m] Running ai.enr.runtime.[1mInferenceSessionConcurrencyTest[m
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.134 s -- in ai.enr.runtime.[1mInferenceSessionConcurrencyTest[m
+[[1;34mINFO[m] Running ai.enr.runtime.[1mRuntimeObservabilityTest[m
+Dec 19, 2026 5:25:53 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-runtime/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in ai.enr.runtime.[1mRuntimeObservabilityTest[m
+[[1;34mINFO[m] Running ai.enr.runtime.[1mGpuGrowthCapacityTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in ai.enr.runtime.[1mGpuGrowthCapacityTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 15, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-manager[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Manager 2.6.12-SNAPSHOT                             [10/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-manager/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-manager[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m-------------------------< [0;36mai.enr:enr-server[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Server 2.6.12-SNAPSHOT                              [11/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 4 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-server/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-server[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------< [0;36mai.enr:enr-java-api[0;1m >-------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Java API 2.6.12-SNAPSHOT                            [12/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-java-api/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-java-api/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-java-api[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m---------------------------< [0;36mai.enr:enr-cli[0;1m >---------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR CLI 2.6.12-SNAPSHOT                                 [13/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-cli[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-cli/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-cli[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-cli[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-cli/src/test/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-cli[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-cli[0;1m ---[m
+[[1;34mINFO[m] No tests to run.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-tests[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tests 2.6.12-SNAPSHOT                               [14/14][m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tests/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4RuntimeTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.002 s -- in ai.enr.tests.[1mQwen4RuntimeTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelManagementServiceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m14[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.356 s -- in ai.enr.tests.[1mModelManagementServiceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekCudaMlaTest[m
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+DeepSeek CUDA vs CPU max|logit diff| = 1.4901161193847656E-8
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.447 s -- in ai.enr.tests.[1mDeepSeekCudaMlaTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLoggingConfigTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ai.enr.tests.[1mLoggingConfigTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCudaProfileTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCriticalRemediationHeavyGpuTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m4[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m4[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mCriticalRemediationHeavyGpuTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mProviderErrorPropagationTest[m
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43253
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33241
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33751
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37689
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40707
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41727
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.723 s -- in ai.enr.tests.[1mProviderErrorPropagationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaOpsCorrectnessTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.273 s -- in ai.enr.tests.[1mCudaOpsCorrectnessTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelIdentityTest[m
+Dec 19, 2026 5:25:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38945
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model alias-a:latest from /tmp/junit4506805899024476295/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37517
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model catalog-model:latest from /tmp/junit5957669173448290314/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model catalog-model:latest (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.288 s -- in ai.enr.tests.[1mModelIdentityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMimoDecodeProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMimoDecodeProfileTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDualBackendTest[m
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33325
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6101018681551716113/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35545
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37449
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42835
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15396459742312771432/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37495
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit1418559939960441798/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40191
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit17686441797124210354/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39999
+Dec 19, 2026 5:25:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43919
+Dec 19, 2026 5:25:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6055038265889338752/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s -- in ai.enr.tests.[1mDualBackendTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuConcurrentTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuConcurrentTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeBlockQuantizedTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in ai.enr.tests.[1mMoeBlockQuantizedTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mReasoningContentTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ai.enr.tests.[1mReasoningContentTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealHuggingFaceRepoTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mRealHuggingFaceRepoTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuAcceptanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mGpuAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.041 s -- in ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMlaAttentionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ai.enr.tests.[1mMlaAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeqBlockDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mDeqBlockDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOpenAiCompatibilityTest[m
+Dec 19, 2026 5:26:05 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42157
+Dec 19, 2026 5:26:05 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit9613560696109707051/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40405
+Dec 19, 2026 5:26:06 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15429366195116529971/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36633
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35499
+Dec 19, 2026 5:26:06 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit12690955175343650618/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33693
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41107
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42593
+Dec 19, 2026 5:26:06 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit7268868177181109112/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37785
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.888 s -- in ai.enr.tests.[1mOpenAiCompatibilityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHuggingFacePullApiTest[m
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34377
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33429
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37599
+Dec 19, 2026 5:26:06 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45761
+Dec 19, 2026 5:26:07 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44461
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.332 s -- in ai.enr.tests.[1mHuggingFacePullApiTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDecodeGraphMmvqTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mDecodeGraphMmvqTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHyperConnectionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in ai.enr.tests.[1mHyperConnectionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCpuThroughputTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCpuThroughputTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQuantizedCudaKernelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.741 s -- in ai.enr.tests.[1mQuantizedCudaKernelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealQuantizedCudaTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mRealQuantizedCudaTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoCudaOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoCudaOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRemediationUnitTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in ai.enr.tests.[1mRemediationUnitTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelTestActionTest[m
+Dec 19, 2026 5:26:12 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41229
+Dec 19, 2026 5:26:12 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5139756284241825753/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35877
+Dec 19, 2026 5:26:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit724961056848662674/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.369 s -- in ai.enr.tests.[1mModelTestActionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaDriverPrimitiveCostTest[m
+bytes=  16384 alloc_us=   5.5 free_us=   2.8 h2d_us=   8.0 d2h_us=  11.3 sync_us=   3.4
+bytes=  65536 alloc_us=   5.0 free_us=   3.7 h2d_us=  12.7 d2h_us=  18.0 sync_us=   0.6
+bytes= 262144 alloc_us=  12.2 free_us=   8.8 h2d_us=  30.1 d2h_us=  41.7 sync_us=   0.6
+bytes=1048576 alloc_us=  41.8 free_us=  30.3 h2d_us= 102.0 d2h_us= 143.9 sync_us=   0.5
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.416 s -- in ai.enr.tests.[1mCudaDriverPrimitiveCostTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFamilyApiIntegrationTest[m
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41433
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37257
+Dec 19, 2026 5:26:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:13 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43171
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44529
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33847
+Dec 19, 2026 5:26:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43279
+Dec 19, 2026 5:26:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44753
+Dec 19, 2026 5:26:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in ai.enr.tests.[1mFamilyApiIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaToolCallingTest[m
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34087
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45465
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41375
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44739
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36169
+Dec 19, 2026 5:26:14 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit18399127576168200412/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40173
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37123
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37781
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38339
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36517
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33517
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36247
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42029
+Dec 19, 2026 5:26:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38545
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35237
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36107
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43415
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40479
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39463
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46181
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43825
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m21[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.489 s -- in ai.enr.tests.[1mOllamaToolCallingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPrefillKernelsTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m6[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m6[m, Time elapsed: 0 s -- in ai.enr.tests.[1mPrefillKernelsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCliLoggingEndToEndTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.411 s -- in ai.enr.tests.[1mCliLoggingEndToEndTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeRoutingTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ai.enr.tests.[1mMoeRoutingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m5[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m5[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRopeFrequenciesTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tests.[1mRopeFrequenciesTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mWebControlCenterCorsTest[m
+Dec 19, 2026 5:26:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40107
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39105
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44213
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44961
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43051
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42551
+Dec 19, 2026 5:26:16 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit7258496015458131643/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45521
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38379
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35831
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38635
+Dec 19, 2026 5:26:16 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39915
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m11[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.767 s -- in ai.enr.tests.[1mWebControlCenterCorsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelStoreForceRemoveTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in ai.enr.tests.[1mModelStoreForceRemoveTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mAdapterIsolationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in ai.enr.tests.[1mAdapterIsolationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaModelDiscoveryTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in ai.enr.tests.[1mOllamaModelDiscoveryTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuLongContextTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuLongContextTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuTransformerBenchmarkTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuTransformerBenchmarkTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGemvBandwidthTest[m
+out= 4096 in= 4096  kernel_ms/call=  0.033  host_ms/call= 0.015  wall_ms/call= 0.095  achieved_GBps=   2.7  weight_MB=    18  raw{kernelMs=6.5 hostMs=3.1 calls=200 wallMs=19}
+out=12288 in= 4096  kernel_ms/call=  0.077  host_ms/call= 0.011  wall_ms/call= 0.105  achieved_GBps=   3.5  weight_MB=    53  raw{kernelMs=15.4 hostMs=2.1 calls=200 wallMs=21}
+out= 4096 in=12288  kernel_ms/call=  0.065  host_ms/call= 0.007  wall_ms/call= 0.080  achieved_GBps=   4.1  weight_MB=    53  raw{kernelMs=13.0 hostMs=1.4 calls=200 wallMs=16}
+out= 4096 in= 1024  kernel_ms/call=  0.013  host_ms/call= 0.007  wall_ms/call= 0.040  achieved_GBps=   1.7  weight_MB=     4  raw{kernelMs=2.6 hostMs=1.4 calls=200 wallMs=8}
+out=  512 in= 4096  kernel_ms/call=  0.014  host_ms/call= 0.006  wall_ms/call= 0.030  achieved_GBps=   0.8  weight_MB=     2  raw{kernelMs=2.8 hostMs=1.3 calls=200 wallMs=6}
+out=248320 in= 4096  kernel_ms/call=  1.334  host_ms/call= 0.009  wall_ms/call= 1.695  achieved_GBps=   4.1  weight_MB=  1081  raw{kernelMs=266.8 hostMs=1.7 calls=200 wallMs=339}
+DtoD copy: 67 MB in 185.8 ms -> 722 GB/s
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.35 s -- in ai.enr.tests.[1mGemvBandwidthTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLongContextAttentionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mLongContextAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMmqMmaNumericalTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.437 s -- in ai.enr.tests.[1mMmqMmaNumericalTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaForwardTimingTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mCudaForwardTimingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQ6KBlockDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQ6KBlockDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoCudaPathTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoCudaPathTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHuggingFaceCatalogTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m17[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in ai.enr.tests.[1mHuggingFaceCatalogTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mStreamingFallbackGuardTest[m
+Dec 19, 2026 5:26:27 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model think-model from /tmp/junit5242249735995334240/models/think-model/think-model.evo on backend cpu (600 params, 0 MB)
+Dec 19, 2026 5:26:27 PM ai.enr.inference.GenerationEngine generateLocked
+SEVERE: Native inference failed for model session think-model after 2 generated token(s): consumer aborted after reasoning
+java.lang.IllegalStateException: consumer aborted after reasoning
+	at ai.enr.tests.StreamingFallbackGuardTest.lambda$reasoningChunkBeforeFailureDoesNotTriggerOllamaFallback$0(StreamingFallbackGuardTest.java:148)
+	at ai.enr.manager.EnrManager.lambda$chatStream$0(EnrManager.java:1659)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$0(EnrManager.java:1806)
+	at ai.enr.manager.ReasoningContent$Streaming.feedThink(ReasoningContent.java:139)
+	at ai.enr.manager.ReasoningContent$Streaming.feed(ReasoningContent.java:82)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$1(EnrManager.java:1809)
+	at ai.enr.inference.GenerationEngine.generateLocked(GenerationEngine.java:167)
+	at ai.enr.inference.GenerationEngine.generate(GenerationEngine.java:82)
+	at ai.enr.runtime.EnrRuntime.lambda$inferStream$0(EnrRuntime.java:344)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1781)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.497 s -- in ai.enr.tests.[1mStreamingFallbackGuardTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mManagerTest[m
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42205
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35939
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44727
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41641
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35789
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38779
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45921
+Dec 19, 2026 5:26:28 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15450882201204387065/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45161
+Dec 19, 2026 5:26:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36183
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39891
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37061
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38863
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46835
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35699
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33667
+Dec 19, 2026 5:26:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit631824237042391013/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:29 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35503
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m14[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.463 s -- in ai.enr.tests.[1mManagerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMmvqNumericalTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in ai.enr.tests.[1mMmvqNumericalTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mSystemdSupportTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.tests.[1mSystemdSupportTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4DeltaLayerTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4DeltaLayerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuTransformerCorrectnessTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuTransformerCorrectnessTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4GenerationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4GenerationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDecodeBandwidthTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mDecodeBandwidthTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeBlockTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in ai.enr.tests.[1mMoeBlockTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mChatMLTokenizationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mChatMLTokenizationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoMemoryAndConcurrencyTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoMemoryAndConcurrencyTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mTwoModeRoutingTest[m
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42457
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33693
+Dec 19, 2026 5:26:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-native-model from /tmp/junit9839737200682372460/boot1/models/enr-native-model/enr-native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38595
+Dec 19, 2026 5:26:30 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model native-model from /tmp/junit1395315132104629274/boot1/models/native-model/native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42393
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36093
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38959
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36249
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39411
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40377
+Dec 19, 2026 5:26:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37511
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38685
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35975
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37125
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35785
+Dec 19, 2026 5:26:31 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5966303489214662419/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44029
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44077
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41705
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45655
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37615
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44785
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33971
+Dec 19, 2026 5:26:31 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-tiny from /tmp/junit4608106489254129524/boot1/models/enr-tiny/enr-tiny.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44953
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44837
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45461
+Dec 19, 2026 5:26:31 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35509
+Dec 19, 2026 5:26:31 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15861993090417016542/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39025
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34851
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m27[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.303 s -- in ai.enr.tests.[1mTwoModeRoutingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaInferenceIntegrationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.177 s -- in ai.enr.tests.[1mCudaInferenceIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaQuantizedLogitsTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCudaQuantizedLogitsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mApiIntegrationTest[m
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43837
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35151
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41017
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37595
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38803
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35627
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38015
+Dec 19, 2026 5:26:32 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33585
+Dec 19, 2026 5:26:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45903
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35823
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35763
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41307
+Dec 19, 2026 5:26:33 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:33 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.888 s -- in ai.enr.tests.[1mApiIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mArchitectureFrameworkTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.396 s -- in ai.enr.tests.[1mArchitectureFrameworkTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelManagementHttpTest[m
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33683
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33353
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40411
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38347
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38921
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33937
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46629
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36057
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33705
+Dec 19, 2026 5:26:33 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34411
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43473
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40855
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37873
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.502 s -- in ai.enr.tests.[1mModelManagementHttpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaCompatibilityTest[m
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39895
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46015
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33141
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37665
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36815
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35133
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44863
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38723
+Dec 19, 2026 5:26:34 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15447461025683161141/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38289
+Dec 19, 2026 5:26:34 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit9781844668534478846/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40563
+Dec 19, 2026 5:26:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39333
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35905
+Dec 19, 2026 5:26:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit3280196343595436413/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36749
+Dec 19, 2026 5:26:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit13810945465011293484/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37039
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41609
+Dec 19, 2026 5:26:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5648193068395287707/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39797
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35729
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m15[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.770 s -- in ai.enr.tests.[1mOllamaCompatibilityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGqaDecodeSplitAttentionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGqaDecodeSplitAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNativeIndependenceAcceptanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mNativeIndependenceAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mForceRemoveHttpTest[m
+Dec 19, 2026 5:26:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46327
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.067 s -- in ai.enr.tests.[1mForceRemoveHttpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4ForwardTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4ForwardTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFusedFallbackTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mFusedFallbackTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mConfigDumpTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mConfigDumpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mChatTemplatesTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in ai.enr.tests.[1mChatTemplatesTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoHybridOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m3[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m3[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoHybridOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaModelProviderTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.088 s -- in ai.enr.tests.[1mOllamaModelProviderTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLlamaQualityRegressionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mLlamaQualityRegressionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGatedDeltaNetTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in ai.enr.tests.[1mGatedDeltaNetTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekRuntimeIntegrationTest[m
+Dec 19, 2026 5:26:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit3269719215320821316/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 5:26:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit13834592741541137638/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 5:26:37 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model deepseek2-tiny (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in ai.enr.tests.[1mDeepSeekRuntimeIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekTransformerTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in ai.enr.tests.[1mDeepSeekTransformerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoMultiPromptOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoMultiPromptOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHybridOpsTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ai.enr.tests.[1mHybridOpsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4LoadTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4LoadTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFusedOpDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mFusedOpDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPrefillPerformanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mPrefillPerformanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4CudaGenerationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4CudaGenerationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;33mWARNING[m] [1;33mTests run: 363, Failures: 0, Errors: 0, Skipped: 58[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1mReactor Summary for EVO Native Runtime (ENR) 2.6.12-SNAPSHOT:[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] EVO Native Runtime (ENR) ........................... [1;32mSUCCESS[m [  0.002 s]
+[[1;34mINFO[m] ENR Core ........................................... [1;32mSUCCESS[m [  0.572 s]
+[[1;34mINFO[m] ENR Model Loader ................................... [1;32mSUCCESS[m [  0.962 s]
+[[1;34mINFO[m] ENR Tokenizer ...................................... [1;32mSUCCESS[m [  3.114 s]
+[[1;34mINFO[m] ENR Compute ........................................ [1;32mSUCCESS[m [  0.033 s]
+[[1;34mINFO[m] ENR Compute CPU .................................... [1;32mSUCCESS[m [  2.246 s]
+[[1;34mINFO[m] ENR Compute CUDA ................................... [1;32mSUCCESS[m [  4.570 s]
+[[1;34mINFO[m] ENR Inference ...................................... [1;32mSUCCESS[m [  0.905 s]
+[[1;34mINFO[m] ENR Runtime ........................................ [1;32mSUCCESS[m [  6.069 s]
+[[1;34mINFO[m] ENR Manager ........................................ [1;32mSUCCESS[m [  0.038 s]
+[[1;34mINFO[m] ENR Server ......................................... [1;32mSUCCESS[m [  0.023 s]
+[[1;34mINFO[m] ENR Java API ....................................... [1;32mSUCCESS[m [  0.009 s]
+[[1;34mINFO[m] ENR CLI ............................................ [1;32mSUCCESS[m [  0.016 s]
+[[1;34mINFO[m] ENR Tests .......................................... [1;32mSUCCESS[m [ 44.239 s]
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  01:02 min
+[[1;34mINFO[m] Finished at: 2026-12-19T17:26:37+01:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

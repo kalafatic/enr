@@ -1,0 +1,620 @@
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/prefill_kernels.cu.baseline	2026-12-19 16:33:37.248251550 +0100
++++ enr-compute-cuda/src/main/cuda/prefill_kernels.cu	2026-12-19 16:45:18.262855734 +0100
+@@ -3777,3 +3777,260 @@
+     gemm_q6_k_mmq_mma_impl<64, true>(yq, w, y, in, out, seq, smem_mma);
+ }
+ 
++
++// ---------------------------------------------------------------------------
++// Stream-K work partitioning for the MMQ MMA prefill GEMM (J=64 config).
++// Port of llama.cpp ggml/src/ggml-cuda/mmq.cuh: mul_mat_q stream-k branch,
++// mul_mat_q_process_tile, and mul_mat_q_stream_k_fixup. Tiles are ordered as
++// (output tile it, token tile jt) in continuous K-block space; when the tiled
++// grid under-fills the device (tile efficiency < 90%), blocks are assigned
++// contiguous slices of total (tile, K-block) work so all SMs stay busy. Partial
++// results at block boundaries are accumulated through tmp_fixup and combined by
++// the fixup kernel. The launch decision mirrors launch_mul_mat_q in mmq.cuh,
++// parameterized by resident block capacity (nsm * occupancy).
++// ---------------------------------------------------------------------------
++
++template <int J>
++__device__ __forceinline__ void mmq_write_back_fixup_mma(
++        const float* __restrict__ sum, float* __restrict__ tmp,
++        int lane, int warp) {
++    constexpr int ntx = MMQ_MMA_NTX;
++    const int i0 = (warp / ntx) * (ntx * 16);
++#pragma unroll
++    for (int j0 = 0; j0 < J; j0 += ntx * 8) {
++#pragma unroll
++        for (int n = 0; n < ntx; n++) {
++#pragma unroll
++            for (int l = 0; l < 4; l++) {
++                const int j = j0 + (warp % ntx) * 8 + tile16x8_get_j(l, lane);
++                const int i = i0 + n * 16 + tile16x8_get_i(l, lane);
++                tmp[(long long) j * MMQ_MMA_I + i] = sum[((j0 >> 3) + n) * 4 + l];
++            }
++        }
++    }
++}
++
++template <int J, bool ADD, bool FIXUP>
++__device__ __forceinline__ void gemm_q4_k_mmq_mma_tile(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq,
++        int iBase, int jBase, int kbStart, int kbStop,
++        int* smem_mma) {
++    int* sY = smem_mma;
++    int* sW = smem_mma + J * MMQ_MMA_Y_K;
++    const int lane = threadIdx.x & 31;
++    const int warp = threadIdx.x >> 5;
++    const int inBlocks = in >> 8;
++    float sum[J * MMQ_MMA_I / 256];
++#pragma unroll
++    for (int i = 0; i < J * MMQ_MMA_I / 256; i++) sum[i] = 0.0f;
++    for (int kb = kbStart; kb < kbStop; kb++) {
++        mmq_load_w_q4_k(w, sW, iBase, out, kb, inBlocks);
++        mmq_load_y_tile<J>(yq, sY, 2 * kb + 0, jBase, seq);
++        __syncthreads();
++        mmq_vec_dot_q4_k_mma<J>(sW, sY, sum, 0, lane, warp);
++        __syncthreads();
++        mmq_load_y_tile<J>(yq, sY, 2 * kb + 1, jBase, seq);
++        __syncthreads();
++        mmq_vec_dot_q4_k_mma<J>(sW, sY, sum, 32, lane, warp);
++        __syncthreads();
++    }
++    if (FIXUP) {
++        mmq_write_back_fixup_mma<J>(sum, tmp_fixup + (long long) blockIdx.x * (J * MMQ_MMA_I), lane, warp);
++    } else {
++        mmq_write_back_mma<J, ADD>(sum, y, iBase, jBase, out, seq, lane, warp);
++    }
++}
++
++template <int J, bool ADD, bool FIXUP>
++__device__ __forceinline__ void gemm_q6_k_mmq_mma_tile(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq,
++        int iBase, int jBase, int kbStart, int kbStop,
++        int* smem_mma) {
++    int* sY = smem_mma;
++    int* sW = smem_mma + J * MMQ_MMA_Y_K;
++    const int lane = threadIdx.x & 31;
++    const int warp = threadIdx.x >> 5;
++    const int inBlocks = in >> 8;
++    float sum[J * MMQ_MMA_I / 256];
++#pragma unroll
++    for (int i = 0; i < J * MMQ_MMA_I / 256; i++) sum[i] = 0.0f;
++    for (int kb = kbStart; kb < kbStop; kb++) {
++        mmq_load_w_q6_k(w, sW, iBase, out, kb, inBlocks);
++        mmq_load_y_tile<J>(yq, sY, 2 * kb + 0, jBase, seq);
++        __syncthreads();
++        mmq_vec_dot_q6_k_mma<J>(sW, sY, sum, 0, lane, warp);
++        __syncthreads();
++        mmq_load_y_tile<J>(yq, sY, 2 * kb + 1, jBase, seq);
++        __syncthreads();
++        mmq_vec_dot_q6_k_mma<J>(sW, sY, sum, 32, lane, warp);
++        __syncthreads();
++    }
++    if (FIXUP) {
++        mmq_write_back_fixup_mma<J>(sum, tmp_fixup + (long long) blockIdx.x * (J * MMQ_MMA_I), lane, warp);
++    } else {
++        mmq_write_back_mma<J, ADD>(sum, y, iBase, jBase, out, seq, lane, warp);
++    }
++}
++
++template <int J, bool ADD, bool Q6>
++__device__ __forceinline__ void gemm_mmq_mma_stream_k_impl(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq,
++        int* smem_mma) {
++    const int inBlocks = in >> 8;
++    const int nty = (out + MMQ_MMA_I - 1) / MMQ_MMA_I;
++    const int ntx = (seq + J - 1) / J;
++    const int ntiles = nty * ntx;
++    const long long totalK = (long long) ntiles * inBlocks;
++    int kbc = (int) ((long long) blockIdx.x * totalK / gridDim.x);
++    int kbc_stop = (int) ((long long) (blockIdx.x + 1) * totalK / gridDim.x);
++    int kb0_start = kbc - (kbc / inBlocks) * inBlocks;
++    int remaining = kbc_stop - kbc;
++    int kb0_stop = kb0_start + remaining;
++    if (kb0_stop > inBlocks) kb0_stop = inBlocks;
++    while (kbc < kbc_stop && kb0_stop == inBlocks) {
++        const int tile = kbc / inBlocks;
++        const int it = tile / ntx;
++        const int jt = tile - it * ntx;
++        if (Q6) {
++            gemm_q6_k_mmq_mma_tile<J, ADD, false>(yq, w, y, tmp_fixup,
++                    in, out, seq, it * MMQ_MMA_I, jt * J, kb0_start, kb0_stop, smem_mma);
++        } else {
++            gemm_q4_k_mmq_mma_tile<J, ADD, false>(yq, w, y, tmp_fixup,
++                    in, out, seq, it * MMQ_MMA_I, jt * J, kb0_start, kb0_stop, smem_mma);
++        }
++        kbc += inBlocks;
++        kbc -= kbc % inBlocks;
++        kb0_start = 0;
++        kb0_stop = kbc_stop - kbc;
++        if (kb0_stop > inBlocks) kb0_stop = inBlocks;
++    }
++    if (kbc >= kbc_stop) return;
++    const int tile = kbc / inBlocks;
++    const int it = tile / ntx;
++    const int jt = tile - it * ntx;
++    if (Q6) {
++        gemm_q6_k_mmq_mma_tile<J, ADD, true>(yq, w, y, tmp_fixup,
++                in, out, seq, it * MMQ_MMA_I, jt * J, kb0_start, kb0_stop, smem_mma);
++    } else {
++        gemm_q4_k_mmq_mma_tile<J, ADD, true>(yq, w, y, tmp_fixup,
++                in, out, seq, it * MMQ_MMA_I, jt * J, kb0_start, kb0_stop, smem_mma);
++    }
++}
++
++extern "C" __global__ void __launch_bounds__(256, 2) gemm_q4_k_mmq_mma_stream_k(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_mmq_mma_stream_k_impl<64, false, false>(yq, w, y, tmp_fixup, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 2) gemm_q6_k_mmq_mma_stream_k(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_mmq_mma_stream_k_impl<64, false, true>(yq, w, y, tmp_fixup, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 2) gemm_q4_k_mmq_mma_stream_k_add(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_mmq_mma_stream_k_impl<64, true, false>(yq, w, y, tmp_fixup, in, out, seq, smem_mma);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 2) gemm_q6_k_mmq_mma_stream_k_add(
++        const int* __restrict__ yq,
++        const unsigned char* __restrict__ w,
++        float* __restrict__ y,
++        float* __restrict__ tmp_fixup,
++        int in, int out, int seq) {
++    extern __shared__ int smem_mma[];
++    gemm_mmq_mma_stream_k_impl<64, true, true>(yq, w, y, tmp_fixup, in, out, seq, smem_mma);
++}
++
++// mul_mat_q_stream_k_fixup (mmq.cuh). Combines partial tile results written to
++// tmp_fixup by preceding stream-k blocks into the destination tile. Each block
++// handles one I=128 x J=64 tile via 4 warp-sized column slices (blockIdx.y) and
++// 4 row groups (threadIdx.y), matching upstream's nwarps = block_warps / 2.
++extern "C" __global__ void __launch_bounds__(128) gemm_mmq_stream_k_fixup(
++        const float* __restrict__ tmp_fixup,
++        float* __restrict__ y,
++        int in, int out, int seq) {
++    constexpr int J = MMQ_MMA_J;
++    constexpr int I = MMQ_MMA_I;
++    constexpr int FIX_WARPS = 4;
++    const int iLocal = blockIdx.y * 32 + threadIdx.x;
++    const int wy = threadIdx.y;
++    const int inBlocks = in >> 8;
++    const int nty = (out + I - 1) / I;
++    const int ntx = (seq + J - 1) / J;
++    const int totalK = nty * ntx * inBlocks;
++    int kbc0 = (int) ((long long) blockIdx.x * totalK / gridDim.x);
++    int kbc0_stop = (int) ((long long) (blockIdx.x + 1) * totalK / gridDim.x);
++    if (kbc0 == kbc0_stop) return;
++    const int tile0 = kbc0 / inBlocks;
++    const int off0 = kbc0 - tile0 * inBlocks;
++    if (off0 == 0) return;
++    const int stopTile = kbc0_stop / inBlocks;
++    const int stopOff = kbc0_stop - stopTile * inBlocks;
++    if (tile0 == stopTile && stopOff != 0) return;
++    float sum[J / FIX_WARPS];
++#pragma unroll
++    for (int i = 0; i < J / FIX_WARPS; i++) sum[i] = 0.0f;
++    bool any_fixup = false;
++    int bidx = blockIdx.x - 1;
++    int kbc_stop = kbc0;
++    while (bidx >= 0) {
++        int kbc = (int) ((long long) bidx * totalK / gridDim.x);
++        if (kbc == kbc_stop) {
++            bidx--;
++            kbc_stop = kbc;
++            continue;
++        }
++        any_fixup = true;
++#pragma unroll
++        for (int j0 = 0; j0 < J; j0 += FIX_WARPS) {
++            const int j = j0 + wy;
++            sum[j0 / FIX_WARPS] += tmp_fixup[(long long) bidx * (J * I)
++                    + (long long) j * I + iLocal];
++        }
++        const int prevTile = kbc / inBlocks;
++        const int prevOff = kbc - prevTile * inBlocks;
++        if (prevOff == 0 || prevTile < tile0) break;
++        bidx--;
++        kbc_stop = kbc;
++    }
++    if (!any_fixup) return;
++    const int it = tile0 / ntx;
++    const int jt = tile0 - it * ntx;
++    const int iBase = it * I;
++    const int jBase = jt * J;
++    if (iBase + iLocal >= out) return;
++#pragma unroll
++    for (int j0 = 0; j0 < J; j0 += FIX_WARPS) {
++        const int j = j0 + wy;
++        if (jBase + j >= seq) break;
++        y[(long long) (jBase + j) * out + (iBase + iLocal)] += sum[j0 / FIX_WARPS];
++    }
++}
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/CudaBackend.java.baseline	2026-12-19 16:33:37.251653947 +0100
++++ enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java	2026-12-19 16:38:49.001598604 +0100
+@@ -41,6 +41,7 @@
+     private final int deviceOrdinal;
+     private final String deviceName;
+     private final long totalMemory;
++    private final int smCount;
+     private final String driverVersion;
+     private final String unavailableReason;
+ 
+@@ -195,6 +196,11 @@
+     private long fnGemmQ6KMmqMma;
+     private long fnGemmQ4KMmqMmaAdd;
+     private long fnGemmQ6KMmqMmaAdd;
++    private long fnGemmQ4KMmqMmaStreamK;
++    private long fnGemmQ6KMmqMmaStreamK;
++    private long fnGemmQ4KMmqMmaStreamKAdd;
++    private long fnGemmQ6KMmqMmaStreamKAdd;
++    private long fnGemmMmqStreamKFixup;
+     private long fnGemvQ4KQkv;
+     private long fnGemvQ6KQkv;
+     private long fnGemvQ4KAdd;
+@@ -261,6 +267,7 @@
+         int ordinal = -1;
+         String name = "unknown";
+         long total = 0;
++        int sms = 0;
+         String driver = "unknown";
+         String reason = null;
+         try {
+@@ -280,6 +287,12 @@
+                             ordinal = CudaDriver.cuDeviceGet(probe, 0);
+                             name = CudaDriver.cuDeviceGetName(probe, ordinal);
+                             total = CudaDriver.cuDeviceTotalMem(probe, ordinal);
++                            try {
++                                sms = CudaDriver.cuDeviceGetAttribute(probe,
++                                        CudaDriver.CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, ordinal);
++                            } catch (Throwable ignored) {
++                                sms = 0;
++                            }
+                             ok = true;
+                         }
+                     }
+@@ -292,6 +305,7 @@
+         this.deviceOrdinal = ordinal;
+         this.deviceName = name;
+         this.totalMemory = total;
++        this.smCount = sms;
+         this.driverVersion = driver;
+         this.unavailableReason = reason;
+     }
+@@ -329,6 +343,16 @@
+                 && (k & 255) == 0 && seq >= 2;
+     }
+ 
++    /** Dynamic shared-memory bytes for the INT8-MMA MMQ kernel tile (I=128, J tokens). */
++    public int mmqMmaSharedBytes(int j) {
++        return (j * 36 + 128 * 76) * 4;
++    }
++
++    /** Streaming multiprocessor count reported by the CUDA device, 0 if unavailable. */
++    public int smCount() {
++        return smCount;
++    }
++
+     /**
+      * Capability contract for the multi-warp FP16-MMA prefill attention kernel
+      * ({@code attention_prefill_mma_mw}). Supported shape: standard dense causal
+@@ -568,6 +592,11 @@
+             fnGemmQ6KMmqMma = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma");
+             fnGemmQ4KMmqMmaAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_add");
+             fnGemmQ6KMmqMmaAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_add");
++            fnGemmQ4KMmqMmaStreamK = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_stream_k");
++            fnGemmQ6KMmqMmaStreamK = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_stream_k");
++            fnGemmQ4KMmqMmaStreamKAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q4_k_mmq_mma_stream_k_add");
++            fnGemmQ6KMmqMmaStreamKAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_q6_k_mmq_mma_stream_k_add");
++            fnGemmMmqStreamKFixup = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemm_mmq_stream_k_fixup");
+             fnGemvQ4KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_qkv");
+             fnGemvQ6KQkv = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q6_k_qkv");
+             fnGemvQ4KAdd = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q4_k_add");
+@@ -696,6 +725,11 @@
+             kernelNames.put(fnGemmQ6KMmqMma, "gemm_q6_k_mmq_mma");
+             kernelNames.put(fnGemmQ4KMmqMmaAdd, "gemm_q4_k_mmq_mma_add");
+             kernelNames.put(fnGemmQ6KMmqMmaAdd, "gemm_q6_k_mmq_mma_add");
++            kernelNames.put(fnGemmQ4KMmqMmaStreamK, "gemm_q4_k_mmq_mma_stream_k");
++            kernelNames.put(fnGemmQ6KMmqMmaStreamK, "gemm_q6_k_mmq_mma_stream_k");
++            kernelNames.put(fnGemmQ4KMmqMmaStreamKAdd, "gemm_q4_k_mmq_mma_stream_k_add");
++            kernelNames.put(fnGemmQ6KMmqMmaStreamKAdd, "gemm_q6_k_mmq_mma_stream_k_add");
++            kernelNames.put(fnGemmMmqStreamKFixup, "gemm_mmq_stream_k_fixup");
+             kernelNames.put(fnGemvQ4KQkv, "gemv_q4_k_qkv");
+             kernelNames.put(fnGemvQ6KQkv, "gemv_q6_k_qkv");
+             kernelNames.put(fnGemvQ4KAdd, "gemv_q4_k_add");
+@@ -1951,6 +1985,11 @@
+     public long fnGemmQ6KMmqMma() { return fnGemmQ6KMmqMma; }
+     public long fnGemmQ4KMmqMmaAdd() { return fnGemmQ4KMmqMmaAdd; }
+     public long fnGemmQ6KMmqMmaAdd() { return fnGemmQ6KMmqMmaAdd; }
++    public long fnGemmQ4KMmqMmaStreamK() { return fnGemmQ4KMmqMmaStreamK; }
++    public long fnGemmQ6KMmqMmaStreamK() { return fnGemmQ6KMmqMmaStreamK; }
++    public long fnGemmQ4KMmqMmaStreamKAdd() { return fnGemmQ4KMmqMmaStreamKAdd; }
++    public long fnGemmQ6KMmqMmaStreamKAdd() { return fnGemmQ6KMmqMmaStreamKAdd; }
++    public long fnGemmMmqStreamKFixup() { return fnGemmMmqStreamKFixup; }
+     public long fnGemvQ4KQkv() { return fnGemvQ4KQkv; }
+     public long fnGemvQ6KQkv() { return fnGemvQ6KQkv; }
+     public long fnGemvQ4KAdd() { return fnGemvQ4KAdd; }
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/GpuTransformer.java.baseline	2026-12-19 16:33:37.255432716 +0100
++++ enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java	2026-12-19 16:42:42.565500655 +0100
+@@ -283,7 +283,7 @@
+         long[] hBuf = new long[1];
+         long tokensDev = 0L;
+         int allocatedCount = 0;
+-        long[] allocs = new long[14 * 2];
++        long[] allocs = new long[16 * 2];
+         try {
+             // Allocate once per prefill call for the maximum chunk size, reused by
+             // every chunk and every layer. Freed deterministically in finally.
+@@ -312,6 +312,11 @@
+                     ? allocTracked(allocs, allocatedCount++, (long) chunkCap * (maxIn / 32) * 4L) : 0L;
+             // MMQ block_q8_1_mmq layout: [in/128][seq][36 ints] (144 bytes per 128 elements).
+             long xqMmq = allocTracked(allocs, allocatedCount++, (long) chunkCap * (maxIn / 128) * 144L);
++            // Stream-K partial-tile accumulation: one J=64 x I=128 float slot per
++            // resident MMQ block (nsm * occupancy 2 for the J=64 MMA kernel).
++            int mmqBlocks = cuda.smCount() * 2;
++            long mmqFixup = (useMmqMma && mmqBlocks > 0)
++                    ? allocTracked(allocs, allocatedCount++, (long) mmqBlocks * 64L * 128L * 4L) : 0L;
+             tokensDev = cuda.uploadRawInts(ids);
+             int pos0 = session.pos;
+             for (int start = 0; start < ids.length; start += chunkCap) {
+@@ -346,11 +351,11 @@
+                         quantizeMmqBatch(tmp, dModel, n, dsQ, xqMmq);
+                     }
+                     gemvBatchPrepared(tmp, qPtr[tq + 0], tQ, qb, dModel, dModel, n,
+-                            weightF16Scratch, xqQs, xqDs, xqMmq, shareQK ? dsQ : -1);
++                            weightF16Scratch, xqQs, xqDs, xqMmq, shareQK ? dsQ : -1, mmqFixup);
+                     gemvBatchPrepared(tmp, qPtr[tq + 1], tK, kb, dModel, kvDim, n,
+-                            weightF16Scratch, xqQs, xqDs, xqMmq, shareQK ? dsQ : -1);
++                            weightF16Scratch, xqQs, xqDs, xqMmq, shareQK ? dsQ : -1, mmqFixup);
+                     gemvBatchPrepared(tmp, qPtr[tq + 2], tV, vb, dModel, kvDim, n,
+-                            weightF16Scratch, xqQs, xqDs, xqMmq, -1);
++                            weightF16Scratch, xqQs, xqDs, xqMmq, -1, mmqFixup);
+                     ropeBatch(qb, dModel, absolutePos, n);
+                     ropeBatch(kb, kvDim, absolutePos, n);
+                     long kvLayerBytes = (long) kvHeads * session.capacity * headDim * kvElementBytes;
+@@ -361,10 +366,10 @@
+                     if (useMmqMma && cuda.supportsMmqMma(tO, dModel, n)) {
+                         int dsO = tO == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
+                         quantizeMmqBatch(att, dModel, n, dsO, xqMmq);
+-                        gemvBatchMmqAdd(xqMmq, qPtr[tq + 3], tO, x, dModel, dModel, n);
++                        gemvBatchMmqAdd(xqMmq, qPtr[tq + 3], tO, x, dModel, dModel, n, mmqFixup);
+                     } else {
+                         gemvBatch(att, qPtr[tq + 3], tO, tmp, dModel, dModel, n,
+-                                weightF16Scratch, xqQs, xqDs, xqMmq);
++                                weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                         addInplaceBatch(x, tmp, n * dModel);
+                     }
+                     rmsnormBatch(x, normPtr[2 * layer + 1], tmp, n);
+@@ -376,9 +381,9 @@
+                         quantizeMmqBatch(tmp, dModel, n, dsG, xqMmq);
+                     }
+                     gemvBatchPrepared(tmp, qPtr[tq + 4], tG, gate, dModel, dff, n,
+-                            weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1);
++                            weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1, mmqFixup);
+                     gemvBatchPrepared(tmp, qPtr[tq + 5], tU, up, dModel, dff, n,
+-                            weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1);
++                            weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1, mmqFixup);
+                     if (useMmqMma && cuda.supportsMmqMma(tD, dff, n)) {
+                         // Fuse SwiGLU with down-projection activation quantization.
+                         int dsD = tD == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
+@@ -386,11 +391,11 @@
+                         cuda.launchRaw(cuda.fnSiluMulQuantizeMmq(),
+                                 new long[]{gate, up, xqMmq},
+                                 new int[]{dff, n, dsD}, n, qGridY, 128, 1, 0);
+-                        gemvBatchMmqAdd(xqMmq, qPtr[tq + 6], tD, x, dff, dModel, n);
++                        gemvBatchMmqAdd(xqMmq, qPtr[tq + 6], tD, x, dff, dModel, n, mmqFixup);
+                     } else {
+                         siluMulBatch(gate, up, h, n * dff);
+                         gemvBatch(h, qPtr[tq + 6], tD, tmp, dff, dModel, n,
+-                                weightF16Scratch, xqQs, xqDs, xqMmq);
++                                weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                         addInplaceBatch(x, tmp, n * dModel);
+                     }
+                 }
+@@ -437,8 +442,61 @@
+                 new int[]{in, seq, ds4}, seq, qGridY, 128, 1, 0);
+     }
+ 
++    private static final int MMQ_MMA_J = 64;
++    // Stream-K targets multi-tile prefill batches; smaller batches keep the
++    // tested tiled path (upstream switches J for these sizes instead).
++    private static final int MMQ_STREAM_K_MIN_SEQ = 64;
++
++    /**
++     * Stream-K launch plan (llama.cpp mmq.cuh launch_mul_mat_q): use stream-K
++     * when the tiled grid leaves the device under-filled. Upstream computes the
++     * tile-wave efficiency against the SM count and switches to stream-K below
++     * 90%; the launch grid is the resident block capacity (nsm * occupancy 2
++     * for the J=64 MMA kernel) so both resident slots per SM stay filled.
++     * Returns null when the tiled grid is already efficient.
++     */
++    private int[] mmqStreamKPlan(int in, int out, int seq, long mmqFixup) {
++        if (mmqFixup == 0L || seq < MMQ_STREAM_K_MIN_SEQ) return null;
++        int sms = cuda.smCount();
++        if (sms <= 0) return null;
++        int capacity = sms * 2;
++        int ntilesX = (out + 127) / 128;
++        int ntilesY = (seq + MMQ_MMA_J - 1) / MMQ_MMA_J;
++        int ntiles = ntilesX * ntilesY;
++        int waves = (ntiles + sms - 1) / sms;
++        int efficiency = 100 * ntiles / (sms * waves);
++        if (efficiency >= 90) return null;
++        int totalWork = ntiles * (in >> 8);
++        int blocks = Math.max(1, Math.min(capacity, totalWork));
++        return new int[]{blocks, (ntiles % blocks == 0) ? 0 : 1};
++    }
++
++    private void launchMmqStreamK(boolean add, long xqMmq, long wPtr, int wType, long yPtr,
++                                  int in, int out, int seq, long mmqFixup, int blocks,
++                                  boolean fixupNeeded) {
++        long fn;
++        if (wType == GgufQuant.GGML_TYPE_Q4_K) {
++            fn = add ? cuda.fnGemmQ4KMmqMmaStreamKAdd() : cuda.fnGemmQ4KMmqMmaStreamK();
++        } else {
++            fn = add ? cuda.fnGemmQ6KMmqMmaStreamKAdd() : cuda.fnGemmQ6KMmqMmaStreamK();
++        }
++        int shared = cuda.mmqMmaSharedBytes(MMQ_MMA_J);
++        cuda.launchRaw(fn, new long[]{xqMmq, wPtr, yPtr, mmqFixup},
++                new int[]{in, out, seq}, blocks, 1, 256, 1, shared);
++        if (fixupNeeded) {
++            cuda.launchRaw(cuda.fnGemmMmqStreamKFixup(), new long[]{mmqFixup, yPtr},
++                    new int[]{in, out, seq}, blocks, 4, 32, 4, 0);
++        }
++    }
++
+     private void gemvBatchMmq(long xqMmq, long wPtr, int wType, long yPtr,
+-                              int in, int out, int seq) {
++                              int in, int out, int seq, long mmqFixup) {
++        int[] sk = mmqStreamKPlan(in, out, seq, mmqFixup);
++        if (sk != null) {
++            launchMmqStreamK(false, xqMmq, wPtr, wType, yPtr, in, out, seq,
++                    mmqFixup, sk[0], sk[1] != 0);
++            return;
++        }
+         long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+                 ? cuda.fnGemmQ4KMmqMma() : cuda.fnGemmQ6KMmqMma();
+         int gridX = (out + 127) / 128;
+@@ -449,7 +507,13 @@
+     }
+ 
+     private void gemvBatchMmqAdd(long xqMmq, long wPtr, int wType, long yPtr,
+-                                 int in, int out, int seq) {
++                                 int in, int out, int seq, long mmqFixup) {
++        int[] sk = mmqStreamKPlan(in, out, seq, mmqFixup);
++        if (sk != null) {
++            launchMmqStreamK(true, xqMmq, wPtr, wType, yPtr, in, out, seq,
++                    mmqFixup, sk[0], sk[1] != 0);
++            return;
++        }
+         long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+                 ? cuda.fnGemmQ4KMmqMmaAdd() : cuda.fnGemmQ6KMmqMmaAdd();
+         int gridX = (out + 127) / 128;
+@@ -461,17 +525,19 @@
+ 
+     private void gemvBatchPrepared(long xPtr, long wPtr, int wType, long yPtr,
+                                    int in, int out, int seq, long weightF16Scratch,
+-                                   long xqQs, long xqDs, long xqMmq, int prequantDs4) {
++                                   long xqQs, long xqDs, long xqMmq, int prequantDs4,
++                                   long mmqFixup) {
+         if (prequantDs4 >= 0 && useMmqMma && cuda.supportsMmqMma(wType, in, seq)
+                 && xqMmq != 0L) {
+-            gemvBatchMmq(xqMmq, wPtr, wType, yPtr, in, out, seq);
++            gemvBatchMmq(xqMmq, wPtr, wType, yPtr, in, out, seq, mmqFixup);
+             return;
+         }
+-        gemvBatch(xPtr, wPtr, wType, yPtr, in, out, seq, weightF16Scratch, xqQs, xqDs, xqMmq);
++        gemvBatch(xPtr, wPtr, wType, yPtr, in, out, seq, weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+     }
+ 
+     private void gemvBatch(long xPtr, long wPtr, int wType, long yPtr, int in, int out,
+-                           int seq, long weightF16Scratch, long xqQs, long xqDs, long xqMmq) {
++                           int seq, long weightF16Scratch, long xqQs, long xqDs, long xqMmq,
++                           long mmqFixup) {
+         if (seq == 1) {
+             gemvWarp(xPtr, wPtr, wType, yPtr, in, out);
+             return;
+@@ -484,13 +550,7 @@
+             int qGridY = (in / 4 + 127) / 128;
+             cuda.launchRaw(cuda.fnQuantizeXMmqQ8_1(), new long[]{xPtr, xqMmq},
+                     new int[]{in, seq, ds4}, seq, qGridY, 128, 1, 0);
+-            long fn = wType == GgufQuant.GGML_TYPE_Q4_K
+-                    ? cuda.fnGemmQ4KMmqMma() : cuda.fnGemmQ6KMmqMma();
+-            int gridX = (out + 127) / 128;
+-            int gridY = (seq + 63) / 64;
+-            int shared = (64 * 36 + 128 * 76) * 4;
+-            cuda.launchRaw(fn, new long[]{xqMmq, wPtr, yPtr},
+-                    new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
++            gemvBatchMmq(xqMmq, wPtr, wType, yPtr, in, out, seq, mmqFixup);
+             return;
+         }
+         if (useMmq && wType == GgufQuant.GGML_TYPE_Q4_K && (in & 255) == 0
+--- /tmp/opencode/enr_ref_opt_2026-12-19/backups/MmqMmaNumericalTest.java.baseline	2026-12-19 16:33:37.258488940 +0100
++++ enr-tests/src/test/java/ai/enr/tests/MmqMmaNumericalTest.java	2026-12-19 16:42:42.599174768 +0100
+@@ -57,6 +57,18 @@
+                     float[] mma2 = runInt8Mma(cuda, type, w, out, in, x, seq);
+                     assertArrayEquals(mma, mma2, 0.0f, tag + " non-deterministic INT8-MMA");
+ 
++                    // Stream-K MMQ (llama.cpp mmq.cuh stream-k + fixup) must match
++                    // the tiled kernel and stay deterministic for split tiles.
++                    int tiles = ((out + 127) / 128) * ((seq + 63) / 64);
++                    for (int blocks : new int[]{Math.min(37, tiles * (in >> 8)), tiles}) {
++                        float[] sk = runInt8MmaStreamK(cuda, type, w, out, in, x, seq, blocks);
++                        assertErrors(tag + " INT8-MMA stream-k blocks=" + blocks
++                                + " vs tiled", mma, sk, out, seq, 1e-5, 1.0);
++                        float[] sk2 = runInt8MmaStreamK(cuda, type, w, out, in, x, seq, blocks);
++                        assertArrayEquals(sk, sk2, 0.0f,
++                                tag + " non-deterministic INT8-MMA stream-k blocks=" + blocks);
++                    }
++
+                     // Existing FP16-MMA fallback must still produce the exact result closely.
+                     float[] fp16 = runFp16Mma(cuda, type, w, out, in, x, seq);
+                     assertErrors(tag + " FP16-MMA vs exact", exact, fp16, out, seq, 5e-3, 0.95);
+@@ -364,6 +376,37 @@
+         }
+     }
+ 
++    private static float[] runInt8MmaStreamK(CudaBackend cuda, int type, byte[] rawW, int rows,
++                                             int cols, float[] x, int seq, int blocks) {
++        long dx = cuda.uploadRawFloats(x);
++        long dw = cuda.uploadRawBytes(rawW);
++        long yq = cuda.allocateDevice((long) (cols / 128) * seq * 144L);
++        long dy = cuda.allocateDevice((long) seq * rows * 4L);
++        long fixup = cuda.allocateDevice((long) blocks * 64L * 128L * 4L);
++        try {
++            int ds4 = type == Q4K ? 1 : 0;
++            cuda.launchRaw(cuda.fnQuantizeXMmqQ8_1(), new long[]{dx, yq},
++                    new int[]{cols, seq, ds4}, seq, (cols / 4 + 127) / 128, 128, 1, 0);
++            long fn = type == Q4K ? cuda.fnGemmQ4KMmqMmaStreamK() : cuda.fnGemmQ6KMmqMmaStreamK();
++            int shared = (64 * 36 + 128 * 76) * 4;
++            cuda.launchRaw(fn, new long[]{yq, dw, dy, fixup},
++                    new int[]{cols, rows, seq}, blocks, 1, 256, 1, shared);
++            int tiles = ((rows + 127) / 128) * ((seq + 63) / 64);
++            if (tiles % blocks != 0) {
++                cuda.launchRaw(cuda.fnGemmMmqStreamKFixup(), new long[]{fixup, dy},
++                        new int[]{cols, rows, seq}, blocks, 4, 32, 4, 0);
++            }
++            cuda.syncDevice();
++            return cuda.downloadFloats(dy, seq * rows);
++        } finally {
++            cuda.freeDevicePtr(dx, (long) x.length * 4L);
++            cuda.freeDevicePtr(dw, rawW.length);
++            cuda.freeDevicePtr(yq, (long) (cols / 128) * seq * 144L);
++            cuda.freeDevicePtr(dy, (long) seq * rows * 4L);
++            cuda.freeDevicePtr(fixup, (long) blocks * 64L * 128L * 4L);
++        }
++    }
++
+     private static float[] runInt8Mma(CudaBackend cuda, int type, byte[] rawW, int rows, int cols,
+                                       float[] x, int seq) {
+         long dx = cuda.uploadRawFloats(x);

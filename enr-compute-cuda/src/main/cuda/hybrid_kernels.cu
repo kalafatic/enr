@@ -4,25 +4,26 @@
 
 // Header-free fp16 (half) -> f32 decode (avoids cuda_fp16.h, which the pip
 // nvidia-cuda-nvrtc-cu12 package does not ship).
+// Branchless fp16 -> fp32, ported from llama.cpp ggml-impl.h
+// (ggml_compute_fp16_to_fp32; MIT License, Copyright (c) 2023-2026 The ggml
+// authors). Bit-identical to the previous branchy conversion for all finite and
+// infinite inputs; NaN inputs become quiet NaN.
 __device__ __forceinline__ float f16_to_f32(unsigned short h) {
-    unsigned sign = (h >> 15) & 1u;
-    unsigned exp  = (h >> 10) & 0x1fu;
-    unsigned man  = h & 0x3ffu;
-    unsigned bits;
-    if (exp == 0) {
-        if (man == 0) { bits = sign << 31; }
-        else {
-            int e = -14;
-            while ((man & 0x400u) == 0) { man <<= 1; --e; }
-            man &= 0x3ffu;
-            bits = (sign << 31) | ((unsigned)(e + 127) << 23) | (man << 13);
-        }
-    } else if (exp == 0x1f) {
-        bits = (sign << 31) | 0x7f800000u | (man << 13);
-    } else {
-        bits = (sign << 31) | ((exp - 15 + 127) << 23) | (man << 13);
-    }
-    return __int_as_float(bits);
+    const unsigned int w = ((unsigned int) h) << 16;
+    const unsigned int sign = w & 0x80000000u;
+    const unsigned int two_w = w + w;
+    const unsigned int exp_offset = 0xE0u << 23;
+    const float exp_scale = __uint_as_float(15u << 23); // 2^-112
+    const float normalized_value =
+            __uint_as_float((two_w >> 4) + exp_offset) * exp_scale;
+    const unsigned int magic_mask = 126u << 23;
+    const float denormalized_value =
+            __uint_as_float((two_w >> 17) | magic_mask) - 0.5f;
+    const unsigned int denormalized_cutoff = 1u << 27;
+    const unsigned int result = sign |
+            (two_w < denormalized_cutoff ? __float_as_uint(denormalized_value)
+                                         : __float_as_uint(normalized_value));
+    return __uint_as_float(result);
 }
 
 // Q8_0 block-wise matrix-vector / matrix-multiply.
@@ -248,6 +249,34 @@ extern "C" __global__ void conv1d_batch_causal_silu(
     }
 }
 
+// Gather/broadcast the causal-conv output into the delta-rule q/k/v layouts.
+//   conv : [convDim] = [ q(keyDim=numKHeads*Dk) | k(keyDim) | v(valueDim=H*Dv) ]
+//   q,k  : [H][Dk] with H value heads, broadcast from key head kh = h % numKHeads
+//   v    : [H][Dv]
+// Pure index remap (no arithmetic), so the float bits are preserved exactly.
+extern "C" __global__ void qkv_gather(
+        const float* __restrict__ conv,
+        float* __restrict__ q,
+        float* __restrict__ k,
+        float* __restrict__ v,
+        int H, int numKHeads, int Dk, int Dv) {
+    const long long idx = (long long)blockIdx.x * blockDim.x + threadIdx.x;
+    const long long qkElems = (long long)H * Dk;
+    const long long vElems = (long long)H * Dv;
+    if (idx < qkElems) {
+        const int h = (int)(idx / Dk);
+        const int i = (int)(idx % Dk);
+        const int kh = h % numKHeads;
+        q[idx] = conv[(long long)kh * Dk + i];
+        k[idx] = conv[(long long)numKHeads * Dk + kh * Dk + i];
+    } else if (idx < qkElems + vElems) {
+        const long long vi = idx - qkElems;
+        const int h = (int)(vi / Dv);
+        const int j = (int)(vi % Dv);
+        v[vi] = conv[(long long)(2 * numKHeads) * Dk + (long long)h * Dv + j];
+    }
+}
+
 // Per-head RMSNorm + SiLU gate: core[row]=rmsnorm(core[row])*w * silu(z[row]).
 extern "C" __global__ void rmsnorm_gated_silu(
         float* __restrict__ core,
@@ -300,6 +329,44 @@ extern "C" __global__ void rope_half_batch(
     float b = row[pair + rotDim / 2];
     row[pair] = a * c - b * sn;
     row[pair + rotDim / 2] = a * sn + b * c;
+}
+
+// Gated DeltaNet per-head scalar gate/decay activation (double precision, one
+// thread per value head). Matches HybridTransformer's host computation:
+//   g[h]    = aLog[h] * softplus(alpha[h] + dtBias[h])
+//   beta[h] = sigmoid(betaRaw[h])
+// softplus(x) = x (x > 20) / exp(x) (x < -20) / log1p(exp(x)) otherwise;
+// sigmoid(x)  = 1 / (1 + exp(-x)). Computed in double so the float results are
+// bit-identical to the JDK Math.exp/Math.log1p host path (both correctly
+// rounded to <=1 ulp). Removes the per-block host<->device scalar round-trip
+// (2 D2H + 2 H2D + one pipeline drain per layer per token).
+extern "C" __global__ void ssm_gate_activation(
+        const float* __restrict__ alpha,
+        const float* __restrict__ dtBias,
+        const float* __restrict__ aLog,
+        const float* __restrict__ betaRaw,
+        float* __restrict__ g,
+        float* __restrict__ beta,
+        int H) {
+    int h = blockIdx.x * blockDim.x + threadIdx.x;
+    if (h >= H) return;
+    // Match HybridTransformer exactly: alpha[h] + dtBias[h] is evaluated in
+    // float precision (both operands are float in Java), then widened to double
+    // for the softplus. The double softplus/sigmoid then mirrors Math.exp /
+    // Math.log1p (correctly rounded to <=1 ulp).
+    float xf = alpha[h] + dtBias[h];
+    double x = (double)xf;
+    double sp;
+    if (x > 20.0) {
+        sp = x;
+    } else if (x < -20.0) {
+        sp = exp(x);
+    } else {
+        sp = log1p(exp(x));
+    }
+    g[h] = (float)((double)aLog[h] * sp);
+    double y = (double)betaRaw[h];
+    beta[h] = (float)(1.0 / (1.0 + exp(-y)));
 }
 
 // Per-head RMSNorm + sigmoid gate (Qwen4 gated output): core[r] *= sigmoid(z[r]).

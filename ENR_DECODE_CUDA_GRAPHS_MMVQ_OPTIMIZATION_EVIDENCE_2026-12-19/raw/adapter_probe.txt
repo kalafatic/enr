@@ -1,0 +1,10 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+family=llama
+adapterClass=ai.enr.inference.arch.Llama3Adapter
+adapterId=llama3
+executorKind=STANDARD
+layoutClass=ai.enr.inference.arch.DenseTransformerLayout
+layoutEqualsLlama=true
+layoutTokenEmbedding=token_embd.weight
+layoutFfnDown27=blk.27.ffn_down.weight
+registryFamilies=[llama3, qwen2, qwen3, llama-layout, qwen35, qwen4exp, deepseek2]

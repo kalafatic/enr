@@ -1,0 +1,2331 @@
+{
+  "meta": {
+    "description": "8-category quality evaluation; standard chat APIs; temperature 0, top_p 1.0, top_k 0, repeat_penalty 1.0, seed 42; two repetitions each",
+    "started_at": "2026-12-18T20:39:04.848+01:00",
+    "quality_prompts": {
+      "general": "What is the capital of France? Answer with just the city name.",
+      "logic": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+      "math": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+      "java": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+      "debug": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+      "json": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+      "instructions": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+      "long_context": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only."
+    },
+    "template_difference_note": "ENR ChatTemplates.renderLlama3Template injects system header with Cutting Knowledge Date + Today Date (18 Dec 2026); Ollama Modelfile template injects only Cutting Knowledge Date (no Today Date). Prompt tokens differ accordingly on Mode 1 standard chat API.",
+    "finished_at": "2026-12-18T20:39:32.617+01:00",
+    "gpu_at_end": {
+      "gpu_util_pct": 0.0,
+      "gpu_mem_util_pct": 0.0,
+      "gpu_mem_used_mib": 1579.0,
+      "gpu_mem_total_mib": 16303.0,
+      "gpu_power_w": 60.7,
+      "gpu_temp_c": 40.0,
+      "gpu_sm_clock_mhz": 2917.0,
+      "gpu_mem_clock_mhz": 13801.0
+    },
+    "generated_at": "2026-12-18T22:15:59+0100",
+    "summary_note": "Two repetitions per prompt per engine using standard chat API (temperature 0, top_p 1.0, top_k 0, repeat_penalty 1.0, seed 42, max_tokens 512, num_ctx 8192). ENR chat template includes today's date line; Ollama does not, causing +10 prompt tokens on ENR for all categories."
+  },
+  "summary": {
+    "ollama": {
+      "categories": {
+        "general": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            39,
+            39
+          ],
+          "completion_tokens_all": [
+            2,
+            2
+          ],
+          "first_text": "Paris",
+          "evaluations": [
+            {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            },
+            {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            }
+          ]
+        },
+        "logic": {
+          "functional_pass_both": false,
+          "strict_pass_both": false,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            61,
+            61
+          ],
+          "completion_tokens_all": [
+            44,
+            44
+          ],
+          "first_text": "No, not all Bloops are Lazzies, because the relationship between Bloops and Lazzies is indirect and based on a third category (Razzies), which may not be exhaustive or universally applicable.",
+          "evaluations": [
+            {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            },
+            {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            }
+          ]
+        },
+        "math": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            69,
+            69
+          ],
+          "completion_tokens_all": [
+            137,
+            137
+          ],
+          "first_text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+          "evaluations": [
+            {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            },
+            {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            }
+          ]
+        },
+        "java": {
+          "functional_pass_both": true,
+          "strict_pass_both": false,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            65,
+            65
+          ],
+          "completion_tokens_all": [
+            107,
+            107
+          ],
+          "first_text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(a));\n    }\n}\n```",
+          "evaluations": [
+            {
+              "category": "java",
+              "text_len": 367,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            {
+              "category": "java",
+              "text_len": 367,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            }
+          ]
+        },
+        "debug": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            114,
+            114
+          ],
+          "completion_tokens_all": [
+            112,
+            112
+          ],
+          "first_text": "public class Solution {\n    public static int max(int[] a) {\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 1, 4, 1, 5, 9, 2};\n        System.out.println(max(a));\n    }\n}",
+          "evaluations": [
+            {
+              "category": "debug",
+              "text_len": 360,
+              "raw_has_fences": false,
+              "wrapped_by_evaluator": false,
+              "format_pass": true,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": true,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            {
+              "category": "debug",
+              "text_len": 360,
+              "raw_has_fences": false,
+              "wrapped_by_evaluator": false,
+              "format_pass": true,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": true,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            }
+          ]
+        },
+        "json": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            77,
+            77
+          ],
+          "completion_tokens_all": [
+            25,
+            25
+          ],
+          "first_text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+          "evaluations": [
+            {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            },
+            {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            }
+          ]
+        },
+        "instructions": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            56,
+            56
+          ],
+          "completion_tokens_all": [
+            94,
+            94
+          ],
+          "first_text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time.",
+          "evaluations": [
+            {
+              "category": "instructions",
+              "text_len": 490,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            },
+            {
+              "category": "instructions",
+              "text_len": 490,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            }
+          ]
+        },
+        "long_context": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            2904,
+            2904
+          ],
+          "completion_tokens_all": [
+            6,
+            6
+          ],
+          "first_text": "ORION-7421",
+          "evaluations": [
+            {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            },
+            {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            }
+          ]
+        }
+      },
+      "strict_pass_categories": [
+        "general",
+        "math",
+        "debug",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "functional_pass_categories": [
+        "general",
+        "math",
+        "java",
+        "debug",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "reproducible_categories": [
+        "general",
+        "logic",
+        "math",
+        "java",
+        "debug",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "functional_pass_count": 7,
+      "strict_pass_count": 6,
+      "reproducible_count": 8
+    },
+    "enr": {
+      "categories": {
+        "general": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            49,
+            49
+          ],
+          "completion_tokens_all": [
+            2,
+            2
+          ],
+          "first_text": "Paris",
+          "evaluations": [
+            {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            },
+            {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            }
+          ]
+        },
+        "logic": {
+          "functional_pass_both": false,
+          "strict_pass_both": false,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            71,
+            71
+          ],
+          "completion_tokens_all": [
+            52,
+            52
+          ],
+          "first_text": "No, not all Bloops are Lazzies, because the statement \"All Bloops are Razzies\" and \"All Razzies are Lazzies\" are not logically equivalent and do not necessarily imply that Bloops are Lazzies.",
+          "evaluations": [
+            {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            },
+            {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            }
+          ]
+        },
+        "math": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            79,
+            79
+          ],
+          "completion_tokens_all": [
+            137,
+            137
+          ],
+          "first_text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+          "evaluations": [
+            {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            },
+            {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            }
+          ]
+        },
+        "java": {
+          "functional_pass_both": true,
+          "strict_pass_both": false,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            75,
+            75
+          ],
+          "completion_tokens_all": [
+            107,
+            107
+          ],
+          "first_text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] array = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(array));\n    }\n}\n```",
+          "evaluations": [
+            {
+              "category": "java",
+              "text_len": 375,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            {
+              "category": "java",
+              "text_len": 375,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            }
+          ]
+        },
+        "debug": {
+          "functional_pass_both": true,
+          "strict_pass_both": false,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            124,
+            124
+          ],
+          "completion_tokens_all": [
+            138,
+            138
+          ],
+          "first_text": "```java\npublic class Solution {\n    public static int max(int[] a) {\n        if (a.length == 0) {\n            throw new IllegalArgumentException(\"Array is empty\");\n        }\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 5, -1, 0, 2};\n        System.out.println(max(a));  // Output: 5\n    }\n}\n```",
+          "evaluations": [
+            {
+              "category": "debug",
+              "text_len": 486,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            {
+              "category": "debug",
+              "text_len": 486,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            }
+          ]
+        },
+        "json": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            87,
+            87
+          ],
+          "completion_tokens_all": [
+            25,
+            25
+          ],
+          "first_text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+          "evaluations": [
+            {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            },
+            {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            }
+          ]
+        },
+        "instructions": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            66,
+            66
+          ],
+          "completion_tokens_all": [
+            87,
+            87
+          ],
+          "first_text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time.",
+          "evaluations": [
+            {
+              "category": "instructions",
+              "text_len": 463,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            },
+            {
+              "category": "instructions",
+              "text_len": 463,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            }
+          ]
+        },
+        "long_context": {
+          "functional_pass_both": true,
+          "strict_pass_both": true,
+          "reproducible_exact_text": true,
+          "prompt_tokens_all": [
+            2914,
+            2914
+          ],
+          "completion_tokens_all": [
+            6,
+            6
+          ],
+          "first_text": "ORION-7421",
+          "evaluations": [
+            {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            },
+            {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            }
+          ]
+        }
+      },
+      "strict_pass_categories": [
+        "general",
+        "math",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "functional_pass_categories": [
+        "general",
+        "math",
+        "java",
+        "debug",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "reproducible_categories": [
+        "general",
+        "logic",
+        "math",
+        "java",
+        "debug",
+        "json",
+        "instructions",
+        "long_context"
+      ],
+      "functional_pass_count": 7,
+      "strict_pass_count": 5,
+      "reproducible_count": 8
+    }
+  },
+  "cross_engine": {
+    "general": {
+      "exact_text_match": true,
+      "ollama_len": 5,
+      "enr_len": 5
+    },
+    "logic": {
+      "exact_text_match": false,
+      "ollama_len": 191,
+      "enr_len": 191
+    },
+    "math": {
+      "exact_text_match": true,
+      "ollama_len": 465,
+      "enr_len": 465
+    },
+    "java": {
+      "exact_text_match": false,
+      "ollama_len": 367,
+      "enr_len": 375
+    },
+    "debug": {
+      "exact_text_match": false,
+      "ollama_len": 360,
+      "enr_len": 486
+    },
+    "json": {
+      "exact_text_match": true,
+      "ollama_len": 63,
+      "enr_len": 63
+    },
+    "instructions": {
+      "exact_text_match": false,
+      "ollama_len": 490,
+      "enr_len": 463
+    },
+    "long_context": {
+      "exact_text_match": true,
+      "ollama_len": 10,
+      "enr_len": 10
+    }
+  },
+  "results": {
+    "ollama": {
+      "setup": {
+        "warmup_attempts": [
+          {
+            "attempt": 0,
+            "status": 200,
+            "wall_ms": 2680.735696980264,
+            "load_ms": 2621.73115,
+            "error": null,
+            "eval_count": 1
+          }
+        ]
+      },
+      "categories": {
+        "general": {
+          "prompt": "What is the capital of France? Answer with just the city name.",
+          "prompt_chars": 62,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 75.733,
+              "prompt_tokens": 39,
+              "completion_tokens": 2,
+              "prompt_eval_cached_count": 1,
+              "finish_reason": "stop",
+              "load_duration_ns": 1661262,
+              "prompt_eval_ms": 59.21,
+              "eval_ms": 9.12,
+              "text": "Paris",
+              "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 75.733,
+                  "completion_tokens": 2,
+                  "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "general",
+                "text_len": 5,
+                "pass": true,
+                "detail": "contains Paris (case-insensitive)"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 17.401,
+              "prompt_tokens": 39,
+              "completion_tokens": 2,
+              "prompt_eval_cached_count": 38,
+              "finish_reason": "stop",
+              "load_duration_ns": 1158341,
+              "prompt_eval_ms": 6.619,
+              "eval_ms": 3.631,
+              "text": "Paris",
+              "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 17.401,
+                  "completion_tokens": 2,
+                  "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "general",
+                "text_len": 5,
+                "pass": true,
+                "detail": "contains Paris (case-insensitive)"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "logic": {
+          "prompt": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+          "prompt_chars": 133,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 183.813,
+              "prompt_tokens": 61,
+              "completion_tokens": 44,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 1583293,
+              "prompt_eval_ms": 8.318,
+              "eval_ms": 169.185,
+              "text": "No, not all Bloops are Lazzies, because the relationship between Bloops and Lazzies is indirect and based on a third category (Razzies), which may not be exhaustive or universally applicable.",
+              "text_sha256": "c46308f64ab3ee0ee9c6e1da92c033e5ec18a2ed2044481410b2b55fa5176c1a",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 183.813,
+                  "completion_tokens": 44,
+                  "text_sha256": "c46308f64ab3ee0ee9c6e1da92c033e5ec18a2ed2044481410b2b55fa5176c1a",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "logic",
+                "text_len": 191,
+                "pass": false,
+                "detail": "contains yes and Lazzi"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 174.366,
+              "prompt_tokens": 61,
+              "completion_tokens": 44,
+              "prompt_eval_cached_count": 60,
+              "finish_reason": "stop",
+              "load_duration_ns": 1172800,
+              "prompt_eval_ms": 4.876,
+              "eval_ms": 162.682,
+              "text": "No, not all Bloops are Lazzies, because the relationship between Bloops and Lazzies is indirect and based on a third category (Razzies), which may not be exhaustive or universally applicable.",
+              "text_sha256": "c46308f64ab3ee0ee9c6e1da92c033e5ec18a2ed2044481410b2b55fa5176c1a",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 174.366,
+                  "completion_tokens": 44,
+                  "text_sha256": "c46308f64ab3ee0ee9c6e1da92c033e5ec18a2ed2044481410b2b55fa5176c1a",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "logic",
+                "text_len": 191,
+                "pass": false,
+                "detail": "contains yes and Lazzi"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 0,
+          "pass_both_reps": false,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "math": {
+          "prompt": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+          "prompt_chars": 151,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 570.625,
+              "prompt_tokens": 69,
+              "completion_tokens": 137,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 1735610,
+              "prompt_eval_ms": 12.569,
+              "eval_ms": 533.371,
+              "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+              "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 570.625,
+                  "completion_tokens": 137,
+                  "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "math",
+                "text_len": 465,
+                "pass": true,
+                "detail": "contains 270"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 543.917,
+              "prompt_tokens": 69,
+              "completion_tokens": 137,
+              "prompt_eval_cached_count": 68,
+              "finish_reason": "stop",
+              "load_duration_ns": 1727161,
+              "prompt_eval_ms": 4.003,
+              "eval_ms": 511.048,
+              "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+              "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 543.917,
+                  "completion_tokens": 137,
+                  "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "math",
+                "text_len": 465,
+                "pass": true,
+                "detail": "contains 270"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "java": {
+          "prompt": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+          "prompt_chars": 190,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 418.267,
+              "prompt_tokens": 65,
+              "completion_tokens": 107,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 1576833,
+              "prompt_eval_ms": 8.487,
+              "eval_ms": 400.697,
+              "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(a));\n    }\n}\n```",
+              "text_sha256": "3c22f67affd35bb746d91c30bfdb3d08c58ac7d49d440b1a03c6071b4e5627b2",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 418.267,
+                  "completion_tokens": 107,
+                  "text_sha256": "3c22f67affd35bb746d91c30bfdb3d08c58ac7d49d440b1a03c6071b4e5627b2",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "java",
+                "text_len": 367,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 428.32,
+              "prompt_tokens": 65,
+              "completion_tokens": 107,
+              "prompt_eval_cached_count": 64,
+              "finish_reason": "stop",
+              "load_duration_ns": 1818320,
+              "prompt_eval_ms": 4.411,
+              "eval_ms": 401.067,
+              "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(a));\n    }\n}\n```",
+              "text_sha256": "3c22f67affd35bb746d91c30bfdb3d08c58ac7d49d440b1a03c6071b4e5627b2",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 428.32,
+                  "completion_tokens": 107,
+                  "text_sha256": "3c22f67affd35bb746d91c30bfdb3d08c58ac7d49d440b1a03c6071b4e5627b2",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "java",
+                "text_len": 367,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 0,
+          "pass_both_reps": false,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "debug": {
+          "prompt": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+          "prompt_chars": 334,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 440.149,
+              "prompt_tokens": 114,
+              "completion_tokens": 112,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 2124714,
+              "prompt_eval_ms": 14.076,
+              "eval_ms": 417.857,
+              "text": "public class Solution {\n    public static int max(int[] a) {\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 1, 4, 1, 5, 9, 2};\n        System.out.println(max(a));\n    }\n}",
+              "text_sha256": "19f190528b13e8c1f32fc1032ba83c70bed8a787ab706de6fa63ae6f73294cd5",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 440.149,
+                  "completion_tokens": 112,
+                  "text_sha256": "19f190528b13e8c1f32fc1032ba83c70bed8a787ab706de6fa63ae6f73294cd5",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "debug",
+                "text_len": 360,
+                "raw_has_fences": false,
+                "wrapped_by_evaluator": false,
+                "format_pass": true,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": true,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 460.016,
+              "prompt_tokens": 114,
+              "completion_tokens": 112,
+              "prompt_eval_cached_count": 113,
+              "finish_reason": "stop",
+              "load_duration_ns": 2473999,
+              "prompt_eval_ms": 5.041,
+              "eval_ms": 439.565,
+              "text": "public class Solution {\n    public static int max(int[] a) {\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 1, 4, 1, 5, 9, 2};\n        System.out.println(max(a));\n    }\n}",
+              "text_sha256": "19f190528b13e8c1f32fc1032ba83c70bed8a787ab706de6fa63ae6f73294cd5",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 460.016,
+                  "completion_tokens": 112,
+                  "text_sha256": "19f190528b13e8c1f32fc1032ba83c70bed8a787ab706de6fa63ae6f73294cd5",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "debug",
+                "text_len": 360,
+                "raw_has_fences": false,
+                "wrapped_by_evaluator": false,
+                "format_pass": true,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": true,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "json": {
+          "prompt": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+          "prompt_chars": 204,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 126.407,
+              "prompt_tokens": 77,
+              "completion_tokens": 25,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 1891008,
+              "prompt_eval_ms": 9.355,
+              "eval_ms": 90.301,
+              "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+              "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 126.407,
+                  "completion_tokens": 25,
+                  "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "json",
+                "text_len": 63,
+                "json_parse_ok": true,
+                "json_keys_ok": true,
+                "json_values_ok": true,
+                "json_obj": {
+                  "name": "Ada Lovelace",
+                  "age": 36,
+                  "skills": [
+                    "Java",
+                    "CUDA"
+                  ]
+                },
+                "pass": true,
+                "detail": "valid JSON, exact keys/values, no fences",
+                "raw_has_fences": false
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 96.509,
+              "prompt_tokens": 77,
+              "completion_tokens": 25,
+              "prompt_eval_cached_count": 76,
+              "finish_reason": "stop",
+              "load_duration_ns": 1140591,
+              "prompt_eval_ms": 4.073,
+              "eval_ms": 87.149,
+              "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+              "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 96.509,
+                  "completion_tokens": 25,
+                  "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "json",
+                "text_len": 63,
+                "json_parse_ok": true,
+                "json_keys_ok": true,
+                "json_values_ok": true,
+                "json_obj": {
+                  "name": "Ada Lovelace",
+                  "age": 36,
+                  "skills": [
+                    "Java",
+                    "CUDA"
+                  ]
+                },
+                "pass": true,
+                "detail": "valid JSON, exact keys/values, no fences",
+                "raw_has_fences": false
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "instructions": {
+          "prompt": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+          "prompt_chars": 143,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 371.71,
+              "prompt_tokens": 56,
+              "completion_tokens": 94,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 1069732,
+              "prompt_eval_ms": 7.637,
+              "eval_ms": 348.836,
+              "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time.",
+              "text_sha256": "b2a2ff5770b7ec8dfdd31c3940e956895a6ccd8982d6718fc6b2595d0a5e0978",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 371.71,
+                  "completion_tokens": 94,
+                  "text_sha256": "b2a2ff5770b7ec8dfdd31c3940e956895a6ccd8982d6718fc6b2595d0a5e0978",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "instructions",
+                "text_len": 490,
+                "lines": [
+                  "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                  "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                  "- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time."
+                ],
+                "pass": true,
+                "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 378.75,
+              "prompt_tokens": 56,
+              "completion_tokens": 94,
+              "prompt_eval_cached_count": 55,
+              "finish_reason": "stop",
+              "load_duration_ns": 1070662,
+              "prompt_eval_ms": 4.283,
+              "eval_ms": 355.572,
+              "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time.",
+              "text_sha256": "b2a2ff5770b7ec8dfdd31c3940e956895a6ccd8982d6718fc6b2595d0a5e0978",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 378.75,
+                  "completion_tokens": 94,
+                  "text_sha256": "b2a2ff5770b7ec8dfdd31c3940e956895a6ccd8982d6718fc6b2595d0a5e0978",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "instructions",
+                "text_len": 490,
+                "lines": [
+                  "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                  "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                  "- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time."
+                ],
+                "pass": true,
+                "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "long_context": {
+          "prompt": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only.",
+          "prompt_chars": 17427,
+          "runs": [
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 236.627,
+              "prompt_tokens": 2904,
+              "completion_tokens": 6,
+              "prompt_eval_cached_count": 20,
+              "finish_reason": "stop",
+              "load_duration_ns": 2088845,
+              "prompt_eval_ms": 194.591,
+              "eval_ms": 23.226,
+              "text": "ORION-7421",
+              "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 236.627,
+                  "completion_tokens": 6,
+                  "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "long_context",
+                "text_len": 10,
+                "pass": true,
+                "detail": "contains ORION-7421"
+              }
+            },
+            {
+              "engine": "ollama",
+              "endpoint": "/api/chat",
+              "status": 200,
+              "wall_ms": 84.918,
+              "prompt_tokens": 2904,
+              "completion_tokens": 6,
+              "prompt_eval_cached_count": 2903,
+              "finish_reason": "stop",
+              "load_duration_ns": 8390989,
+              "prompt_eval_ms": 5.995,
+              "eval_ms": 20.88,
+              "text": "ORION-7421",
+              "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+              "error": null,
+              "http_error": null,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 84.918,
+                  "completion_tokens": 6,
+                  "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "long_context",
+                "text_len": 10,
+                "pass": true,
+                "detail": "contains ORION-7421"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        }
+      }
+    },
+    "enr": {
+      "setup": {
+        "load": {
+          "status": 200,
+          "wall_ms": 1626.9274830119684,
+          "error": null
+        },
+        "warmup_attempts": [
+          {
+            "attempt": 0,
+            "status": 200,
+            "wall_ms": 910.7768850517459,
+            "error": null,
+            "prefill_ms": 905.301797
+          }
+        ]
+      },
+      "categories": {
+        "general": {
+          "prompt": "What is the capital of France? Answer with just the city name.",
+          "prompt_chars": 62,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 28.678,
+              "prompt_tokens": 49,
+              "completion_tokens": 2,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.264726,
+              "prefill_ms": 18.631656,
+              "decode_ms": 3.923654,
+              "ttft_ms": 18.968951,
+              "text": "Paris",
+              "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 28.678,
+                  "completion_tokens": 2,
+                  "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "general",
+                "text_len": 5,
+                "pass": true,
+                "detail": "contains Paris (case-insensitive)"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 25.173,
+              "prompt_tokens": 49,
+              "completion_tokens": 2,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.218266,
+              "prefill_ms": 16.451793,
+              "decode_ms": 3.999423,
+              "ttft_ms": 16.741328,
+              "text": "Paris",
+              "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 25.173,
+                  "completion_tokens": 2,
+                  "text_sha256": "5dd272b4f316b776a7b8e3d0894b37e1e42be3d5d3b204b8a5836cc50597a6b1",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "general",
+                "text_len": 5,
+                "pass": true,
+                "detail": "contains Paris (case-insensitive)"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "logic": {
+          "prompt": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+          "prompt_chars": 133,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 229.436,
+              "prompt_tokens": 71,
+              "completion_tokens": 52,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.296825,
+              "prefill_ms": 16.770868,
+              "decode_ms": 203.838409,
+              "ttft_ms": 17.141171999999997,
+              "text": "No, not all Bloops are Lazzies, because the statement \"All Bloops are Razzies\" and \"All Razzies are Lazzies\" are not logically equivalent and do not necessarily imply that Bloops are Lazzies.",
+              "text_sha256": "367399a808b17fae2211da654645f3cf2d58e334ea07d9feed3c741fa1ab1e83",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 229.436,
+                  "completion_tokens": 52,
+                  "text_sha256": "367399a808b17fae2211da654645f3cf2d58e334ea07d9feed3c741fa1ab1e83",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "logic",
+                "text_len": 191,
+                "pass": false,
+                "detail": "contains yes and Lazzi"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 239.119,
+              "prompt_tokens": 71,
+              "completion_tokens": 52,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.315645,
+              "prefill_ms": 16.862066,
+              "decode_ms": 213.262228,
+              "ttft_ms": 17.25603,
+              "text": "No, not all Bloops are Lazzies, because the statement \"All Bloops are Razzies\" and \"All Razzies are Lazzies\" are not logically equivalent and do not necessarily imply that Bloops are Lazzies.",
+              "text_sha256": "367399a808b17fae2211da654645f3cf2d58e334ea07d9feed3c741fa1ab1e83",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 239.119,
+                  "completion_tokens": 52,
+                  "text_sha256": "367399a808b17fae2211da654645f3cf2d58e334ea07d9feed3c741fa1ab1e83",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "logic",
+                "text_len": 191,
+                "pass": false,
+                "detail": "contains yes and Lazzi"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 0,
+          "pass_both_reps": false,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "math": {
+          "prompt": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+          "prompt_chars": 151,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 551.689,
+              "prompt_tokens": 79,
+              "completion_tokens": 137,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.466582,
+              "prefill_ms": 17.260269,
+              "decode_ms": 520.061866,
+              "ttft_ms": 17.813589999999998,
+              "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+              "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 551.689,
+                  "completion_tokens": 137,
+                  "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "math",
+                "text_len": 465,
+                "pass": true,
+                "detail": "contains 270"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 587.321,
+              "prompt_tokens": 79,
+              "completion_tokens": 137,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.414513,
+              "prefill_ms": 17.302279,
+              "decode_ms": 555.841707,
+              "ttft_ms": 17.794341,
+              "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+              "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 587.321,
+                  "completion_tokens": 137,
+                  "text_sha256": "8a77cc3b6acee996b1b7fade53c173d8b59500996641cfe7a4cbc47330116b37",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "math",
+                "text_len": 465,
+                "pass": true,
+                "detail": "contains 270"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "java": {
+          "prompt": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+          "prompt_chars": 190,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 453.269,
+              "prompt_tokens": 75,
+              "completion_tokens": 107,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.456762,
+              "prefill_ms": 17.270829,
+              "decode_ms": 423.379289,
+              "ttft_ms": 17.806050000000003,
+              "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] array = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(array));\n    }\n}\n```",
+              "text_sha256": "7d179aefb05a95f90d09cd477f54a414f41a08044842b00d13b91248c5c6c9b5",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 453.269,
+                  "completion_tokens": 107,
+                  "text_sha256": "7d179aefb05a95f90d09cd477f54a414f41a08044842b00d13b91248c5c6c9b5",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "java",
+                "text_len": 375,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 475.261,
+              "prompt_tokens": 75,
+              "completion_tokens": 107,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.447032,
+              "prefill_ms": 17.211441,
+              "decode_ms": 444.020262,
+              "ttft_ms": 17.735681,
+              "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] array = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(array));\n    }\n}\n```",
+              "text_sha256": "7d179aefb05a95f90d09cd477f54a414f41a08044842b00d13b91248c5c6c9b5",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 475.261,
+                  "completion_tokens": 107,
+                  "text_sha256": "7d179aefb05a95f90d09cd477f54a414f41a08044842b00d13b91248c5c6c9b5",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "java",
+                "text_len": 375,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 0,
+          "pass_both_reps": false,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "debug": {
+          "prompt": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+          "prompt_chars": 334,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 610.322,
+              "prompt_tokens": 124,
+              "completion_tokens": 138,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.929414,
+              "prefill_ms": 20.097472,
+              "decode_ms": 574.023346,
+              "ttft_ms": 21.133834,
+              "text": "```java\npublic class Solution {\n    public static int max(int[] a) {\n        if (a.length == 0) {\n            throw new IllegalArgumentException(\"Array is empty\");\n        }\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 5, -1, 0, 2};\n        System.out.println(max(a));  // Output: 5\n    }\n}\n```",
+              "text_sha256": "07e9c2d7a2efd453955a82e21adef08a82faff8a31907f7a7211732516cfb60e",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 610.322,
+                  "completion_tokens": 138,
+                  "text_sha256": "07e9c2d7a2efd453955a82e21adef08a82faff8a31907f7a7211732516cfb60e",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "debug",
+                "text_len": 486,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 597.072,
+              "prompt_tokens": 124,
+              "completion_tokens": 138,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.844856,
+              "prefill_ms": 19.05216,
+              "decode_ms": 560.155516,
+              "ttft_ms": 19.982064,
+              "text": "```java\npublic class Solution {\n    public static int max(int[] a) {\n        if (a.length == 0) {\n            throw new IllegalArgumentException(\"Array is empty\");\n        }\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 5, -1, 0, 2};\n        System.out.println(max(a));  // Output: 5\n    }\n}\n```",
+              "text_sha256": "07e9c2d7a2efd453955a82e21adef08a82faff8a31907f7a7211732516cfb60e",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 597.072,
+                  "completion_tokens": 138,
+                  "text_sha256": "07e9c2d7a2efd453955a82e21adef08a82faff8a31907f7a7211732516cfb60e",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "debug",
+                "text_len": 486,
+                "raw_has_fences": true,
+                "wrapped_by_evaluator": false,
+                "format_pass": false,
+                "compile_ok": true,
+                "compile_error": null,
+                "run_ok": true,
+                "run_stdout": "PASS\n",
+                "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+                "pass": false,
+                "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 0,
+          "pass_both_reps": false,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "json": {
+          "prompt": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+          "prompt_chars": 204,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 113.922,
+              "prompt_tokens": 87,
+              "completion_tokens": 25,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.473452,
+              "prefill_ms": 17.792691,
+              "decode_ms": 87.930612,
+              "ttft_ms": 18.342911,
+              "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+              "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 113.922,
+                  "completion_tokens": 25,
+                  "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "json",
+                "text_len": 63,
+                "json_parse_ok": true,
+                "json_keys_ok": true,
+                "json_values_ok": true,
+                "json_obj": {
+                  "name": "Ada Lovelace",
+                  "age": 36,
+                  "skills": [
+                    "Java",
+                    "CUDA"
+                  ]
+                },
+                "pass": true,
+                "detail": "valid JSON, exact keys/values, no fences",
+                "raw_has_fences": false
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 113.473,
+              "prompt_tokens": 87,
+              "completion_tokens": 25,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.530451,
+              "prefill_ms": 17.745062,
+              "decode_ms": 88.915515,
+              "ttft_ms": 18.348741,
+              "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+              "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 113.473,
+                  "completion_tokens": 25,
+                  "text_sha256": "b8a649820093fa2e421fb60124243ab72cab2d6b00ebff0fec96c55b62c1b856",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "json",
+                "text_len": 63,
+                "json_parse_ok": true,
+                "json_keys_ok": true,
+                "json_values_ok": true,
+                "json_obj": {
+                  "name": "Ada Lovelace",
+                  "age": 36,
+                  "skills": [
+                    "Java",
+                    "CUDA"
+                  ]
+                },
+                "pass": true,
+                "detail": "valid JSON, exact keys/values, no fences",
+                "raw_has_fences": false
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "instructions": {
+          "prompt": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+          "prompt_chars": 143,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 347.316,
+              "prompt_tokens": 66,
+              "completion_tokens": 87,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.482702,
+              "prefill_ms": 16.485483,
+              "decode_ms": 320.473583,
+              "ttft_ms": 17.041274,
+              "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time.",
+              "text_sha256": "08dda213928ae8b4ffa17baf76be92eaa69fe04c36a1d41bee3eba396c76dc7c",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 347.316,
+                  "completion_tokens": 87,
+                  "text_sha256": "08dda213928ae8b4ffa17baf76be92eaa69fe04c36a1d41bee3eba396c76dc7c",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "instructions",
+                "text_len": 463,
+                "lines": [
+                  "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.",
+                  "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                  "- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time."
+                ],
+                "pass": true,
+                "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 348.614,
+              "prompt_tokens": 66,
+              "completion_tokens": 87,
+              "finish_reason": "stop",
+              "tokenization_ms": 0.367284,
+              "prefill_ms": 17.859059,
+              "decode_ms": 321.151498,
+              "ttft_ms": 18.308642000000003,
+              "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time.",
+              "text_sha256": "08dda213928ae8b4ffa17baf76be92eaa69fe04c36a1d41bee3eba396c76dc7c",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 348.614,
+                  "completion_tokens": 87,
+                  "text_sha256": "08dda213928ae8b4ffa17baf76be92eaa69fe04c36a1d41bee3eba396c76dc7c",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "instructions",
+                "text_len": 463,
+                "lines": [
+                  "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix issues.",
+                  "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                  "- Unit tests also provide a clear understanding of how a system works, making it easier for developers to maintain and evolve the codebase over time."
+                ],
+                "pass": true,
+                "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        },
+        "long_context": {
+          "prompt": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only.",
+          "prompt_chars": 17427,
+          "runs": [
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 295.747,
+              "prompt_tokens": 2914,
+              "completion_tokens": 6,
+              "finish_reason": "stop",
+              "tokenization_ms": 6.016339,
+              "prefill_ms": 246.658302,
+              "decode_ms": 34.601027,
+              "ttft_ms": 252.82442799999998,
+              "text": "ORION-7421",
+              "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 295.747,
+                  "completion_tokens": 6,
+                  "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "long_context",
+                "text_len": 10,
+                "pass": true,
+                "detail": "contains ORION-7421"
+              }
+            },
+            {
+              "engine": "enr",
+              "endpoint": "/api/v1/chat",
+              "status": 200,
+              "wall_ms": 294.137,
+              "prompt_tokens": 2914,
+              "completion_tokens": 6,
+              "finish_reason": "stop",
+              "tokenization_ms": 5.645385,
+              "prefill_ms": 246.665652,
+              "decode_ms": 34.813094,
+              "ttft_ms": 252.629402,
+              "text": "ORION-7421",
+              "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+              "error": null,
+              "http_error": null,
+              "backend": "ENR_NATIVE",
+              "selected_provider": "enr-native",
+              "fallback": false,
+              "attempt": 0,
+              "ok": true,
+              "attempts": [
+                {
+                  "attempt": 0,
+                  "status": 200,
+                  "wall_ms": 294.137,
+                  "completion_tokens": 6,
+                  "text_sha256": "f71e2ffbf8a666bdc89ab4bd108b9994c6f2d0517f77891075667e752e5d8a35",
+                  "error": null,
+                  "http_error": null,
+                  "ok": true
+                }
+              ],
+              "retries_used": 0,
+              "evaluation": {
+                "category": "long_context",
+                "text_len": 10,
+                "pass": true,
+                "detail": "contains ORION-7421"
+              }
+            }
+          ],
+          "reproducible_exact_text": true,
+          "pass_count_reps": 2,
+          "pass_both_reps": true,
+          "max_tokens": 512,
+          "num_ctx_requested": 8192
+        }
+      }
+    }
+  }
+}

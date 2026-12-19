@@ -1,0 +1,412 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Dec 19, 2026 5:33:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-0 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:33:46 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-0 (compute backend released)
+Dec 19, 2026 5:33:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-1 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:33:50 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-1 (compute backend released)
+Dec 19, 2026 5:33:52 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-2 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:33:52 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-2 (compute backend released)
+Dec 19, 2026 5:33:54 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-3 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:33:55 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-3 (compute backend released)
+Dec 19, 2026 5:33:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-4 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:33:57 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-4 (compute backend released)
+Dec 19, 2026 5:33:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-5 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:00 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-5 (compute backend released)
+Dec 19, 2026 5:34:02 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-6 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:02 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-6 (compute backend released)
+Dec 19, 2026 5:34:04 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-7 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:05 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-7 (compute backend released)
+Dec 19, 2026 5:34:07 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-8 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:07 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-8 (compute backend released)
+Dec 19, 2026 5:34:09 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-9 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:10 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-9 (compute backend released)
+lifecycle cycle=10 ok=10 vram=1489 failures=0
+Dec 19, 2026 5:34:12 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-10 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:12 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-10 (compute backend released)
+Dec 19, 2026 5:34:14 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-11 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:14 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-11 (compute backend released)
+Dec 19, 2026 5:34:17 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-12 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:17 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-12 (compute backend released)
+Dec 19, 2026 5:34:19 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-13 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:19 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-13 (compute backend released)
+Dec 19, 2026 5:34:21 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-14 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:22 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-14 (compute backend released)
+Dec 19, 2026 5:34:23 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-15 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:24 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-15 (compute backend released)
+Dec 19, 2026 5:34:26 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-16 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:26 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-16 (compute backend released)
+Dec 19, 2026 5:34:28 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-17 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:28 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-17 (compute backend released)
+Dec 19, 2026 5:34:31 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-18 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:31 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-18 (compute backend released)
+Dec 19, 2026 5:34:33 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-19 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:33 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-19 (compute backend released)
+lifecycle cycle=20 ok=20 vram=1489 failures=0
+Dec 19, 2026 5:34:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-20 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:36 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-20 (compute backend released)
+Dec 19, 2026 5:34:38 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-21 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:38 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-21 (compute backend released)
+Dec 19, 2026 5:34:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-22 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:41 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-22 (compute backend released)
+Dec 19, 2026 5:34:43 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-23 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:43 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-23 (compute backend released)
+Dec 19, 2026 5:34:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-24 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:45 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-24 (compute backend released)
+Dec 19, 2026 5:34:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-25 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:48 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-25 (compute backend released)
+Dec 19, 2026 5:34:50 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-26 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:51 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-26 (compute backend released)
+Dec 19, 2026 5:34:53 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-27 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:53 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-27 (compute backend released)
+Dec 19, 2026 5:34:55 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-28 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:55 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-28 (compute backend released)
+Dec 19, 2026 5:34:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-29 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:34:58 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-29 (compute backend released)
+lifecycle cycle=30 ok=30 vram=1489 failures=0
+Dec 19, 2026 5:35:00 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-30 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:00 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-30 (compute backend released)
+Dec 19, 2026 5:35:02 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-31 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:03 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-31 (compute backend released)
+Dec 19, 2026 5:35:05 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-32 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:05 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-32 (compute backend released)
+Dec 19, 2026 5:35:07 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-33 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:07 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-33 (compute backend released)
+Dec 19, 2026 5:35:10 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-34 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:10 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-34 (compute backend released)
+Dec 19, 2026 5:35:12 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-35 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:12 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-35 (compute backend released)
+Dec 19, 2026 5:35:14 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-36 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:15 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-36 (compute backend released)
+Dec 19, 2026 5:35:17 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-37 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:17 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-37 (compute backend released)
+Dec 19, 2026 5:35:19 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-38 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:19 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-38 (compute backend released)
+Dec 19, 2026 5:35:22 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-39 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:22 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-39 (compute backend released)
+lifecycle cycle=40 ok=40 vram=1489 failures=0
+Dec 19, 2026 5:35:24 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-40 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:24 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-40 (compute backend released)
+Dec 19, 2026 5:35:26 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-41 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:27 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-41 (compute backend released)
+Dec 19, 2026 5:35:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-42 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:29 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-42 (compute backend released)
+Dec 19, 2026 5:35:31 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-43 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:32 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-43 (compute backend released)
+Dec 19, 2026 5:35:34 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-44 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:34 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-44 (compute backend released)
+Dec 19, 2026 5:35:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-45 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:37 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-45 (compute backend released)
+Dec 19, 2026 5:35:39 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-46 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:39 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-46 (compute backend released)
+Dec 19, 2026 5:35:41 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-47 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:42 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-47 (compute backend released)
+Dec 19, 2026 5:35:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-48 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:44 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-48 (compute backend released)
+Dec 19, 2026 5:35:46 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-49 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:47 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-49 (compute backend released)
+lifecycle cycle=50 ok=50 vram=1489 failures=0
+Dec 19, 2026 5:35:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-50 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:49 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-50 (compute backend released)
+Dec 19, 2026 5:35:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-51 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:52 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-51 (compute backend released)
+Dec 19, 2026 5:35:54 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-52 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:54 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-52 (compute backend released)
+Dec 19, 2026 5:35:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-53 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:57 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-53 (compute backend released)
+Dec 19, 2026 5:35:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-54 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:35:59 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-54 (compute backend released)
+Dec 19, 2026 5:36:01 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-55 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:01 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-55 (compute backend released)
+Dec 19, 2026 5:36:03 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-56 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:04 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-56 (compute backend released)
+Dec 19, 2026 5:36:06 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-57 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:06 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-57 (compute backend released)
+Dec 19, 2026 5:36:08 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-58 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:09 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-58 (compute backend released)
+Dec 19, 2026 5:36:11 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-59 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:11 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-59 (compute backend released)
+lifecycle cycle=60 ok=60 vram=1489 failures=0
+Dec 19, 2026 5:36:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-60 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:13 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-60 (compute backend released)
+Dec 19, 2026 5:36:16 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-61 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:16 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-61 (compute backend released)
+Dec 19, 2026 5:36:18 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-62 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:18 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-62 (compute backend released)
+Dec 19, 2026 5:36:20 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-63 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:21 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-63 (compute backend released)
+Dec 19, 2026 5:36:23 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-64 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:23 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-64 (compute backend released)
+Dec 19, 2026 5:36:25 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-65 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:26 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-65 (compute backend released)
+Dec 19, 2026 5:36:28 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-66 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:28 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-66 (compute backend released)
+Dec 19, 2026 5:36:30 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-67 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:30 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-67 (compute backend released)
+Dec 19, 2026 5:36:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-68 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:33 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-68 (compute backend released)
+Dec 19, 2026 5:36:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-69 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:35 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-69 (compute backend released)
+lifecycle cycle=70 ok=70 vram=1489 failures=0
+Dec 19, 2026 5:36:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-70 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:38 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-70 (compute backend released)
+Dec 19, 2026 5:36:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-71 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:40 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-71 (compute backend released)
+Dec 19, 2026 5:36:42 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-72 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:42 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-72 (compute backend released)
+Dec 19, 2026 5:36:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-73 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:45 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-73 (compute backend released)
+Dec 19, 2026 5:36:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-74 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:47 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-74 (compute backend released)
+Dec 19, 2026 5:36:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-75 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:50 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-75 (compute backend released)
+Dec 19, 2026 5:36:52 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-76 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:52 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-76 (compute backend released)
+Dec 19, 2026 5:36:54 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-77 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:55 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-77 (compute backend released)
+Dec 19, 2026 5:36:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-78 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:57 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-78 (compute backend released)
+Dec 19, 2026 5:36:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-79 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:36:59 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-79 (compute backend released)
+lifecycle cycle=80 ok=80 vram=1489 failures=0
+Dec 19, 2026 5:37:01 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-80 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:02 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-80 (compute backend released)
+Dec 19, 2026 5:37:04 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-81 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:04 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-81 (compute backend released)
+Dec 19, 2026 5:37:06 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-82 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:07 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-82 (compute backend released)
+Dec 19, 2026 5:37:09 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-83 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:09 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-83 (compute backend released)
+Dec 19, 2026 5:37:11 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-84 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:11 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-84 (compute backend released)
+Dec 19, 2026 5:37:14 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-85 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:14 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-85 (compute backend released)
+Dec 19, 2026 5:37:16 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-86 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:16 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-86 (compute backend released)
+Dec 19, 2026 5:37:18 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-87 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:19 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-87 (compute backend released)
+Dec 19, 2026 5:37:21 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-88 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:21 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-88 (compute backend released)
+Dec 19, 2026 5:37:23 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-89 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:23 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-89 (compute backend released)
+lifecycle cycle=90 ok=90 vram=1489 failures=0
+Dec 19, 2026 5:37:26 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-90 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:26 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-90 (compute backend released)
+Dec 19, 2026 5:37:28 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-91 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:28 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-91 (compute backend released)
+Dec 19, 2026 5:37:30 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-92 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:31 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-92 (compute backend released)
+Dec 19, 2026 5:37:33 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-93 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:33 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-93 (compute backend released)
+Dec 19, 2026 5:37:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-94 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:35 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-94 (compute backend released)
+Dec 19, 2026 5:37:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-95 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:38 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-95 (compute backend released)
+Dec 19, 2026 5:37:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-96 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:40 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-96 (compute backend released)
+Dec 19, 2026 5:37:42 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-97 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:43 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-97 (compute backend released)
+Dec 19, 2026 5:37:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-98 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:45 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-98 (compute backend released)
+Dec 19, 2026 5:37:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model life-99 from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:37:48 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model life-99 (compute backend released)
+lifecycle cycle=100 ok=100 vram=1489 failures=0
+LIFECYCLE_DONE /tmp/opencode/enr_decode_opt_2026-12-19/raw/lifecycle100.json ok=100/100 vram=1259->1259 drift=0 failures=0

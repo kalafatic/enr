@@ -1,0 +1,11 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+validation maxDiff=0.00000000 argmax_ref=12366 argmax_dyn=12366
+prefill_ms=16.854 prompt_tokens=44 capacity=256 vocab=128256 gen=64
+cpu_dispatch_ms median=0.9499 min=0.8817 max=10.3036
+gpu_event_ms median=3.5808 min=3.5306 max=11.3927
+sync_ms median=2.6531 min=1.1079 max=2.7494
+download_ms median=0.3674 min=0.3428 max=0.4994
+total_ms median=3.9913 min=3.9118 max=11.8125 tps=16034.89
+java_alloc_bytes_per_token median=580072 min=580072 max=684424
+vram_before=2042181632 vram_after=2042181632 delta=0
+context_handle=0x7011e87fd5b0

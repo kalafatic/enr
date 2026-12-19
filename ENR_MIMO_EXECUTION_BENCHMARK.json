@@ -1,0 +1,70 @@
+{
+  "generated": "2026-12-18",
+  "repo": "/home/petr/git/enr-221126",
+  "hardware": "RTX 5070 Ti 16GB GDDR7, sm_120, CUDA 13.2, driver 595.112.07",
+  "runtime": "Java 25",
+  "model": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0 (Q8_0, 32 blocks, dModel=4096, dff=12288, vocab=248320, numVHeads=32, numKHeads=16, headKDim=128, headVDim=128, fullAttentionInterval=4)",
+  "methodology": "Clean GPU (0% util verified before each run). Production mode = no kernel profiler. Profiled mode = MimoDecodeProfileTest with CUDA event instrumentation. Greedy decode from argmax.",
+  "configs": {
+    "baseline": "non-fused (per-matrix path; fusedDeltaNet=false)",
+    "delta_net_fusion": "fusedDeltaNet=true, delta-net mixer fused only",
+    "full_block_fusion": "fusedDeltaNet=true, full delta-net block fused (norm+mixer+residual+norm+mlp+residual)",
+    "device_gate_activation": "full_block_fusion + device-resident g/beta (ssm_gate_activation double-precision kernel) + cached stable hybrid weights (conv1d/norm/a_log/dt_bias)",
+    "repacked_q8_split": "device_gate_activation + aligned split-layout Q8_0 (repack 34-byte blocks -> [int8 data | fp16 scales], gemv_q8_0_split_exact)"
+  },
+  "decode_tok_per_sec": {
+    "production_no_profiler": {
+      "baseline": {"32": 25.38, "128": 23.96, "512": 25.1, "1024": 23.91},
+      "delta_net_fusion": {"32": 29.66, "128": 29.63, "512": 29.0, "1024": 27.34},
+      "full_block_fusion": {"32": 32.23, "128": 32.49, "512": 30.45, "1024": 28.02},
+      "device_gate_activation": {"32": 35.32, "128": 34.97, "512": 33.35, "1024": 30.85},
+      "repacked_q8_split": {"32": 43.24, "128": 41.9, "512": 39.83, "1024": 37.27}
+    },
+    "profiled_64_steps": {
+      "baseline": 22.37,
+      "delta_net_fusion": 27.96,
+      "full_block_fusion": 30.36,
+      "device_gate_activation": 32.51,
+      "repacked_q8_split": 39.66
+    }
+  },
+  "decode_attribution_64_steps_ms": {
+    "baseline": {"kernel_ms": 1553.8, "host_launch_ms": 131.2, "other_ms": 1176.7, "kernel_pct": 54.3, "other_pct": 41.1},
+    "delta_net_fusion": {"kernel_ms": 1521.0, "host_launch_ms": 103.2, "other_ms": 664.9, "kernel_pct": 66.4, "other_pct": 29.0},
+    "full_block_fusion": {"kernel_ms": 1532.0, "host_launch_ms": 110.9, "other_ms": 465.0, "kernel_pct": 72.7, "other_pct": 22.1},
+    "device_gate_activation": {"kernel_ms": 1510.2, "host_launch_ms": 125.8, "other_ms": 332.9, "kernel_pct": 76.7, "other_pct": 16.9},
+    "repacked_q8_split": {"kernel_ms": 1184.7, "host_launch_ms": 123.4, "other_ms": 305.5, "kernel_pct": 73.4, "other_pct": 18.9}
+  },
+  "prefill": {
+    "baseline": {"512": {"ttft_ms": 3235, "tok_s": 158.27}, "1024": {"ttft_ms": 6300, "tok_s": 162.54}, "2048": {"ttft_ms": 13671, "tok_s": 149.81}, "4096": {"ttft_ms": 27394, "tok_s": 149.52}},
+    "full_block_fusion": {"512": {"ttft_ms": 3857, "tok_s": 132.75}, "1024": {"ttft_ms": 7540, "tok_s": 135.81}, "2048": {"ttft_ms": 14811, "tok_s": 138.28}, "4096": {"ttft_ms": 30845, "tok_s": 132.79}},
+    "device_gate_activation": {"512": {"ttft_ms": 3157, "tok_s": 162.18}, "1024": {"ttft_ms": 7013, "tok_s": 146.01}, "2048": {"ttft_ms": 13575, "tok_s": 150.87}, "4096": {"ttft_ms": 28460, "tok_s": 143.92}},
+    "repacked_q8_split": {"512": {"ttft_ms": 3185, "tok_s": 160.75}, "1024": {"ttft_ms": 6301, "tok_s": 162.51}, "2048": {"ttft_ms": 13020, "tok_s": 157.3}, "4096": {"ttft_ms": 27003, "tok_s": 151.69}}
+  },
+  "concurrency_wall_ms_16tok_per_session": {
+    "baseline": {"1": 671, "2": 1476, "4": 2862},
+    "delta_net_fusion": {"1": 575, "2": 1258, "4": 2472},
+    "full_block_fusion": {"1": 586, "2": 1308, "4": 2566},
+    "device_gate_activation": {"1": 539, "2": 1163, "4": 2397},
+    "repacked_q8_split": {"1": 438, "2": 907, "4": 2051}
+  },
+  "peak_vram_mb": {"baseline": 8155, "delta_net_fusion": 8161, "full_block_fusion": 8183, "device_gate_activation": 8187, "repacked_q8_split": 8151},
+  "numerics": {
+    "cuda_vs_cpu_max_logit_diff": 2.193450927734375E-5,
+    "decode_vs_fresh_prefill_max_diff": 3.0279159545898438E-5,
+    "greedy_oracle": "5/5 match",
+    "fused_vs_unfused_bitwise": {"logits": 248320, "bit_mismatches": 0, "max_ulp": 0, "verdict": "BIT_EXACT"}
+  },
+  "notes": [
+    "Decode improvement (profiled): baseline 22.37 -> delta-net 27.96 (+25.0%) -> full-block 30.36 (+35.7%) -> device-gate 32.51 (+45.3%) -> repacked-Q8-split 39.66 (+77.3%).",
+    "Decode improvement (production 128-step): baseline ~24.6 -> repacked-Q8-split 41.9 tok/s (+70%).",
+    "repacked_q8_split: Q8_0 weights repacked on first upload from 34-byte blocks to [int8 data | fp16 scales] (same total bytes); gemv_q8_0_split_exact reads 32-byte-aligned contiguous data (557 -> 735 GB/s measured, bit-exact). gemv_q8_0_warp_b2 (uint16 packing, same 34-byte layout) measured 556 GB/s -> the 34-byte block ALIGNMENT/CONTIGUITY is the bottleneck, not the load width.",
+    "gemv_q8_0_split (8-byte, non-bit-exact) reaches 924 GB/s but changes accumulation order (max 2560 ULP) -> REJECTED in favour of the bit-exact split_exact (0 ULP).",
+    "Device g/beta is BIT-EXACT vs the host double path (FusedBitExactCheck: 0/248320 bit mismatches, 0 ULP), verified by matching the float-precision alpha+dtBias sum semantics.",
+    "Numerical references unchanged after repacking: CUDA-vs-CPU 2.193450927734375E-5, decode-vs-fresh-prefill 3.0279159545898438E-5, greedy oracle 5/5.",
+    "Prefill is unaffected by the decode GEMV repack (seq>1 uses dequant+MMA or batch-exact split); prefill variance is thermal/clock noise.",
+    "Concurrency is serialized by the per-model executionLock (2 sessions ~2.1x, 4 sessions ~4.7x).",
+    "GC is negligible with -Xmx12g (0-27ms over 128 decode steps); earlier 507ms JFR figure was a surefire-fork artifact.",
+    "DP4A Q8 provider (lossy, CUDA-vs-CPU 0.0156) is superseded by the aligned split-layout exact path (faster AND bit-exact) and its dispatch was removed."
+  ]
+}

@@ -1,0 +1,38 @@
+llama.cpp repository: /home/petr/git/llama.cpp
+HEAD verified at task start: eb25b7263e1604b4382295563f5a924002d6f87c (unchanged; git status clean)
+Ollama service: 0.40.16; bundled runner /usr/local/lib/ollama/llama-server 0.9.0-dev build 1 commit 6c01da627;
+bundled /usr/local/lib/ollama/cuda_v13/libggml-cuda.so imports cudaGraphInstantiate/ExecUpdate/Launch and
+exports mul_mat_q_case/mul_mat_q_switch_J symbols; journal USE_GRAPHS=1, graphs reused=9716, graph reallocs=0/0.
+
+CUDA graphs (ggml/src/ggml-cuda):
+- common.cuh:1231 struct ggml_cuda_graph (graph, instance, node_props, warmup_complete, is_enabled GGML_CUDA_DISABLE_GRAPHS, destructor cudaGraphExecDestroy/cudaGraphDestroy)
+- common.cuh:1428-1452 ggml_backend_cuda_context::cuda_graph cache map keyed by first_node_ptr, eviction sweep every 5s unused>=10s
+- common.cuh:1488-1496 stream(device,stream) lazy cudaStreamCreateWithFlags(cudaStreamNonBlocking)
+- ggml-cuda.cu:703-725 context destructor waits capture lock and cudaStreamDestroy
+- ggml-cuda.cu:2548 ggml_cuda_graph_check_compability (blacklists MUL_MAT_ID sync path)
+- ggml-cuda.cu:2581 ggml_cuda_graph_get_key (cgraph->nodes[0])
+- ggml-cuda.cu:2585-2625 ggml_cuda_graph_update_required (uid reuse; node/src data/ne/nb property snapshot)
+- ggml-cuda.cu:2627-2653 ggml_cuda_graph_update_executable (cudaGraphExecUpdate; re-instantiate on failure)
+- ggml-cuda.cu:4012-4228 ggml_cuda_graph_evaluate_and_capture (capture end 4201; instantiate 4216; cudaGraphLaunch 4222)
+- ggml-cuda.cu:4231-4245 ggml_cuda_graph_set_enabled (arch >= Volta)
+- ggml-cuda.cu:4247-4302 ggml_backend_cuda_graph_compute (list prop check, warmup 2-call stability; cudaStreamBeginCapture relax 4298)
+- src/llama-context.cpp:1339 process_ubatch graph reuse (res->can_reuse(gparams)); set_inputs before graph_compute; graph_reserve 2399; graph_compute 2475
+- src/llama-graph.cpp/h: can_reuse input contracts (e.g., 1403 llm_graph_result::can_reuse, 816 ubatch reuse), tensor-backed inputs updated in place each step
+- src/llama-sampler.cpp backend sampler offload (backend_apply 612/791; greedy 1062/1076; llama-context.cpp:1231 sampler backend_init) — inspected as reference context for remaining logits D2H/sampling overhead
+
+MMVQ:
+- ggml-common.h:258-269 block_q8_1 (36 bytes: half2(d,sum)+32 int8); 124-140 QI/QR macros (QR4_K=2,QI4_K=32,QR6_K=2,QI6_K=32,QR8_1=1,QI8_1=8)
+- quantize.cu:54 quantize_q8_1; quantize.cu:558 quantize_row_q8_1_cuda (grid ceil(ne0/256), block 256)
+- vecdotq.cuh:508 vec_dot_q4_K_q8_1_impl_vmmq; 533 _mmq; 627 vec_dot_q6_K_q8_1_impl_mmvq; 650 _mmq
+- vecdotq.cuh:910 vec_dot_q4_K_q8_1; 1002 vec_dot_q6_K_q8_1; 18 get_int_b2; 27 get_int_b4
+- common.cuh:704 ggml_cuda_dp4a; 456 warp_reduce_sum; 516 warp_reduce_max; 1052/1066 type_traits Q4_K/Q6_K (qk=256,qi=32)
+- mmvq.cu:40 get_vdr_mmvq (Q4_K=2,Q6_K=1); 65-120 get_device_table_id/generic table selection (Blackwell=1200 uses GENERIC; GB10=1210 only special)
+- mmvq.cu:397 calc_nwarps (GENERIC ncols=1 -> 4); 524 calc_rows_per_block (ncols=1 small_k?nwarps:1)
+- mmvq.cu:546 mul_mat_vec_q (4 warps/block, rows_per_block=1, row0=blockIdx.x, blocks_per_row=in/256, blocks_per_iter=vdr*4*32/32, tmp_shared[nwarps-1][ncols][rows][32] per-lane reduction, fused GLU gate path tmp_gate + silu)
+- mmvq.cu:850 mul_mat_vec_q_switch_fusion; 904 switch_ncols_dst; 934 should_use_small_k; 1019-1030 ncols=1 launch
+- mmvq.cu:1249 ggml_cuda_mul_mat_vec_q (quantize_row_q8_1_cuda call 1332; dispatch 1358)
+- ggml-cuda.cu:1787 ggml_cuda_should_fuse_mul_mat_vec_q; 3599/3693/3754/3793 fused GLU+MMVQ call sites
+- common.cuh:1535 ggml_cuda_mm_fusion_args_host/device
+
+Ollama runner evidence (logs/ollama_runner_evidence.log):
+- llama-server command observed --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4; USE_GRAPHS=1; graphs reused=9716; graph reallocs=0/0; FP4/FA_QUANTS config.

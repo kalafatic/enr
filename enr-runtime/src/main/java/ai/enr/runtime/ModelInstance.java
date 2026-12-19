@@ -52,6 +52,19 @@ public final class ModelInstance implements AutoCloseable {
         // Adapter-driven executor selection from the shared architecture registry.
         this.transformer = ArchitectureExecutors.create(
                 loadedModel.architecture(), config, weights, backend);
+        // A successful model load must mean the CUDA module/kernel state (and for
+        // the fused path the device weights) is ready for inference. Initializing
+        // here also surfaces any CUDA initialization error at load time instead of
+        // leaving a "ready" model that fails its first request.
+        try {
+            if (this.transformer instanceof GpuTransformer gpu && gpu.fused()) {
+                gpu.ensureReadyForInference();
+            }
+        } catch (RuntimeException e) {
+            try { this.transformer.releaseAllSessions(); } catch (RuntimeException ignored) {}
+            try { backend.close(); } catch (RuntimeException ignored) {}
+            throw e;
+        }
         this.tokenizer = new EvoBpeTokenizer(
                 loadedModel.tokenizer().tokenToId(),
                 loadedModel.tokenizer().bosTokenId(),
@@ -234,6 +247,20 @@ public final class ModelInstance implements AutoCloseable {
 
     /** Returns true when no generation is active and close is complete. */
     public boolean isClosed() {
+        return closed.get();
+    }
+
+    /** Waits up to {@code timeoutMs} for a requested close (including deferred close) to complete. */
+    public boolean awaitClosed(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (!closed.get() && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return closed.get();
+            }
+        }
         return closed.get();
     }
 

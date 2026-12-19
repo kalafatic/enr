@@ -1,0 +1,33 @@
+llama.cpp repository: /home/petr/git/llama.cpp
+git HEAD: eb25b7263e1604b4382295563f5a924002d6f87c
+
+Stream-K MMQ provenance (ggml/src/ggml-cuda):
+- mmq.cuh:948  static __global__ void mul_mat_q (stream-k continuous K-block partitioning; std::stream-k-style)
+- mmq.cuh:868  mul_mat_q_process_tile
+- mmq.cuh:1235 mul_mat_q_stream_k_fixup
+- mmq.cuh:1388 launch_mul_mat_q
+- mmq.cuh:1435 tiles_efficiency_percent = 100 * ntiles_dst / (nsm*tiles_nwaves)
+- mmq.cuh:1436 block_nums_stream_k = (NVIDIA && efficiency >= 90 ? ntiles_dst : nsm)
+- mmq.cuh:1445 tmp_fixup.alloc(block_nums_stream_k.x * config.J * config.I)
+- mmq.cuh:1463 mul_mat_q_stream_k_fixup launch
+- mmq.cuh:1470 mul_mat_q_switch_J
+- mmq-config-ampere.cuh:160/161/168/172 Q4_K CASE 256,1,128,{64,128},Q8_1,K_vram=256,stream_k=true
+- mmq-config-ampere.cuh:195/206 Q6_K CASE 256,1,128,{128},Q6_K,K_vram=256,stream_k=true
+- mmq-load-tiles.cuh, mmq-vec-dot.cuh, mma.cuh: existing ENR MMA tile loading/dot/ldmatrix sources reused unchanged
+
+CUDA graph / fusion / decode provenance (inspected, not all implemented):
+- ggml-cuda.cu:1787 ggml_cuda_should_fuse_mul_mat_vec_q
+- ggml-cuda.cu:3025 ggml_cuda_can_fuse
+- ggml-cuda.cu:4012 ggml_cuda_graph_evaluate_and_capture
+- ggml-cuda.cu:4247 ggml_backend_cuda_graph_compute
+- mmvq.cu:546 mul_mat_vec_q (fused GLU path, quantized activation)
+- mmvq.cu:1249 ggml_cuda_mul_mat_vec_q
+
+Ollama runner evidence (/usr/local/lib/ollama/llama-server):
+- Ollama service 0.40.16; bundled runner reports version: 0.9.0-dev (build 1, commit 6c01da627)
+- Journal observed command (model ctx 40960 run):
+  /usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 42779 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4
+- Journal: system_info ... CUDA ... USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16 | BLACKWELL_NATIVE_FP4 = 1
+- Journal: sched_reserve graph: nodes = 877, splits = 2, input objects = 4, input tensors = 9
+- Journal slot timing: graphs reused = 9716; graph reallocs = 0 / 0
+- Bundled /usr/local/lib/ollama/cuda_v13/libggml-cuda.so imports cudaGraphInstantiate, cudaGraphExecUpdate, cudaGraphLaunch, cudaGraphDestroy, cudaGraphExecDestroy and exports mul_mat_q_case<...>, mul_mat_q_switch_J symbols.

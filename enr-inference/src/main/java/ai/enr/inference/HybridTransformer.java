@@ -69,6 +69,12 @@ public final class HybridTransformer extends Transformer {
     private final boolean[] fullAttention;
     private final float attentionScale;
 
+    // Fused device-resident delta-net decode (bit-exact, same kernels). Toggle
+    // for A/B benchmarking and safe rollback: -Denr.mimo.fusedDeltaNet=false.
+    private final boolean fusedDeltaNet = Boolean.parseBoolean(
+            System.getProperty("enr.mimo.fusedDeltaNet",
+                    System.getenv().getOrDefault("ENR_MIMO_FUSED_DELTANET", "true")));
+
 
 
     private final Map<KVCache, State> sessions =
@@ -247,6 +253,13 @@ public final class HybridTransformer extends Transformer {
         float[] x = embed(ids);
         for (int b = 0; b < stopAfter; b++) {
             String p = "blk." + b + ".";
+            if (seq == 1 && hybridKernels != null && !fullAttention[b] && fusedDeltaNet) {
+                float[] next = deltaBlockDecode(b, p, x, state);
+                if (next != null) {
+                    x = next;
+                    continue;
+                }
+            }
             float[] attnNorm = weights().get(p + "attn_norm.weight").data();
 
             float[] residual = x.clone();
@@ -276,12 +289,88 @@ public final class HybridTransformer extends Transformer {
         }
 
         float[] lastHidden = Arrays.copyOfRange(xn, (seq - 1) * dModel, seq * dModel);
-        return matmul("output.weight", lastHidden, 1, dModel);
+        return outputLogits(lastHidden);
+    }
+
+    /** Output projection, honoring tied token_embd when output.weight is absent. */
+    private float[] outputLogits(float[] hidden) {
+        if (config().embeddingTied() || !weights().hasTensor("output.weight")) {
+            QuantizedWeight emb = weights().quantizedWeight("token_embd.weight");
+            FloatTensor xt = FloatTensor.of(hidden, 1, dModel);
+            if (emb != null) {
+                return backend().matmulQuantized(xt, emb).data();
+            }
+            FloatTensor e = weights().get("token_embd.weight"); // [vocab][dModel]
+            int vocab = (int) e.shape()[0];
+            FloatTensor projection = ai.enr.core.tensor.TensorMath.transpose(
+                    FloatTensor.of(e.data(), vocab, dModel));
+            return backend().matmul(xt, projection).data();
+        }
+        return matmul("output.weight", hidden, 1, dModel);
     }
 
     // ---- Gated DeltaNet linear-attention layer ----
 
+    /**
+     * Fused full Gated DeltaNet decoder block (seq == 1): attention-norm + mixer
+     * + residual + post-norm + MLP + residual in one device-resident round trip.
+     * Returns null when the weights are not eligible (falls back to the per-matrix
+     * path below, whose numerics are unchanged).
+     */
+    private float[] deltaBlockDecode(int b, String p, float[] x, State state) {
+        QuantizedWeight qkvW = weights().quantizedWeight(p + "attn_qkv.weight");
+        QuantizedWeight gateW = weights().quantizedWeight(p + "attn_gate.weight");
+        QuantizedWeight alphaW = weights().quantizedWeight(p + "ssm_alpha.weight");
+        QuantizedWeight betaW = weights().quantizedWeight(p + "ssm_beta.weight");
+        QuantizedWeight outW = weights().quantizedWeight(p + "ssm_out.weight");
+        QuantizedWeight ffnGateW = weights().quantizedWeight(p + "ffn_gate.weight");
+        QuantizedWeight ffnUpW = weights().quantizedWeight(p + "ffn_up.weight");
+        QuantizedWeight ffnDownW = weights().quantizedWeight(p + "ffn_down.weight");
+        float[] attnNorm = weights().get(p + "attn_norm.weight").data();
+        float[] postNorm = weights().get(p + "post_attention_norm.weight").data();
+        float[] convKernelW = weights().get(p + "ssm_conv1d.weight").data();
+        float[] ssmNorm = weights().get(p + "ssm_norm.weight").data();
+        float[] aLog = weights().get(p + "ssm_a").data();
+        float[] dtBias = weights().get(p + "ssm_dt.bias").data();
+        if (state.conv[b] == null) {
+            state.conv[b] = new float[(convKernel - 1) * convDim];
+        }
+        if (state.recurrent[b] == null) {
+            state.recurrent[b] = new float[numVHeads * headKDim * headVDim];
+        }
+        return hybridKernels.deltaBlockQ8Decode(
+                x, attnNorm, postNorm, eps,
+                qkvW, gateW, alphaW, betaW, outW,
+                convKernelW, state.conv[b], state.recurrent[b], ssmNorm, aLog, dtBias,
+                ffnGateW, ffnUpW, ffnDownW,
+                numVHeads, numKHeads, headKDim, headVDim, dff);
+    }
+
     private float[] deltaNetLayer(int b, String p, float[] xn, int seq, State state) {
+        if (seq == 1 && hybridKernels != null && fusedDeltaNet) {
+            QuantizedWeight qkvW = weights().quantizedWeight(p + "attn_qkv.weight");
+            QuantizedWeight gateW = weights().quantizedWeight(p + "attn_gate.weight");
+            QuantizedWeight alphaW = weights().quantizedWeight(p + "ssm_alpha.weight");
+            QuantizedWeight betaW = weights().quantizedWeight(p + "ssm_beta.weight");
+            QuantizedWeight outW = weights().quantizedWeight(p + "ssm_out.weight");
+            float[] convKernelW = weights().get(p + "ssm_conv1d.weight").data();
+            float[] ssmNorm = weights().get(p + "ssm_norm.weight").data();
+            float[] aLog = weights().get(p + "ssm_a").data();
+            float[] dtBias = weights().get(p + "ssm_dt.bias").data();
+            if (state.conv[b] == null) {
+                state.conv[b] = new float[(convKernel - 1) * convDim];
+            }
+            if (state.recurrent[b] == null) {
+                state.recurrent[b] = new float[numVHeads * headKDim * headVDim];
+            }
+            float[] fused = hybridKernels.deltaNetQ8Decode(
+                    xn, qkvW, gateW, alphaW, betaW, outW,
+                    convKernelW, state.conv[b], state.recurrent[b], ssmNorm, aLog, dtBias, eps,
+                    numVHeads, numKHeads, headKDim, headVDim);
+            if (fused != null) {
+                return fused;
+            }
+        }
         float[] qkv = matmul(p + "attn_qkv.weight", xn, seq, dModel);    // [seq][conv_dim]
         float[] z = matmul(p + "attn_gate.weight", xn, seq, dModel);     // [seq][value_dim]
         float[] alpha = matmul(p + "ssm_alpha.weight", xn, seq, dModel);  // [seq][num_v_heads]

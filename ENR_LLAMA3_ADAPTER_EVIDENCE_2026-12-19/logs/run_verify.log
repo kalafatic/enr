@@ -1,0 +1,31 @@
+=== START tokenize_compare 2026-12-19T14:25:28+01:00 ===
+=== END tokenize_compare rc=0 2026-12-19T14:25:32+01:00 ===
+=== START prefill_decode 2026-12-19T14:25:32+01:00 ===
+=== END prefill_decode rc=1 2026-12-19T14:25:34+01:00 ===
+=== engine enr
+Traceback (most recent call last):
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_prefill_decode.py", line 110, in <module>
+    if __name__=='__main__': run()
+                             ^^^^^
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_prefill_decode.py", line 58, in run
+    setup=prep_engine(engine)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_prefill_decode.py", line 18, in prep_engine
+    lr=B.load_enr(); assert lr.get('status')==200, lr
+                            ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': None, 'wall_ms': 0.4744, 'json': None, 'raw_text': '', 'raw_len': 0, 'error': "ConnectionRefusedError(111, 'Connection refused')"}
+=== START concurrency 2026-12-19T14:25:34+01:00 ===
+=== END concurrency rc=1 2026-12-19T14:25:36+01:00 ===
+=== concurrency enr
+Traceback (most recent call last):
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_concurrency.py", line 108, in <module>
+    if __name__=='__main__': run()
+                             ^^^^^
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_concurrency.py", line 42, in run
+    setup=prep(engine); ed={'setup':setup,'levels':{}}; data['engines'][engine]=ed
+          ^^^^^^^^^^^^
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/scripts/bench_concurrency.py", line 15, in prep
+    lr=B.load_enr(); assert lr.get('status')==200,lr
+                            ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': None, 'wall_ms': 0.441, 'json': None, 'raw_text': '', 'raw_len': 0, 'error': "ConnectionRefusedError(111, 'Connection refused')"}
+=== START correctness 2026-12-19T14:25:36+01:00 ===

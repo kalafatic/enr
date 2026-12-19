@@ -24,15 +24,25 @@ public final class SessionManager {
     }
 
     public InferenceSession create(String modelId, ModelInstance model) {
-        if (liveSessions.get() >= config.maxConcurrentSessions()) {
-            throw new IllegalStateException("Concurrent session limit reached: "
-                    + config.maxConcurrentSessions());
+        while (true) {
+            int current = liveSessions.get();
+            if (current >= config.maxConcurrentSessions()) {
+                throw new IllegalStateException("Concurrent session limit reached: "
+                        + config.maxConcurrentSessions());
+            }
+            if (liveSessions.compareAndSet(current, current + 1)) {
+                break;
+            }
         }
-        InferenceSession session = new InferenceSession(modelId, model.transformer().config());
-        sessions.put(session.id(), session);
-        liveSessions.incrementAndGet();
-        model.beginSession();
-        return session;
+        try {
+            InferenceSession session = new InferenceSession(modelId, model.transformer().config());
+            sessions.put(session.id(), session);
+            model.beginSession();
+            return session;
+        } catch (RuntimeException | Error e) {
+            liveSessions.decrementAndGet();
+            throw e;
+        }
     }
 
     public Optional<InferenceSession> find(String sessionId) {

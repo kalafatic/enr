@@ -1,0 +1,20 @@
+EXT_BENCH_START 2026-12-19T18:13:07.736+01:00
+ENR server ready
+Warmup done 235.0951994500653 224.18383074120777
+long enr target=4096 rep=0 prompt=3422 cached=None ttft=331.07291899999996 prefill=291.799529 decode_tps=260.27306170452994 status=200 err=None
+long ollama target=4096 rep=0 prompt=3422 cached=1 ttft=251.725952 prefill=248.499 decode_tps=221.67419435284987 status=200 err=None
+long ollama target=4096 rep=1 prompt=3421 cached=1 ttft=252.181736 prefill=249.931 decode_tps=236.94752352814862 status=200 err=None
+long enr target=4096 rep=1 prompt=3421 cached=None ttft=302.569964 prefill=283.966843 decode_tps=256.62491285514653 status=200 err=None
+long enr target=8192 rep=0 prompt=6808 cached=None ttft=604.90359 prefill=577.346555 decode_tps=233.8524523340998 status=200 err=None
+long ollama target=8192 rep=0 prompt=6808 cached=1 ttft=524.240947 prefill=521.434999 decode_tps=186.79804796039883 status=200 err=None
+long ollama target=8192 rep=1 prompt=6809 cached=1 ttft=522.092457 prefill=519.907 decode_tps=208.18424305510374 status=200 err=None
+long enr target=8192 rep=1 prompt=6809 cached=None ttft=613.328708 prefill=586.815436 decode_tps=226.1619652786083 status=200 err=None
+long enr target=16384 rep=0 prompt=13581 cached=None ttft=1421.980916 prefill=1365.959999 decode_tps=187.42069761732068 status=200 err=None
+long ollama target=16384 rep=0 prompt=13581 cached=1 ttft=1226.605891 prefill=1221.416 decode_tps=167.56119910983114 status=200 err=None
+long ollama target=16384 rep=1 prompt=13583 cached=1 ttft=1222.483815 prefill=1217.507 decode_tps=181.597375917918 status=200 err=None
+long enr target=16384 rep=1 prompt=13583 cached=None ttft=1421.799153 prefill=1369.901153 decode_tps=133.95663354923792 status=200 err=None
+long enr target=32768 rep=0 prompt=27136 cached=None ttft=3804.592191 prefill=3672.089176 decode_tps=112.06546685268788 status=200 err=None
+long ollama target=32768 rep=0 prompt=27136 cached=1 ttft=3433.693717 prefill=3428.884 decode_tps=119.46806887135554 status=200 err=None
+long ollama target=32768 rep=1 prompt=27134 cached=1 ttft=3432.485705 prefill=3428.161 decode_tps=132.5035299768533 status=200 err=None
+long enr target=32768 rep=1 prompt=27134 cached=None ttft=3773.963853 prefill=3675.23403 decode_tps=132.65456644773357 status=200 err=None
+EXT_BENCH_DONE /tmp/opencode/enr_upstream_analysis_2026-12-19/raw/api_longctx_final_raw.json

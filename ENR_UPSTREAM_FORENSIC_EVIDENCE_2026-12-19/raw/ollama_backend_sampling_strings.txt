@@ -1,0 +1,6 @@
+enable backend sampling (experimental) (default: disabled)
+%s: Backend sampler selected token: '%d'. Will not run any CPU samplers
+!gsmpl->grmr && "using grammar in combination with backend sampling is not supported"
+!gsmpl->rbudget && "using reasoning budget in combination with backend sampling is not supported"
+%s: backend sampling is not compatible with grammar, disabling
+%s: backend sampling is not compatible with reasoning budget, disabling

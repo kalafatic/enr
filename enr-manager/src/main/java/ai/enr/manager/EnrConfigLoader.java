@@ -43,6 +43,14 @@ public final class EnrConfigLoader {
             builder.providerMode(runtime.getString("provider_mode", "AUTO"));
             builder.allowProviderFallback(runtime.getBoolean("allow_provider_fallback", false));
             builder.modelDirectories(pathList(runtime.getArray("model_directories")));
+            String dateMode = runtime.getString("llama3_chat_date", "");
+            if ((dateMode == null || dateMode.isBlank())) {
+                String env = System.getenv("ENR_LLAMA3_CHAT_DATE");
+                if (env != null && !env.isBlank()) {
+                    dateMode = env;
+                }
+            }
+            builder.llama3ChatDate(dateMode);
         }
         JsonObject storage = config.getObject("storage");
         if (storage != null) {

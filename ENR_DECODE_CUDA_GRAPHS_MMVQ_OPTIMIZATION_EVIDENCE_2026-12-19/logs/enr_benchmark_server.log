@@ -1,0 +1,17 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Dec 19, 2026 5:31:01 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:28793
+ENR_BENCH_SERVER_STARTED 127.0.0.1:28793
+Dec 19, 2026 5:31:09 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:31:10 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 5:31:13 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:31:14 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+Dec 19, 2026 5:31:25 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:32:59 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+ENR_BENCH_SERVER_STOPPING

@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+{"graphs_enabled":true,"mmvq_effective":true,"wall_ms_per_token_median":3.6158,"cpu_time_ms_per_token_median":3.6183,"java_alloc_bytes_per_token_median":513712,"decode_tps":276.56,"max_active_graphs":1,"graph_failure":null}

@@ -1,0 +1,94 @@
+
+### API PREFILL MEDIAN tok/s
+32 {'enr': 2090.9, 'llama': 3911.8, 'ollama': 383.9}
+128 {'enr': 5796.6, 'llama': 8410.5, 'ollama': 1388.5}
+512 {'enr': 10744.8, 'llama': 12822.1, 'ollama': 4433.6}
+1024 {'enr': 12971.8, 'llama': 13859.8, 'ollama': 6805.5}
+2048 {'enr': 13211.9, 'llama': 14398.4, 'ollama': 8769.5}
+4096 {'enr': 12611.5, 'llama': 13888.0, 'ollama': 10526.2}
+8192 {'enr': 11380.8, 'llama': 12435.1, 'ollama': 11195.9}
+16384 {'enr': 9101.3, 'llama': 10028.5, 'ollama': 9650.1}
+32768 {'enr': 6590.1, 'llama': 6778.0, 'ollama': 6734.8}
+
+### ENR API PREFILL latency ms
+32 prefill_ms 15.8 wall_ms 18.9 prompt_tokens [33]
+128 prefill_ms 22.3 wall_ms 25.1 prompt_tokens [129]
+512 prefill_ms 47.7 wall_ms 52.3 prompt_tokens [513]
+1024 prefill_ms 79.0 wall_ms 85.4 prompt_tokens [1025]
+2048 prefill_ms 155.1 wall_ms 164.8 prompt_tokens [2049]
+4096 prefill_ms 324.9 wall_ms 352.2 prompt_tokens [4097]
+8192 prefill_ms 719.9 wall_ms 740.3 prompt_tokens [8193]
+16384 prefill_ms 1800.3 wall_ms 1850.1 prompt_tokens [16385]
+32768 prefill_ms 4972.5 wall_ms 5057.2 prompt_tokens [32769]
+
+### API DECODE MEDIAN tok/s engine gen-1 and wall
+32
+  enr gen-1 250.2 engine 250.2 wall_tps 218.7 wall_ms 146.3 gen [32]
+  llama gen-1 209.8 engine 209.8 wall_tps 192.8 wall_ms 166.0 gen [32]
+  ollama gen-1 261.2 engine 269.6 wall_tps 232.4 wall_ms 137.7 gen [32]
+128
+  enr gen-1 240.8 engine 240.8 wall_tps 230.1 wall_ms 556.2 gen [128]
+  llama gen-1 211.6 engine 211.6 wall_tps 205.2 wall_ms 623.7 gen [128]
+  ollama gen-1 266.2 engine 268.3 wall_tps 257.2 wall_ms 497.6 gen [128]
+256
+  enr gen-1 254.1 engine 254.1 wall_tps 246.3 wall_ms 1039.3 gen [256]
+  llama gen-1 209.9 engine 209.9 wall_tps 205.9 wall_ms 1243.6 gen [256]
+  ollama gen-1 262.6 engine 263.6 wall_tps 254.3 wall_ms 1006.8 gen [256]
+512
+  enr gen-1 252.5 engine 252.5 wall_tps 246.8 wall_ms 2074.8 gen [512]
+  llama gen-1 211.9 engine 211.9 wall_tps 207.3 wall_ms 2469.3 gen [512]
+  ollama gen-1 265.2 engine 265.7 wall_tps 258.4 wall_ms 1981.7 gen [512]
+1024
+  enr gen-1 241.1 engine 241.1 wall_tps 236.9 wall_ms 4323.3 gen [1024]
+  llama gen-1 209.2 engine 209.2 wall_tps 205.3 wall_ms 4987.1 gen [1024]
+  ollama gen-1 261.3 engine 261.5 wall_tps 255.3 wall_ms 4010.3 gen [1024]
+
+### CONCURRENCY
+enr 1 ok 20 fail 0 agg 220.168 per_req 253.511 lat 143.541 157.3655 ttft 17.061
+enr 2 ok 20 fail 0 agg 217.212 per_req 118.82 lat 287.829 433.2952 ttft 19.298
+enr 4 ok 20 fail 0 agg 214.067 per_req 57.476 lat 603.427 620.4742 ttft 36.267
+enr 8 ok 20 fail 0 agg 208.875 per_req 27.774 lat 1235.637 1238.4093 ttft 72.129
+llama 1 ok 20 fail 0 agg 192.462 per_req 210.937 lat 164.541 176.0464 ttft 8.567
+llama 2 ok 20 fail 0 agg 261.782 per_req 161.57 lat 245.184 250.9597 ttft 12.456
+llama 4 ok 20 fail 0 agg 324.092 per_req 103.661 lat 395.544 419.9303 ttft 18.795
+llama 8 ok 20 fail 0 agg 359.065 per_req 63.803 lat 611.298 689.3088 ttft 33.608
+ollama 1 ok 20 fail 0 agg 225.42 per_req 262.175 lat 137.08 147.8813 ttft 7.94
+ollama 2 ok 20 fail 0 agg 239.06 per_req 266.254 lat 265.189 276.5808 ttft 7.839
+ollama 4 ok 20 fail 0 agg 240.477 per_req 269.439 lat 527.431 544.0426 ttft 7.634
+ollama 8 ok 20 fail 0 agg 235.173 per_req 262.884 lat 1081.987 1088.9345 ttft 7.937
+
+### CORRECTNESS {'prompts': 20, 'prompt_tokens_all_equal': True, 'enr_vs_llama_text_equal': 9, 'enr_vs_ollama_text_equal': 5, 'enr_vs_llama_token_seq_equal': 9, 'first_token_equal_enr_llama': 18, 'llama_vs_ollama_text_equal': 9}
+### CHAT {'categories': 8, 'pass_enr': 6, 'pass_llama': 5, 'pass_ollama': 6, 'text_equal_enr_llama': 4, 'text_equal_enr_ollama': 7}
+### TOKENIZATION matches 278 mismatches 0 entries 278
+
+### LOGITS
+capital 15 max_abs 0.5996 relRms 0.0577 argmax True top5 5
+gen 40 max_abs 0.3815 relRms 0.0314 argmax True top5 5
+ttft512 513 max_abs 0.6598 relRms 0.0608 argmax True top5 5
+ttft2048 2049 max_abs 2.1338 relRms 0.191 argmax True top5 5
+
+### MEMORY
+enr base 1259.0 loaded 3539.0 after_unload 1487.0
+  ctx 4096 peak 4799.0 delta 1260.0 prefill_ms 327.737256
+  ctx 8192 peak 5983.0 delta 2444.0 prefill_ms 725.734192
+  ctx 16384 peak 8327.0 delta 4788.0 prefill_ms 1808.531427
+  ctx 32768 peak 10343.0 delta 6804.0 prefill_ms 4976.481521
+  decode peak 3629.0 delta 90.0
+llama base 1259.0 loaded 8027.0 after_unload 1259.0
+  ctx 4096 peak 8035.0 delta 8.0 prefill_ms 310.782
+  ctx 8192 peak 8035.0 delta 8.0 prefill_ms 662.114
+  ctx 16384 peak 8035.0 delta 8.0 prefill_ms 1641.941
+  ctx 32768 peak 8035.0 delta 8.0 prefill_ms 4820.396
+  decode peak 8037.0 delta 10.0
+ollama base 1259.0 loaded 8369.0 after_unload 1287.0
+  ctx 4096 peak 8389.0 delta 20.0 prefill_ms 409.089
+  ctx 8192 peak 8391.0 delta 22.0 prefill_ms 667.767
+  ctx 16384 peak 8393.0 delta 24.0 prefill_ms 1591.012
+  ctx 32768 peak 8395.0 delta 26.0 prefill_ms 4791.242
+  decode peak 8399.0 delta 30.0
+### LIFECYCLE
+Traceback (most recent call last):
+  File "/tmp/opencode/llama_adapter_2026-12-19_v2/summarize_new.py", line 60, in <module>
+    lc=d['lifecycle'][e]; cyc=lc['cycles']; cps=lc['checkpoints']
+       ~~~~~~~~~~~~~~^^^
+KeyError: 'enr'

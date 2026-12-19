@@ -6,6 +6,7 @@ import ai.enr.inference.TransformerConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * An inference session: independent context, KV cache and generation state.
@@ -21,6 +22,9 @@ public final class InferenceSession {
     private final long createdAt = System.currentTimeMillis();
     private long lastActiveAt = createdAt;
     private volatile boolean cancelled;
+    private final Object cancellationLock = new Object();
+    private final Object generationLock = new Object();
+    private final AtomicInteger activeGenerations = new AtomicInteger();
 
     public InferenceSession(String modelId, TransformerConfig config) {
         this.id = UUID.randomUUID().toString();
@@ -81,17 +85,61 @@ public final class InferenceSession {
     }
 
     public void cancel() {
-        cancelled = true;
+        synchronized (cancellationLock) {
+            cancelled = true;
+        }
     }
 
     public boolean isCancelled() {
         return cancelled;
     }
 
+    /**
+     * Guard shared by session cancellation and request-token cancellation.
+     * GenerationEngine holds this lock while checking cancellation and emitting
+     * a token so a cancel response cannot race with a post-cancel token event.
+     */
+    public Object cancellationLock() {
+        return cancellationLock;
+    }
+
+    /**
+     * Serializes stateful generation on this session. A session owns one KV
+     * cache and mutable context token list, so two concurrent generations on the
+     * same session must not execute simultaneously.
+     */
+    public Object generationLock() {
+        return generationLock;
+    }
+
+    /** Marks the start of a generation that holds {@link #generationLock()}. */
+    public void beginGeneration() {
+        activeGenerations.incrementAndGet();
+    }
+
+    /**
+     * Marks the end of a generation and clears a session-level cancellation flag
+     * so a cancelled/timed-out request does not make the session permanently
+     * unusable for subsequent requests.
+     */
+    public void endGeneration() {
+        activeGenerations.decrementAndGet();
+        synchronized (cancellationLock) {
+            cancelled = false;
+        }
+    }
+
+    /** Whether a generation currently holds this session's generation lock. */
+    public boolean isGenerating() {
+        return activeGenerations.get() > 0;
+    }
+
     public void reset() {
         kvCache.clear();
         contextTokens.clear();
-        cancelled = false;
+        synchronized (cancellationLock) {
+            cancelled = false;
+        }
         touch();
     }
 }

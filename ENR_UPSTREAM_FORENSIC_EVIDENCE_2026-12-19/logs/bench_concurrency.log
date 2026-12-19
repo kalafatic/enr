@@ -1,0 +1,20 @@
+EXT_BENCH_START 2026-12-19T18:09:37.379+01:00
+ENR server ready
+Warmup done 231.93211545779505 231.0536044362292
+conc enr level=1 rep=0 agg_tps=232.741 errors=0 walls=[153.872]
+conc ollama level=1 rep=0 agg_tps=213.564 errors=0 walls=[196.33]
+conc ollama level=1 rep=1 agg_tps=218.604 errors=0 walls=[200.931]
+conc enr level=1 rep=1 agg_tps=258.131 errors=0 walls=[115.942]
+conc enr level=2 rep=0 agg_tps=261.449 errors=0 walls=[273.311, 177.744]
+conc ollama level=2 rep=0 agg_tps=217.219 errors=0 walls=[389.554, 223.218]
+conc ollama level=2 rep=1 agg_tps=223.491 errors=0 walls=[414.961, 254.936]
+conc enr level=2 rep=1 agg_tps=273.061 errors=0 walls=[151.828, 338.666]
+conc enr level=4 rep=0 agg_tps=245.363 errors=0 walls=[558.248, 496.284, 363.199, 366.753]
+conc ollama level=4 rep=0 agg_tps=226.085 errors=0 walls=[661.692, 375.739, 219.347, 552.976]
+conc ollama level=4 rep=1 agg_tps=225.526 errors=0 walls=[683.964, 571.885, 404.479, 265.289]
+conc enr level=4 rep=1 agg_tps=265.316 errors=0 walls=[353.135, 254.604, 353.933, 555.634]
+conc enr level=8 rep=0 agg_tps=251.552 errors=0 walls=[383.792, 631.963, 514.094, 885.75, 717.257, 985.85, 400.213, 984.25]
+conc ollama level=8 rep=0 agg_tps=233.262 errors=0 walls=[1046.132, 322.972, 1227.919, 556.721, 791.572, 1641.498, 1482.932, 176.64]
+conc ollama level=8 rep=1 agg_tps=230.789 errors=0 walls=[961.876, 290.839, 1738.376, 1170.571, 1434.534, 740.201, 504.053, 1548.541]
+conc enr level=8 rep=1 agg_tps=268.899 errors=0 walls=[1136.158, 1332.704, 1020.579, 432.004, 1016.072, 1023.722, 845.276, 581.683]
+EXT_BENCH_DONE /tmp/opencode/enr_upstream_analysis_2026-12-19/raw/api_concurrency_raw.json

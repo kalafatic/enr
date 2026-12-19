@@ -1,0 +1,27 @@
+WROTE summary.json
+PREFILL API tps medians:
+32 {'enr': 2138.8055, 'llama': 3875.5138, 'ollama': 393.0818}
+128 {'enr': 5747.6355, 'llama': 8593.1255, 'ollama': 1395.9679}
+512 {'enr': 10291.1164, 'llama': 12878.1223, 'ollama': 4444.3674}
+1024 {'enr': 12326.3306, 'llama': 13968.5741, 'ollama': 6400.4096}
+2048 {'enr': 11806.0025, 'llama': 14367.6549, 'ollama': 8637.9522}
+4096 {'enr': 10918.5658, 'llama': 13727.5696, 'ollama': 10638.3052}
+8192 {'enr': 9458.7936, 'llama': 12453.658, 'ollama': 11069.39}
+16384 {'enr': 7184.0297, 'llama': 10019.2252, 'ollama': 9882.1117}
+32768 {'enr': 4664.4877, 'llama': 6778.1926, 'ollama': 6760.2332}
+DECODE API gen-1 tps medians:
+32 {'enr': 260.4901, 'llama': 210.3849, 'ollama': 261.3784} wall_tps {'enr': 225.7633, 'llama': 190.2718, 'ollama': 230.765}
+128 {'enr': 257.9912, 'llama': 211.4179, 'ollama': 264.9416} wall_tps {'enr': 246.388, 'llama': 204.9806, 'ollama': 253.6888}
+256 {'enr': 257.2561, 'llama': 211.0817, 'ollama': 265.0664} wall_tps {'enr': 249.3602, 'llama': 205.7496, 'ollama': 259.033}
+512 {'enr': 235.3427, 'llama': 210.6476, 'ollama': 263.1617} wall_tps {'enr': 228.8531, 'llama': 206.1605, 'ollama': 256.2561}
+1024 {'enr': 227.3878, 'llama': 209.1651, 'ollama': 258.9262} wall_tps {'enr': 223.595, 'llama': 205.0421, 'ollama': 255.2939}
+LLAMA BENCH prefill avg_ts: {'32': 4485.902719, '128': 9870.433125, '512': 13779.250353, '1024': 14813.035294, '2048': 14640.727973, '4096': 13971.716801, '8192': 12410.628619, '16384': 10011.292307, '32768': 6781.1729}
+LLAMA BENCH decode avg_ts: {'32': 301.320948, '128': 302.230715, '256': 303.370951, '512': 300.435808, '1024': 296.506333}
+ENR DIRECT prefill: {'32': 2139.079, '128': 6899.7767, '512': 11210.6452, '1024': 12717.4648, '2048': 12441.0497, '4096': 11377.0595, '8192': 9734.5718, '16384': 7347.9762, '32768': 4714.6478}
+ENR DIRECT decode: {'32': 250.6945, '128': 246.6798, '256': 240.0998, '512': 244.3259, '1024': 222.704}
+CONCURRENCY: {'enr': {'1': (20, 0, 225.496, 154.208), '2': (20, 0, 221.509, 297.3581), '4': (20, 0, 236.066, 566.3463), '8': (20, 0, 218.325, 1241.3192)}, 'llama': {'1': (20, 0, 188.733, 185.2743), '2': (20, 0, 253.297, 262.6279), '4': (20, 0, 318.213, 411.1146), '8': (20, 0, 342.361, 741.584)}, 'ollama': {'1': (20, 0, 223.876, 148.014), '2': (20, 0, 236.579, 282.0303), '4': (20, 0, 239.423, 544.0975), '8': (20, 0, 232.287, 1110.5945)}}
+LIFECYCLE: {'enr': {'successful': 100, 'failed': 0, 'gpu_drift_mib': 0.0, 'checkpoint_drift_mib': 0.0, 'load_ms_median': {'n': 100, 'min': 2294.674, 'median': 2875.0465, 'p05': 2675.35, 'p95': 3131.963, 'max': 3633.011, 'mean': 2890.4951}, 'unload_ms_median': {'n': 100, 'min': 178.109, 'median': 197.9225, 'p05': 183.32, 'p95': 224.15, 'max': 247.214, 'mean': 199.6387}}, 'llama': {'successful': 100, 'failed': 0, 'gpu_drift_mib': 0.0, 'checkpoint_drift_mib': 0.0, 'load_ms_median': {'n': 100, 'min': 1245.649, 'median': 1284.186, 'p05': 1257.571, 'p95': 1443.615, 'max': 1538.174, 'mean': 1310.1222}, 'unload_ms_median': {'n': 100, 'min': 263.841, 'median': 264.162, 'p05': 263.966, 'p95': 273.544, 'max': 365.315, 'mean': 267.5355}}, 'ollama': {'successful': 100, 'failed': 0, 'gpu_drift_mib': 228.0, 'checkpoint_drift_mib': 20.0, 'load_ms_median': {'n': 100, 'min': 3045.496, 'median': 3335.21, 'p05': 3134.968, 'p95': 3617.083, 'max': 3754.336, 'mean': 3358.9071}, 'unload_ms_median': {'n': 100, 'min': 640.663, 'median': 653.3235, 'p05': 643.396, 'p95': 683.073, 'max': 717.073, 'mean': 657.0225}}}
+MEMORY: {'enr': {'baseline_idle_mib': 1259.0, 'loaded_mib': 3537.0, 'after_unload_mib': 1487.0}, 'llama': {'baseline_idle_mib': 1259.0, 'loaded_mib': 8027.0, 'after_unload_mib': 1259.0}, 'ollama': {'baseline_idle_mib': 1259.0, 'loaded_mib': 8369.0, 'after_unload_mib': 1274.0}}
+LOGITS: [{'case': 'capital', 'n_tokens': 15, 'enr_ms': 48.06247, 'f32': {'max_abs_diff': 0.5996, 'rel_rms': 0.0577, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 90.4926}, 'f16': {'max_abs_diff': 0.5996, 'rel_rms': 0.0577, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 88.0602}}, {'case': 'gen', 'n_tokens': 40, 'enr_ms': 23.166577, 'f32': {'max_abs_diff': 0.3577, 'rel_rms': 0.0327, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 90.8964}, 'f16': {'max_abs_diff': 0.3577, 'rel_rms': 0.0327, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 90.5056}}, {'case': 'ttft512', 'n_tokens': 513, 'enr_ms': 54.904855, 'f32': {'max_abs_diff': 0.6799, 'rel_rms': 0.0512, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 129.8238}, 'f16': {'max_abs_diff': 0.6799, 'rel_rms': 0.0512, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 128.4386}}, {'case': 'ttft2048', 'n_tokens': 2049, 'enr_ms': 176.008158, 'f32': {'max_abs_diff': 1.9837, 'rel_rms': 0.1859, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 229.8688}, 'f16': {'max_abs_diff': 1.9837, 'rel_rms': 0.1859, 'argmax_match': True, 'top5_overlap': 5, 'llama_ms': 219.5258}}]
+CORRECTNESS: {'prompts': 20, 'prompt_tokens_all_equal': True, 'enr_vs_llama_text_equal': 8, 'enr_vs_ollama_text_equal': 4, 'enr_vs_llama_token_seq_equal': 8, 'first_token_equal_enr_llama': 18, 'llama_vs_ollama_text_equal': 9}
+CHAT: {'categories': 8, 'pass_enr': 6, 'pass_llama': 5, 'pass_ollama': 6, 'text_equal_enr_llama': 4, 'text_equal_enr_ollama': 7}

@@ -1,0 +1,105 @@
+{
+  "decode": {
+    "32": {
+      "baseline_enr": 259.4527,
+      "final_enr": 274.0161,
+      "change_pct": 5.61,
+      "baseline_ollama": 250.3716,
+      "final_ollama": 276.4818,
+      "ratio": 0.9911,
+      "baseline_ratio": 1.0363
+    },
+    "128": {
+      "baseline_enr": 248.6753,
+      "final_enr": 281.9616,
+      "change_pct": 13.39,
+      "baseline_ollama": 262.0459,
+      "final_ollama": 268.4682,
+      "ratio": 1.0503,
+      "baseline_ratio": 0.949
+    },
+    "256": {
+      "baseline_enr": 260.9669,
+      "final_enr": 287.9562,
+      "change_pct": 10.34,
+      "baseline_ollama": 261.0543,
+      "final_ollama": 262.4524,
+      "ratio": 1.0972,
+      "baseline_ratio": 0.9997
+    },
+    "512": {
+      "baseline_enr": 254.6819,
+      "final_enr": 274.601,
+      "change_pct": 7.82,
+      "baseline_ollama": 262.993,
+      "final_ollama": 260.9016,
+      "ratio": 1.0525,
+      "baseline_ratio": 0.9684
+    },
+    "1024": {
+      "baseline_enr": 248.4386,
+      "final_enr": 272.1668,
+      "change_pct": 9.55,
+      "baseline_ollama": 257.9744,
+      "final_ollama": 259.2756,
+      "ratio": 1.0497,
+      "baseline_ratio": 0.963
+    }
+  },
+  "prefill": {
+    "128": {
+      "baseline_enr": 8955.3938,
+      "final_enr": 8841.8741,
+      "change_pct": -1.27,
+      "baseline_ollama": 9364.5485,
+      "final_ollama": 9196.409,
+      "ratio": 0.9614,
+      "baseline_ratio": 0.9563
+    },
+    "512": {
+      "baseline_enr": 11444.2117,
+      "final_enr": 11339.2923,
+      "change_pct": -0.92,
+      "baseline_ollama": 13295.9572,
+      "final_ollama": 12739.3243,
+      "ratio": 0.8901,
+      "baseline_ratio": 0.8607
+    },
+    "1024": {
+      "baseline_enr": 13033.6023,
+      "final_enr": 12968.4266,
+      "change_pct": -0.5,
+      "baseline_ollama": 14965.0718,
+      "final_ollama": 14655.2094,
+      "ratio": 0.8849,
+      "baseline_ratio": 0.8709
+    },
+    "2048": {
+      "baseline_enr": 13331.5285,
+      "final_enr": 13294.6049,
+      "change_pct": -0.28,
+      "baseline_ollama": 13592.5832,
+      "final_ollama": 13661.9359,
+      "ratio": 0.9731,
+      "baseline_ratio": 0.9808
+    },
+    "4096": {
+      "baseline_enr": 12550.6202,
+      "final_enr": 12520.3894,
+      "change_pct": -0.24,
+      "baseline_ollama": 13669.3361,
+      "final_ollama": 13739.8534,
+      "ratio": 0.9112,
+      "baseline_ratio": 0.9182
+    },
+    "8192": {
+      "baseline_enr": 11078.0353,
+      "final_enr": 11019.2194,
+      "change_pct": -0.53,
+      "baseline_ollama": 12619.1898,
+      "final_ollama": 12634.1458,
+      "ratio": 0.8722,
+      "baseline_ratio": 0.8779
+    }
+  }
+}

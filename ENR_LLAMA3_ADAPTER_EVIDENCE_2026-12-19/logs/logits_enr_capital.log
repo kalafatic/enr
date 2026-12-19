@@ -1,0 +1,2 @@
+{"engine":"enr_logits","n_tokens":15,"n_vocab":128256,"argmax":12366,"top5":[{"id":12366,"logit":17.988628},{"id":2360,"logit":14.198539},{"id":720,"logit":13.94126},{"id":2290,"logit":12.716064},{"id":320,"logit":12.694972}],"decode_ms":25.306722,"backend":"fused_cuda","mode":"fused"}
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0

@@ -1,0 +1,65 @@
+=== correctness enr
+correctness enr factual_capital pt=15 gen=3 reason=EOS_REACHED textlen=7 sha=9d0fe580f9 eval=True err=None
+correctness enr factual_planet pt=15 gen=3 reason=EOS_REACHED textlen=6 sha=a825e39ae5 eval=True err=None
+correctness enr instruction_math pt=15 gen=10 reason=EOS_REACHED textlen=15 sha=b4cc93a488 eval=True err=None
+correctness enr logic pt=37 gen=96 reason=MAX_TOKENS_REACHED textlen=352 sha=11eea53946 eval=None err=None
+correctness enr math_work pt=45 gen=160 reason=MAX_TOKENS_REACHED textlen=558 sha=9451f27168 eval=False err=None
+correctness enr instructions pt=32 gen=128 reason=MAX_TOKENS_REACHED textlen=514 sha=e1cf127904 eval=False err=None
+correctness enr json pt=53 gen=128 reason=MAX_TOKENS_REACHED textlen=473 sha=640635c651 eval=False err=None
+correctness enr java pt=41 gen=256 reason=MAX_TOKENS_REACHED textlen=1141 sha=0a1af63864 eval=None err=None
+correctness enr debug pt=90 gen=256 reason=MAX_TOKENS_REACHED textlen=988 sha=1dc4d88079 eval=None err=None
+correctness enr multiparagraph pt=12 gen=160 reason=MAX_TOKENS_REACHED textlen=864 sha=37e525127f eval=None err=None
+correctness enr code_python pt=23 gen=160 reason=MAX_TOKENS_REACHED textlen=587 sha=3ebb774817 eval=None err=None
+correctness enr json_nested pt=41 gen=128 reason=MAX_TOKENS_REACHED textlen=460 sha=e14ecc0ed4 eval=False err=None
+correctness enr repeat_tokens pt=20 gen=96 reason=MAX_TOKENS_REACHED textlen=456 sha=86a487348d eval=False err=None
+correctness enr special_tokens pt=21 gen=128 reason=MAX_TOKENS_REACHED textlen=618 sha=c3b423283d eval=None err=None
+correctness enr instruction_reverse pt=22 gen=96 reason=MAX_TOKENS_REACHED textlen=324 sha=ccc480abea eval=False err=None
+correctness enr stop_probe pt=10 gen=64 reason=MAX_TOKENS_REACHED textlen=276 sha=4ed90c715e eval=None err=None
+correctness enr code_sql pt=21 gen=96 reason=MAX_TOKENS_REACHED textlen=412 sha=cb46eeb558 eval=None err=None
+correctness enr summary pt=27 gen=96 reason=MAX_TOKENS_REACHED textlen=448 sha=7f34ea8502 eval=None err=None
+correctness enr capital_long pt=20 gen=11 reason=EOS_REACHED textlen=37 sha=51b5ec2a54 eval=None err=None
+correctness enr context_hint pt=26 gen=64 reason=MAX_TOKENS_REACHED textlen=251 sha=dd2de2f566 eval=True err=None
+=== correctness llama
+correctness llama factual_capital pt=15 gen=3 reason=eos textlen=7 sha=9d0fe580f9 eval=True err=None
+correctness llama factual_planet pt=15 gen=3 reason=eos textlen=6 sha=a825e39ae5 eval=True err=None
+correctness llama instruction_math pt=15 gen=10 reason=eos textlen=15 sha=b4cc93a488 eval=True err=None
+correctness llama logic pt=37 gen=96 reason=limit textlen=355 sha=3711f85410 eval=None err=None
+correctness llama math_work pt=45 gen=160 reason=limit textlen=558 sha=9451f27168 eval=False err=None
+correctness llama instructions pt=32 gen=128 reason=limit textlen=514 sha=f5e39eb99c eval=False err=None
+correctness llama json pt=53 gen=128 reason=limit textlen=473 sha=640635c651 eval=False err=None
+correctness llama java pt=41 gen=256 reason=limit textlen=1084 sha=1151dff31d eval=None err=None
+correctness llama debug pt=90 gen=256 reason=limit textlen=938 sha=6ee1a64c1b eval=None err=None
+correctness llama multiparagraph pt=12 gen=160 reason=limit textlen=926 sha=f2ec36411b eval=None err=None
+correctness llama code_python pt=23 gen=160 reason=limit textlen=628 sha=bad318a8f4 eval=None err=None
+correctness llama json_nested pt=41 gen=128 reason=limit textlen=451 sha=06dfe75566 eval=False err=None
+correctness llama repeat_tokens pt=20 gen=96 reason=limit textlen=446 sha=6597dd56e7 eval=False err=None
+correctness llama special_tokens pt=21 gen=128 reason=limit textlen=631 sha=5a0f7b4f8c eval=None err=None
+correctness llama instruction_reverse pt=22 gen=96 reason=limit textlen=324 sha=ccc480abea eval=False err=None
+correctness llama stop_probe pt=10 gen=64 reason=limit textlen=240 sha=0089980c2d eval=None err=None
+correctness llama code_sql pt=21 gen=96 reason=limit textlen=412 sha=cb46eeb558 eval=None err=None
+correctness llama summary pt=27 gen=96 reason=limit textlen=446 sha=5a139e348c eval=None err=None
+correctness llama capital_long pt=20 gen=11 reason=eos textlen=37 sha=51b5ec2a54 eval=None err=None
+correctness llama context_hint pt=26 gen=64 reason=limit textlen=279 sha=a6d64609bf eval=False err=None
+=== correctness ollama
+correctness ollama factual_capital pt=15 gen=3 reason=stop textlen=7 sha=9d0fe580f9 eval=True err=None
+correctness ollama factual_planet pt=15 gen=3 reason=stop textlen=6 sha=a825e39ae5 eval=True err=None
+correctness ollama instruction_math pt=15 gen=10 reason=stop textlen=15 sha=b4cc93a488 eval=True err=None
+correctness ollama logic pt=37 gen=96 reason=length textlen=355 sha=59b4102709 eval=None err=None
+correctness ollama math_work pt=45 gen=160 reason=length textlen=557 sha=cb85fb70cd eval=False err=None
+correctness ollama instructions pt=32 gen=128 reason=length textlen=514 sha=f5e39eb99c eval=False err=None
+correctness ollama json pt=53 gen=128 reason=length textlen=488 sha=7de9e0c27f eval=False err=None
+correctness ollama java pt=41 gen=256 reason=length textlen=1084 sha=1151dff31d eval=None err=None
+correctness ollama debug pt=90 gen=256 reason=length textlen=881 sha=a5de613d84 eval=None err=None
+correctness ollama multiparagraph pt=12 gen=160 reason=length textlen=926 sha=f2ec36411b eval=None err=None
+correctness ollama code_python pt=23 gen=160 reason=length textlen=646 sha=1f7da86939 eval=None err=None
+correctness ollama json_nested pt=41 gen=128 reason=length textlen=492 sha=f22154b89c eval=False err=None
+correctness ollama repeat_tokens pt=20 gen=96 reason=length textlen=446 sha=6597dd56e7 eval=False err=None
+correctness ollama special_tokens pt=21 gen=128 reason=length textlen=619 sha=27612ba73f eval=None err=None
+correctness ollama instruction_reverse pt=22 gen=96 reason=length textlen=326 sha=f44c8ca845 eval=False err=None
+correctness ollama stop_probe pt=10 gen=34 reason=stop textlen=144 sha=9e84129a5a eval=None err=None
+correctness ollama code_sql pt=21 gen=96 reason=length textlen=393 sha=d0c1d96310 eval=None err=None
+correctness ollama summary pt=27 gen=96 reason=length textlen=446 sha=5a139e348c eval=None err=None
+correctness ollama capital_long pt=20 gen=11 reason=stop textlen=37 sha=51b5ec2a54 eval=None err=None
+correctness ollama context_hint pt=26 gen=64 reason=length textlen=243 sha=4f7ac3a183 eval=True err=None
+SUMMARY {'prompts': 20, 'prompt_tokens_all_equal': True, 'enr_vs_llama_text_equal': 8, 'enr_vs_ollama_text_equal': 4, 'enr_vs_llama_token_seq_equal': 8, 'first_token_equal_enr_llama': 18, 'llama_vs_ollama_text_equal': 9}
+DONE /tmp/opencode/threeway_2026-12-19/raw/correctness_20prompts_raw.json

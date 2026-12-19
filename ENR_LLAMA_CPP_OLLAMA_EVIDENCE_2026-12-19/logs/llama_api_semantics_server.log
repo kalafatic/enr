@@ -1,0 +1,56 @@
+0.00.031.498 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.031.632 I srv          init: The UI is disabled
+0.00.031.634 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.031.705 W srv  llama_server: -----------------
+0.00.031.707 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.031.707 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.031.707 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.031.707 W srv  llama_server: -----------------
+0.00.033.198 I srv    load_model: loading model '/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+0.01.087.451 I cmn          init: llama threadpool init, n_threads = 32
+0.01.173.867 I srv    load_model: initializing, n_slots = 8, n_ctx_slot = 40960, kv_unified = 'true'
+0.01.180.786 I srv  llama_server: model loaded
+0.01.180.795 I srv  llama_server: listening on http://127.0.0.1:28794
+0.01.189.819 I slot get_availabl: id  7 | task -1 | selected slot by LRU, t_last = -1
+0.01.189.849 I slot launch_slot_: id  7 | task 0 | processing task, is_child = 0
+0.01.209.456 I slot print_timing: id  7 | task 0 | prompt eval time =      19.39 ms /     6 tokens (    3.23 ms per token,   309.39 tokens per second)
+0.01.209.462 I slot print_timing: id  7 | task 0 |        eval time =       0.00 ms /     1 tokens (    0.00 ms per token,     0.00 tokens per second)
+0.01.209.463 I slot print_timing: id  7 | task 0 |       total time =      19.39 ms /     7 tokens
+0.01.209.467 I slot print_timing: id  7 | task 0 |    graphs reused =          1
+0.01.209.509 I slot      release: id  7 | task 0 | stop processing: n_tokens = 6, truncated = 0
+0.01.224.803 I slot get_availabl: id  6 | task -1 | selected slot by LRU, t_last = -1
+0.01.224.868 I slot launch_slot_: id  6 | task 2 | processing task, is_child = 0
+0.01.263.138 I slot print_timing: id  6 | task 2 | prompt eval time =      22.13 ms /    40 tokens (    0.55 ms per token,  1807.34 tokens per second)
+0.01.263.144 I slot print_timing: id  6 | task 2 |        eval time =      14.78 ms /     3 tokens (    7.39 ms per token,   135.34 tokens per second)
+0.01.263.144 I slot print_timing: id  6 | task 2 |       total time =      36.91 ms /    43 tokens
+0.01.263.145 I slot print_timing: id  6 | task 2 |    graphs reused =          2
+0.01.263.168 I slot      release: id  6 | task 2 | stop processing: n_tokens = 42, truncated = 0
+0.01.274.794 I slot get_availabl: id  6 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.952
+0.01.274.858 I slot launch_slot_: id  6 | task 6 | processing task, is_child = 0
+0.01.275.043 W slot   operator(): id  6 | task 6 | need to evaluate at least 1 token for each active slot (n_past = 40, task.n_tokens() = 40)
+0.01.275.046 W slot   operator(): id  6 | task 6 | n_past was set to 39
+0.01.279.088 I slot print_timing: id  6 | task 6 | prompt eval time =       4.04 ms /     1 tokens (    4.04 ms per token,   247.34 tokens per second)
+0.01.279.092 I slot print_timing: id  6 | task 6 |        eval time =       0.00 ms /     1 tokens (    0.00 ms per token,     0.00 tokens per second)
+0.01.279.092 I slot print_timing: id  6 | task 6 |       total time =       4.04 ms /     2 tokens
+0.01.279.093 I slot print_timing: id  6 | task 6 |    graphs reused =          3
+0.01.279.102 I slot      release: id  6 | task 6 | stop processing: n_tokens = 40, truncated = 0
+0.01.284.800 I slot get_availabl: id  5 | task -1 | selected slot by LRU, t_last = -1
+0.01.284.812 I slot launch_slot_: id  5 | task 8 | processing task, is_child = 0
+0.01.584.031 I slot print_timing: id  5 | task 8 | prompt eval time =       8.71 ms /    19 tokens (    0.46 ms per token,  2181.15 tokens per second)
+0.01.584.035 I slot print_timing: id  5 | task 8 |        eval time =     286.10 ms /    61 tokens (    4.77 ms per token,   209.71 tokens per second)
+0.01.584.036 I slot print_timing: id  5 | task 8 |       total time =     294.81 ms /    80 tokens
+0.01.584.037 I slot print_timing: id  5 | task 8 |    graphs reused =         62
+0.01.584.046 I slot      release: id  5 | task 8 | stop processing: n_tokens = 79, truncated = 0
+0.01.586.231 I slot get_availabl: id  4 | task -1 | selected slot by LRU, t_last = -1
+0.01.586.252 I slot launch_slot_: id  4 | task 70 | processing task, is_child = 0
+0.01.608.525 W srv          stop: cancel task, id_task = 70
+0.01.614.353 I slot      release: id  4 | task 70 | stop processing: n_tokens = 19, truncated = 0
+0.02.609.358 W srv    operator(): got exception: {"error":{"code":500,"message":"[json.exception.parse_error.101] parse error at line 1, column 2: syntax error while parsing object key - invalid literal; last read: '{b'; expected string literal","type":"server_error"}}
+0.02.614.854 I slot get_availabl: id  4 | task -1 | selected slot by LCP similarity, f_sim_best = 0.500 (> 0.100 thold), f_keep = 0.053
+0.02.617.777 I slot launch_slot_: id  4 | task 76 | processing task, is_child = 0
+0.02.901.469 I slot print_timing: id  4 | task 76 | prompt eval time =       4.72 ms /     1 tokens (    4.72 ms per token,   211.69 tokens per second)
+0.02.901.475 I slot print_timing: id  4 | task 76 |        eval time =     278.78 ms /    77 tokens (    3.67 ms per token,   272.62 tokens per second)
+0.02.901.476 I slot print_timing: id  4 | task 76 |       total time =     283.50 ms /    78 tokens
+0.02.901.477 I slot print_timing: id  4 | task 76 |    graphs reused =        140
+0.02.901.489 I slot      release: id  4 | task 76 | stop processing: n_tokens = 78, truncated = 0
+0.02.905.301 I srv    operator(): operator(): cleaning up before exit...

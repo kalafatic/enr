@@ -74,7 +74,13 @@ public record ArchitectureDescriptor(
         CONV1D,
         MLA,
         /** Legacy DeepSeek V2 GGUF layout with a combined {@code attn_kv_b} tensor. */
-        MLA_LEGACY_KV_B
+        MLA_LEGACY_KV_B,
+        /** Optional per-layer Q/K/V attention projection biases (Qwen2). */
+        ATTENTION_BIAS,
+        /** Per-head RMSNorm on projected Q/K before RoPE (Qwen3). */
+        QK_NORM,
+        /** Explicit output projection matrix distinct from token embeddings. */
+        UNTIED_OUTPUT
     }
 
     /**

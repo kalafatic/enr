@@ -1,0 +1,5 @@
+234b05b2138264f8fb263c3205e85f4c290e8afe5067e280a4f6f90cdac5696b  /usr/local/lib/ollama/llama-server
+0d380c14df1d5ba0ed3f2c1fed0d6cba8fd2af863e183540e56239fd2bce74c7  /usr/local/lib/ollama/libllama.so.0.9.0
+9db088432d489b295d8c3f1d5dc7ad5267b38a2f85d884b9a8ae9a675d0905f2  /usr/local/lib/ollama/libllama-common.so.0.9.0
+780b5d1604fabcbe7829d17ef20a5b8f46d6b234c5df82c0df1345c87f1f5b64  /usr/local/lib/ollama/libllama-server-impl.so
+647e33e0b7f3bb08495b6cf868591692dcd9f0b4faf973d166d3ed8c6d0b391f  /usr/local/lib/ollama/cuda_v13/libggml-cuda.so

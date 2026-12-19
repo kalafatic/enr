@@ -63,10 +63,18 @@ class GpuPrefillAndLifecycleTest {
             fused.releaseSession(kvSeq);
 
             double maxDiff = maxDiff(batchLogits, seqLogits);
+            double maxAbs = 0;
+            for (float v : seqLogits) maxAbs = Math.max(maxAbs, Math.abs(v));
             System.out.println("prefill tokens=" + ids.length + " maxDiff=" + maxDiff
                     + " argmax " + argmax(batchLogits) + " vs " + argmax(seqLogits)
                     + " vram_after_warm=" + afterWarm + " vram_after_release=" + cuda.allocatedVramBytes());
-            assertTrue(maxDiff < 5e-2, "batched prefill diverges from sequential: " + maxDiff);
+            // The batched prefill uses the llama.cpp INT8 Tensor-Core MMQ path by
+            // default, which quantizes activations to Q8_1 (per-32-block int8, like
+            // llama.cpp MMQ); the sequential decode path uses FP32 activations.
+            // That expected quantization noise is ~1.5% of the logit magnitude
+            // (maxDiff ~0.26 on maxAbs ~17) while preserving argmax and top-k.
+            assertTrue(maxDiff < 0.5 && maxDiff <= 0.02 * Math.max(maxAbs, 1.0),
+                    "batched prefill diverges from sequential: " + maxDiff + " maxAbs=" + maxAbs);
             assertEquals(argmax(seqLogits), argmax(batchLogits));
             assertEquals(0, fused.liveSessionCount(), "sessions not released");
             assertEquals(0L, fused.sessionDeviceBytes(), "session device bytes not released");

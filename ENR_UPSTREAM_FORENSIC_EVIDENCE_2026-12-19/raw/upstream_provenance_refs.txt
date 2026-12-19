@@ -1,0 +1,128 @@
+Upstream forensic provenance (captured 2026-12-19)
+==================================================
+llama.cpp repository: /home/petr/git/llama.cpp
+llama.cpp HEAD: eb25b7263e1604b4382295563f5a924002d6f87c (working tree clean/unchanged)
+ENR repository: /home/petr/git/enr-221126
+ENR HEAD: c7904bc0e4c18c5a515b6eef7a373021c34173c4 (pre-existing dirty tree preserved)
+
+Installed Ollama:
+  version: 0.40.16
+  /usr/local/lib/ollama/llama-server --version:
+    version: 0.9.0-dev (build 1, commit 6c01da627)
+    built with GNU 13.3.1 for Linux x86_64
+  Bundled libs: libllama.so.0.9.0, libllama-common.so.0.9.0,
+    libllama-server-impl.so, cuda_v13/libggml-cuda.so, cuda_v13/libcudart.so.13.0.96,
+    cuda_v13/libcublas.so.13.1.1.3
+  Exported sampler API symbols in libllama.so:
+    llama_set_sampler, llama_get_sampled_token_ith, llama_get_sampled_logits_ith,
+    llama_get_sampled_logits_count_ith, llama_get_sampled_probs_ith,
+    llama_sampler_backend_begin, llama_sampler_backend_n_nodes
+  libllama-server-impl.so strings:
+    "Use backend sampling instead of llama.cpp sampling"
+  libllama-common.so strings:
+    "enable backend sampling (experimental) (default: disabled)"
+    "%s: Backend sampler selected token: '%d'. Will not run any CPU samplers"
+    "%s: backend sampling is not compatible with grammar, disabling"
+  Live runner journal evidence (current run):
+    slot launch_slot_ ... sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma
+      -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+    (all sampler names have '?' prefix, no "+" backend-sampled markers; no
+     "Backend sampler selected token" log; backend sampling remains disabled by default)
+  Prior captured Ollama API props evidence in workspace repo:
+    ENR_LLAMA_CPP_OLLAMA_EVIDENCE_2026-12-19/raw/api_semantics_raw.json
+    shows "backend_sampling": false.
+  Live runner CUDA graph log evidence:
+    slot print_timing: ... graphs reused = 9716
+    slot print_timing: ... graph reallocs = 0 / 0 (same size) / (changed size)
+  Runner uses CUDA library under /usr/local/lib/ollama/cuda_v13/ (CUDA 13 runtime,
+    graph APIs imported by libggml-cuda.so); use local llama.cpp source as algorithm
+    reference, Ollama bundled binary as actual installed runner provenance (commit
+    6c01da627; not claimed byte-identical to local HEAD eb25b726).
+  Ollama runner options observed via journal/previous evidence:
+    --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4; n_ctx_slot 40960,
+    n_keep 4; cache prompt enabled.
+
+Upstream source mapping (local llama.cpp @ eb25b7263):
+CUDA Graphs:
+  ggml/src/ggml-cuda/common.cuh:1231   struct ggml_cuda_graph
+  ggml/src/ggml-cuda/common.cuh:1428-1452 graph cache/eviction
+  ggml/src/ggml-cuda/common.cuh:1488-1496 non-blocking stream creation
+  ggml/src/ggml-cuda/common.cuh:1535   ggml_cuda_mm_fusion_args_host/device
+  ggml/src/ggml-cuda/ggml-cuda.cu:2548 ggml_cuda_graph_check_compability
+  ggml/src/ggml-cuda/ggml-cuda.cu:2581 graph key
+  ggml/src/ggml-cuda/ggml-cuda.cu:2585-2653 property/update_executable
+  ggml/src/ggml-cuda/ggml-cuda.cu:4012-4228 capture/instantiate/launch
+  ggml/src/ggml-cuda/ggml-cuda.cu:4247-4302 backend graph_compute warmup/capture
+  ggml/src/ggml-cuda/ggml-cuda.cu:703-725 stream/context cleanup
+  ggml/src/ggml-cuda/ggml-cuda.cu:2435-2452 async tensor set/get on stream
+  ggml/src/ggml-cuda/ggml-cuda.cu:786-800 buffer set/get synchronous on per-thread stream
+  src/llama-context.cpp:1339 graph reuse / set_inputs / graph_compute
+  src/llama-graph.cpp:69 llm_graph_input_embd::set_input
+  src/llama-graph.cpp:127 llm_graph_input_pos::set_input
+  src/llama-graph.cpp:1267 llm_graph_input_sampling::set_input
+  src/llama-graph.cpp:1353 llm_graph_result::set_inputs
+
+Q8_1 + MMVQ:
+  ggml/src/ggml-cuda/quantize.cu:54 quantize_q8_1; :558 quantize_row_q8_1_cuda
+  ggml/src/ggml-cuda/mmvq.cu:397 calc_nwarps; :524 calc_rows_per_block
+  ggml/src/ggml-cuda/mmvq.cu:546 mul_mat_vec_q; :850 switch_fusion;
+    :904 switch_ncols_dst; :1249 ggml_cuda_mul_mat_vec_q (quantizes src1 at :1332)
+  ggml/src/ggml-cuda/vecdotq.cuh:508 q4_K_q8_1_impl_vmmq; :627 q6_K_q8_1_impl_mmvq;
+    :953/:1025 dispatch
+  ggml/src/ggml-cuda/ggml-cuda.cu:1787 should_fuse_mul_mat_vec_q;
+    :3599/:3693/:3754/:3793 fused GLU call sites; :3886/:3951 bias fusion sites
+  Key finding: quantize_row_q8_1_cuda is invoked per MUL_MAT node from
+    ggml_cuda_mul_mat_vec_q; no global activation Q8_1 cache/reuse across distinct
+    matmuls. Gate/up share one invocation only through the fusion pass
+    (same src1 pointer). ENR's 85 quantize launches/token (O 28 + gate/up 28 +
+    down 28 + logits 1) mirror upstream's per-matmul quantization; QKV in ENR
+    remains one fused FP32 kernel (upstream has separate Q/K/V matmuls and would
+    quantize their shared activation per matmul).
+
+Sampling / logits:
+  ggml/src/ggml-cuda/argmax.cu:8 argmax_f32; :69 ggml_cuda_argmax
+    (one block per row, warp/block reduction over F32 logits -> I32 token)
+  src/llama-sampler.cpp:1021 llama_sampler_greedy; :1062 backend_init;
+    :1076 backend_apply (adds ggml_argmax op named greedy_argmax);
+    :1263 dist backend_init; :1417 llama_sampler_backend_begin;
+    :1440 top_k; :1537 top_p; :1739 min_p; :2012 temp; :2122 temp_ext;
+    :2856 penalties (backend paths; top-k/top-p/temp/penalties require support)
+  src/llama-sampler.h:38-39 backend sampler API
+  src/llama-context.cpp:1209 set_sampler; :1231 sampler backend_init;
+    :1584 copy_tensor_async_rows; :1618 needs_raw_logits;
+    :1789 llama_sampler_backend_begin; :1962-1965 sampled output copies;
+    :2032 output_reserve; :2300+ graph sampling nodes reserve
+  src/llama-graph.cpp:3711 llm_graph_context::build_sampling (appends sampling graph)
+  src/llama-context.cpp:843 get_logits; :878 get_logits_ith;
+    :1018 get_sampled_logits_ith; :1066/1074 counts; include/llama.h:1026-1083
+  common/sampling.cpp:120-159 set_logits: if sampled_probs/logits exist use compact
+    tensors; else llama_get_logits_ith full vocab copy;
+    :594 common_sampler_sample calls llama_synchronize then backend-sampled token
+    check; :762 common_sampler_print prints sampler names (no '+'/'-' prefix in this
+    revision; Ollama bundled build shows '?' prefix and no backend token)
+  common/common.h:295 backend_sampling default false (experimental); :331 spec
+    draft backend sampling default true.
+  Actual installed Ollama runner: backend_sampling disabled/default; full CPU
+    sampler chain and full logits readback in normal /api/chat path.
+
+Flash Attention decode / long context:
+  ggml/src/ggml-cuda/fattn.cu:358 ggml_cuda_get_best_fattn_kernel;
+    :570 ggml_cuda_flash_attn_ext; :259 ggml_cuda_flash_attn_ext_vec;
+    :247-258 FATTN_VEC_CASE dispatch
+  ggml/src/ggml-cuda/fattn-vec.cuh:21 flash_attn_ext_vec (128 threads/block);
+    :534/:547 host case dispatch; :96 vectorized load/dot; :305-410 half2 V/KQ
+    accumulation (V_DOT2_F32_F16 paths)
+  ggml/src/ggml-cuda/fattn-common.cuh:973 launch_fattn; occupancy + wave
+    efficiency parallel_blocks selection (stream-k/parallel KV blocks)
+  Selection for Llama3 3B decode on sm_120: Q->ne[1]==1, D=128, F16 KV,
+    GQA ratio 3, cc>=Ada => BEST_FATTN_KERNEL_VEC (fattn.cu:438-447).
+  ENR equivalent: attention_decode_warps[_f16]_dyn for short KV and
+    attention_decode_gqa_split_g{1..4}[_dyn] + attention_decode_combine for
+    long KV; split count property enr.decode.split.{minlen,targetblocks,max,longblocks}.
+
+Concurrency / scheduling:
+  include/llama.h llama_batch / llama_seq_id; src/llama-context.cpp decode/
+    process_ubatch / graph_params / ubatch_prepare_reserve; KV cache slot
+    allocation in llama-kv-cache; tools/server server-context batching/parallel
+    slots. ENR shared GpuTransformer serializes per-model decode with gpuLock and
+    has no batch-decode path across sessions (prefill batching is single-session).

@@ -1,0 +1,21 @@
+0.00.029.441 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.029.606 I srv          init: The UI is disabled
+0.00.029.609 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.029.699 W srv  llama_server: -----------------
+0.00.029.702 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.029.702 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.029.702 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.029.702 W srv  llama_server: -----------------
+0.00.031.201 I srv    load_model: loading model '/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+0.01.107.327 I cmn          init: llama threadpool init, n_threads = 32
+0.01.187.667 I srv    load_model: initializing, n_slots = 8, n_ctx_slot = 40960, kv_unified = 'true'
+0.01.195.116 I srv  llama_server: model loaded
+0.01.195.125 I srv  llama_server: listening on http://127.0.0.1:28794
+0.01.244.635 I slot get_availabl: id  7 | task -1 | selected slot by LRU, t_last = -1
+0.01.244.685 I slot launch_slot_: id  7 | task 0 | processing task, is_child = 0
+0.01.285.991 I slot print_timing: id  7 | task 0 | prompt eval time =      20.18 ms /     7 tokens (    2.88 ms per token,   346.96 tokens per second)
+0.01.285.995 I slot print_timing: id  7 | task 0 |        eval time =      20.85 ms /     4 tokens (    6.95 ms per token,   143.88 tokens per second)
+0.01.285.996 I slot print_timing: id  7 | task 0 |       total time =      41.03 ms /    11 tokens
+0.01.286.001 I slot print_timing: id  7 | task 0 |    graphs reused =          3
+0.01.286.047 I slot      release: id  7 | task 0 | stop processing: n_tokens = 10, truncated = 0
+0.01.339.113 I srv    operator(): operator(): cleaning up before exit...

@@ -1,0 +1,154 @@
+=== engine enr
+prefill enr target=32 rep=0 pt=33 prefill_ms=16.414828 tps=2010.3774 status=200 err=None
+prefill enr target=32 rep=1 pt=33 prefill_ms=15.773138 tps=2092.1645 status=200 err=None
+prefill enr target=32 rep=2 pt=33 prefill_ms=23.56213 tps=1400.5525 status=200 err=None
+prefill enr target=32 rep=3 pt=33 prefill_ms=15.875727 tps=2078.645 status=200 err=None
+prefill enr target=32 rep=4 pt=33 prefill_ms=15.579922 tps=2118.1107 status=200 err=None
+prefill enr target=128 rep=0 pt=129 prefill_ms=21.954706 tps=5875.7334 status=200 err=None
+prefill enr target=128 rep=1 pt=129 prefill_ms=21.886067 tps=5894.1609 status=200 err=None
+prefill enr target=128 rep=2 pt=129 prefill_ms=21.905258 tps=5888.9971 status=200 err=None
+prefill enr target=128 rep=3 pt=129 prefill_ms=21.847978 tps=5904.4366 status=200 err=None
+prefill enr target=128 rep=4 pt=129 prefill_ms=21.963396 tps=5873.4086 status=200 err=None
+prefill enr target=512 rep=0 pt=513 prefill_ms=48.205102 tps=10642.0271 status=200 err=None
+prefill enr target=512 rep=1 pt=513 prefill_ms=47.001431 tps=10914.5613 status=200 err=None
+prefill enr target=512 rep=2 pt=513 prefill_ms=51.592435 tps=9943.3182 status=200 err=None
+prefill enr target=512 rep=3 pt=513 prefill_ms=47.398885 tps=10823.0394 status=200 err=None
+prefill enr target=512 rep=4 pt=513 prefill_ms=47.284157 tps=10849.2999 status=200 err=None
+prefill enr target=1024 rep=0 pt=1025 prefill_ms=79.156109 tps=12949.0953 status=200 err=None
+prefill enr target=1024 rep=1 pt=1025 prefill_ms=77.768532 tps=13180.1382 status=200 err=None
+prefill enr target=1024 rep=2 pt=1025 prefill_ms=78.031348 tps=13135.7464 status=200 err=None
+prefill enr target=2048 rep=0 pt=2049 prefill_ms=157.404643 tps=13017.4051 status=200 err=None
+prefill enr target=2048 rep=1 pt=2049 prefill_ms=153.565267 tps=13342.8609 status=200 err=None
+prefill enr target=2048 rep=2 pt=2049 prefill_ms=164.462007 tps=12458.8045 status=200 err=None
+prefill enr target=4096 rep=0 pt=4097 prefill_ms=323.681519 tps=12657.5036 status=200 err=None
+prefill enr target=4096 rep=1 pt=4097 prefill_ms=323.383845 tps=12669.1548 status=200 err=None
+prefill enr target=8192 rep=0 pt=8193 prefill_ms=723.021066 tps=11331.62 status=200 err=None
+prefill enr target=8192 rep=1 pt=8193 prefill_ms=716.498185 tps=11434.7812 status=200 err=None
+prefill enr target=16384 rep=0 pt=16385 prefill_ms=1792.509026 tps=9140.8187 status=200 err=None
+prefill enr target=16384 rep=1 pt=16385 prefill_ms=1793.111175 tps=9137.7491 status=200 err=None
+prefill enr target=32768 rep=0 pt=32769 prefill_ms=4962.32923 tps=6603.5522 status=200 err=None
+prefill enr target=32768 rep=1 pt=32769 prefill_ms=4975.027047 tps=6586.6979 status=200 err=None
+decode enr target=32 rep=0 pt=44 gen=32 prefill_ms=19.460777 decode_ms=121.713722 dec_tps=254.6960152939863 wall_ms=149.7207 status=200 err=None
+decode enr target=32 rep=1 pt=44 gen=32 prefill_ms=16.769802 decode_ms=121.911407 dec_tps=254.28301389385163 wall_ms=144.4031 status=200 err=None
+decode enr target=32 rep=2 pt=44 gen=32 prefill_ms=16.667224 decode_ms=122.670778 dec_tps=252.7089214352256 wall_ms=144.6615 status=200 err=None
+decode enr target=32 rep=3 pt=44 gen=32 prefill_ms=16.757493 decode_ms=122.067628 dec_tps=253.9575848889273 wall_ms=144.1005 status=200 err=None
+decode enr target=32 rep=4 pt=44 gen=32 prefill_ms=18.299627 decode_ms=121.235992 dec_tps=255.6996440462994 wall_ms=144.9275 status=200 err=None
+decode enr target=128 rep=0 pt=44 gen=128 prefill_ms=16.737423 decode_ms=505.996569 dec_tps=250.9898441623623 wall_ms=534.915 status=200 err=None
+decode enr target=128 rep=1 pt=44 gen=128 prefill_ms=16.763012 decode_ms=507.0739 dec_tps=250.45659025242674 wall_ms=534.8233 status=200 err=None
+decode enr target=128 rep=2 pt=44 gen=128 prefill_ms=16.797352 decode_ms=506.606215 dec_tps=250.68780492556726 wall_ms=534.455 status=200 err=None
+decode enr target=128 rep=3 pt=44 gen=128 prefill_ms=16.694723 decode_ms=527.74515 dec_tps=240.64645596458823 wall_ms=555.6129 status=200 err=None
+decode enr target=128 rep=4 pt=44 gen=128 prefill_ms=16.608515 decode_ms=503.580903 dec_tps=252.19383666739245 wall_ms=531.0313 status=200 err=None
+decode enr target=256 rep=0 pt=44 gen=256 prefill_ms=16.606245 decode_ms=1009.553629 dec_tps=252.58687867091012 wall_ms=1045.4966 status=200 err=None
+decode enr target=256 rep=1 pt=44 gen=256 prefill_ms=16.597875 decode_ms=1021.15569 dec_tps=249.71706322274912 wall_ms=1057.9779 status=200 err=None
+decode enr target=256 rep=2 pt=44 gen=256 prefill_ms=16.718993 decode_ms=1039.313576 dec_tps=245.3542471574527 wall_ms=1075.7531 status=200 err=None
+decode enr target=256 rep=3 pt=44 gen=256 prefill_ms=16.791152 decode_ms=1007.39636 dec_tps=253.12777584385952 wall_ms=1043.4195 status=200 err=None
+decode enr target=256 rep=4 pt=44 gen=256 prefill_ms=16.541036 decode_ms=980.438851 dec_tps=260.0876125419881 wall_ms=1015.4503 status=200 err=None
+decode enr target=512 rep=0 pt=44 gen=512 prefill_ms=16.474907 decode_ms=2014.987369 dec_tps=253.5996045739977 wall_ms=2065.2625 status=200 err=None
+decode enr target=512 rep=1 pt=44 gen=512 prefill_ms=16.678994 decode_ms=1986.259877 dec_tps=257.2674431564325 wall_ms=2037.9927 status=200 err=None
+decode enr target=512 rep=2 pt=44 gen=512 prefill_ms=16.641804 decode_ms=1977.687585 dec_tps=258.382569560399 wall_ms=2027.9488 status=200 err=None
+decode enr target=1024 rep=0 pt=45 gen=1024 prefill_ms=16.585195 decode_ms=4168.646444 dec_tps=245.40339741990363 wall_ms=4249.7498 status=200 err=None
+decode enr target=1024 rep=1 pt=45 gen=1024 prefill_ms=16.667144 decode_ms=4098.863656 dec_tps=249.58136836352477 wall_ms=4189.49 status=200 err=None
+decode enr target=1024 rep=2 pt=45 gen=1024 prefill_ms=16.731462 decode_ms=4192.467006 dec_tps=244.0090759297439 wall_ms=4272.6684 status=200 err=None
+=== engine llama
+prefill llama target=32 rep=0 pt=33 prefill_ms=29.342 tps=1124.6677 status=200 err=None
+prefill llama target=32 rep=1 pt=33 prefill_ms=14.01 tps=2355.4604 status=200 err=None
+prefill llama target=32 rep=2 pt=33 prefill_ms=8.438 tps=3910.8794 status=200 err=None
+prefill llama target=32 rep=3 pt=33 prefill_ms=8.476 tps=3893.3459 status=200 err=None
+prefill llama target=32 rep=4 pt=33 prefill_ms=8.672 tps=3805.3506 status=200 err=None
+prefill llama target=128 rep=0 pt=129 prefill_ms=17.676 tps=7298.0312 status=200 err=None
+prefill llama target=128 rep=1 pt=129 prefill_ms=22.429 tps=5751.4825 status=200 err=None
+prefill llama target=128 rep=2 pt=129 prefill_ms=15.155 tps=8512.0422 status=200 err=None
+prefill llama target=128 rep=3 pt=129 prefill_ms=15.34 tps=8409.3872 status=200 err=None
+prefill llama target=128 rep=4 pt=129 prefill_ms=15.282 tps=8441.3035 status=200 err=None
+prefill llama target=512 rep=0 pt=513 prefill_ms=43.755 tps=11724.3744 status=200 err=None
+prefill llama target=512 rep=1 pt=513 prefill_ms=40.551 tps=12650.7361 status=200 err=None
+prefill llama target=512 rep=2 pt=513 prefill_ms=40.221 tps=12754.5312 status=200 err=None
+prefill llama target=512 rep=3 pt=513 prefill_ms=40.373 tps=12706.5118 status=200 err=None
+prefill llama target=512 rep=4 pt=513 prefill_ms=40.269 tps=12739.328 status=200 err=None
+prefill llama target=1024 rep=0 pt=1025 prefill_ms=76.704 tps=13363.058 status=200 err=None
+prefill llama target=1024 rep=1 pt=1025 prefill_ms=73.762 tps=13896.044 status=200 err=None
+prefill llama target=1024 rep=2 pt=1025 prefill_ms=73.441 tps=13956.7816 status=200 err=None
+prefill llama target=2048 rep=0 pt=2049 prefill_ms=144.869 tps=14143.8127 status=200 err=None
+prefill llama target=2048 rep=1 pt=2049 prefill_ms=142.67 tps=14361.814 status=200 err=None
+prefill llama target=2048 rep=2 pt=2049 prefill_ms=144.339 tps=14195.7475 status=200 err=None
+prefill llama target=4096 rep=0 pt=4097 prefill_ms=297.388 tps=13776.6151 status=200 err=None
+prefill llama target=4096 rep=1 pt=4097 prefill_ms=296.871 tps=13800.607 status=200 err=None
+prefill llama target=8192 rep=0 pt=8193 prefill_ms=662.901 tps=12359.3116 status=200 err=None
+prefill llama target=8192 rep=1 pt=8193 prefill_ms=657.863 tps=12453.9608 status=200 err=None
+prefill llama target=16384 rep=0 pt=16385 prefill_ms=1635.238 tps=10019.9482 status=200 err=None
+prefill llama target=16384 rep=1 pt=16385 prefill_ms=1633.368 tps=10031.4197 status=200 err=None
+prefill llama target=32768 rep=0 pt=32769 prefill_ms=4858.134 tps=6745.1824 status=200 err=None
+prefill llama target=32768 rep=1 pt=32769 prefill_ms=4837.128 tps=6774.4744 status=200 err=None
+decode llama target=32 rep=0 pt=44 gen=32 prefill_ms=10.046 decode_ms=150.85 dec_tps=205.50215445807092 wall_ms=3363.1908 status=200 err=None
+decode llama target=32 rep=1 pt=44 gen=32 prefill_ms=9.034 decode_ms=144.992 dec_tps=213.80489958066653 wall_ms=171.2166 status=200 err=None
+decode llama target=32 rep=2 pt=44 gen=32 prefill_ms=8.746 decode_ms=146.72 dec_tps=211.2868047982552 wall_ms=165.075 status=200 err=None
+decode llama target=32 rep=3 pt=44 gen=32 prefill_ms=8.701 decode_ms=146.495 dec_tps=211.61131779241612 wall_ms=164.7568 status=200 err=None
+decode llama target=32 rep=4 pt=44 gen=32 prefill_ms=8.991 decode_ms=145.295 dec_tps=213.3590281840394 wall_ms=162.669 status=200 err=None
+decode llama target=128 rep=0 pt=44 gen=128 prefill_ms=9.554 decode_ms=610.332 dec_tps=208.08346932489204 wall_ms=628.7091 status=200 err=None
+decode llama target=128 rep=1 pt=44 gen=128 prefill_ms=8.975 decode_ms=594.609 dec_tps=213.5857344910689 wall_ms=622.1666 status=200 err=None
+decode llama target=128 rep=2 pt=44 gen=128 prefill_ms=8.994 decode_ms=585.904 dec_tps=216.75905950462874 wall_ms=611.8636 status=200 err=None
+decode llama target=128 rep=3 pt=44 gen=128 prefill_ms=9.0 decode_ms=607.233 dec_tps=209.14541864490238 wall_ms=633.8349 status=200 err=None
+decode llama target=128 rep=4 pt=44 gen=128 prefill_ms=9.126 decode_ms=607.37 dec_tps=209.09824324546818 wall_ms=634.6648 status=200 err=None
+decode llama target=256 rep=0 pt=44 gen=256 prefill_ms=9.735 decode_ms=1210.413 dec_tps=210.67189463431077 wall_ms=1237.7648 status=200 err=None
+decode llama target=256 rep=1 pt=44 gen=256 prefill_ms=9.058 decode_ms=1199.054 dec_tps=212.66765299978147 wall_ms=1237.2767 status=200 err=None
+decode llama target=256 rep=2 pt=44 gen=256 prefill_ms=9.461 decode_ms=1195.102 dec_tps=213.37090892660206 wall_ms=1233.661 status=200 err=None
+decode llama target=256 rep=3 pt=44 gen=256 prefill_ms=8.951 decode_ms=1196.325 dec_tps=213.1527803899442 wall_ms=1234.1262 status=200 err=None
+decode llama target=256 rep=4 pt=44 gen=256 prefill_ms=8.946 decode_ms=1199.332 dec_tps=212.6183575523708 wall_ms=1236.6208 status=200 err=None
+decode llama target=512 rep=0 pt=44 gen=512 prefill_ms=9.638 decode_ms=2417.727 dec_tps=211.3555417960754 wall_ms=2455.0364 status=200 err=None
+decode llama target=512 rep=1 pt=44 gen=512 prefill_ms=8.913 decode_ms=2408.528 dec_tps=212.1627815827759 wall_ms=2466.0066 status=200 err=None
+decode llama target=512 rep=2 pt=44 gen=512 prefill_ms=8.964 decode_ms=2415.59 dec_tps=211.5425217027724 wall_ms=2471.4906 status=200 err=None
+decode llama target=1024 rep=0 pt=45 gen=1024 prefill_ms=9.446 decode_ms=4906.48 dec_tps=208.49977988293037 wall_ms=4965.9138 status=200 err=None
+decode llama target=1024 rep=1 pt=45 gen=1024 prefill_ms=9.215 decode_ms=4939.733 dec_tps=207.09621349979847 wall_ms=5041.2604 status=200 err=None
+decode llama target=1024 rep=2 pt=45 gen=1024 prefill_ms=9.441 decode_ms=4916.966 dec_tps=208.05512993175057 wall_ms=5016.8131 status=200 err=None
+=== engine ollama
+prefill ollama target=32 rep=0 pt=33 prefill_ms=82.965 tps=397.7581 status=200 err=None
+prefill ollama target=32 rep=1 pt=33 prefill_ms=82.558 tps=399.719 status=200 err=None
+prefill ollama target=32 rep=2 pt=33 prefill_ms=82.908 tps=398.0316 status=200 err=None
+prefill ollama target=32 rep=3 pt=33 prefill_ms=82.154 tps=401.6846 status=200 err=None
+prefill ollama target=32 rep=4 pt=33 prefill_ms=91.835 tps=359.3401 status=200 err=None
+prefill ollama target=128 rep=0 pt=129 prefill_ms=91.831 tps=1404.7544 status=200 err=None
+prefill ollama target=128 rep=1 pt=129 prefill_ms=89.984 tps=1433.5882 status=200 err=None
+prefill ollama target=128 rep=2 pt=129 prefill_ms=92.474 tps=1394.9867 status=200 err=None
+prefill ollama target=128 rep=3 pt=129 prefill_ms=95.515 tps=1350.5732 status=200 err=None
+prefill ollama target=128 rep=4 pt=129 prefill_ms=101.759 tps=1267.7011 status=200 err=None
+prefill ollama target=512 rep=0 pt=513 prefill_ms=113.261 tps=4529.3614 status=200 err=None
+prefill ollama target=512 rep=1 pt=513 prefill_ms=113.814 tps=4507.3541 status=200 err=None
+prefill ollama target=512 rep=2 pt=513 prefill_ms=118.543 tps=4327.5436 status=200 err=None
+prefill ollama target=512 rep=3 pt=513 prefill_ms=113.0 tps=4539.823 status=200 err=None
+prefill ollama target=512 rep=4 pt=513 prefill_ms=114.563 tps=4477.8855 status=200 err=None
+prefill ollama target=1024 rep=0 pt=1025 prefill_ms=168.955 tps=6066.7042 status=200 err=None
+prefill ollama target=1024 rep=1 pt=1025 prefill_ms=148.592 tps=6898.0833 status=200 err=None
+prefill ollama target=1024 rep=2 pt=1025 prefill_ms=150.11 tps=6828.3259 status=200 err=None
+prefill ollama target=2048 rep=0 pt=2049 prefill_ms=235.912 tps=8685.442 status=200 err=None
+prefill ollama target=2048 rep=1 pt=2049 prefill_ms=233.864 tps=8761.5024 status=200 err=None
+prefill ollama target=2048 rep=2 pt=2049 prefill_ms=232.36 tps=8818.2131 status=200 err=None
+prefill ollama target=4096 rep=0 pt=4097 prefill_ms=390.12 tps=10501.8969 status=200 err=None
+prefill ollama target=4096 rep=1 pt=4097 prefill_ms=381.988 tps=10725.4678 status=200 err=None
+prefill ollama target=8192 rep=0 pt=8193 prefill_ms=748.409 tps=10947.2227 status=200 err=None
+prefill ollama target=8192 rep=1 pt=8193 prefill_ms=728.931 tps=11239.747 status=200 err=None
+prefill ollama target=16384 rep=0 pt=16385 prefill_ms=1669.286 tps=9815.5738 status=200 err=None
+prefill ollama target=16384 rep=1 pt=16385 prefill_ms=1664.139 tps=9845.9323 status=200 err=None
+prefill ollama target=32768 rep=0 pt=32769 prefill_ms=4871.512 tps=6726.659 status=200 err=None
+prefill ollama target=32768 rep=1 pt=32769 prefill_ms=4881.778 tps=6712.5134 status=200 err=None
+decode ollama target=32 rep=0 pt=44 gen=32 prefill_ms=15.224 decode_ms=117.834 dec_tps=271.5685 wall_ms=2602.8847 status=200 err=None
+decode ollama target=32 rep=1 pt=44 gen=32 prefill_ms=8.637 decode_ms=123.015 dec_tps=260.1309 wall_ms=146.4153 status=200 err=None
+decode ollama target=32 rep=2 pt=44 gen=32 prefill_ms=8.268 decode_ms=120.623 dec_tps=265.2894 wall_ms=140.9503 status=200 err=None
+decode ollama target=32 rep=3 pt=44 gen=32 prefill_ms=8.662 decode_ms=125.213 dec_tps=255.5645 wall_ms=145.337 status=200 err=None
+decode ollama target=32 rep=4 pt=44 gen=32 prefill_ms=8.544 decode_ms=120.224 dec_tps=266.1698 wall_ms=140.7006 status=200 err=None
+decode ollama target=128 rep=0 pt=44 gen=128 prefill_ms=9.314 decode_ms=487.68 dec_tps=262.4672 wall_ms=509.702 status=200 err=None
+decode ollama target=128 rep=1 pt=44 gen=128 prefill_ms=8.193 decode_ms=492.933 dec_tps=259.6702 wall_ms=523.1596 status=200 err=None
+decode ollama target=128 rep=2 pt=44 gen=128 prefill_ms=8.76 decode_ms=470.771 dec_tps=271.8944 wall_ms=499.989 status=200 err=None
+decode ollama target=128 rep=3 pt=44 gen=128 prefill_ms=7.961 decode_ms=536.004 dec_tps=238.8042 wall_ms=567.4343 status=200 err=None
+decode ollama target=128 rep=4 pt=44 gen=128 prefill_ms=8.47 decode_ms=481.647 dec_tps=265.7548 wall_ms=516.7074 status=200 err=None
+decode ollama target=256 rep=0 pt=44 gen=256 prefill_ms=8.747 decode_ms=965.167 dec_tps=265.2391 wall_ms=1000.7816 status=200 err=None
+decode ollama target=256 rep=1 pt=44 gen=256 prefill_ms=7.865 decode_ms=963.163 dec_tps=265.7909 wall_ms=1000.2773 status=200 err=None
+decode ollama target=256 rep=2 pt=44 gen=256 prefill_ms=8.145 decode_ms=972.118 dec_tps=263.3425 wall_ms=1008.5793 status=200 err=None
+decode ollama target=256 rep=3 pt=44 gen=256 prefill_ms=8.492 decode_ms=950.599 dec_tps=269.3039 wall_ms=988.1912 status=200 err=None
+decode ollama target=256 rep=4 pt=44 gen=256 prefill_ms=7.914 decode_ms=970.139 dec_tps=263.8797 wall_ms=1006.1013 status=200 err=None
+decode ollama target=512 rep=0 pt=44 gen=512 prefill_ms=8.385 decode_ms=1951.443 dec_tps=262.3699 wall_ms=1988.9467 status=200 err=None
+decode ollama target=512 rep=1 pt=44 gen=512 prefill_ms=8.496 decode_ms=1943.787 dec_tps=263.4033 wall_ms=2001.3567 status=200 err=None
+decode ollama target=512 rep=2 pt=44 gen=512 prefill_ms=8.217 decode_ms=1946.05 dec_tps=263.097 wall_ms=2001.4888 status=200 err=None
+decode ollama target=1024 rep=0 pt=45 gen=1024 prefill_ms=8.685 decode_ms=3917.18 dec_tps=261.4125 wall_ms=3980.0399 status=200 err=None
+decode ollama target=1024 rep=1 pt=45 gen=1024 prefill_ms=9.264 decode_ms=3989.316 dec_tps=256.6856 wall_ms=4088.1622 status=200 err=None
+decode ollama target=1024 rep=2 pt=45 gen=1024 prefill_ms=8.913 decode_ms=3881.763 dec_tps=263.7977 wall_ms=3979.5601 status=200 err=None
+DONE /tmp/opencode/llama_adapter_2026-12-19_v2/raw/prefill_decode_raw.json

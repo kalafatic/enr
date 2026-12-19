@@ -169,6 +169,24 @@ class FamilyApiIntegrationTest {
         assertTrue(response.body().contains("\"retryable\":false"));
     }
 
+    @Test
+    void familyStreamingPreflightErrorsAreReportedBeforeOpeningStream() throws Exception {
+        HttpResponse<String> missing = post("/enr/v1/chat/stream",
+                "{\"model\":\"missing-model\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}");
+        assertEquals(404, missing.statusCode(), missing.body());
+        assertTrue(missing.body().contains("\"code\":\"NOT_FOUND\""), missing.body());
+        assertTrue(missing.body().contains("\"retryable\":false"), missing.body());
+
+        HttpResponse<String> missingBlocking = post("/enr/v1/chat",
+                "{\"model\":\"missing-model\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}");
+        assertEquals(404, missingBlocking.statusCode(), missingBlocking.body());
+        assertTrue(missingBlocking.body().contains("\"code\":\"NOT_FOUND\""), missingBlocking.body());
+
+        HttpResponse<String> malformed = post("/enr/v1/chat/stream", "{not-json");
+        assertEquals(400, malformed.statusCode(), malformed.body());
+        assertTrue(malformed.body().contains("\"code\":\"VALIDATION_FAILED\""), malformed.body());
+    }
+
     private HttpResponse<String> get(String path) throws Exception {
         return http.send(HttpRequest.newBuilder()
                 .uri(URI.create(base + path))

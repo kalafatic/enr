@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+{"qkv_fp_ms":0.5259,"qkv_mmvq_ms":1.0308,"o_fp_ms":0.3270,"o_mmvq_ms":0.3056,"gateup_fp_ms":1.2592,"gateup_mmvq_ms":1.0329,"down_fp_ms":0.7612,"down_mmvq_ms":0.6629,"logits_fp_ms":0.3856,"logits_mmvq_ms":0.3848,"quantize_per_call_ms":0.0058,"rmsnorm_all_layers_ms":0.1989,"sum_fp_ms":3.2588,"sum_mmvq_partial_ms":3.4170,"projected_with_mmvq_non_qkv_ms":2.9122}

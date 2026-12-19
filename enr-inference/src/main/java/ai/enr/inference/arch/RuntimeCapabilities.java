@@ -40,7 +40,12 @@ public record RuntimeCapabilities(Set<Capability> executable, Set<Capability> pr
                 // explicitly instead of silently approximating the indexer.
                 Capability.HYPER_CONNECTION,
                 Capability.PER_LAYER_EMBEDDINGS,
-                Capability.ATTENTION_INDEXER);
+                Capability.ATTENTION_INDEXER,
+                // Shared standard dense executor: optional QKV biases, Qwen3
+                // per-head Q/K RMSNorm before RoPE, and untied output projection.
+                Capability.ATTENTION_BIAS,
+                Capability.QK_NORM,
+                Capability.UNTIED_OUTPUT);
         Set<Capability> primitives = EnumSet.noneOf(Capability.class);
         return new RuntimeCapabilities(executable, primitives);
     }

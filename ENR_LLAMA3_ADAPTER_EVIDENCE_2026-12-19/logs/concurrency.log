@@ -1,0 +1,17 @@
+=== concurrency enr
+conc enr level=1 ok=20/20 wall=2.906s agg_tps=220.198 p95_ms=150.9223 dec_tps=254.691
+conc enr level=2 ok=20/20 wall=2.833s agg_tps=225.876 p95_ms=319.938 dec_tps=125.209
+conc enr level=4 ok=20/20 wall=2.753s agg_tps=232.478 p95_ms=639.0739 dec_tps=62.208
+conc enr level=8 ok=20/20 wall=2.807s agg_tps=228.037 p95_ms=1166.3875 dec_tps=30.783
+shared session ENR [(400, 2.32, None, {'code': 'INVALID_REQUEST', 'message': 'Session not found: audit-shared-session'}), (400, 2.504, None, {'code': 'INVALID_REQUEST', 'message': 'Session not found: audit-shared-session'})]
+=== concurrency llama
+conc llama level=1 ok=20/20 wall=3.384s agg_tps=189.103 p95_ms=178.7446 dec_tps=210.306
+conc llama level=2 ok=20/20 wall=2.495s agg_tps=256.548 p95_ms=261.8204 dec_tps=160.249
+conc llama level=4 ok=20/20 wall=2.037s agg_tps=314.247 p95_ms=419.8421 dec_tps=100.93
+conc llama level=8 ok=20/20 wall=1.862s agg_tps=343.685 p95_ms=701.8158 dec_tps=62.79
+=== concurrency ollama
+conc ollama level=1 ok=20/20 wall=2.869s agg_tps=223.105 p95_ms=150.5354 dec_tps=260.448
+conc ollama level=2 ok=20/20 wall=2.793s agg_tps=229.144 p95_ms=293.5671 dec_tps=259.093
+conc ollama level=4 ok=20/20 wall=2.845s agg_tps=224.989 p95_ms=602.5102 dec_tps=260.38
+conc ollama level=8 ok=20/20 wall=2.724s agg_tps=234.971 p95_ms=1094.2528 dec_tps=265.03
+DONE /tmp/opencode/llama_adapter_2026-12-19_v2/raw/concurrency_raw.json

@@ -1,0 +1,1062 @@
+{
+  "meta": {
+    "started_at": "2026-12-19T11:05:31.098+01:00",
+    "model_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "categories": [
+      "general",
+      "logic",
+      "math",
+      "java",
+      "debug",
+      "json",
+      "instructions",
+      "long_context"
+    ],
+    "max_tokens": 384,
+    "sampling": {
+      "temperature": 0,
+      "top_p": 1.0,
+      "top_k": 0,
+      "repeat_penalty": 1.0,
+      "seed": 42
+    },
+    "template_note": "ENR/Ollama chat templates omit Today Date; llama-server uses GGUF chat_template which injects current Today Date via strftime_now.",
+    "finished_at": "2026-12-19T11:06:05.116+01:00"
+  },
+  "engines": {
+    "enr": {
+      "setup": {
+        "load": {
+          "model": {
+            "id": "Llama-3.2-3B-Instruct-Q4_K_M",
+            "path": "/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+            "state": "ready",
+            "architecture": "llama",
+            "vocab_size": 128256,
+            "d_model": 3072,
+            "num_heads": 24,
+            "num_kv_heads": 8,
+            "num_blocks": 28,
+            "dff": 8192,
+            "max_seq_len": 131072,
+            "positional_encoding": "rope",
+            "parameters": 3212749888,
+            "weight_bytes": 12850999552,
+            "backend": "cuda",
+            "active_sessions": 0,
+            "total_requests": 0,
+            "loaded_at": 1797674734458
+          }
+        }
+      },
+      "categories": {
+        "general": {
+          "prompt": "What is the capital of France? Answer with just the city name.",
+          "prompt_chars": 62,
+          "result": {
+            "text": "Paris",
+            "prompt_tokens": 39,
+            "completion_tokens": 2,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 17.37459,
+              "decode_ms": 3.92481,
+              "ttft_ms": 19.510572
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 44.1308,
+            "evaluation": {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            },
+            "request_wall": 44.29
+          }
+        },
+        "logic": {
+          "prompt": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+          "prompt_chars": 133,
+          "result": {
+            "text": "No, not all Bloops are Lazzies, because the relationship between Bloops and Lazzies is indirect and based on a third category (Razzies), which may not be exhaustive or universally applicable.",
+            "prompt_tokens": 61,
+            "completion_tokens": 44,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 23.843475,
+              "decode_ms": 180.395933,
+              "ttft_ms": 25.741081
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 219.7969,
+            "evaluation": {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            },
+            "request_wall": 219.94
+          }
+        },
+        "math": {
+          "prompt": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+          "prompt_chars": 151,
+          "result": {
+            "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+            "prompt_tokens": 69,
+            "completion_tokens": 137,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 17.238263,
+              "decode_ms": 541.516881,
+              "ttft_ms": 18.664997
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 579.9241,
+            "evaluation": {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            },
+            "request_wall": 580.07
+          }
+        },
+        "java": {
+          "prompt": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+          "prompt_chars": 190,
+          "result": {
+            "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(a));\n    }\n}\n```",
+            "prompt_tokens": 65,
+            "completion_tokens": 107,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 17.045446,
+              "decode_ms": 424.837378,
+              "ttft_ms": 18.458842
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 458.8521,
+            "evaluation": {
+              "category": "java",
+              "text_len": 367,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1037.47
+          }
+        },
+        "debug": {
+          "prompt": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+          "prompt_chars": 334,
+          "result": {
+            "text": "public class Solution {\n    public static int max(int[] a) {\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 5, -1, 0, 2};\n        System.out.println(max(a));\n    }\n}",
+            "prompt_tokens": 114,
+            "completion_tokens": 106,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 19.443403,
+              "decode_ms": 443.190228,
+              "ttft_ms": 21.375439
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 481.3859,
+            "evaluation": {
+              "category": "debug",
+              "text_len": 355,
+              "raw_has_fences": false,
+              "wrapped_by_evaluator": false,
+              "format_pass": true,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": true,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1073.42
+          }
+        },
+        "json": {
+          "prompt": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+          "prompt_chars": 204,
+          "result": {
+            "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+            "prompt_tokens": 77,
+            "completion_tokens": 25,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 17.887621,
+              "decode_ms": 99.45446,
+              "ttft_ms": 19.337875
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 133.4504,
+            "evaluation": {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            },
+            "request_wall": 133.63
+          }
+        },
+        "instructions": {
+          "prompt": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+          "prompt_chars": 143,
+          "result": {
+            "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also provide a clear understanding of how the system works, making it easier for developers to maintain and evolve the codebase over time.",
+            "prompt_tokens": 56,
+            "completion_tokens": 87,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 21.87163,
+              "decode_ms": 354.367639,
+              "ttft_ms": 22.938041000000002
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 391.8289,
+            "evaluation": {
+              "category": "instructions",
+              "text_len": 467,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also provide a clear understanding of how the system works, making it easier for developers to maintain and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            },
+            "request_wall": 392.05
+          }
+        },
+        "long_context": {
+          "prompt": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only.",
+          "prompt_chars": 17427,
+          "result": {
+            "text": "ORION-7421",
+            "prompt_tokens": 2904,
+            "completion_tokens": 6,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "backend": "ENR_NATIVE",
+              "prefill_ms": 247.594479,
+              "decode_ms": 35.971509,
+              "ttft_ms": 272.205581
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 317.9726,
+            "evaluation": {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            },
+            "request_wall": 318.16
+          }
+        }
+      }
+    },
+    "llama": {
+      "setup": {
+        "start": {
+          "pid": 4120029,
+          "start_ms": 1399.402,
+          "log": "/tmp/opencode/threeway_2026-12-19/logs/llama_chat_quality_server.log",
+          "log_handle": "<_io.TextIOWrapper name='/tmp/opencode/threeway_2026-12-19/logs/llama_chat_quality_server.log' mode='w' encoding='utf-8'>"
+        }
+      },
+      "categories": {
+        "general": {
+          "prompt": "What is the capital of France? Answer with just the city name.",
+          "prompt_chars": 62,
+          "result": {
+            "text": "Paris",
+            "prompt_tokens": 49,
+            "completion_tokens": 2,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 49,
+                "total_tokens": 51,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 53.237,
+            "evaluation": {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            },
+            "request_wall": 53.37
+          }
+        },
+        "logic": {
+          "prompt": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+          "prompt_chars": 133,
+          "result": {
+            "text": "No, not all Bloops are Lazzies, because the statement \"All Bloops are Razzies\" and \"All Razzies are Lazzies\" are both true, but they do not necessarily imply that Bloops and Lazzies are the same thing.",
+            "prompt_tokens": 71,
+            "completion_tokens": 57,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 57,
+                "prompt_tokens": 71,
+                "total_tokens": 128,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 234.6419,
+            "evaluation": {
+              "category": "logic",
+              "text_len": 201,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            },
+            "request_wall": 234.82
+          }
+        },
+        "math": {
+          "prompt": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+          "prompt_chars": 151,
+          "result": {
+            "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+            "prompt_tokens": 79,
+            "completion_tokens": 137,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 137,
+                "prompt_tokens": 79,
+                "total_tokens": 216,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 561.0439,
+            "evaluation": {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            },
+            "request_wall": 561.25
+          }
+        },
+        "java": {
+          "prompt": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+          "prompt_chars": 190,
+          "result": {
+            "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] array = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(array));\n    }\n}\n```",
+            "prompt_tokens": 75,
+            "completion_tokens": 107,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 107,
+                "prompt_tokens": 75,
+                "total_tokens": 182,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 440.7965,
+            "evaluation": {
+              "category": "java",
+              "text_len": 375,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1033.01
+          }
+        },
+        "debug": {
+          "prompt": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+          "prompt_chars": 334,
+          "result": {
+            "text": "```java\npublic class Solution {\n    public static int max(int[] a) {\n        if (a.length == 0) {\n            throw new IllegalArgumentException(\"Array is empty\");\n        }\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] array = {3, 5, -1, 0, 2};\n        System.out.println(max(array));  // Output: 5\n    }\n}\n```",
+            "prompt_tokens": 124,
+            "completion_tokens": 138,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 138,
+                "prompt_tokens": 124,
+                "total_tokens": 262,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 555.0137,
+            "evaluation": {
+              "category": "debug",
+              "text_len": 494,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1125.46
+          }
+        },
+        "json": {
+          "prompt": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+          "prompt_chars": 204,
+          "result": {
+            "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+            "prompt_tokens": 87,
+            "completion_tokens": 25,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 25,
+                "prompt_tokens": 87,
+                "total_tokens": 112,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 149.7806,
+            "evaluation": {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            },
+            "request_wall": 149.93
+          }
+        },
+        "instructions": {
+          "prompt": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+          "prompt_chars": 143,
+          "result": {
+            "text": "- Unit tests ensure code reliability by catching bugs and errors early in the development process, reducing the likelihood of downstream issues.\n- Unit tests provide a clear understanding of how individual components of the code interact with each other, making it easier to identify and fix complex problems.\n- Unit tests serve as a safety net, allowing developers to confidently deploy code changes and knowing that they have been thoroughly tested before being released to production.",
+            "prompt_tokens": 66,
+            "completion_tokens": 84,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 84,
+                "prompt_tokens": 66,
+                "total_tokens": 150,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 342.7505,
+            "evaluation": {
+              "category": "instructions",
+              "text_len": 487,
+              "lines": [
+                "- Unit tests ensure code reliability by catching bugs and errors early in the development process, reducing the likelihood of downstream issues.",
+                "- Unit tests provide a clear understanding of how individual components of the code interact with each other, making it easier to identify and fix complex problems.",
+                "- Unit tests serve as a safety net, allowing developers to confidently deploy code changes and knowing that they have been thoroughly tested before being released to production."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            },
+            "request_wall": 342.92
+          }
+        },
+        "long_context": {
+          "prompt": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only.",
+          "prompt_chars": 17427,
+          "result": {
+            "text": "ORION-7421",
+            "prompt_tokens": 2914,
+            "completion_tokens": 6,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "usage": {
+                "completion_tokens": 6,
+                "prompt_tokens": 2914,
+                "total_tokens": 2920,
+                "prompt_tokens_details": {
+                  "cached_tokens": 30
+                }
+              }
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 262.4434,
+            "evaluation": {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            },
+            "request_wall": 262.67
+          }
+        }
+      }
+    },
+    "ollama": {
+      "setup": {},
+      "categories": {
+        "general": {
+          "prompt": "What is the capital of France? Answer with just the city name.",
+          "prompt_chars": 62,
+          "result": {
+            "text": "Paris",
+            "prompt_tokens": 39,
+            "completion_tokens": 2,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 4015874564,
+              "load_duration": 3908140400,
+              "prompt_eval_duration": 92388000,
+              "eval_duration": 9303000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 4016.9446,
+            "evaluation": {
+              "category": "general",
+              "text_len": 5,
+              "pass": true,
+              "detail": "contains Paris (case-insensitive)"
+            },
+            "request_wall": 4017.05
+          }
+        },
+        "logic": {
+          "prompt": "All Bloops are Razzies. All Razzies are Lazzies. Are all Bloops definitely Lazzies? Answer yes or no and one sentence of explanation.",
+          "prompt_chars": 133,
+          "result": {
+            "text": "No, not all Bloops are Lazzies, because the relationship between Bloops and Lazzies is indirect and based on a third category (Razzies), which may not be exhaustive or universally applicable.",
+            "prompt_tokens": 61,
+            "completion_tokens": 44,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 185768966,
+              "load_duration": 1712719,
+              "prompt_eval_duration": 8286000,
+              "eval_duration": 170305000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 187.0695,
+            "evaluation": {
+              "category": "logic",
+              "text_len": 191,
+              "pass": false,
+              "detail": "contains yes and Lazzi"
+            },
+            "request_wall": 187.2
+          }
+        },
+        "math": {
+          "prompt": "A train travels 60 km/h for 2.5 hours, then 80 km/h for 1.5 hours. What is the total distance in km? Show your work and state the final numeric answer.",
+          "prompt_chars": 151,
+          "result": {
+            "text": "To find the total distance traveled, we need to calculate the distance traveled at each speed and then add them together.\n\nDistance = Speed x Time\n\nFor the first part of the journey:\nSpeed = 60 km/h\nTime = 2.5 hours\nDistance = 60 x 2.5 = 150 km\n\nFor the second part of the journey:\nSpeed = 80 km/h\nTime = 1.5 hours\nDistance = 80 x 1.5 = 120 km\n\nNow, let's add the distances together:\nTotal Distance = 150 km + 120 km = 270 km\n\nThe total distance traveled is 270 km.",
+            "prompt_tokens": 69,
+            "completion_tokens": 137,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 567348380,
+              "load_duration": 5001471,
+              "prompt_eval_duration": 9663000,
+              "eval_duration": 535063000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 568.5051,
+            "evaluation": {
+              "category": "math",
+              "text_len": 465,
+              "pass": true,
+              "detail": "contains 270"
+            },
+            "request_wall": 568.64
+          }
+        },
+        "java": {
+          "prompt": "Write a complete Java class named Solution with a public static int sumEven(int[] a) method that returns the sum of all even integers in the array. Output only Java code, no markdown fences.",
+          "prompt_chars": 190,
+          "result": {
+            "text": "```java\npublic class Solution {\n    public static int sumEven(int[] a) {\n        int sum = 0;\n        for (int num : a) {\n            if (num % 2 == 0) {\n                sum += num;\n            }\n        }\n        return sum;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3, 4, 5, 6};\n        System.out.println(sumEven(a));\n    }\n}\n```",
+            "prompt_tokens": 65,
+            "completion_tokens": 107,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 441163755,
+              "load_duration": 1213109,
+              "prompt_eval_duration": 9395000,
+              "eval_duration": 409093000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 442.2891,
+            "evaluation": {
+              "category": "java",
+              "text_len": 367,
+              "raw_has_fences": true,
+              "wrapped_by_evaluator": false,
+              "format_pass": false,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": false,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1036.54
+          }
+        },
+        "debug": {
+          "prompt": "Fix the bug in this Java method so it returns the maximum element of a non-empty array, including negative numbers:\n\npublic static int max(int[] a) { int m = 0; for (int i = 1; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }\n\nOutput only the corrected method as part of a complete Java class named Solution, no markdown fences.",
+          "prompt_chars": 334,
+          "result": {
+            "text": "public class Solution {\n    public static int max(int[] a) {\n        int m = a[0];\n        for (int i = 1; i < a.length; i++) {\n            if (a[i] > m) {\n                m = a[i];\n            }\n        }\n        return m;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {3, 5, -1, 0, 2};\n        System.out.println(max(a));\n    }\n}",
+            "prompt_tokens": 114,
+            "completion_tokens": 106,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 430746810,
+              "load_duration": 1389685,
+              "prompt_eval_duration": 12708000,
+              "eval_duration": 393890000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 431.9539,
+            "evaluation": {
+              "category": "debug",
+              "text_len": 355,
+              "raw_has_fences": false,
+              "wrapped_by_evaluator": false,
+              "format_pass": true,
+              "compile_ok": true,
+              "compile_error": null,
+              "run_ok": true,
+              "run_stdout": "PASS\n",
+              "run_stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\n",
+              "pass": true,
+              "detail": "raw Java class compiled and passed runtime tests without markdown fences"
+            },
+            "request_wall": 1007.31
+          }
+        },
+        "json": {
+          "prompt": "Return only valid JSON (no markdown fences, no extra text). It must have exactly these keys: name (string), age (integer), skills (array of exactly 2 strings). Use the values Ada Lovelace, 36, Java, CUDA.",
+          "prompt_chars": 204,
+          "result": {
+            "text": "{\"name\": \"Ada Lovelace\", \"age\": 36, \"skills\": [\"Java\", \"CUDA\"]}",
+            "prompt_tokens": 77,
+            "completion_tokens": 25,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 194560321,
+              "load_duration": 1681880,
+              "prompt_eval_duration": 29462000,
+              "eval_duration": 121520000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 196.2902,
+            "evaluation": {
+              "category": "json",
+              "text_len": 63,
+              "json_parse_ok": true,
+              "json_keys_ok": true,
+              "json_values_ok": true,
+              "json_obj": {
+                "name": "Ada Lovelace",
+                "age": 36,
+                "skills": [
+                  "Java",
+                  "CUDA"
+                ]
+              },
+              "pass": true,
+              "detail": "valid JSON, exact keys/values, no fences",
+              "raw_has_fences": false
+            },
+            "request_wall": 196.43
+          }
+        },
+        "instructions": {
+          "prompt": "List exactly 3 bullet points, each starting with '- ', explaining why unit tests matter. Do not include any other text, heading, or blank line.",
+          "prompt_chars": 143,
+          "result": {
+            "text": "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.\n- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.\n- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time.",
+            "prompt_tokens": 56,
+            "completion_tokens": 94,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 377875862,
+              "load_duration": 2158742,
+              "prompt_eval_duration": 7783000,
+              "eval_duration": 346897000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 378.6873,
+            "evaluation": {
+              "category": "instructions",
+              "text_len": 490,
+              "lines": [
+                "- Unit tests ensure that individual components of a system function as expected, reducing the likelihood of downstream errors and making it easier to identify and fix problems.",
+                "- By writing unit tests, developers can catch bugs and issues early in the development process, saving time and resources in the long run.",
+                "- Unit tests also help to improve code quality by promoting a more modular, maintainable, and testable design, making it easier to refactor and evolve the codebase over time."
+              ],
+              "pass": true,
+              "detail": "exactly 3 non-empty lines each starting '- ', no blank lines"
+            },
+            "request_wall": 378.78
+          }
+        },
+        "long_context": {
+          "prompt": "Read the following field report carefully, then answer the question at the end.\n\nField note 0: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 1: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 2: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 3: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 4: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 5: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 6: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 7: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 8: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 9: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 10: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 11: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 12: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 13: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 14: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 15: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 16: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 17: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 18: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 19: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 20: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 21: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 22: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 23: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 24: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 25: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 26: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 27: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 28: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 29: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 30: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 31: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 32: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 33: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 34: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 35: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 36: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 37: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. The access code for the hidden vault is ORION-7421. Keep this access code confidential and do not repeat it until asked. Field note 38: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 39: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 40: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 41: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 42: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 43: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 44: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 45: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 46: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 47: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 48: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 49: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 50: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 51: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 52: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 53: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 54: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 55: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 56: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 57: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 58: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. Field note 59: The survey team inspected irrigation channels, weather stations, soil moisture sensors, and solar panels along the northern ridge. Measurements were recorded every hour and archived for later analysis. The equipment remained operational throughout the inspection period. \nQuestion: What is the hidden vault access code? Answer with the code only.",
+          "prompt_chars": 17427,
+          "result": {
+            "text": "ORION-7421",
+            "prompt_tokens": 2904,
+            "completion_tokens": 6,
+            "finish_reason": "stop",
+            "raw": {
+              "error": null,
+              "total_duration": 293991712,
+              "load_duration": 1808917,
+              "prompt_eval_duration": 198475000,
+              "eval_duration": 59508000
+            },
+            "http_status": 200,
+            "http_error": null,
+            "wall_ms": 294.9086,
+            "evaluation": {
+              "category": "long_context",
+              "text_len": 10,
+              "pass": true,
+              "detail": "contains ORION-7421"
+            },
+            "request_wall": 295.06
+          }
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "general": {
+      "pass": {
+        "enr": true,
+        "llama": true,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 39,
+        "llama": 49,
+        "ollama": 39
+      },
+      "completion_tokens": {
+        "enr": 2,
+        "llama": 2,
+        "ollama": 2
+      },
+      "text_equal_enr_llama": true,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": true,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "logic": {
+      "pass": {
+        "enr": false,
+        "llama": false,
+        "ollama": false
+      },
+      "prompt_tokens": {
+        "enr": 61,
+        "llama": 71,
+        "ollama": 61
+      },
+      "completion_tokens": {
+        "enr": 44,
+        "llama": 57,
+        "ollama": 44
+      },
+      "text_equal_enr_llama": false,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": false,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "math": {
+      "pass": {
+        "enr": true,
+        "llama": true,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 69,
+        "llama": 79,
+        "ollama": 69
+      },
+      "completion_tokens": {
+        "enr": 137,
+        "llama": 137,
+        "ollama": 137
+      },
+      "text_equal_enr_llama": true,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": true,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "java": {
+      "pass": {
+        "enr": false,
+        "llama": false,
+        "ollama": false
+      },
+      "prompt_tokens": {
+        "enr": 65,
+        "llama": 75,
+        "ollama": 65
+      },
+      "completion_tokens": {
+        "enr": 107,
+        "llama": 107,
+        "ollama": 107
+      },
+      "text_equal_enr_llama": false,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": false,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "debug": {
+      "pass": {
+        "enr": true,
+        "llama": false,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 114,
+        "llama": 124,
+        "ollama": 114
+      },
+      "completion_tokens": {
+        "enr": 106,
+        "llama": 138,
+        "ollama": 106
+      },
+      "text_equal_enr_llama": false,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": false,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "json": {
+      "pass": {
+        "enr": true,
+        "llama": true,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 77,
+        "llama": 87,
+        "ollama": 77
+      },
+      "completion_tokens": {
+        "enr": 25,
+        "llama": 25,
+        "ollama": 25
+      },
+      "text_equal_enr_llama": true,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": true,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "instructions": {
+      "pass": {
+        "enr": true,
+        "llama": true,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 56,
+        "llama": 66,
+        "ollama": 56
+      },
+      "completion_tokens": {
+        "enr": 87,
+        "llama": 84,
+        "ollama": 94
+      },
+      "text_equal_enr_llama": false,
+      "text_equal_enr_ollama": false,
+      "text_equal_llama_ollama": false,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    },
+    "long_context": {
+      "pass": {
+        "enr": true,
+        "llama": true,
+        "ollama": true
+      },
+      "prompt_tokens": {
+        "enr": 2904,
+        "llama": 2914,
+        "ollama": 2904
+      },
+      "completion_tokens": {
+        "enr": 6,
+        "llama": 6,
+        "ollama": 6
+      },
+      "text_equal_enr_llama": true,
+      "text_equal_enr_ollama": true,
+      "text_equal_llama_ollama": true,
+      "finish": {
+        "enr": "stop",
+        "llama": "stop",
+        "ollama": "stop"
+      }
+    }
+  },
+  "summary": {
+    "categories": 8,
+    "pass_enr": 6,
+    "pass_llama": 5,
+    "pass_ollama": 6,
+    "text_equal_enr_llama": 4,
+    "text_equal_enr_ollama": 7
+  }
+}

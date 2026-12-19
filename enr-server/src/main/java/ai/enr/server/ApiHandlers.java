@@ -197,52 +197,80 @@ final class ApiHandlers {
                 HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
                 return;
             }
-            JsonValue body = HttpSupport.parseBody(exchange);
-            String modelId = field(body, "model");
-            String prompt = field(body, "prompt");
-            if (modelId == null || prompt == null) {
-                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'model' or 'prompt'");
-                return;
-            }
-            EnrRuntime.InferenceOptions options = parseOptions(body);
+            try {
+                JsonValue body = HttpSupport.parseBody(exchange);
+                String modelId = field(body, "model");
+                String prompt = field(body, "prompt");
+                if (modelId == null || prompt == null) {
+                    HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'model' or 'prompt'");
+                    return;
+                }
+                EnrRuntime.InferenceOptions options = parseOptions(body);
 
-            exchange.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
-            exchange.getResponseHeaders().set("Cache-Control", "no-cache");
-            exchange.getResponseHeaders().set("Connection", "keep-alive");
-            exchange.sendResponseHeaders(200, 0);
-
-            try (OutputStream out = exchange.getResponseBody()) {
-                String requestId = java.util.UUID.randomUUID().toString();
-                JsonObject start = new JsonObject();
-                start.put("request_id", requestId);
-                start.put("model", modelId);
-                HttpSupport.sendSseEvent(out, "start", start);
-
+                // Start the stream inside the runtime first so we can publish the
+                // runtime's actual request_id in the SSE start event. Token writes
+                // wait on startGate until the start event has been sent.
+                java.util.concurrent.CountDownLatch startGate = new java.util.concurrent.CountDownLatch(1);
+                java.util.concurrent.atomic.AtomicReference<OutputStream> outRef =
+                        new java.util.concurrent.atomic.AtomicReference<>();
                 var handle = runtime.inferStream(modelId, prompt, options, (tokenId, piece) -> {
                     try {
+                        startGate.await();
+                        OutputStream out = outRef.get();
+                        if (out == null) {
+                            throw new IllegalStateException("SSE response stream unavailable");
+                        }
                         JsonObject event = new JsonObject();
                         event.put("token_id", tokenId);
                         event.put("text", piece);
                         HttpSupport.sendSseEvent(out, "token", event);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new RuntimeException("SSE stream interrupted", e);
                     } catch (IOException e) {
                         throw new RuntimeException("SSE stream closed", e);
                     }
                 });
 
-                var result = handle.future().join();
-                JsonObject done = new JsonObject();
-                done.put("request_id", requestId);
-                done.put("reason", result.reason().name());
-                done.put("prompt_tokens", result.promptTokens());
-                done.put("generated_tokens", result.generatedTokens());
-                done.put("elapsed_ms", result.elapsedMs());
-                done.put("full_text", result.text());
-                if (result.failed()) {
-                    done.put("error", result.error() == null ? "native inference failed" : result.error());
+                try {
+                    exchange.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
+                    exchange.getResponseHeaders().set("Cache-Control", "no-cache");
+                    exchange.getResponseHeaders().set("Connection", "keep-alive");
+                    exchange.sendResponseHeaders(200, 0);
+
+                    try (OutputStream out = exchange.getResponseBody()) {
+                        outRef.set(out);
+                        JsonObject start = new JsonObject();
+                        start.put("request_id", handle.requestId());
+                        start.put("model", modelId);
+                        HttpSupport.sendSseEvent(out, "start", start);
+                        startGate.countDown();
+
+                        var result = handle.future().join();
+                        JsonObject done = new JsonObject();
+                        done.put("request_id", handle.requestId());
+                        done.put("reason", result.reason().name());
+                        done.put("prompt_tokens", result.promptTokens());
+                        done.put("generated_tokens", result.generatedTokens());
+                        done.put("elapsed_ms", result.elapsedMs());
+                        done.put("full_text", result.text());
+                        if (result.failed()) {
+                            done.put("error", result.error() == null ? "native inference failed" : result.error());
+                        }
+                        HttpSupport.sendSseEvent(out, "done", done);
+                    } catch (RuntimeException ignored) {
+                        // client disconnected
+                    }
+                } finally {
+                    startGate.countDown();
                 }
-                HttpSupport.sendSseEvent(out, "done", done);
-            } catch (RuntimeException ignored) {
-                // client disconnected
+            } catch (IllegalArgumentException e) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (IOException e) {
+                // response stream closed/disconnected
+            } catch (RuntimeException e) {
+                HttpSupport.sendError(exchange, 500, "INFERENCE_FAILED",
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
             }
         };
     }
@@ -260,9 +288,12 @@ final class ApiHandlers {
                 HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Provide 'request_id' or 'session_id'");
                 return;
             }
-            runtime.cancelStream(requestId, sessionId);
+            boolean cancelled = runtime.cancelStream(requestId, sessionId);
             JsonObject response = new JsonObject();
-            response.put("cancelled", true);
+            response.put("cancelled", cancelled);
+            if (!cancelled) {
+                response.put("reason", "no_active_request");
+            }
             HttpSupport.sendJson(exchange, 200, response);
         };
     }
@@ -328,25 +359,111 @@ final class ApiHandlers {
         if (!(body instanceof JsonObject obj)) {
             return defaults;
         }
-        int maxTokens = obj.getInt("max_tokens", defaults.maxTokens());
+        // Explicitly reject known sampling options that this native surface does
+        // not implement instead of silently dropping them.
+        String[] unsupported = {
+                "stop", "typical_p", "min_p", "tfs_z", "mirostat",
+                "mirostat_tau", "mirostat_eta", "num_keep", "ignore_eos",
+                "penalize_nl", "logprobs", "top_logprobs", "n", "best_of", "repeat_last_n"
+        };
+        for (String key : unsupported) {
+            if (obj.has(key)) {
+                throw new IllegalArgumentException("Unsupported parameter: " + key);
+            }
+        }
+        int maxTokens = obj.has("max_tokens")
+                ? requireInt(obj, "max_tokens", defaults.maxTokens())
+                : defaults.maxTokens();
         var sampling = defaults.sampling();
         if (obj.has("temperature")) {
-            sampling = sampling.withTemperature(obj.getFloat("temperature", sampling.temperature()));
+            float v = requireFiniteFloat(obj, "temperature");
+            if (v < 0.0f) {
+                throw new IllegalArgumentException("temperature must be >= 0");
+            }
+            sampling = sampling.withTemperature(v);
         }
-        if (obj.has("seed") && obj.get("seed") instanceof ai.enr.core.json.JsonNumber n) {
+        if (obj.has("top_p")) {
+            float v = requireFiniteFloat(obj, "top_p");
+            if (!(v > 0.0f && v <= 1.0f)) {
+                throw new IllegalArgumentException("top_p must be in (0, 1]");
+            }
+            sampling = sampling.withTopP(v);
+        }
+        if (obj.has("top_k")) {
+            int v = requireInt(obj, "top_k", 0);
+            if (v < 0) {
+                throw new IllegalArgumentException("top_k must be >= 0");
+            }
+            sampling = sampling.withTopK(v);
+        }
+        if (obj.has("repeat_penalty")) {
+            float v = requireFiniteFloat(obj, "repeat_penalty");
+            if (v <= 0.0f) {
+                throw new IllegalArgumentException("repeat_penalty must be > 0");
+            }
+            sampling = sampling.withRepeatPenalty(v);
+        }
+        if (obj.has("frequency_penalty")) {
+            sampling = sampling.withFrequencyPenalty(requireFiniteFloat(obj, "frequency_penalty"));
+        }
+        if (obj.has("presence_penalty")) {
+            sampling = sampling.withPresencePenalty(requireFiniteFloat(obj, "presence_penalty"));
+        }
+        if (obj.has("seed")) {
+            JsonValue seedValue = obj.get("seed");
+            if (!(seedValue instanceof ai.enr.core.json.JsonNumber n)) {
+                throw new IllegalArgumentException("seed must be an integer");
+            }
             sampling = sampling.withSeed(n.asLong());
         }
         String sessionId = obj.getString("session_id");
         Set<Integer> stopTokens = defaults.stopTokenIds();
-        var stopArr = obj.getArray("stop_token_ids");
-        if (stopArr != null) {
+        if (obj.has("stop_token_ids")) {
+            var stopArr = obj.getArray("stop_token_ids");
+            if (stopArr == null) {
+                throw new IllegalArgumentException("stop_token_ids must be an array of integers");
+            }
             stopTokens = new java.util.HashSet<>();
             for (int i = 0; i < stopArr.size(); i++) {
-                stopTokens.add(stopArr.getInt(i));
+                JsonValue value = stopArr.get(i);
+                if (!(value instanceof ai.enr.core.json.JsonNumber n)) {
+                    throw new IllegalArgumentException("stop_token_ids must contain integers");
+                }
+                stopTokens.add((int) n.asLong());
             }
         }
-        Integer timeout = obj.has("timeout_seconds") ? obj.getInt("timeout_seconds", 0) : null;
+        Integer timeout = obj.has("timeout_seconds")
+                ? requireInt(obj, "timeout_seconds", 0) : null;
         return new EnrRuntime.InferenceOptions(maxTokens, sampling, stopTokens, sessionId, timeout);
+    }
+
+    private static float requireFiniteFloat(JsonObject obj, String key) {
+        JsonValue value = obj.get(key);
+        if (!(value instanceof ai.enr.core.json.JsonNumber n)) {
+            throw new IllegalArgumentException(key + " must be a number");
+        }
+        double d = n.asDouble();
+        float f = (float) d;
+        if (!Double.isFinite(d) || !Float.isFinite(f)) {
+            throw new IllegalArgumentException(key + " must be finite");
+        }
+        return f;
+    }
+
+    private static int requireInt(JsonObject obj, String key, int defaultValue) {
+        JsonValue value = obj.get(key);
+        if (!(value instanceof ai.enr.core.json.JsonNumber n)) {
+            throw new IllegalArgumentException(key + " must be an integer");
+        }
+        double d = n.asDouble();
+        if (!Double.isFinite(d) || d != Math.rint(d)) {
+            throw new IllegalArgumentException(key + " must be an integer");
+        }
+        long l = (long) d;
+        if (l < Integer.MIN_VALUE || l > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(key + " is out of range");
+        }
+        return (int) l;
     }
 
     private static JsonObject modelJson(ModelInstance model) {

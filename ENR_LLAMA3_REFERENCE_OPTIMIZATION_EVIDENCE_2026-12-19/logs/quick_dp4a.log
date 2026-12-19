@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+prefill128=9223.9 tok/s prefill256=11693.7 tok/s prefill512=11692.7 tok/s decode128=227.8 tok/s decode256=208.2 tok/s 

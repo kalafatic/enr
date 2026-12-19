@@ -1,0 +1,1642 @@
+{
+  "report_schema": "enr.llama3.reference_based_optimization.v1",
+  "title": "ENR Llama3Adapter Reference-Based Optimization Report",
+  "generated_at": "2026-12-19T16:55:00+01:00",
+  "status_overall": "IMPLEMENTED_AND_VERIFIED_WITH_CONDITIONS",
+  "environment": {
+    "repository": "/home/petr/git/enr-221126",
+    "git_head": "c7904bc0e4c18c5a515b6eef7a373021c34173c4",
+    "git_mutations": false,
+    "source_modified": true,
+    "engine_rebuilt": true,
+    "services_restarted_or_reconfigured": false,
+    "llama_cpp_repo": "/home/petr/git/llama.cpp",
+    "llama_cpp_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "ollama_version": "0.40.16",
+    "ollama_runner": "/usr/local/lib/ollama/llama-server (0.9.0-dev build 1 commit 6c01da627)",
+    "model_path": "/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "model_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "model_size_bytes": 2019377376,
+    "model_equal_to_ollama_blob": true,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "sm_count": 70,
+    "ptx_target": "sm_120",
+    "java": "OpenJDK 25.0.5.1 (JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64)",
+    "evidence_root": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19",
+    "final_source_timestamp": "2026-12-19T16:45:18+01:00"
+  },
+  "sections": {
+    "1_executive_summary": {
+      "implemented": "Shared stream-K MMQ prefill GEMM (Q4_K/Q6_K, J=64) with llama.cpp-style continuous (tile,K-block) partitioning, tmp_fixup buffer, fixup kernel, SM-wave <90% efficiency trigger, grid min(nsm*2,totalWork). Old tiled kernels/signatures preserved. No adapter/engine/context/manager duplication.",
+      "prefill_128_api_tps": {
+        "baseline": 6831.6138,
+        "run1": 9073.135,
+        "run2": 8780.6495,
+        "run1_change_pct": 32.81,
+        "run2_change_pct": 28.53
+      },
+      "prefill_512_actual_517_519_api_tps": {
+        "baseline": 10791.9868,
+        "run1": 11340.351,
+        "run2": 11385.4358,
+        "run1_change_pct": 5.08,
+        "run2_change_pct": 5.5
+      },
+      "controlled_profile_128_ms": {
+        "no_sk_kernel": 17.81,
+        "sk_kernel": 13.49,
+        "no_sk_wall": 20.26,
+        "sk_wall": 16.63,
+        "kernel_change_pct": -24.3,
+        "wall_change_pct": -17.9
+      },
+      "decode_claimed_improvement": false,
+      "decode_note": "Decode production path unchanged; per-kernel profile equivalent; API medians fluctuate within run noise; target >1.0x Ollama not achieved.",
+      "rejected_trials": [
+        "J=128 MMQ tile (occupancy/register/spill regression)",
+        "gate/up paired-row dot reuse (+4.6% gate_up kernel)",
+        "existing opt-in DP4A decode enable (decode 247.3/243.4 -> 227.8/208.2 tok/s)"
+      ],
+      "tests": {
+        "maven_reactor": "522 run, 0 failures, 0 errors, 65 skipped",
+        "gated_real_model": "25 test cases across 12 classes, 0 failures, 0 errors, 0 skipped"
+      }
+    },
+    "2_baseline_and_revisions": {
+      "preserved_baseline_artifacts": [
+        "/tmp/opencode/enr_simple_bench_2026-12-19/raw/benchmark_raw.json",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/baseline_benchmark_raw.json",
+        "ENR_LLAMA3_OLLAMA_SIMPLE_BENCHMARK.md",
+        "ENR_LLAMA3_OLLAMA_SIMPLE_BENCHMARK.json"
+      ],
+      "baseline_benchmark_window": {
+        "started": "2026-12-19T16:14:06.969+01:00",
+        "finished": "2026-12-19T16:16:17.455+01:00"
+      },
+      "revisions": [
+        {
+          "id": "R0",
+          "time": "16:14-16:16",
+          "change": "Preserved baseline benchmark",
+          "result": "baseline recorded"
+        },
+        {
+          "id": "R1",
+          "time": "16:30",
+          "change": "Baseline CUDA-event profiles/source comparison",
+          "result": "MMQ GEMM 81-88% of short-prefill kernel; decode GEMV ~80% of decode kernel"
+        },
+        {
+          "id": "R2",
+          "time": "16:33-16:34",
+          "change": "Trial J=128 tiled MMQ",
+          "result": "REJECTED/REVERTED",
+          "evidence": [
+            "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/step1_j128_trial.patch",
+            "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/step1_prefill_profile.json"
+          ]
+        },
+        {
+          "id": "R3",
+          "time": "16:38-16:42",
+          "change": "Implement stream-K MMQ + fixup + dispatch + test extension",
+          "result": "KEPT"
+        },
+        {
+          "id": "R4",
+          "time": "16:43",
+          "change": "Trial existing DP4A decode flags",
+          "result": "REJECTED/REVERTED",
+          "evidence": [
+            "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/quick_default.log",
+            "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/quick_dp4a.log"
+          ]
+        },
+        {
+          "id": "R5",
+          "time": "16:44-16:45",
+          "change": "Trial gate/up paired-row dot reuse",
+          "result": "REJECTED/REVERTED",
+          "evidence": [
+            "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/dec_gatepair_profile.json"
+          ]
+        },
+        {
+          "id": "R6",
+          "time": "16:45-16:48",
+          "change": "Final PTX regenerate, Maven reactor, gated real-model suite",
+          "result": "PASS"
+        },
+        {
+          "id": "R7",
+          "time": "16:48-16:54",
+          "change": "Final API benchmark run1+run2 and final profiles",
+          "result": "COMPLETED (all HTTP 200, 0 errors)"
+        }
+      ]
+    },
+    "3_provenance_matrix": [
+      {
+        "enr_area": "MMQ stream-K/fixup",
+        "reference": "llama.cpp ggml/src/ggml-cuda/mmq.cuh mul_mat_q:948, mul_mat_q_process_tile:868, mul_mat_q_stream_k_fixup:1235, launch_mul_mat_q:1388, efficiency/grid/fixup 1435-1463; mmq-config-ampere.cuh 160/161/168/172/195/206",
+        "enr_location": "prefill_kernels.cu stream_k_impl/tile/fixup; GpuTransformer.mmqStreamKPlan/launchMmqStreamK; CudaBackend handles",
+        "classification": "ported_adapted",
+        "notes": "J fixed 64; grid uses nsm*occupancy2 (140); efficiency threshold uses nsm waves <90% per upstream"
+      },
+      {
+        "enr_area": "MMQ tile load/dot/mma/activation quant",
+        "reference": "llama.cpp mmq-load-tiles.cuh, mmq-vec-dot.cuh, mma.cuh, quantize.cu",
+        "enr_location": "existing ENR mmq_load_w/load_y/vec_dot/write_back/quantize_x_mmq_q8_1",
+        "classification": "reused_unchanged",
+        "notes": "stream-K calls identical tile math"
+      },
+      {
+        "enr_area": "J=128 token tile",
+        "reference": "llama.cpp mmq.cuh:1470 switch_J; mmq-config-ampere J=128",
+        "enr_location": "trial only, patch preserved",
+        "classification": "rejected",
+        "notes": "255 regs, local 72B Q4/24B Q6; 128 wall 24.83->29.1ms; 8192 kernel 709.8->868.9ms"
+      },
+      {
+        "enr_area": "CUDA graphs",
+        "reference": "llama.cpp ggml-cuda.cu ggml_cuda_graph_evaluate_and_capture:4012, ggml_backend_cuda_graph_compute:4247; Ollama journal USE_GRAPHS=1 graphs reused=9716 graph reallocs=0; bundled libggml-cuda imports cudaGraphInstantiate/ExecUpdate/Launch",
+        "enr_location": "not implemented",
+        "classification": "identified_not_ported",
+        "notes": "dynamic per-request/token/position/buffer capture-update complexity; main remaining host-side bottleneck"
+      },
+      {
+        "enr_area": "Fusion RMSNorm/GLU+MMVQ",
+        "reference": "llama.cpp ggml-cuda.cu ggml_cuda_can_fuse:3025,3962-3977; should_fuse_mul_mat_vec_q:1787; mmvq.cu:546",
+        "enr_location": "existing ENR fused kernels; paired gate/up trial reverted",
+        "classification": "reused_existing_plus_rejected_trial",
+        "notes": "gate_up kernel 45.20->47.26us/call"
+      },
+      {
+        "enr_area": "Decode MMVQ/DP4A",
+        "reference": "llama.cpp mmvq.cu:546,1249; vecdotq.cuh; quantize.cu",
+        "enr_location": "existing ENR gemv/qkv/gate_up kernels; opt-in DP4A flags",
+        "classification": "no_production_change_trial_rejected",
+        "notes": "DP4A decode 247.3/243.4 -> 227.8/208.2 tok/s"
+      },
+      {
+        "enr_area": "Ollama serving/runner",
+        "reference": "Ollama 0.40.16 runner --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4, USE_GRAPHS=1, FA_QUANTS; service 11434",
+        "enr_location": "isolated ENR server 28793; production 28780/11434 untouched",
+        "classification": "reference_only",
+        "notes": "no service/source changes"
+      }
+    ],
+    "4_short_prefill_root_cause": {
+      "baseline_profile": {
+        "wall_ms": 24.825762,
+        "kernel_ms": 19.166591914370656,
+        "host_ms": 4.497219000000001,
+        "calls": 507,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 126,
+            "kms": 7.3935039937496185,
+            "hms": 1.2038210000000003
+          },
+          "gemm_q4_k_mmq_mma_add": {
+            "calls": 42,
+            "kms": 3.528191965073347,
+            "hms": 0.336691
+          },
+          "gemm_q6_k_mmq_mma_add": {
+            "calls": 14,
+            "kms": 3.433568000793457,
+            "hms": 0.10071999999999999
+          },
+          "gemm_q6_k_mmq_mma": {
+            "calls": 14,
+            "kms": 1.2318719774484634,
+            "hms": 0.106308
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 0.6851840037852526,
+            "hms": 0.2864340000000001
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.6796479893382639,
+            "hms": 0.5342350000000001
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.6638399856165051,
+            "hms": 0.36954899999999996
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.5484480056911707,
+            "hms": 0.8244089999999997
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.3959679901599884,
+            "hms": 0.00654
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.3923840036150068,
+            "hms": 0.45864
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.14726399770006537,
+            "hms": 0.22371299999999997
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.06672000139951706,
+            "hms": 0.046159
+          }
+        }
+      },
+      "baseline_all_prompts": {
+        "128": {
+          "wall_ms": 24.83,
+          "kernel_ms": 19.17,
+          "host_ms": 4.5,
+          "mmq_ms": 15.59,
+          "mmq_share_pct": 81.3,
+          "attention_ms": 0.69
+        },
+        "256": {
+          "wall_ms": 26.2,
+          "kernel_ms": 23.91,
+          "host_ms": 3.11,
+          "mmq_ms": 20.75,
+          "mmq_share_pct": 86.8,
+          "attention_ms": 1.17
+        },
+        "512": {
+          "wall_ms": 45.58,
+          "kernel_ms": 39.73,
+          "host_ms": 3.16,
+          "mmq_ms": 34.82,
+          "mmq_share_pct": 87.6,
+          "attention_ms": 2.03
+        },
+        "1024": {
+          "wall_ms": 77.53,
+          "kernel_ms": 71.59,
+          "host_ms": 3.28,
+          "mmq_ms": 61.07,
+          "mmq_share_pct": 85.3,
+          "attention_ms": 5.35
+        },
+        "2048": {
+          "wall_ms": 152.1,
+          "kernel_ms": 145.85,
+          "host_ms": 2.22,
+          "mmq_ms": 118.72,
+          "mmq_share_pct": 81.4,
+          "attention_ms": 15.82
+        },
+        "8192": {
+          "wall_ms": 719.0,
+          "kernel_ms": 709.76,
+          "host_ms": 2.21,
+          "mmq_ms": 462.05,
+          "mmq_share_pct": 65.1,
+          "attention_ms": 183.4
+        }
+      },
+      "tile_wave_efficiency": {
+        "seq_128": {
+          "Q_O_D": {
+            "ntiles": 48,
+            "efficiency_pct": 68.6,
+            "waves": 1,
+            "stream_k": true
+          },
+          "K_V": {
+            "ntiles": 16,
+            "efficiency_pct": 22.9,
+            "waves": 1,
+            "stream_k": true
+          },
+          "G_U": {
+            "ntiles": 128,
+            "efficiency_pct": 91.4,
+            "waves": 2,
+            "stream_k": false
+          }
+        },
+        "seq_517": {
+          "Q_O_D": {
+            "ntiles": 216,
+            "efficiency_pct": 77.1,
+            "waves": 4,
+            "stream_k": true
+          },
+          "K_V": {
+            "ntiles": 72,
+            "efficiency_pct": 51.4,
+            "waves": 2,
+            "stream_k": true
+          },
+          "G_U": {
+            "ntiles": 576,
+            "efficiency_pct": 91.4,
+            "waves": 9,
+            "stream_k": false
+          }
+        },
+        "seq_1025": {
+          "Q_O_D": {
+            "ntiles": 408,
+            "efficiency_pct": 97.1,
+            "waves": 6,
+            "stream_k": false
+          },
+          "K_V": {
+            "ntiles": 136,
+            "efficiency_pct": 97.1,
+            "waves": 2,
+            "stream_k": false
+          },
+          "G_U": {
+            "ntiles": 1088,
+            "efficiency_pct": 97.1,
+            "waves": 16,
+            "stream_k": false
+          }
+        }
+      },
+      "controlled_ablation_ms": {
+        "no-sk": {
+          "128": {
+            "walls": [
+              23.8,
+              20.46,
+              20.22,
+              20.29,
+              19.92
+            ],
+            "kernels": [
+              19.18,
+              17.83,
+              17.91,
+              17.79,
+              17.76
+            ],
+            "median_wall_lastn": 20.26,
+            "median_kernel_lastn": 17.81,
+            "calls": 507
+          },
+          "256": {
+            "walls": [
+              26.47,
+              26.49,
+              27.05,
+              26.63
+            ],
+            "kernels": [
+              23.95,
+              23.93,
+              24.21,
+              24.0
+            ],
+            "median_wall_lastn": 26.63,
+            "median_kernel_lastn": 24.0,
+            "calls": 507
+          },
+          "512": {
+            "walls": [
+              46.41,
+              46.25,
+              47.94
+            ],
+            "kernels": [
+              40.04,
+              40.08,
+              39.97
+            ],
+            "median_wall_lastn": 47.1,
+            "median_kernel_lastn": 40.02,
+            "calls": 507
+          }
+        },
+        "occ140": {
+          "128": {
+            "walls": [
+              40.72,
+              16.68,
+              15.98,
+              21.33,
+              16.59
+            ],
+            "kernels": [
+              17.72,
+              13.51,
+              13.47,
+              13.4,
+              13.53
+            ],
+            "median_wall_lastn": 16.63,
+            "median_kernel_lastn": 13.49,
+            "calls": 647
+          },
+          "256": {
+            "walls": [
+              24.08,
+              23.86,
+              23.88,
+              23.82
+            ],
+            "kernels": [
+              21.06,
+              21.12,
+              21.13,
+              21.15
+            ],
+            "median_wall_lastn": 23.86,
+            "median_kernel_lastn": 21.13,
+            "calls": 647
+          },
+          "512": {
+            "walls": [
+              47.88,
+              54.11,
+              46.02
+            ],
+            "kernels": [
+              39.89,
+              44.71,
+              40.34
+            ],
+            "median_wall_lastn": 50.06,
+            "median_kernel_lastn": 42.53,
+            "calls": 507
+          }
+        },
+        "nsm70": {
+          "128": {
+            "walls": [
+              37.08,
+              18.08,
+              17.66,
+              18.3,
+              17.66
+            ],
+            "kernels": [
+              18.46,
+              14.63,
+              14.67,
+              14.69,
+              14.83
+            ],
+            "median_wall_lastn": 17.87,
+            "median_kernel_lastn": 14.68,
+            "calls": 647
+          },
+          "256": {
+            "walls": [
+              27.78,
+              27.72,
+              27.66,
+              28.12
+            ],
+            "kernels": [
+              24.85,
+              24.89,
+              24.91,
+              24.86
+            ],
+            "median_wall_lastn": 27.72,
+            "median_kernel_lastn": 24.89,
+            "calls": 647
+          },
+          "512": {
+            "walls": [
+              46.94,
+              46.34,
+              46.23
+            ],
+            "kernels": [
+              39.98,
+              40.1,
+              40.41
+            ],
+            "median_wall_lastn": 46.28,
+            "median_kernel_lastn": 40.25,
+            "calls": 507
+          }
+        },
+        "no-sk2": {
+          "128": {
+            "walls": [
+              29.17,
+              21.3,
+              20.28,
+              20.24,
+              30.68
+            ],
+            "kernels": [
+              20.77,
+              17.85,
+              17.76,
+              17.78,
+              18.1
+            ],
+            "median_wall_lastn": 20.79,
+            "median_kernel_lastn": 17.82,
+            "calls": 507
+          },
+          "256": {
+            "walls": [
+              26.58,
+              26.54,
+              26.63,
+              26.47
+            ],
+            "kernels": [
+              23.93,
+              23.91,
+              23.94,
+              23.96
+            ],
+            "median_wall_lastn": 26.54,
+            "median_kernel_lastn": 23.94,
+            "calls": 507
+          },
+          "512": {
+            "walls": [
+              46.57,
+              46.28,
+              46.12
+            ],
+            "kernels": [
+              39.81,
+              39.97,
+              40.05
+            ],
+            "median_wall_lastn": 46.2,
+            "median_kernel_lastn": 40.01,
+            "calls": 507
+          }
+        }
+      },
+      "final_profile_128": {
+        "wall_ms": 16.092815,
+        "kernel_ms": 13.41459198994562,
+        "host_ms": 4.076834000000001,
+        "calls": 647,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 56,
+            "kms": 3.9382080361247063,
+            "hms": 0.324362
+          },
+          "gemm_q4_k_mmq_mma_stream_k_add": {
+            "calls": 42,
+            "kms": 2.2272639758884907,
+            "hms": 0.24702699999999997
+          },
+          "gemm_q4_k_mmq_mma_stream_k": {
+            "calls": 70,
+            "kms": 1.7081919834017754,
+            "hms": 0.413474
+          },
+          "gemm_q6_k_mmq_mma_stream_k_add": {
+            "calls": 14,
+            "kms": 1.5897600054740906,
+            "hms": 0.08825900000000002
+          },
+          "gemm_mmq_stream_k_fixup": {
+            "calls": 140,
+            "kms": 1.3012160006910563,
+            "hms": 0.7897950000000001
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 0.6277439966797829,
+            "hms": 0.204596
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.4198400010354817,
+            "hms": 0.6046720000000002
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.39695999026298523,
+            "hms": 0.01625
+          },
+          "gemm_q6_k_mmq_mma_stream_k": {
+            "calls": 14,
+            "kms": 0.33187199756503105,
+            "hms": 0.149788
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.3164480021223426,
+            "hms": 0.515619
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.26806400064378977,
+            "hms": 0.34454500000000005
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.15865599969401956,
+            "hms": 0.17143399999999998
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.10473600076511502,
+            "hms": 0.19025400000000003
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.025631999596953392,
+            "hms": 0.016759
+          }
+        }
+      },
+      "final_profile_517": {
+        "wall_ms": 47.015828,
+        "kernel_ms": 41.47568004997447,
+        "host_ms": 2.511066,
+        "calls": 647,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 56,
+            "kms": 15.602335959672928,
+            "hms": 0.20535499999999998
+          },
+          "gemm_q4_k_mmq_mma_stream_k_add": {
+            "calls": 42,
+            "kms": 7.858816027641296,
+            "hms": 0.16882699999999995
+          },
+          "gemm_q6_k_mmq_mma_stream_k_add": {
+            "calls": 14,
+            "kms": 5.8706240355968475,
+            "hms": 0.0521
+          },
+          "gemm_q4_k_mmq_mma_stream_k": {
+            "calls": 70,
+            "kms": 5.257984012365341,
+            "hms": 0.254115
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 2.0393600314855576,
+            "hms": 0.14149899999999999
+          },
+          "gemm_mmq_stream_k_fixup": {
+            "calls": 140,
+            "kms": 1.0590080027468503,
+            "hms": 0.5405170000000001
+          },
+          "gemm_q6_k_mmq_mma_stream_k": {
+            "calls": 14,
+            "kms": 0.8533119894564152,
+            "hms": 0.04908800000000001
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.6181760025210679,
+            "hms": 0.4471529999999998
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 0.6141759976744652,
+            "hms": 0.100388
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.5742720030248165,
+            "hms": 0.198396
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.5508479955606163,
+            "hms": 0.21504300000000007
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.4010559916496277,
+            "hms": 0.00448
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.15388800017535686,
+            "hms": 0.125055
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.021824000403285027,
+            "hms": 0.00905
+          }
+        }
+      },
+      "final_profile_1025": {
+        "wall_ms": 79.600302,
+        "kernel_ms": 74.07740792864934,
+        "host_ms": 1.8929439999999995,
+        "calls": 507,
+        "ops": {
+          "gemm_q4_k_mmq_mma": {
+            "calls": 126,
+            "kms": 36.4767679348588,
+            "hms": 0.453563
+          },
+          "gemm_q4_k_mmq_mma_add": {
+            "calls": 42,
+            "kms": 13.97660805284977,
+            "hms": 0.14968699999999996
+          },
+          "gemm_q6_k_mmq_mma_add": {
+            "calls": 14,
+            "kms": 11.429247975349426,
+            "hms": 0.051599000000000006
+          },
+          "attention_prefill_mma_mw16_f16": {
+            "calls": 28,
+            "kms": 5.581599995493889,
+            "hms": 0.131787
+          },
+          "silu_mul_quantize_mmq": {
+            "calls": 28,
+            "kms": 1.8862079754471779,
+            "hms": 0.103169
+          },
+          "gemm_q6_k_mmq_mma": {
+            "calls": 14,
+            "kms": 1.4156160056591034,
+            "hms": 0.046648999999999996
+          },
+          "rope_llama_batch": {
+            "calls": 56,
+            "kms": 0.9583359956741333,
+            "hms": 0.19716699999999995
+          },
+          "quantize_x_mmq_q8_1": {
+            "calls": 112,
+            "kms": 0.9319360041990876,
+            "hms": 0.4337709999999999
+          },
+          "rmsnorm": {
+            "calls": 57,
+            "kms": 0.789023996796459,
+            "hms": 0.21173599999999998
+          },
+          "gemv_q6_k_warp": {
+            "calls": 1,
+            "kms": 0.39695999026298523,
+            "hms": 0.0048
+          },
+          "kv_append_batch_f16": {
+            "calls": 28,
+            "kms": 0.21081600151956081,
+            "hms": 0.10047700000000002
+          },
+          "embedding_batch_q6_k": {
+            "calls": 1,
+            "kms": 0.024288000538945198,
+            "hms": 0.008539
+          }
+        }
+      }
+    },
+    "5_decode_root_cause": {
+      "baseline_decode_128": {
+        "profile_decode_ms": 620.77,
+        "profile_kernel_ms": 535.71,
+        "wall_ms_per_token": 4.85,
+        "kernel_ms_per_token": 4.185,
+        "calls": 25979,
+        "top_kernels": {
+          "gate_up_silu_q4_k": {
+            "calls": 3584,
+            "kernel_ms": 161.99,
+            "ms_per_token": 1.266,
+            "us_per_call": 45.2
+          },
+          "gemv_q4_k_add": {
+            "calls": 5376,
+            "kernel_ms": 99.12,
+            "ms_per_token": 0.774,
+            "us_per_call": 18.44
+          },
+          "qkv_rope_fused": {
+            "calls": 3584,
+            "kernel_ms": 80.42,
+            "ms_per_token": 0.628,
+            "us_per_call": 22.44
+          },
+          "gemv_q6_k_add": {
+            "calls": 1792,
+            "kernel_ms": 53.08,
+            "ms_per_token": 0.415,
+            "us_per_call": 29.62
+          },
+          "gemv_q6_k_warp": {
+            "calls": 129,
+            "kernel_ms": 49.43,
+            "ms_per_token": 0.386,
+            "us_per_call": 383.22
+          },
+          "attention_decode_warps_f16": {
+            "calls": 3584,
+            "kernel_ms": 38.53,
+            "ms_per_token": 0.301,
+            "us_per_call": 10.75
+          },
+          "rmsnorm": {
+            "calls": 7353,
+            "kernel_ms": 36.22,
+            "ms_per_token": 0.283,
+            "us_per_call": 4.93
+          }
+        }
+      },
+      "root_cause": "Weight-streaming Q4/Q6 GEMV ~80% of decode kernel; 57 RMSNorm launches/token; ~200-215 kernel launches/token without CUDA graphs; FP32 activation/dequant GEMV vs upstream Q8_1 MMVQ; long-context attention ~0.51ms/token at 1024.",
+      "reference": "llama.cpp mmvq.cu:546/1249; ggml-cuda.cu:1787/4012/4247; Ollama USE_GRAPHS=1 graphs reused=9716 graph reallocs=0",
+      "trials": {
+        "dp4a_enabled": {
+          "default": "decode128=247.3, decode256=243.4 tok/s",
+          "dp4a": "decode128=227.8, decode256=208.2 tok/s",
+          "decision": "rejected/reverted"
+        },
+        "gate_up_pair": {
+          "baseline_gate_up_ms": 161.99356947094202,
+          "pair_gate_up_ms": 169.38300697505474,
+          "baseline_gate_up_avg_us": 45.2,
+          "pair_gate_up_avg_us": 47.26
+        },
+        "decision_gate_up_pair": "rejected/reverted"
+      },
+      "final_decode_profile": {
+        "decode128_kernel_ms": 538.5,
+        "gate_up_us_per_call": 45.23,
+        "gemv_q4_add_us_per_call": 18.42,
+        "unchanged_vs_baseline": true
+      }
+    },
+    "6_host_vs_gpu": {
+      "host_vs_gpu_table": [
+        {
+          "case": "baseline prefill 128",
+          "wall_ms": 24.83,
+          "kernel_ms": 19.17,
+          "host_ms": 4.5,
+          "calls": 507
+        },
+        {
+          "case": "final prefill 128 steady",
+          "wall_ms": 16.093,
+          "kernel_ms": 13.415,
+          "host_ms": 4.077,
+          "calls": 647
+        },
+        {
+          "case": "baseline prefill 512",
+          "wall_ms": 45.58,
+          "kernel_ms": 39.73,
+          "host_ms": 3.16,
+          "calls": 507
+        },
+        {
+          "case": "final prefill 517",
+          "wall_ms": 47.016,
+          "kernel_ms": 41.476,
+          "host_ms": 2.511,
+          "calls": 647
+        },
+        {
+          "case": "baseline prefill 1024",
+          "wall_ms": 77.53,
+          "kernel_ms": 71.59,
+          "host_ms": 3.28,
+          "calls": 507
+        },
+        {
+          "case": "final prefill 1025",
+          "wall_ms": 79.6,
+          "kernel_ms": 74.077,
+          "host_ms": 1.893,
+          "calls": 507
+        },
+        {
+          "case": "baseline prefill 8192",
+          "wall_ms": 719.0,
+          "kernel_ms": 709.76,
+          "host_ms": 2.21,
+          "calls": 507
+        },
+        {
+          "case": "baseline decode 128 profile",
+          "wall_ms": 620.77,
+          "kernel_ms": 535.71,
+          "host_ms": 88.58,
+          "calls": 25979
+        }
+      ],
+      "notes": "Profiling adds per-launch event overhead; host launch is ~25% of profiled short-prefill wall and upstream uses CUDA graphs to reduce it"
+    },
+    "7_kernel_comparison": [
+      {
+        "area": "Prefill MMQ GEMM",
+        "enr": "J=64 I=128 256 threads occupancy2 tiled; stream-K when nsm-wave efficiency <90%; 140-block grid; fixup kernel",
+        "reference": "llama.cpp stream-K J up to128 I=128 256 threads occupancy1 K_vram256 fixup; switch_J; CUDA graph reuse in Ollama",
+        "status": "stream_k_matched; J128/graph not implemented"
+      },
+      {
+        "area": "Prefill activation quant",
+        "enr": "quantize_x_mmq_q8_1 DS4/D4 + fused silu_mul_quantize_mmq",
+        "reference": "quantize_mmq_q8_1 block_q8_1_mmq",
+        "status": "matched/reused"
+      },
+      {
+        "area": "Prefill attention",
+        "enr": "attention_prefill_mma_mw16_f16 F16 KV NKEY16",
+        "reference": "flash_attn_ext / --flash-attn auto; FA_QUANTS list",
+        "status": "existing; 183.4ms at 8192 baseline; remaining bottleneck"
+      },
+      {
+        "area": "Decode GEMV",
+        "enr": "FP32 activation dequant dot; 8 warps/block 1 row/warp; fused QKV+RoPE/gateupSiLU; DP4A opt-in off",
+        "reference": "MMVQ Q8_1 quantized activation integer vector dot; fused GLU; CUDA graphs",
+        "status": "unchanged; DP4A/gate-up pair trials slower"
+      },
+      {
+        "area": "Host launch/graph",
+        "enr": "FFM cuLaunchKernel per op; 507/647 prefill calls; 200+ decode calls/token",
+        "reference": "ggml CUDA graph capture/replay; Ollama graphs reused=9716",
+        "status": "main remaining host-side gap"
+      },
+      {
+        "area": "Context",
+        "enr": "isolated ENR 28793 CUDA native no fallback",
+        "reference": "Ollama 11434 runner --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4",
+        "status": "measurement preserved"
+      }
+    ],
+    "8_reused_methods": [
+      "mmq_load_w_q4_k/q6_k, mmq_load_y_tile, mmq_vec_dot_q4_k_mma/q6_k_mma, mmq_write_back_mma, existing tiled gemm_*_mmq_mma[_add] symbols",
+      "quantize_x_mmq_q8_1, silu_mul_quantize_mmq, Q/K and gate/up activation reuse",
+      "GpuTransformer shared standard executor, CudaBackend launchRaw/profile/kernel registry, CudaDriver FFM bindings, FusedSession scratch/KV lifecycle, gpuLock",
+      "llama.cpp stream-K coordinate/fixup/efficiency algorithm and existing MMA tile math"
+    ],
+    "9_modifications": [
+      {
+        "file": "enr-compute-cuda/src/main/cuda/prefill_kernels.cu",
+        "change": "Added stream-K tile/impl/writeback/fixup kernels; existing tiled kernels unchanged; rejected variants absent"
+      },
+      {
+        "file": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx",
+        "change": "Regenerated sm_120 PTX 2,865,095 bytes"
+      },
+      {
+        "file": "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaDriver.java",
+        "change": "Added cuDeviceGetAttribute binding and CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT=16"
+      },
+      {
+        "file": "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java",
+        "change": "Added smCount field/accessor, mmqMmaSharedBytes, 5 kernel handles/registration/names/getters"
+      },
+      {
+        "file": "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+        "change": "Added tracked mmqFixup scratch, stream-K plan/dispatch, mmqFixup propagation; old tiled fallback; decode untouched"
+      },
+      {
+        "file": "enr-tests/src/test/java/ai/enr/tests/MmqMmaNumericalTest.java",
+        "change": "Extended with stream-K comparison/determinism for Q4_K/Q6_K shapes"
+      },
+      {
+        "file": "ENR_LLAMA3_REFERENCE_BASED_OPTIMIZATION_REPORT.md",
+        "change": "Report generated"
+      },
+      {
+        "file": "ENR_LLAMA3_REFERENCE_BASED_OPTIMIZATION_REPORT.json",
+        "change": "Machine-readable report generated"
+      },
+      {
+        "file": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/",
+        "change": "Preserved raw profiling/benchmark/log/script evidence and manifest"
+      }
+    ],
+    "10_architecture_impact": {
+      "shared_runtime_preserved": true,
+      "new_engine_or_manager_or_context": false,
+      "qwen_mimo_deepseek_modified": false,
+      "llama_cpp_or_ollama_modified": false,
+      "fallback_contract_preserved": true,
+      "stream_k_gate": "supportsMmqMma(type,K,seq) && useMmqMma && seq>=64 && smCount>0 && efficiency<90%",
+      "fixup_scratch_bytes": "smCount*2*64*128*4 (<=4,587,520 bytes on 70-SM device)",
+      "concurrency_change": "none; existing gpuLock/default stream"
+    },
+    "11_numerical_correctness": {
+      "direct_test": "MmqMmaNumericalTest 1/1: stream-K vs tiled relRMS<=1e-5, argmax 100%, deterministic bit-identical repeated; existing llama.cpp MMQ ref/FP16/DP4A checks pass",
+      "real_model_prefill": {
+        "tokens": 300,
+        "maxDiff": 0.2446678876876831,
+        "argmax_batch": 39935,
+        "argmax_seq": 39935,
+        "tolerance": "maxDiff<0.5 and <=0.02*maxAbs",
+        "baseline_prior_maxDiff": 0.22029626369476318,
+        "note": "FP32 K-block accumulation order differs; not bitwise identical"
+      },
+      "quality_regression_answer": "COBALT-2749",
+      "split_decode_parity_maxAbsLogitDiff": 0.000568389892578125,
+      "token_counts_and_model_equivalence": true,
+      "benchmark_records": {
+        "run1": 118,
+        "run2": 118,
+        "all_http_200": true,
+        "errors": 0
+      }
+    },
+    "12_lifecycle_and_concurrency": {
+      "vram_after_warm_bytes": 2011772928,
+      "vram_after_release_bytes": 2011772928,
+      "vram_after_8_sessions_bytes": 2011772928,
+      "live_session_count": 0,
+      "session_device_bytes": 0,
+      "gated_lifecycle_tests": {
+        "GpuUnloadDuringInferenceTest": "1/1",
+        "GpuConcurrentTest": "1/1",
+        "CudaContextLifecycleTest": "2/2",
+        "GpuPrefillAndLifecycleTest": "1/1"
+      },
+      "concurrency_improved": false,
+      "production_services_untouched": true
+    },
+    "13_before_after_benchmark": {
+      "methodology": "identical to preserved baseline: temp0/top_p1/top_k0/repeat_penalty1/seed42, 5 reps, alternating ENR/Ollama, same prompts/nonce/model, both models loaded, isolated ENR 28793, Ollama 11434",
+      "decode": {
+        "32": {
+          "baseline_enr": 257.0222,
+          "run1_enr": 256.6587,
+          "run2_enr": 258.921,
+          "baseline_ollama": 258.4939,
+          "run1_ollama": 264.5175,
+          "run2_ollama": 263.7196,
+          "run2_change_pct": 0.74,
+          "run2_ratio": 0.9818
+        },
+        "128": {
+          "baseline_enr": 247.5752,
+          "run1_enr": 257.6773,
+          "run2_enr": 250.2237,
+          "baseline_ollama": 268.3725,
+          "run1_ollama": 236.7131,
+          "run2_ollama": 264.8672,
+          "run2_change_pct": 1.07,
+          "run2_ratio": 0.9447
+        },
+        "256": {
+          "baseline_enr": 253.1297,
+          "run1_enr": 248.4364,
+          "run2_enr": 257.6017,
+          "baseline_ollama": 265.0164,
+          "run1_ollama": 264.6457,
+          "run2_ollama": 261.5172,
+          "run2_change_pct": 1.77,
+          "run2_ratio": 0.985
+        },
+        "512": {
+          "baseline_enr": 253.1721,
+          "run1_enr": 246.5437,
+          "run2_enr": 244.6704,
+          "baseline_ollama": 260.6552,
+          "run1_ollama": 257.8953,
+          "run2_ollama": 261.2927,
+          "run2_change_pct": -3.36,
+          "run2_ratio": 0.9364
+        },
+        "1024": {
+          "baseline_enr": 242.9791,
+          "run1_enr": 238.563,
+          "run2_enr": 244.7117,
+          "baseline_ollama": 258.6361,
+          "run1_ollama": 257.8557,
+          "run2_ollama": 257.4309,
+          "run2_change_pct": 0.71,
+          "run2_ratio": 0.9506
+        }
+      },
+      "prefill": {
+        "128": {
+          "baseline_enr": 6831.6138,
+          "run1_enr": 9073.135,
+          "run2_enr": 8780.6495,
+          "baseline_ollama": 9264.0247,
+          "run1_ollama": 9128.4503,
+          "run2_ollama": 8174.2129,
+          "run1_change_pct": 32.81,
+          "run2_change_pct": 28.53,
+          "run2_ratio": 1.0742
+        },
+        "512": {
+          "baseline_enr": 10791.9868,
+          "run1_enr": 11340.351,
+          "run2_enr": 11385.4358,
+          "baseline_ollama": 13275.1316,
+          "run1_ollama": 12549.5696,
+          "run2_ollama": 13260.092,
+          "run1_change_pct": 5.08,
+          "run2_change_pct": 5.5,
+          "run2_ratio": 0.8586
+        },
+        "1024": {
+          "baseline_enr": 13054.1687,
+          "run1_enr": 12950.1983,
+          "run2_enr": 12929.3514,
+          "baseline_ollama": 14590.22,
+          "run1_ollama": 14561.3811,
+          "run2_ollama": 14586.0635,
+          "run1_change_pct": -0.8,
+          "run2_change_pct": -0.96,
+          "run2_ratio": 0.8864
+        },
+        "2048": {
+          "baseline_enr": 13262.9492,
+          "run1_enr": 13325.0764,
+          "run2_enr": 13299.559,
+          "baseline_ollama": 13521.5048,
+          "run1_ollama": 13576.4417,
+          "run2_ollama": 13532.6546,
+          "run1_change_pct": 0.47,
+          "run2_change_pct": 0.28,
+          "run2_ratio": 0.9828
+        },
+        "4096": {
+          "baseline_enr": 12546.9155,
+          "run1_enr": 12544.9893,
+          "run2_enr": 12544.0521,
+          "baseline_ollama": 13786.5898,
+          "run1_ollama": 13743.6106,
+          "run2_ollama": 13628.7802,
+          "run1_change_pct": -0.02,
+          "run2_change_pct": -0.02,
+          "run2_ratio": 0.9204
+        },
+        "8192": {
+          "baseline_enr": 11053.511,
+          "run1_enr": 11086.1165,
+          "run2_enr": 11041.3332,
+          "baseline_ollama": 12613.4429,
+          "run1_ollama": 12599.1038,
+          "run2_ollama": 12622.4995,
+          "run1_change_pct": 0.29,
+          "run2_change_pct": -0.11,
+          "run2_ratio": 0.8747
+        }
+      },
+      "prefill_profile_final": {
+        "128": {
+          "baseline": {
+            "wall_ms": 24.825762,
+            "kernel_ms": 19.166591914370656,
+            "host_ms": 4.497219000000001,
+            "calls": 507,
+            "ops": {
+              "gemm_q4_k_mmq_mma": {
+                "calls": 126,
+                "kms": 7.3935039937496185,
+                "hms": 1.2038210000000003
+              },
+              "gemm_q4_k_mmq_mma_add": {
+                "calls": 42,
+                "kms": 3.528191965073347,
+                "hms": 0.336691
+              },
+              "gemm_q6_k_mmq_mma_add": {
+                "calls": 14,
+                "kms": 3.433568000793457,
+                "hms": 0.10071999999999999
+              },
+              "gemm_q6_k_mmq_mma": {
+                "calls": 14,
+                "kms": 1.2318719774484634,
+                "hms": 0.106308
+              },
+              "attention_prefill_mma_mw16_f16": {
+                "calls": 28,
+                "kms": 0.6851840037852526,
+                "hms": 0.2864340000000001
+              },
+              "rmsnorm": {
+                "calls": 57,
+                "kms": 0.6796479893382639,
+                "hms": 0.5342350000000001
+              },
+              "kv_append_batch_f16": {
+                "calls": 28,
+                "kms": 0.6638399856165051,
+                "hms": 0.36954899999999996
+              },
+              "quantize_x_mmq_q8_1": {
+                "calls": 112,
+                "kms": 0.5484480056911707,
+                "hms": 0.8244089999999997
+              },
+              "gemv_q6_k_warp": {
+                "calls": 1,
+                "kms": 0.3959679901599884,
+                "hms": 0.00654
+              },
+              "rope_llama_batch": {
+                "calls": 56,
+                "kms": 0.3923840036150068,
+                "hms": 0.45864
+              },
+              "silu_mul_quantize_mmq": {
+                "calls": 28,
+                "kms": 0.14726399770006537,
+                "hms": 0.22371299999999997
+              },
+              "embedding_batch_q6_k": {
+                "calls": 1,
+                "kms": 0.06672000139951706,
+                "hms": 0.046159
+              }
+            }
+          },
+          "final_steady": {
+            "wall_ms": 16.092815,
+            "kernel_ms": 13.41459198994562,
+            "host_ms": 4.076834000000001,
+            "calls": 647,
+            "ops": {
+              "gemm_q4_k_mmq_mma": {
+                "calls": 56,
+                "kms": 3.9382080361247063,
+                "hms": 0.324362
+              },
+              "gemm_q4_k_mmq_mma_stream_k_add": {
+                "calls": 42,
+                "kms": 2.2272639758884907,
+                "hms": 0.24702699999999997
+              },
+              "gemm_q4_k_mmq_mma_stream_k": {
+                "calls": 70,
+                "kms": 1.7081919834017754,
+                "hms": 0.413474
+              },
+              "gemm_q6_k_mmq_mma_stream_k_add": {
+                "calls": 14,
+                "kms": 1.5897600054740906,
+                "hms": 0.08825900000000002
+              },
+              "gemm_mmq_stream_k_fixup": {
+                "calls": 140,
+                "kms": 1.3012160006910563,
+                "hms": 0.7897950000000001
+              },
+              "attention_prefill_mma_mw16_f16": {
+                "calls": 28,
+                "kms": 0.6277439966797829,
+                "hms": 0.204596
+              },
+              "quantize_x_mmq_q8_1": {
+                "calls": 112,
+                "kms": 0.4198400010354817,
+                "hms": 0.6046720000000002
+              },
+              "gemv_q6_k_warp": {
+                "calls": 1,
+                "kms": 0.39695999026298523,
+                "hms": 0.01625
+              },
+              "gemm_q6_k_mmq_mma_stream_k": {
+                "calls": 14,
+                "kms": 0.33187199756503105,
+                "hms": 0.149788
+              },
+              "rmsnorm": {
+                "calls": 57,
+                "kms": 0.3164480021223426,
+                "hms": 0.515619
+              },
+              "rope_llama_batch": {
+                "calls": 56,
+                "kms": 0.26806400064378977,
+                "hms": 0.34454500000000005
+              },
+              "silu_mul_quantize_mmq": {
+                "calls": 28,
+                "kms": 0.15865599969401956,
+                "hms": 0.17143399999999998
+              },
+              "kv_append_batch_f16": {
+                "calls": 28,
+                "kms": 0.10473600076511502,
+                "hms": 0.19025400000000003
+              },
+              "embedding_batch_q6_k": {
+                "calls": 1,
+                "kms": 0.025631999596953392,
+                "hms": 0.016759
+              }
+            }
+          },
+          "final_all_walls": [
+            24.757807,
+            15.85743,
+            16.092815
+          ],
+          "final_all_kernels": [
+            17.65510400850326,
+            13.44387198286131,
+            13.41459198994562
+          ]
+        },
+        "517": {
+          "final_steady": {
+            "wall_ms": 47.015828,
+            "kernel_ms": 41.47568004997447,
+            "host_ms": 2.511066,
+            "calls": 647,
+            "ops": {
+              "gemm_q4_k_mmq_mma": {
+                "calls": 56,
+                "kms": 15.602335959672928,
+                "hms": 0.20535499999999998
+              },
+              "gemm_q4_k_mmq_mma_stream_k_add": {
+                "calls": 42,
+                "kms": 7.858816027641296,
+                "hms": 0.16882699999999995
+              },
+              "gemm_q6_k_mmq_mma_stream_k_add": {
+                "calls": 14,
+                "kms": 5.8706240355968475,
+                "hms": 0.0521
+              },
+              "gemm_q4_k_mmq_mma_stream_k": {
+                "calls": 70,
+                "kms": 5.257984012365341,
+                "hms": 0.254115
+              },
+              "attention_prefill_mma_mw16_f16": {
+                "calls": 28,
+                "kms": 2.0393600314855576,
+                "hms": 0.14149899999999999
+              },
+              "gemm_mmq_stream_k_fixup": {
+                "calls": 140,
+                "kms": 1.0590080027468503,
+                "hms": 0.5405170000000001
+              },
+              "gemm_q6_k_mmq_mma_stream_k": {
+                "calls": 14,
+                "kms": 0.8533119894564152,
+                "hms": 0.04908800000000001
+              },
+              "quantize_x_mmq_q8_1": {
+                "calls": 112,
+                "kms": 0.6181760025210679,
+                "hms": 0.4471529999999998
+              },
+              "silu_mul_quantize_mmq": {
+                "calls": 28,
+                "kms": 0.6141759976744652,
+                "hms": 0.100388
+              },
+              "rope_llama_batch": {
+                "calls": 56,
+                "kms": 0.5742720030248165,
+                "hms": 0.198396
+              },
+              "rmsnorm": {
+                "calls": 57,
+                "kms": 0.5508479955606163,
+                "hms": 0.21504300000000007
+              },
+              "gemv_q6_k_warp": {
+                "calls": 1,
+                "kms": 0.4010559916496277,
+                "hms": 0.00448
+              },
+              "kv_append_batch_f16": {
+                "calls": 28,
+                "kms": 0.15388800017535686,
+                "hms": 0.125055
+              },
+              "embedding_batch_q6_k": {
+                "calls": 1,
+                "kms": 0.021824000403285027,
+                "hms": 0.00905
+              }
+            }
+          },
+          "all_walls": [
+            49.093731,
+            47.076938,
+            47.015828
+          ]
+        },
+        "1025": {
+          "final_steady": {
+            "wall_ms": 79.600302,
+            "kernel_ms": 74.07740792864934,
+            "host_ms": 1.8929439999999995,
+            "calls": 507,
+            "ops": {
+              "gemm_q4_k_mmq_mma": {
+                "calls": 126,
+                "kms": 36.4767679348588,
+                "hms": 0.453563
+              },
+              "gemm_q4_k_mmq_mma_add": {
+                "calls": 42,
+                "kms": 13.97660805284977,
+                "hms": 0.14968699999999996
+              },
+              "gemm_q6_k_mmq_mma_add": {
+                "calls": 14,
+                "kms": 11.429247975349426,
+                "hms": 0.051599000000000006
+              },
+              "attention_prefill_mma_mw16_f16": {
+                "calls": 28,
+                "kms": 5.581599995493889,
+                "hms": 0.131787
+              },
+              "silu_mul_quantize_mmq": {
+                "calls": 28,
+                "kms": 1.8862079754471779,
+                "hms": 0.103169
+              },
+              "gemm_q6_k_mmq_mma": {
+                "calls": 14,
+                "kms": 1.4156160056591034,
+                "hms": 0.046648999999999996
+              },
+              "rope_llama_batch": {
+                "calls": 56,
+                "kms": 0.9583359956741333,
+                "hms": 0.19716699999999995
+              },
+              "quantize_x_mmq_q8_1": {
+                "calls": 112,
+                "kms": 0.9319360041990876,
+                "hms": 0.4337709999999999
+              },
+              "rmsnorm": {
+                "calls": 57,
+                "kms": 0.789023996796459,
+                "hms": 0.21173599999999998
+              },
+              "gemv_q6_k_warp": {
+                "calls": 1,
+                "kms": 0.39695999026298523,
+                "hms": 0.0048
+              },
+              "kv_append_batch_f16": {
+                "calls": 28,
+                "kms": 0.21081600151956081,
+                "hms": 0.10047700000000002
+              },
+              "embedding_batch_q6_k": {
+                "calls": 1,
+                "kms": 0.024288000538945198,
+                "hms": 0.008539
+              }
+            }
+          },
+          "all_walls": [
+            79.268578,
+            79.600302
+          ]
+        }
+      },
+      "raw_runs": {
+        "run1": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/benchmark_raw_run1.json",
+        "run2": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/benchmark_raw.json",
+        "baseline": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/baseline_benchmark_raw.json"
+      },
+      "notes": "Run2 Ollama prefill-128 median depressed by one slow rep; primary ENR absolute improvement consistent across run1/run2 and controlled A/B. Decode unchanged/within noise; no decode improvement claimed. 512 API prompts are 517-519 tokens, activating SK for Q/O/D/K/V; exact 512 profile shows SK inactive. 1024-8192 SK inactive and unchanged within ~1%."
+    },
+    "14_remaining_bottlenecks": [
+      "Short-prefill GEMM still ~majority kernel time; J=128 rejected due 255 regs/local spills/occupancy1",
+      "Fixup kernel 1.30ms at128/1.06ms at517 plus 140 extra launches; host launch ~4.1ms at128",
+      "CUDA graphs not implemented (upstream/Ollama graph reuse); main host-side opportunity for short prefill and decode",
+      "Decode weight-streaming GEMV ~80% kernel; ~200+ launches/token; RMSNorm 57 launches/token; attention ~0.51ms/token at1024; DP4A/gate-up pair trials slower",
+      "Long-prefill 1024-8192 behind Ollama 0.87-0.92x with attention 183ms at8192",
+      "No ncu/nsys hardware counters; event profiling overhead and run variance; concurrency unchanged; Qwen2/Qwen3 reuse not real-model tested"
+    ],
+    "15_files_changed": {
+      "source": [
+        "enr-compute-cuda/src/main/cuda/prefill_kernels.cu",
+        "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx",
+        "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java",
+        "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaDriver.java",
+        "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+        "enr-tests/src/test/java/ai/enr/tests/MmqMmaNumericalTest.java"
+      ],
+      "reports": [
+        "ENR_LLAMA3_REFERENCE_BASED_OPTIMIZATION_REPORT.md",
+        "ENR_LLAMA3_REFERENCE_BASED_OPTIMIZATION_REPORT.json"
+      ],
+      "evidence_dir": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19",
+      "manifest": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/manifest_sha256.txt"
+    },
+    "16_build_and_tests": {
+      "ptx_command": "python3 scripts/compile_prefill_ptx.py",
+      "ptx_bytes": 2865095,
+      "ptx_log": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/step2_streamk_tests.log",
+      "mvn_command": "mvn test (JAVA_HOME=OpenJDK25)",
+      "mvn_result": {
+        "build": "SUCCESS",
+        "tests_run": 522,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 65,
+        "log": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/mvn_final.log",
+        "total_time": "01:03 min"
+      },
+      "gated_command": "mvn -q -pl enr-tests -am -Dtest=CriticalRemediationRealGpuTest,GpuConcurrentTest,GpuAcceptanceTest,MultiWarpAttentionTest,RealQuantizedCudaTest,PrefillKernelsTest,MmqMmaNumericalTest,GpuUnloadDuringInferenceTest,LlamaQualityRegressionTest,GpuPrefillAndLifecycleTest,CudaContextLifecycleTest,GqaDecodeSplitAttentionTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.model.path=$MODEL test",
+      "gated_result": {
+        "build": "SUCCESS",
+        "test_cases": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "log": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/gated_final.log",
+        "per_class": {
+          "CriticalRemediationRealGpuTest": 5,
+          "GpuConcurrentTest": 1,
+          "GpuAcceptanceTest": 1,
+          "MultiWarpAttentionTest": 3,
+          "RealQuantizedCudaTest": 1,
+          "PrefillKernelsTest": 6,
+          "MmqMmaNumericalTest": 1,
+          "GpuUnloadDuringInferenceTest": 1,
+          "LlamaQualityRegressionTest": 2,
+          "GpuPrefillAndLifecycleTest": 1,
+          "GqaDecodeSplitAttentionTest": 1,
+          "CudaContextLifecycleTest": 2
+        }
+      },
+      "benchmark_validation": "run1 and run2 118 records each, all HTTP 200, 0 errors"
+    },
+    "17_raw_evidence_index": {
+      "evidence_dir": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19",
+      "baseline_benchmark": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/baseline_benchmark_raw.json",
+      "baseline_prefill_profile": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/baseline_prefill_profile.json",
+      "baseline_decode_profile": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/baseline_decode_profile.json",
+      "final_prefill_profile": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/prefill_final_profile.json",
+      "final_decode_profile": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/dec_final_profile.json",
+      "final_benchmark_run1": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/benchmark_raw_run1.json",
+      "final_benchmark_run2": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/benchmark_raw.json",
+      "ablation": [
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/tune_no-sk.json",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/tune_no-sk2.json",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/tune_occ140.json",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/tune_nsm70.json"
+      ],
+      "rejected_j128": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/step1_j128_trial.patch",
+      "rejected_gateup_pair_profile": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/dec_gatepair_profile.json",
+      "dp4a_logs": [
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/quick_default.log",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/quick_dp4a.log"
+      ],
+      "provenance_refs": "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/raw/source_provenance_refs.txt",
+      "ollama_evidence": [
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/ollama_runner_evidence.log",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/ollama_libggml_cuda_symbols.txt"
+      ],
+      "build_test_logs": [
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/mvn_final.log",
+        "ENR_LLAMA3_REFERENCE_OPTIMIZATION_EVIDENCE_2026-12-19/logs/gated_final.log"
+      ],
+      "base_working_dir": "/tmp/opencode/enr_ref_opt_2026-12-19"
+    },
+    "18_pass_fail_conditional": {
+      "verdict": "IMPLEMENTED_AND_VERIFIED_WITH_CONDITIONS",
+      "pass": [
+        "stream-K shared reusable implementation with upstream provenance and preserved tiled fallback",
+        "numerical direct tests/determinism (MmqMmaNumericalTest 1/1)",
+        "gated real-model suite 25/0/0 and Maven reactor 522/0/0/65 skipped",
+        "lifecycle VRAM exact and unload/reload/concurrent tests pass",
+        "prefill API 128 +28.53%/+32.81%; 512-target prompt517-519 +5.50%/+5.08%; controlled kernel -24.3% 128/-12.0% 256; long prefill unchanged within ~1%",
+        "final benchmark all 200/0 errors and identical model/prompts; rejected trials reverted cleanly"
+      ],
+      "conditional": [
+        "stream-K shape-dependent (seq>=64, nsm-wave efficiency<90%); exact512/1024-8192 tiled unchanged",
+        "numerical tolerance-bounded (direct relRMS<=1e-5; 300-token maxDiff0.2447; not bitwise identical)",
+        "run-to-run variance (Ollama/ENR medians vary; decode 512 run2 -3.36% within noise; Ollama 128/512 outliers)",
+        "future Qwen2/Qwen3 reuse code/contract-level only, not real-model tested",
+        "concurrency unchanged (existing gpuLock/single stream)"
+      ],
+      "fail_or_not_verified": [
+        "decode target >1.0x Ollama not achieved/unchanged; run2 ratios 0.936-0.985; DP4A and gate-up pair trials slower",
+        "long-context prefill parity vs Ollama not achieved (0.87-0.92x at 1024-8192)",
+        "CUDA graphs not implemented",
+        "hardware occupancy/DRAM counters not verified (ncu/nsys unavailable)",
+        "no adapter changes/real-model tests for Qwen2/Qwen3/Qwen4/MiMo/DeepSeek"
+      ]
+    }
+  }
+}

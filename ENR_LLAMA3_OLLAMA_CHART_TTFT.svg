@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520">
+<rect width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#111">Client-observed streaming TTFT vs prompt length (median, ms)</text>
+<line x1="78" y1="458.0" x2="910" y2="458.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="462.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">0.0</text>
+<line x1="78" y1="377.6" x2="910" y2="377.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="381.6" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">66.7</text>
+<line x1="78" y1="297.2" x2="910" y2="297.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="301.2" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">133.5</text>
+<line x1="78" y1="216.8" x2="910" y2="216.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="220.8" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">200.2</text>
+<line x1="78" y1="136.4" x2="910" y2="136.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="140.4" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">267.0</text>
+<line x1="78" y1="56.0" x2="910" y2="56.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="60.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">333.7</text>
+<line x1="78" y1="56" x2="78" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78" y1="458" x2="910" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78.0" y1="458" x2="78.0" y2="463" stroke="#111"/>
+<text x="78.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">32</text>
+<line x1="355.3" y1="458" x2="355.3" y2="463" stroke="#111"/>
+<text x="355.3" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">128</text>
+<line x1="632.7" y1="458" x2="632.7" y2="463" stroke="#111"/>
+<text x="632.7" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">512</text>
+<line x1="910.0" y1="458" x2="910.0" y2="463" stroke="#111"/>
+<text x="910.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">2048</text>
+<text x="494.0" y="506" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#111">Prompt tokens (log scale)</text>
+<text x="18" y="257.0" text-anchor="middle" transform="rotate(-90 18 257.0)" font-family="sans-serif" font-size="12" fill="#111">First token latency (ms)</text>
+<polyline points="78.0,437.5 355.3,428.5 632.7,393.4 910.0,235.1" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="78.0" cy="437.5" r="4" fill="#2563eb"/>
+<circle cx="355.3" cy="428.5" r="4" fill="#2563eb"/>
+<circle cx="632.7" cy="393.4" r="4" fill="#2563eb"/>
+<circle cx="910.0" cy="235.1" r="4" fill="#2563eb"/>
+<polyline points="78.0,439.8 355.3,422.8 632.7,357.1 910.0,85.8" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+<circle cx="78.0" cy="439.8" r="4" fill="#dc2626"/>
+<circle cx="355.3" cy="422.8" r="4" fill="#dc2626"/>
+<circle cx="632.7" cy="357.1" r="4" fill="#dc2626"/>
+<circle cx="910.0" cy="85.8" r="4" fill="#dc2626"/>
+<line x1="86" y1="62" x2="110" y2="62" stroke="#2563eb" stroke-width="3"/>
+<circle cx="98" cy="62" r="3.2" fill="#2563eb"/>
+<text x="116" y="66" font-family="sans-serif" font-size="12" fill="#111">ENR native (CUDA Llama3Adapter)</text>
+<line x1="345.0" y1="62" x2="369.0" y2="62" stroke="#dc2626" stroke-width="3"/>
+<circle cx="357.0" cy="62" r="3.2" fill="#dc2626"/>
+<text x="375.0" y="66" font-family="sans-serif" font-size="12" fill="#111">Ollama llama3.2:3b</text>
+</svg>

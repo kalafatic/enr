@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="520" viewBox="0 0 940 520">
+<rect width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#111">Decode throughput vs generated output length (median, tokens/s)</text>
+<line x1="78" y1="458.0" x2="910" y2="458.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="462.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">0.0</text>
+<line x1="78" y1="377.6" x2="910" y2="377.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="381.6" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">57.8</text>
+<line x1="78" y1="297.2" x2="910" y2="297.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="301.2" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">115.7</text>
+<line x1="78" y1="216.8" x2="910" y2="216.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="220.8" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">173.5</text>
+<line x1="78" y1="136.4" x2="910" y2="136.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="140.4" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">231.4</text>
+<line x1="78" y1="56.0" x2="910" y2="56.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="60.0" text-anchor="end" font-family="sans-serif" font-size="11" fill="#333">289.2</text>
+<line x1="78" y1="56" x2="78" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78" y1="458" x2="910" y2="458" stroke="#111" stroke-width="1.2"/>
+<line x1="78.0" y1="458" x2="78.0" y2="463" stroke="#111"/>
+<text x="78.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">32</text>
+<line x1="410.8" y1="458" x2="410.8" y2="463" stroke="#111"/>
+<text x="410.8" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">128</text>
+<line x1="743.6" y1="458" x2="743.6" y2="463" stroke="#111"/>
+<text x="743.6" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">512</text>
+<line x1="910.0" y1="458" x2="910.0" y2="463" stroke="#111"/>
+<text x="910.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#333">1024</text>
+<text x="494.0" y="506" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#111">Requested/generated output tokens (log scale)</text>
+<text x="18" y="257.0" text-anchor="middle" transform="rotate(-90 18 257.0)" font-family="sans-serif" font-size="12" fill="#111">Decode throughput (tok/s)</text>
+<polyline points="78.0,102.5 410.8,85.8 743.6,125.6 910.0,143.6" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="78.0" cy="102.5" r="4" fill="#2563eb"/>
+<circle cx="410.8" cy="85.8" r="4" fill="#2563eb"/>
+<circle cx="743.6" cy="125.6" r="4" fill="#2563eb"/>
+<circle cx="910.0" cy="143.6" r="4" fill="#2563eb"/>
+<polyline points="78.0,168.0 410.8,173.9 743.6,176.5 910.0,171.8" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+<circle cx="78.0" cy="168.0" r="4" fill="#dc2626"/>
+<circle cx="410.8" cy="173.9" r="4" fill="#dc2626"/>
+<circle cx="743.6" cy="176.5" r="4" fill="#dc2626"/>
+<circle cx="910.0" cy="171.8" r="4" fill="#dc2626"/>
+<polyline points="78.0,153.5 410.8,110.6 743.6,139.6 910.0,155.0" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-dasharray="6 4"/>
+<circle cx="78.0" cy="153.5" r="4" fill="#0ea5e9"/>
+<circle cx="410.8" cy="110.6" r="4" fill="#0ea5e9"/>
+<circle cx="743.6" cy="139.6" r="4" fill="#0ea5e9"/>
+<circle cx="910.0" cy="155.0" r="4" fill="#0ea5e9"/>
+<polyline points="78.0,212.9 410.8,186.2 743.6,182.8 910.0,177.2" fill="none" stroke="#f97316" stroke-width="2.4" stroke-dasharray="6 4"/>
+<circle cx="78.0" cy="212.9" r="4" fill="#f97316"/>
+<circle cx="410.8" cy="186.2" r="4" fill="#f97316"/>
+<circle cx="743.6" cy="182.8" r="4" fill="#f97316"/>
+<circle cx="910.0" cy="177.2" r="4" fill="#f97316"/>
+<line x1="86" y1="62" x2="110" y2="62" stroke="#2563eb" stroke-width="3"/>
+<circle cx="98" cy="62" r="3.2" fill="#2563eb"/>
+<text x="116" y="66" font-family="sans-serif" font-size="12" fill="#111">ENR native decode</text>
+<line x1="247.0" y1="62" x2="271.0" y2="62" stroke="#dc2626" stroke-width="3"/>
+<circle cx="259.0" cy="62" r="3.2" fill="#dc2626"/>
+<text x="277.0" y="66" font-family="sans-serif" font-size="12" fill="#111">Ollama eval throughput</text>
+<line x1="443.0" y1="62" x2="467.0" y2="62" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="455.0" cy="62" r="3.2" fill="#0ea5e9"/>
+<text x="473.0" y="66" font-family="sans-serif" font-size="12" fill="#111">ENR wall throughput</text>
+<line x1="618.0" y1="62" x2="642.0" y2="62" stroke="#f97316" stroke-width="3" stroke-dasharray="6 4"/>
+<circle cx="630.0" cy="62" r="3.2" fill="#f97316"/>
+<text x="648.0" y="66" font-family="sans-serif" font-size="12" fill="#111">Ollama wall throughput</text>
+</svg>

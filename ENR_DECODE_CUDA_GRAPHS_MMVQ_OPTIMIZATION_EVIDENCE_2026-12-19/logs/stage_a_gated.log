@@ -1,0 +1,27 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 5:11:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+concurrent ok=8/8
+Dec 19, 2026 5:12:01 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+Dec 19, 2026 5:12:02 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model Llama-3.2-3B-Instruct-Q4_K_M (compute backend released)
+post-unload generation reason=CANCELLED tokens=66 failed=false
+vram baseline=3613 after_unload=1565
+Dec 19, 2026 5:12:05 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model Llama-3.2-3B-Instruct-Q4_K_M from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+reload inference generated=16 failed=false
+split decode parity: tokens=100 maxAbsLogitDiff=5.68389892578125E-4
+quality regression answer: COBALT-2749
+prefill tokens=300 maxDiff=0.2446678876876831 argmax 39935 vs 39935 vram_after_warm=2011772928 vram_after_release=2011772928
+vram_after_8_sessions=2011772928

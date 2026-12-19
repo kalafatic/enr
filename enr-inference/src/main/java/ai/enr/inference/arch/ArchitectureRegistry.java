@@ -15,6 +15,9 @@ public final class ArchitectureRegistry {
     /** Registry pre-populated with the built-in adapters. */
     public static ArchitectureRegistry withBuiltins() {
         ArchitectureRegistry registry = new ArchitectureRegistry();
+        registry.register(new Llama3Adapter());
+        registry.register(new Qwen2Adapter());
+        registry.register(new Qwen3Adapter());
         registry.register(new LlamaLayoutAdapter());
         registry.register(new Qwen35Adapter());
         registry.register(new Qwen4ExpAdapter());

@@ -1,0 +1,120 @@
+Dec 19 18:07:45 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:45.916+01:00 level=INFO source=server.go:107 msg="using llama-server for model" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:07:45 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:45.917+01:00 level=INFO source=llama_server.go:467 msg="starting llama-server" cmd="/usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 41663 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+Dec 19 18:07:45 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:45.918+01:00 level=INFO source=llama_server.go:1098 msg="loading model via llama-server" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:07:45 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:45.918+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:07:45 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:45.918+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server not responding"
+Dec 19 18:07:46 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:46.171+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server loading model"
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: llama_context: flash_attn            = auto
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:47.709+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.79 seconds"
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:47.709+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:47.710+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.79 seconds"
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 58
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |    graphs reused =          7
+Dec 19 18:07:47 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.039+01:00 level=INFO source=server.go:107 msg="using llama-server for model" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.040+01:00 level=INFO source=llama_server.go:467 msg="starting llama-server" cmd="/usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 36009 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.041+01:00 level=INFO source=llama_server.go:1098 msg="loading model via llama-server" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.041+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.042+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server not responding"
+Dec 19 18:07:51 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:51.294+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server loading model"
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: llama_context: flash_attn            = auto
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:52.826+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.78 seconds"
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:52.826+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:07:52.827+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.79 seconds"
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 56
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |    graphs reused =          1
+Dec 19 18:07:52 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 2 | processing task, is_child = 0
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 2 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 4061
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |    graphs reused =         11
+Dec 19 18:07:53 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 16 | processing task, is_child = 0
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 16 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 4060
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 16 |    graphs reused =         21
+Dec 19 18:07:54 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 16 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.181+01:00 level=INFO source=server.go:107 msg="using llama-server for model" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.182+01:00 level=INFO source=llama_server.go:467 msg="starting llama-server" cmd="/usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 33113 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.184+01:00 level=INFO source=llama_server.go:1098 msg="loading model via llama-server" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.184+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.184+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server not responding"
+Dec 19 18:08:02 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:02.688+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server loading model"
+Dec 19 18:08:03 petr-rome2-epyc ollama[6861]: llama_context: flash_attn            = auto
+Dec 19 18:08:03 petr-rome2-epyc ollama[6861]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:04.060+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.88 seconds"
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:04.060+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:04.062+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.88 seconds"
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 56
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |    graphs reused =          1
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 2 | processing task, is_child = 0
+Dec 19 18:08:04 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 2 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 8153
+Dec 19 18:08:05 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |    graphs reused =         31
+Dec 19 18:08:05 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:06 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:06 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:06 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 38 | processing task, is_child = 0
+Dec 19 18:08:06 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 38 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 8154
+Dec 19 18:08:07 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 38 |    graphs reused =         61
+Dec 19 18:08:07 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 38 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:15 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:15.613+01:00 level=INFO source=server.go:107 msg="using llama-server for model" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:15 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:15.613+01:00 level=INFO source=llama_server.go:467 msg="starting llama-server" cmd="/usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 36611 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+Dec 19 18:08:15 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:15.614+01:00 level=INFO source=llama_server.go:1098 msg="loading model via llama-server" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:15 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:15.614+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:15 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:15.614+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server not responding"
+Dec 19 18:08:16 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:16.118+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server loading model"
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: llama_context: flash_attn            = auto
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:17.530+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.92 seconds"
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:17.530+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:17.531+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.92 seconds"
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 56
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |    graphs reused =          1
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 2 | processing task, is_child = 0
+Dec 19 18:08:17 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 2 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 16295
+Dec 19 18:08:19 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |    graphs reused =         31
+Dec 19 18:08:19 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 2 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:21 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:21 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:21 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 42 | processing task, is_child = 0
+Dec 19 18:08:21 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 42 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 16297
+Dec 19 18:08:23 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 42 |    graphs reused =         61
+Dec 19 18:08:23 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 42 |   graph reallocs =          0    /     0        (same size) / (changed size)
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.506+01:00 level=INFO source=server.go:107 msg="using llama-server for model" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.507+01:00 level=INFO source=llama_server.go:467 msg="starting llama-server" cmd="/usr/local/lib/ollama/llama-server --model /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff --port 39905 --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.509+01:00 level=INFO source=llama_server.go:1098 msg="loading model via llama-server" model=/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.509+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.510+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server not responding"
+Dec 19 18:08:36 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:36.762+01:00 level=INFO source=llama_server.go:1406 msg="waiting for llama-server to become available" status="llm server loading model"
+Dec 19 18:08:37 petr-rome2-epyc ollama[6861]: llama_context: flash_attn            = auto
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: srv    load_model: initializing, n_slots = 1, n_ctx_slot = 40960, kv_unified = 'false'
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:38.294+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.79 seconds"
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:38.295+01:00 level=INFO source=llama_server.go:1351 msg="waiting for llama-server to start responding"
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: time=2026-12-19T18:08:38.296+01:00 level=INFO source=llama_server.go:1418 msg="llama-server started in 1.79 seconds"
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task -1 | sampler params:
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 40960, n_keep = 4, task.n_tokens = 56
+Dec 19 18:08:38 petr-rome2-epyc ollama[6861]: slot print_timing: id  0 | task 0 |    graphs reused =          1

@@ -16,6 +16,7 @@ import java.util.Optional;
 public final class CudaDriver {
 
     public static final int CUDA_SUCCESS = 0;
+    public static final int CUDA_ERROR_NOT_READY = 600;
     public static final int CU_CTX_SCHED_AUTO = 0;
     public static final int CU_MEMCPY_HOST_TO_DEVICE = 1;
     public static final int CU_MEMCPY_DEVICE_TO_HOST = 2;
@@ -71,6 +72,8 @@ public final class CudaDriver {
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_DEVICE_GET = handle("cuDeviceGet",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_DEVICE_GET_ATTRIBUTE = handle("cuDeviceGetAttribute",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
     private static final MethodHandle CU_DEVICE_GET_NAME = handle("cuDeviceGetName",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
     private static final MethodHandle CU_DEVICE_TOTAL_MEM = handle("cuDeviceTotalMem_v2",
@@ -80,6 +83,8 @@ public final class CudaDriver {
     private static final MethodHandle CU_CTX_DESTROY = handle("cuCtxDestroy_v2",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_CTX_SET_CURRENT = handle("cuCtxSetCurrent",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_CTX_GET_CURRENT = handle("cuCtxGetCurrent",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_CTX_SYNCHRONIZE = handle("cuCtxSynchronize",
             FunctionDescriptor.of(ValueLayout.JAVA_INT));
@@ -118,8 +123,42 @@ public final class CudaDriver {
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
     private static final MethodHandle CU_EVENT_DESTROY = handle("cuEventDestroy_v2",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_EVENT_QUERY = handle("cuEventQuery",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
     private static final MethodHandle CU_FUNC_GET_ATTRIBUTE = handle("cuFuncGetAttribute",
             FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_FUNC_SET_ATTRIBUTE = handle("cuFuncSetAttribute",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_STREAM_CREATE = handle("cuStreamCreate",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_STREAM_DESTROY = handle("cuStreamDestroy_v2",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_STREAM_SYNCHRONIZE = handle("cuStreamSynchronize",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_STREAM_BEGIN_CAPTURE = handle("cuStreamBeginCapture_v2",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle CU_STREAM_END_CAPTURE = handle("cuStreamEndCapture",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_GRAPH_INSTANTIATE = handle("cuGraphInstantiateWithFlags",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS, ValueLayout.JAVA_LONG));
+    private static final MethodHandle CU_GRAPH_DESTROY = handle("cuGraphDestroy",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_GRAPH_EXEC_DESTROY = handle("cuGraphExecDestroy",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_GRAPH_LAUNCH = handle("cuGraphLaunch",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
+    private static final MethodHandle CU_MEMCPY_HTO_D_ASYNC = handle("cuMemcpyHtoDAsync_v2",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS, ValueLayout.ADDRESS,
+                    ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
+
+    /** CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES. */
+    public static final int CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES = 8;
+    /** CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT. */
+    public static final int CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT = 16;
+    /** CU_STREAM_NON_BLOCKING. */
+    public static final int CU_STREAM_NON_BLOCKING = 1;
+    /** CU_STREAM_CAPTURE_MODE_RELAXED. */
+    public static final int CU_STREAM_CAPTURE_MODE_RELAXED = 2;
 
     private CudaDriver() {
     }
@@ -178,6 +217,16 @@ public final class CudaDriver {
         return total.get(ValueLayout.JAVA_LONG, 0);
     }
 
+    /** Queries a CUdevice_attribute (e.g. SM count) for the given device. */
+    public static int cuDeviceGetAttribute(Arena arena, int attribute, int device) throws Throwable {
+        MemorySegment value = arena.allocate(ValueLayout.JAVA_INT);
+        int rc = (int) CU_DEVICE_GET_ATTRIBUTE.invoke(value, attribute, device);
+        if (rc != CUDA_SUCCESS) {
+            throw new IllegalStateException("cuDeviceGetAttribute failed: " + rc);
+        }
+        return value.get(ValueLayout.JAVA_INT, 0);
+    }
+
     /**
      * Creates a CUDA context on {@code device} and returns its native handle.
      * The previous implementation discarded the out-parameter, so the context
@@ -200,6 +249,16 @@ public final class CudaDriver {
     /** Makes {@code ctx} current on the calling thread (needed before freeing). */
     public static int cuCtxSetCurrent(long ctx) throws Throwable {
         return (int) CU_CTX_SET_CURRENT.invoke(MemorySegment.ofAddress(ctx));
+    }
+
+    /** Returns the context currently bound to the calling OS thread, or 0 if none. */
+    public static long cuCtxGetCurrent(Arena arena) throws Throwable {
+        MemorySegment ctx = arena.allocate(ValueLayout.ADDRESS);
+        int rc = (int) CU_CTX_GET_CURRENT.invoke(ctx);
+        if (rc != CUDA_SUCCESS) {
+            throw new IllegalStateException("cuCtxGetCurrent failed: " + rc);
+        }
+        return ctx.get(ValueLayout.ADDRESS, 0).address();
     }
 
     public static int cuCtxSynchronize() throws Throwable {
@@ -284,12 +343,88 @@ public final class CudaDriver {
         return function.get(ValueLayout.ADDRESS, 0).address();
     }
 
-    public static void cuLaunchKernel(long function, int gridX, int gridY, int gridZ,
+    public static int cuLaunchKernel(long function, int gridX, int gridY, int gridZ,
                                       int blockX, int blockY, int blockZ, int sharedMem,
                                       MemorySegment kernelParams) throws Throwable {
+        return cuLaunchKernel(function, gridX, gridY, gridZ, blockX, blockY, blockZ,
+                sharedMem, 0L, kernelParams);
+    }
+
+    /** Launches a kernel on an explicit CUDA stream ({@code 0} = legacy default stream). */
+    public static int cuLaunchKernel(long function, int gridX, int gridY, int gridZ,
+                                      int blockX, int blockY, int blockZ, int sharedMem,
+                                      long stream, MemorySegment kernelParams) throws Throwable {
         MemorySegment f = MemorySegment.ofAddress(function);
-        CU_LAUNCH_KERNEL.invoke(f, gridX, gridY, gridZ, blockX, blockY, blockZ,
-                sharedMem, MemorySegment.NULL, kernelParams, MemorySegment.NULL);
+        MemorySegment streamSeg = stream == 0L ? MemorySegment.NULL : MemorySegment.ofAddress(stream);
+        return (int) CU_LAUNCH_KERNEL.invoke(f, gridX, gridY, gridZ, blockX, blockY, blockZ,
+                sharedMem, streamSeg, kernelParams, MemorySegment.NULL);
+    }
+
+    /** Creates a non-blocking CUDA stream. */
+    public static long cuStreamCreate() throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment out = local.allocate(ValueLayout.ADDRESS);
+            int rc = (int) CU_STREAM_CREATE.invoke(out, CU_STREAM_NON_BLOCKING);
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuStreamCreate failed: " + rc);
+            }
+            return out.get(ValueLayout.ADDRESS, 0).address();
+        }
+    }
+
+    public static int cuStreamDestroy(long stream) throws Throwable {
+        return (int) CU_STREAM_DESTROY.invoke(MemorySegment.ofAddress(stream));
+    }
+
+    public static int cuStreamSynchronize(long stream) throws Throwable {
+        return (int) CU_STREAM_SYNCHRONIZE.invoke(MemorySegment.ofAddress(stream));
+    }
+
+    public static int cuStreamBeginCapture(long stream) throws Throwable {
+        return (int) CU_STREAM_BEGIN_CAPTURE.invoke(MemorySegment.ofAddress(stream),
+                CU_STREAM_CAPTURE_MODE_RELAXED);
+    }
+
+    /** Ends capture and returns the captured graph handle. */
+    public static long cuStreamEndCapture(long stream) throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment out = local.allocate(ValueLayout.ADDRESS);
+            int rc = (int) CU_STREAM_END_CAPTURE.invoke(MemorySegment.ofAddress(stream), out);
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuStreamEndCapture failed: " + rc);
+            }
+            return out.get(ValueLayout.ADDRESS, 0).address();
+        }
+    }
+
+    /** Instantiates an executable graph from a captured graph. */
+    public static long cuGraphInstantiate(long graph) throws Throwable {
+        try (Arena local = Arena.ofConfined()) {
+            MemorySegment out = local.allocate(ValueLayout.ADDRESS);
+            int rc = (int) CU_GRAPH_INSTANTIATE.invoke(out, MemorySegment.ofAddress(graph), 0L);
+            if (rc != CUDA_SUCCESS) {
+                throw new IllegalStateException("cuGraphInstantiateWithFlags failed: " + rc);
+            }
+            return out.get(ValueLayout.ADDRESS, 0).address();
+        }
+    }
+
+    public static int cuGraphDestroy(long graph) throws Throwable {
+        return (int) CU_GRAPH_DESTROY.invoke(MemorySegment.ofAddress(graph));
+    }
+
+    public static int cuGraphExecDestroy(long graphExec) throws Throwable {
+        return (int) CU_GRAPH_EXEC_DESTROY.invoke(MemorySegment.ofAddress(graphExec));
+    }
+
+    public static int cuGraphLaunch(long graphExec, long stream) throws Throwable {
+        return (int) CU_GRAPH_LAUNCH.invoke(MemorySegment.ofAddress(graphExec),
+                stream == 0L ? MemorySegment.NULL : MemorySegment.ofAddress(stream));
+    }
+
+    public static int cuMemcpyHtoDAsync(long devicePtr, MemorySegment host, long bytes, long stream) throws Throwable {
+        return (int) CU_MEMCPY_HTO_D_ASYNC.invoke(MemorySegment.ofAddress(devicePtr), host, bytes,
+                stream == 0L ? MemorySegment.NULL : MemorySegment.ofAddress(stream));
     }
 
     public static long cuEventCreate() throws Throwable {
@@ -306,6 +441,10 @@ public final class CudaDriver {
     public static int cuEventRecord(long event, long stream) throws Throwable {
         return (int) CU_EVENT_RECORD.invoke(MemorySegment.ofAddress(event),
                 stream == 0L ? MemorySegment.NULL : MemorySegment.ofAddress(stream));
+    }
+
+    public static int cuEventQuery(long event) throws Throwable {
+        return (int) CU_EVENT_QUERY.invoke(MemorySegment.ofAddress(event));
     }
 
     public static float cuEventElapsedTime(long start, long end) throws Throwable {
@@ -335,6 +474,11 @@ public final class CudaDriver {
             }
             return out.get(ValueLayout.JAVA_INT, 0);
         }
+    }
+
+    /** Sets a CUfunction attribute (e.g. max dynamic shared memory > 48 KiB). */
+    public static int cuFuncSetAttribute(int attribute, long function, int value) throws Throwable {
+        return (int) CU_FUNC_SET_ATTRIBUTE.invoke(MemorySegment.ofAddress(function), attribute, value);
     }
 
     public static int cuModuleUnload(long module) throws Throwable {

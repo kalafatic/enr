@@ -1,0 +1,14 @@
+0.00.047.344 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.047.505 I srv          init: The UI is disabled
+0.00.047.506 I srv          init: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.047.591 W srv  llama_server: -----------------
+0.00.047.594 W srv  llama_server: CORS is set to allow all origins ('*') and no API key is set
+0.00.047.594 W srv  llama_server: this can be a security risk (cross-origin attacks)
+0.00.047.594 W srv  llama_server: more info: https://github.com/ggml-org/llama.cpp/pull/25655
+0.00.047.594 W srv  llama_server: -----------------
+0.00.049.112 I srv    load_model: loading model '/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf'
+0.01.131.928 I cmn          init: llama threadpool init, n_threads = 32
+0.01.216.706 I srv    load_model: initializing, n_slots = 8, n_ctx_slot = 40960, kv_unified = 'true'
+0.01.224.048 I srv  llama_server: model loaded
+0.01.224.058 I srv  llama_server: listening on http://127.0.0.1:28794
+0.01.834.629 I srv    operator(): operator(): cleaning up before exit...

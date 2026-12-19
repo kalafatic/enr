@@ -1,0 +1,3219 @@
+{
+  "captured_at": "2026-12-19T10:08:03+01:00",
+  "hostname": "petr-rome2-epyc",
+  "os": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "kernel": "7.0.0-44-generic",
+    "distro": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"; NAME=\"Ubuntu\"; VERSION_ID=\"24.04\"; VERSION=\"24.04.5 LTS (Noble Numbat)\"; VERSION_CODENAME=noble; ID=ubuntu; ID_LIKE=debian; HOME_URL=\"https://www.ubuntu.com/\"; SUPPORT_URL=\"https://help.ubuntu.com/\"; BUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"; PRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"; UBUNTU_CODENAME=noble; LOGO=ubuntu-logo; "
+  },
+  "cpu": {
+    "arch": "x86_64",
+    "logical_cpus": 64,
+    "lscpu": "CPU(s):                                  64\nModel name:                              AMD EPYC 7302 16-Core Processor\nThread(s) per core:                      2\nCore(s) per socket:                      16\nSocket(s):                               2\nNUMA node(s):                            2\nNUMA node0 CPU(s):                       0-15,32-47\nNUMA node1 CPU(s):                       16-31,48-63"
+  },
+  "ram": {
+    "free_h": "total        used        free      shared  buff/cache   available\nMem:           121Gi        33Gi        28Gi       229Mi        58Gi        88Gi\nSwap:          8.0Gi       6.6Gi       1.4Gi",
+    "meminfo": "MemTotal:       127392712 kB\nMemAvailable:   92658724 kB\nSwapTotal:       8388604 kB"
+  },
+  "gpu": "NVIDIA GeForce RTX 5070 Ti, 595.112.07, 16303 MiB, 8027 MiB, 7816 MiB, 0 %, 14.16 W, 40, 12.0, GPU-3b750e24-6c2c-2b54-4427-158655df5afb",
+  "nvidia_smi_version": "595.112.07, 98.03.58.00.92",
+  "cuda_libraries": "libcuda.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libcuda.so.1\n\tlibcuda.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libcuda.so",
+  "java": {
+    "cmd": [
+      "/usr/lib/jvm/java-25-openjdk-amd64/bin/java",
+      "-version"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0\nopenjdk version \"25.0.5.1\" 2026-11-17\nOpenJDK Runtime Environment (build 25.0.5.1+2-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 25.0.5.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)"
+  },
+  "maven": {
+    "cmd": [
+      "bash",
+      "-lc",
+      "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 PATH=/usr/lib/jvm/java-25-openjdk-amd64/bin:$PATH mvn -version | head -4"
+    ],
+    "rc": 0,
+    "stdout": "\u001b[1mApache Maven 3.8.7\u001b[m\nMaven home: /usr/share/maven\nJava version: 25.0.5.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-25-openjdk-amd64\nDefault locale: en_US, platform encoding: UTF-8",
+    "stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0"
+  },
+  "git_enr": {
+    "head": "c7904bc0e4c18c5a515b6eef7a373021c34173c4",
+    "branch": "master",
+    "status_short": "M ENR_LLAMA_OPTIMIZATION_REPORT.md\n M enr-compute-cuda/src/main/cuda/hybrid_kernels.cu\n M enr-compute-cuda/src/main/cuda/prefill_kernels.cu\n M enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java\n M enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaDriver.java\n M enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_hybrid_kernels.ptx\n M enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx\n M enr-compute/src/main/java/ai/enr/compute/HybridKernels.java\n M enr-core/src/main/java/ai/enr/core/gguf/GgufQuant.java\n M enr-inference/src/main/java/ai/enr/inference/GenerationEngine.java\n M enr-inference/src/main/java/ai/enr/inference/HybridTransformer.java\n M enr-inference/src/main/java/ai/enr/inference/Qwen4Transformer.java\n M enr-inference/src/main/java/ai/enr/inference/Transformer.java\n M enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureRegistry.java\n M enr-inference/src/main/java/ai/enr/inference/arch/LlamaLayoutAdapter.java\n M enr-inference/src/main/java/ai/enr/inference/sample/SamplingConfig.java\n M enr-inference/src/main/java/ai/enr/inference/session/InferenceSession.java\n M enr-manager/src/main/java/ai/enr/manager/ChatTemplates.java\n M enr-manager/src/main/java/ai/enr/manager/EnrConfig.java\n M enr-manager/src/main/java/ai/enr/manager/EnrConfigLoader.java\n M enr-manager/src/main/java/ai/enr/manager/EnrManager.java\n M enr-manager/src/main/java/ai/enr/manager/store/GgufInspector.java\n M enr-model-loader/src/main/java/ai/enr/loader/api/Architecture.java\n M enr-model-loader/src/main/java/ai/enr/loader/gguf/GgufReader.java\n M enr-runtime/src/main/java/ai/enr/runtime/EnrRuntime.java\n M enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java\n M enr-runtime/src/main/java/ai/enr/runtime/ModelInstance.java\n M enr-runtime/src/main/java/ai/enr/runtime/ModelManager.java\n M enr-runtime/src/main/java/ai/enr/runtime/SessionManager.java\n M enr-server/src/main/java/ai/enr/server/ApiHandlers.java\n M enr-server/src/main/java/ai/enr/server/FamilyApiHandlers.java\n M enr-tests/src/test/java/ai/enr/tests/AdapterIsolationTest.java\n M enr-tests/src/test/java/ai/enr/tests/FamilyApiIntegrationTest.java\n M enr-tests/src/test/java/ai/enr/tests/GpuPrefillAndLifecycleTest.java\n?? ENR_ARCHITECTURE_ISOLATION_REPORT.md\n?? ENR_BENCHMARK_RESULTS.csv\n?? ENR_BENCHMARK_RESULTS.json\n?? ENR_BLACKWELL_INT8_MMQ_PORTING_REPORT.md\n?? ENR_BLACKWELL_MULTI_WARP_FLASH_ATTENTION_REPORT.md\n?? ENR_COMPARATIVE_RUNTIME_RESEARCH.md\n?? ENR_COMPREHENSIVE_OLLAMA_BENCHMARK.md\n?? ENR_COMPREHENSIVE_REFERENCE_AUDIT_REPORT.md\n?? ENR_COMPREHENSIVE_REGRESSION_REPORT.md\n?? ENR_COMPREHENSIVE_REMEDIATION_REPORT.md\n?? ENR_CUDA_LIFECYCLE_CONCURRENCY_REMEDIATION_REPORT.md\n?? ENR_CUDA_SESSION_SCHEDULER_REPORT.md\n?? ENR_DEEPSEEK_MLA_CORRECTION_REPORT.md\n?? ENR_FINAL_PERFORMANCE_PARITY_REPORT.md\n?? ENR_LLAMA3_CRITICAL_REMEDIATION_REPORT.md\n?? ENR_LLAMA3_NATIVE_ENGINE_REPORT.md\n?? ENR_LLAMA3_OLLAMA_BENCHMARK.csv\n?? ENR_LLAMA3_OLLAMA_BENCHMARK_REPORT.md\n?? ENR_LLAMA3_OLLAMA_CHART_GENERATION.svg\n?? ENR_LLAMA3_OLLAMA_CHART_LOAD.svg\n?? ENR_LLAMA3_OLLAMA_CHART_LONG_CONTEXT.svg\n?? ENR_LLAMA3_OLLAMA_CHART_MEMORY.svg\n?? ENR_LLAMA3_OLLAMA_CHART_PREFILL.svg\n?? ENR_LLAMA3_OLLAMA_CHART_STABILITY_MEMORY.svg\n?? ENR_LLAMA3_OLLAMA_CHART_STABILITY_TEMP.svg\n?? ENR_LLAMA3_OLLAMA_CHART_STABILITY_THROUGHPUT.svg\n?? ENR_LLAMA3_OLLAMA_CHART_TTFT.svg\n?? ENR_LLAMA3_OLLAMA_GPU_TELEMETRY.csv\n?? ENR_LLAMA3_OLLAMA_PROMPTS.json\n?? ENR_LLAMA3_OLLAMA_QUALITY.json\n?? ENR_LLAMA3_OLLAMA_RAW.json\n?? ENR_LLAMA3_OLLAMA_STABILITY.csv\n?? ENR_LLAMA3_PERFORMANCE_COMPLETION_REPORT.md\n?? ENR_LLAMA_CPP_FORENSIC_AUDIT.md\n?? ENR_LLAMA_CPP_Q8_ANALYSIS.md\n?? ENR_MIMO_BANDWIDTH_ANALYSIS.md\n?? ENR_MIMO_DECODE_OPTIMIZATION_REPORT.md\n?? ENR_MIMO_EXECUTION_BENCHMARK.csv\n?? ENR_MIMO_EXECUTION_BENCHMARK.json\n?? ENR_MIMO_EXECUTION_STATE_AUDIT.md\n?? ENR_MIMO_FUSED_DELTANET_REPORT.md\n?? ENR_MIMO_GPU_EXECUTION_GRAPH.md\n?? ENR_MIMO_PERFORMANCE_BENCHMARK.md\n?? ENR_MIMO_PREFILL_MEMORY_REPORT.md\n?? ENR_MIMO_Q8_EXECUTION_REPORT.md\n?? ENR_MIMO_SYNCHRONIZATION_ANALYSIS.md\n?? ENR_MIMO_TRANSFER_ANALYSIS.md\n?? ENR_MULTI_ARCH_LLAMA_CPP_PORTING_REPORT.md\n?? ENR_MULTI_ARCH_MMQ_PORTING_REPORT.md\n?? ENR_PERFORMANCE_BASELINE.md\n?? ENR_QWEN4_VALIDATION_REPORT.md\n?? THIRD_PARTY_NOTICES.md\n?? enr-compute-cuda/src/test/java/ai/enr/compute/cuda/CudaContextLifecycleTest.java\n?? enr-inference/src/main/java/ai/enr/inference/CancellationToken.java\n?? enr-inference/src/main/java/ai/enr/inference/arch/AbstractStandardTransformerAdapter.java\n?? enr-inference/src/main/java/ai/enr/inference/arch/Llama3Adapter.java\n?? enr-inference/src/main/java/ai/enr/inference/arch/Qwen2Adapter.java\n?? enr-inference/src/main/java/ai/enr/inference/arch/Qwen3Adapter.java\n?? enr-inference/src/test/java/ai/enr/inference/GenerationStopTokenTest.java\n?? enr-inference/src/test/java/ai/enr/inference/TransformerTiedEmbeddingTest.java\n?? enr-model-loader/src/test/java/ai/enr/loader/gguf/GgufQuantInputValidationTest.java\n?? enr-model-loader/src/test/java/ai/enr/loader/gguf/GgufReaderValidationTest.java\n?? enr-runtime/src/test/java/ai/enr/runtime/InferenceSessionConcurrencyTest.java\n?? enr-tests/src/test/java/ai/enr/tests/CriticalRemediationHeavyGpuTest.java\n?? enr-tests/src/test/java/ai/enr/tests/CriticalRemediationRealGpuTest.java\n?? enr-tests/src/test/java/ai/enr/tests/MmqMmaNumericalTest.java\n?? enr-tests/src/test/java/ai/enr/tests/MultiWarpAttentionTest.java\n?? enr-tests/src/test/java/ai/enr/tests/RemediationTrialMain.java\n?? enr-tests/src/test/java/ai/enr/tests/RemediationUnitTest.java\n?? enr-tests/src/test/java/ai/enr/tests/StreamingFallbackGuardTest.java",
+    "diff_stat": ".../main/java/ai/enr/server/FamilyApiHandlers.java |    17 +-\n .../java/ai/enr/tests/AdapterIsolationTest.java    |    29 +-\n .../ai/enr/tests/FamilyApiIntegrationTest.java     |    18 +\n .../ai/enr/tests/GpuPrefillAndLifecycleTest.java   |    10 +-\n 34 files changed, 39890 insertions(+), 15834 deletions(-)",
+    "status_sha256": "8614f79f8284c047de09e59adbb7739f15811f8943bd14a1bee8f9953084dda0"
+  },
+  "enr_service": {
+    "version": "{\"name\":\"EVO Native Runtime (ENR)\",\"version\":\"2.6.12\",\"api\":\"/api/v1\",\"familyApi\":\"/enr/v1\",\"webUiEnabled\":false}",
+    "status": "{\"running\":true,\"version\":\"2.6.12\",\"uptime_ms\":39122,\"models_loaded\":0,\"sessions_active\":0,\"total_requests\":0,\"total_generated_tokens\":0,\"tokens_per_second\":0}",
+    "server_pid": "3827910",
+    "classpath": "/home/petr/git/enr-221126/enr-core/target/classes:/home/petr/git/enr-221126/enr-model-loader/target/classes:/home/petr/git/enr-221126/enr-tokenizer/target/classes:/home/petr/git/enr-221126/enr-compute/target/classes:/home/petr/git/enr-221126/enr-compute-cpu/target/classes:/home/petr/git/enr-221126/enr-compute-cuda/target/classes:/home/petr/git/enr-221126/enr-inference/target/classes:/home/petr/git/enr-221126/enr-runtime/target/classes:/home/petr/git/enr-221126/enr-manager/target/classes:/home/petr/git/enr-221126/enr-server/target/classes:/home/petr/git/enr-221126/enr-cli/target/classes:/home/petr/.m2/repository/ai/enr/enr-server/2.6.12-SNAPSHOT/enr-server-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-runtime/2.6.12-SNAPSHOT/enr-runtime-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-java-api/2.6.12-SNAPSHOT/enr-java-api-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-tokenizer/2.6.12-SNAPSHOT/enr-tokenizer-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-compute-cpu/2.6.12-SNAPSHOT/enr-compute-cpu-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-core/2.6.12-SNAPSHOT/enr-core-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-tests/2.6.12-SNAPSHOT/enr-tests-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-compute/2.6.12-SNAPSHOT/enr-compute-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-manager/2.6.12-SNAPSHOT/enr-manager-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-inference/2.6.12-SNAPSHOT/enr-inference-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-model-loader/2.6.12-SNAPSHOT/enr-model-loader-2.6.12-SNAPSHOT.jar:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar",
+    "class_dirs": [
+      "/home/petr/git/enr-221126/enr-core/target/classes",
+      "/home/petr/git/enr-221126/enr-model-loader/target/classes",
+      "/home/petr/git/enr-221126/enr-tokenizer/target/classes",
+      "/home/petr/git/enr-221126/enr-compute/target/classes",
+      "/home/petr/git/enr-221126/enr-compute-cpu/target/classes",
+      "/home/petr/git/enr-221126/enr-compute-cuda/target/classes",
+      "/home/petr/git/enr-221126/enr-inference/target/classes",
+      "/home/petr/git/enr-221126/enr-runtime/target/classes",
+      "/home/petr/git/enr-221126/enr-manager/target/classes",
+      "/home/petr/git/enr-221126/enr-server/target/classes",
+      "/home/petr/git/enr-221126/enr-cli/target/classes"
+    ]
+  },
+  "model": {
+    "path": "/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "size_bytes": 2019377376,
+    "magic": "GGUF",
+    "version": 3,
+    "tensor_count": 255,
+    "kv_count": 30,
+    "metadata": {
+      "general.architecture": "llama",
+      "general.type": "model",
+      "general.name": "Llama 3.2 3B Instruct",
+      "general.finetune": "Instruct",
+      "general.basename": "Llama-3.2",
+      "general.size_label": "3B",
+      "general.tags": {
+        "array_type": "str",
+        "length": 6,
+        "values": [
+          "facebook",
+          "meta",
+          "pytorch",
+          "llama",
+          "llama-3",
+          "text-generation"
+        ]
+      },
+      "general.languages": {
+        "array_type": "str",
+        "length": 8,
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "it",
+          "pt",
+          "hi",
+          "es",
+          "th"
+        ]
+      },
+      "llama.block_count": 28,
+      "llama.context_length": 131072,
+      "llama.embedding_length": 3072,
+      "llama.feed_forward_length": 8192,
+      "llama.attention.head_count": 24,
+      "llama.attention.head_count_kv": 8,
+      "llama.rope.freq_base": 500000.0,
+      "llama.attention.layer_norm_rms_epsilon": 9.999999747378752e-06,
+      "llama.attention.key_length": 128,
+      "llama.attention.value_length": 128,
+      "general.file_type": 15,
+      "llama.vocab_size": 128256,
+      "llama.rope.dimension_count": 128,
+      "tokenizer.ggml.model": "gpt2",
+      "tokenizer.ggml.pre": "llama-bpe",
+      "tokenizer.ggml.tokens.count": 128256,
+      "tokenizer.ggml.tokens.first": [
+        "!",
+        "\"",
+        "#",
+        "$",
+        "%",
+        "&",
+        "'",
+        "("
+      ],
+      "tokenizer.ggml.tokens.special_ids_present": {
+        "<s>": null,
+        "</s>": null,
+        "<unk>": null,
+        "<pad>": null,
+        "<|begin_of_text|>": 128000,
+        "<|eot_id|>": 128009,
+        "<|start_header_id|>": 128006,
+        "<|end_header_id|>": 128007,
+        "<think>": null,
+        "</think>": null
+      },
+      "tokenizer.ggml.token_type.count": 128256,
+      "tokenizer.ggml.token_type.histogram": {
+        "1": 128000,
+        "3": 256
+      },
+      "tokenizer.ggml.merges.count": 280147,
+      "tokenizer.ggml.bos_token_id": 128000,
+      "tokenizer.ggml.eos_token_id": 128009,
+      "tokenizer.chat_template": "{{- bos_token }}\n{%- if custom_tools is defined %}\n    {%- set tools = custom_tools %}\n{%- endif %}\n{%- if not tools_in_user_message is defined %}\n    {%- set tools_in_user_message = true %}\n{%- endif %}\n{%- if not date_string is defined %}\n    {%- if strftime_now is defined %}\n        {%- set date_string = strftime_now(\"%d %b %Y\") %}\n    {%- else %}\n        {%- set date_string = \"26 Jul 2024\" %}\n    {%- endif %}\n{%- endif %}\n{%- if not tools is defined %}\n    {%- set tools = none %}\n{%- endif %}\n\n{#- This block extracts the system message, so we can slot it into the right place. #}\n{%- if messages[0]['role'] == 'system' %}\n    {%- set system_message = messages[0]['content']|trim %}\n    {%- set messages = messages[1:] %}\n{%- else %}\n    {%- set system_message = \"\" %}\n{%- endif %}\n\n{#- System message #}\n{{- \"<|start_header_id|>system<|end_header_id|>\\n\\n\" }}\n{%- if tools is not none %}\n    {{- \"Environment: ipython\\n\" }}\n{%- endif %}\n{{- \"Cutting Knowledge Date: December 2023\\n\" }}\n{{- \"Today Date: \" + date_string + \"\\n\\n\" }}\n{%- if tools is not none and not tools_in_user_message %}\n    {{- \"You have access to the following functions. To call a function, please respond with JSON for a function call.\" }}\n    {{- 'Respond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}.' }}\n    {{- \"Do not use variables.\\n\\n\" }}\n    {%- for t in tools %}\n        {{- t | tojson(indent=4) }}\n        {{- \"\\n\\n\" }}\n    {%- endfor %}\n{%- endif %}\n{{- system_message }}\n{{- \"<|eot_id|>\" }}\n\n{#- Custom tools are passed in a user message with some extra guidance #}\n{%- if tools_in_user_message and not tools is none %}\n    {#- Extract the first user message so we can plug it in here #}\n    {%- if messages | length != 0 %}\n        {%- set first_user_message = messages[0]['content']|trim %}\n        {%- set messages = messages[1:] %}\n    {%- else %}\n        {{- raise_exception(\"Cannot put tools in the first user message when there's no first user message!\") }}\n{%- endif %}\n    {{- '<|start_header_id|>user<|end_header_id|>\\n\\n' -}}\n    {{- \"Given the following functions, please respond with a JSON for a function call \" }}\n    {{- \"with its proper arguments that best answers the given prompt.\\n\\n\" }}\n    {{- 'Respond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}.' }}\n    {{- \"Do not use variables.\\n\\n\" }}\n    {%- for t in tools %}\n        {{- t | tojson(indent=4) }}\n        {{- \"\\n\\n\" }}\n    {%- endfor %}\n    {{- first_user_message + \"<|eot_id|>\"}}\n{%- endif %}\n\n{%- for message in messages %}\n    {%- if not (message.role == 'ipython' or message.role == 'tool' or 'tool_calls' in message) %}\n        {{- '<|start_header_id|>' + message['role'] + '<|end_header_id|>\\n\\n'+ message['content'] | trim + '<|eot_id|>' }}\n    {%- elif 'tool_calls' in message %}\n        {%- if not message.tool_calls|length == 1 %}\n            {{- raise_exception(\"This model only supports single tool-calls at once!\") }}\n        {%- endif %}\n        {%- set tool_call = message.tool_calls[0].function %}\n        {{- '<|start_header_id|>assistant<|end_header_id|>\\n\\n' -}}\n        {{- '{\"name\": \"' + tool_call.name + '\", ' }}\n        {{- '\"parameters\": ' }}\n        {{- tool_call.arguments | tojson }}\n        {{- \"}\" }}\n        {{- \"<|eot_id|>\" }}\n    {%- elif message.role == \"tool\" or message.role == \"ipython\" %}\n        {{- \"<|start_header_id|>ipython<|end_header_id|>\\n\\n\" }}\n        {%- if message.content is mapping or message.content is iterable %}\n            {{- message.content | tojson }}\n        {%- else %}\n            {{- message.content }}\n        {%- endif %}\n        {{- \"<|eot_id|>\" }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|start_header_id|>assistant<|end_header_id|>\\n\\n' }}\n{%- endif %}\n",
+      "tokenizer.chat_template.sha256": "5816fce10444e03c2e9ee1ef8a4a1ea61ae7e69e438613f3b17b69d0426223a4",
+      "tokenizer.chat_template.length": 3827,
+      "general.quantization_version": 2
+    },
+    "tensors": [
+      {
+        "name": "rope_freqs.weight",
+        "dims": [
+          64
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 0,
+        "elements": 64
+      },
+      {
+        "name": "token_embd.weight",
+        "dims": [
+          3072,
+          128256
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 256,
+        "elements": 394002432
+      },
+      {
+        "name": "blk.0.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 323205376,
+        "elements": 3072
+      },
+      {
+        "name": "blk.0.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 323217664,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.0.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 343861504,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.0.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 358017280,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.0.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 372173056,
+        "elements": 3072
+      },
+      {
+        "name": "blk.0.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 372185344,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.0.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 373954816,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.0.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 379263232,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.0.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 384571648,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.1.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 387152128,
+        "elements": 3072
+      },
+      {
+        "name": "blk.1.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 387164416,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.1.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 407808256,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.1.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 421964032,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.1.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 436119808,
+        "elements": 3072
+      },
+      {
+        "name": "blk.1.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 436132096,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.1.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 437901568,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.1.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 443209984,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.1.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 448518400,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.10.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 451098880,
+        "elements": 3072
+      },
+      {
+        "name": "blk.10.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 451111168,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.10.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 471755008,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.10.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 485910784,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.10.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 500066560,
+        "elements": 3072
+      },
+      {
+        "name": "blk.10.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 500078848,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.10.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 501848320,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.10.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 507156736,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.10.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 512465152,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.11.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 515045632,
+        "elements": 3072
+      },
+      {
+        "name": "blk.11.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 515057920,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.11.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 529213696,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.11.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 543369472,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.11.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 557525248,
+        "elements": 3072
+      },
+      {
+        "name": "blk.11.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 557537536,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.11.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 559307008,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.11.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 564615424,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.11.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 569923840,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.12.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 571693312,
+        "elements": 3072
+      },
+      {
+        "name": "blk.12.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 571705600,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.12.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 585861376,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.12.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 600017152,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.12.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 614172928,
+        "elements": 3072
+      },
+      {
+        "name": "blk.12.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 614185216,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.12.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 615954688,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.12.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 621263104,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.12.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 626571520,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.13.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 628340992,
+        "elements": 3072
+      },
+      {
+        "name": "blk.13.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 628353280,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.13.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 648997120,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.13.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 663152896,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.13.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 677308672,
+        "elements": 3072
+      },
+      {
+        "name": "blk.13.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 677320960,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.13.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 679090432,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.13.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 684398848,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.13.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 689707264,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.14.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 692287744,
+        "elements": 3072
+      },
+      {
+        "name": "blk.14.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 692300032,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.14.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 706455808,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.14.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 720611584,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.14.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 734767360,
+        "elements": 3072
+      },
+      {
+        "name": "blk.14.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 734779648,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.14.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 736549120,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.14.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 741857536,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.14.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 747165952,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.15.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 748935424,
+        "elements": 3072
+      },
+      {
+        "name": "blk.15.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 748947712,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.15.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 763103488,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.15.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 777259264,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.15.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 791415040,
+        "elements": 3072
+      },
+      {
+        "name": "blk.15.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 791427328,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.15.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 793196800,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.15.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 798505216,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.15.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 803813632,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.16.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 805583104,
+        "elements": 3072
+      },
+      {
+        "name": "blk.16.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 805595392,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.16.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 826239232,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.16.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 840395008,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.16.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 854550784,
+        "elements": 3072
+      },
+      {
+        "name": "blk.16.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 854563072,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.16.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 856332544,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.16.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 861640960,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.16.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 866949376,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.17.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 869529856,
+        "elements": 3072
+      },
+      {
+        "name": "blk.17.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 869542144,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.17.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 883697920,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.17.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 897853696,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.17.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 912009472,
+        "elements": 3072
+      },
+      {
+        "name": "blk.17.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 912021760,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.17.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 913791232,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.17.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 919099648,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.17.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 924408064,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.18.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 926177536,
+        "elements": 3072
+      },
+      {
+        "name": "blk.18.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 926189824,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.18.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 940345600,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.18.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 954501376,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.18.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 968657152,
+        "elements": 3072
+      },
+      {
+        "name": "blk.18.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 968669440,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.18.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 970438912,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.18.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 975747328,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.18.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 981055744,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.19.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 982825216,
+        "elements": 3072
+      },
+      {
+        "name": "blk.19.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 982837504,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.19.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1003481344,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.19.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1017637120,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.19.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1031792896,
+        "elements": 3072
+      },
+      {
+        "name": "blk.19.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1031805184,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.19.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1033574656,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.19.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1038883072,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.19.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1044191488,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.2.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1046771968,
+        "elements": 3072
+      },
+      {
+        "name": "blk.2.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1046784256,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.2.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1060940032,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.2.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1075095808,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.2.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1089251584,
+        "elements": 3072
+      },
+      {
+        "name": "blk.2.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1089263872,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.2.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1091033344,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.2.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1096341760,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.2.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1101650176,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.20.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1103419648,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.20.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1117575424,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.20.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1131731200,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.20.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1133500672,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.20.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1138809088,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.20.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1144117504,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.3.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1145886976,
+        "elements": 3072
+      },
+      {
+        "name": "blk.3.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1145899264,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.3.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1160055040,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.3.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1174210816,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.3.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1188366592,
+        "elements": 3072
+      },
+      {
+        "name": "blk.3.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1188378880,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.3.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1190148352,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.3.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1195456768,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.3.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1200765184,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.4.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1203345664,
+        "elements": 3072
+      },
+      {
+        "name": "blk.4.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1203357952,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.4.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1224001792,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.4.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1238157568,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.4.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1252313344,
+        "elements": 3072
+      },
+      {
+        "name": "blk.4.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1252325632,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.4.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1254095104,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.4.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1259403520,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.4.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1264711936,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.5.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1266481408,
+        "elements": 3072
+      },
+      {
+        "name": "blk.5.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1266493696,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.5.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1280649472,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.5.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1294805248,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.5.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1308961024,
+        "elements": 3072
+      },
+      {
+        "name": "blk.5.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1308973312,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.5.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1310742784,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.5.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1316051200,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.5.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1321359616,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.6.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1323129088,
+        "elements": 3072
+      },
+      {
+        "name": "blk.6.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1323141376,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.6.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1337297152,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.6.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1351452928,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.6.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1365608704,
+        "elements": 3072
+      },
+      {
+        "name": "blk.6.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1365620992,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.6.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1367390464,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.6.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1372698880,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.6.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1378007296,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.7.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1380587776,
+        "elements": 3072
+      },
+      {
+        "name": "blk.7.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1380600064,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.7.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1401243904,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.7.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1415399680,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.7.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1429555456,
+        "elements": 3072
+      },
+      {
+        "name": "blk.7.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1429567744,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.7.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1431337216,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.7.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1436645632,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.7.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1441954048,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.8.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1443723520,
+        "elements": 3072
+      },
+      {
+        "name": "blk.8.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1443735808,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.8.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1457891584,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.8.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1472047360,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.8.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1486203136,
+        "elements": 3072
+      },
+      {
+        "name": "blk.8.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1486215424,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.8.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1487984896,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.8.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1493293312,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.8.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1498601728,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.9.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1500371200,
+        "elements": 3072
+      },
+      {
+        "name": "blk.9.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1500383488,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.9.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1514539264,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.9.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1528695040,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.9.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1542850816,
+        "elements": 3072
+      },
+      {
+        "name": "blk.9.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1542863104,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.9.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1544632576,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.9.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1549940992,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.9.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1555249408,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.20.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1557829888,
+        "elements": 3072
+      },
+      {
+        "name": "blk.20.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1557842176,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.20.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1578486016,
+        "elements": 3072
+      },
+      {
+        "name": "blk.21.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1578498304,
+        "elements": 3072
+      },
+      {
+        "name": "blk.21.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1578510592,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.21.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1592666368,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.21.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1606822144,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.21.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1620977920,
+        "elements": 3072
+      },
+      {
+        "name": "blk.21.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1620990208,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.21.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1622759680,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.21.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1628068096,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.21.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1633376512,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.22.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1635145984,
+        "elements": 3072
+      },
+      {
+        "name": "blk.22.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1635158272,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.22.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1649314048,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.22.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1663469824,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.22.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1677625600,
+        "elements": 3072
+      },
+      {
+        "name": "blk.22.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1677637888,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.22.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1679407360,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.22.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1684715776,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.22.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1690024192,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.23.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1691793664,
+        "elements": 3072
+      },
+      {
+        "name": "blk.23.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1691805952,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.23.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1712449792,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.23.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1726605568,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.23.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1740761344,
+        "elements": 3072
+      },
+      {
+        "name": "blk.23.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1740773632,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.23.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1742543104,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.23.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1747851520,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.23.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1753159936,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.24.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1755740416,
+        "elements": 3072
+      },
+      {
+        "name": "blk.24.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1755752704,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.24.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1776396544,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.24.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1790552320,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.24.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1804708096,
+        "elements": 3072
+      },
+      {
+        "name": "blk.24.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1804720384,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.24.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1806489856,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.24.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1811798272,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.24.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1817106688,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.25.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1819687168,
+        "elements": 3072
+      },
+      {
+        "name": "blk.25.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1819699456,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.25.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1840343296,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.25.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1854499072,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.25.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1868654848,
+        "elements": 3072
+      },
+      {
+        "name": "blk.25.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1868667136,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.25.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1870436608,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.25.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1875745024,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.25.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1881053440,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.26.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1883633920,
+        "elements": 3072
+      },
+      {
+        "name": "blk.26.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1883646208,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.26.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1904290048,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.26.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1918445824,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.26.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1932601600,
+        "elements": 3072
+      },
+      {
+        "name": "blk.26.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1932613888,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.26.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1934383360,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.26.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1939691776,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.26.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1945000192,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.27.attn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1947580672,
+        "elements": 3072
+      },
+      {
+        "name": "blk.27.ffn_down.weight",
+        "dims": [
+          8192,
+          3072
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 1947592960,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.27.ffn_gate.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1968236800,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.27.ffn_up.weight",
+        "dims": [
+          3072,
+          8192
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1982392576,
+        "elements": 25165824
+      },
+      {
+        "name": "blk.27.ffn_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 1996548352,
+        "elements": 3072
+      },
+      {
+        "name": "blk.27.attn_k.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1996560640,
+        "elements": 3145728
+      },
+      {
+        "name": "blk.27.attn_output.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 1998330112,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.27.attn_q.weight",
+        "dims": [
+          3072,
+          3072
+        ],
+        "type": 12,
+        "type_name": "Q4_K",
+        "offset": 2003638528,
+        "elements": 9437184
+      },
+      {
+        "name": "blk.27.attn_v.weight",
+        "dims": [
+          3072,
+          1024
+        ],
+        "type": 14,
+        "type_name": "Q6_K",
+        "offset": 2008946944,
+        "elements": 3145728
+      },
+      {
+        "name": "output_norm.weight",
+        "dims": [
+          3072
+        ],
+        "type": 0,
+        "type_name": "F32",
+        "offset": 2011527424,
+        "elements": 3072
+      }
+    ],
+    "tensor_type_counts": {
+      "F32": 58,
+      "Q6_K": 29,
+      "Q4_K": 168
+    },
+    "total_elements": 3212749888,
+    "header_end_offset": 7837658,
+    "data_section_start": 7837664,
+    "max_tensor_offset": 2011527424
+  },
+  "llama_cpp": {
+    "source_repo": "/home/petr/git/llama.cpp",
+    "source_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "source_commit_subject": "eb25b7263 grammar : parse \\- in char classes as literal hyphen (#27591)",
+    "build_dir": "/tmp/opencode/llama-cuda-build",
+    "binaries": {
+      "llama-bench": {
+        "path": "/tmp/opencode/llama-cuda-build/bin/llama-bench",
+        "exists": true,
+        "size": 17920,
+        "mtime": "2026-12-19T10:06:21.247470+01:00"
+      },
+      "llama-server": {
+        "path": "/tmp/opencode/llama-cuda-build/bin/llama-server",
+        "exists": true,
+        "size": 17920,
+        "mtime": "2026-12-19T10:06:21.448779+01:00"
+      },
+      "llama-cli": {
+        "path": "/tmp/opencode/llama-cuda-build/bin/llama-cli",
+        "exists": true,
+        "size": 1386376,
+        "mtime": "2026-12-19T10:06:21.600746+01:00"
+      },
+      "llama-tokenize": {
+        "path": "/tmp/opencode/llama-cuda-build/bin/llama-tokenize",
+        "exists": true,
+        "size": 40808,
+        "mtime": "2026-12-19T10:06:21.136724+01:00"
+      },
+      "libggml-cuda.so": {
+        "path": "/tmp/opencode/llama-cuda-build/bin/libggml-cuda.so",
+        "exists": true,
+        "size": 66670280,
+        "mtime": "2026-12-19T10:06:05.501852+01:00"
+      }
+    },
+    "versions": {
+      "llama-server": {
+        "cmd": [
+          "/tmp/opencode/llama-cuda-build/bin/llama-server",
+          "--version"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "stderr": "version: 0.2.0-dev (build 10618, commit eb25b7263)\nbuilt with GNU 13.3.0 for Linux x86_64"
+      },
+      "llama-bench": {
+        "cmd": [
+          "/tmp/opencode/llama-cuda-build/bin/llama-bench",
+          "--help"
+        ],
+        "rc": 0,
+        "stdout": "usage: /tmp/opencode/llama-cuda-build/bin/llama-bench [options]\n\noptions:\n  -h, --help\n  --numa <distribute|isolate|numactl>         numa mode (default: disabled)\n  -r, --repetitions <n>                       number of times to repeat each test (default: 5)\n  --prio <-1|0|1|2|3>                         process/thread priority (default: 0)\n  --delay <0...N> (seconds)                   delay between each test (default: 0)\n  -o, --output <csv|json|jsonl|md|sql>        output format printed to stdout (default: md)\n  -oe, --output-err <csv|json|jsonl|md|sql>   output format printed to stderr (default: none)\n  --list-devices                              list available devices and exit\n  -v, --verbose                               verbose output\n  --progress                                  print test progress indicators\n  --no-warmup                                 skip warmup runs before benchmarking\n  -fitt, --fit-target <MiB>                   fit model to device memory with this margin per device in MiB (default: off)\n  -fitc, --fit-ctx <n>                        minimum ctx size for --fit-target (default: 4096)\n\ntest parameters:\n  -m, --model <filename>                            (default: models/7B/ggml-model-q4_0.gguf)\n  -hf, -hfr, --hf-repo <user>/<model>[:quant]       Hugging Face model repository; quant is optional, case-insensitive\n                                                    default to Q4_K_M, or falls back to the first file in the repo if Q4_K_M doesn't exist.\n                                                    example: ggml-org/GLM-4.7-Flash-GGUF:Q4_K_M\n                                                    (default: unused)\n  -hff, --hf-file <file>                            Hugging Face model file. If specified, it will override the quant in --hf-repo\n                                                    (default: unused)\n  -hft, --hf-token <token>                          Hugging Face access token\n                                                    (default: value from HF_TOKEN environment variable)\n  --offline                                         Offline mode: forces use of cache, prevents network access\n                                                    (default: disabled)\n  -p, --n-prompt <n>                                (default: 512)\n  -n, --n-gen <n>                                   (default: 128)\n  -pg <pp,tg>                                       (default: )\n  -d, --n-depth <n>                                 (default: 0)\n  -b, --batch-size <n>                              (default: 2048)\n  -ub, --ubatch-size <n>                            (default: 512)\n  -ctk, --cache-type-k <t>                          (default: f16)\n  -ctv, --cache-type-v <t>                          (default: f16)\n  -t, --threads <n>                                 (default: 32)\n  -C, --cpu-mask <hex,hex>                          (default: 0x0)\n  --cpu-strict <0|1>                                (default: 0)\n  --poll <0...100>                                  (default: 50)\n  -ngl, --n-gpu-layers <n>                          (default: -1)\n  -ncmoe, --n-cpu-moe <n>                           (default: 0)\n  -sm, --split-mode <none|layer|row|tensor>         (default: layer)\n  -mg, --main-gpu <i>                               (default: 0)\n  -nkvo, --no-kv-offload <0|1>                      (default: 0)\n  -fa, --flash-attn <on|off|auto>                   (default: auto)\n  -dev, --device <dev0/dev1/...>                    (default: auto)\n  -lm, --load-mode <auto|none|mmap|mlock|mmap+mlock|dio> (default: auto)\n  -mmp, --mmap <0|1>                                (DEPRECATED IN FAVOUR OF --load-mode)\n  -dio, --direct-io <0|1>                           (DEPRECATED IN FAVOUR OF --load-mode)\n  -embd, --embeddings <0|1>                         (default: 0)\n  -ts, --tensor-split <ts0/ts1/..>                  (default: 0)\n  -ot --override-tensor <tensor name pattern>=<buffer type>;...\n                                                    (default: disabled)\n  -nopo, --no-op-offload <0|1>                      (default: 0)\n  --no-host <0|1>                                   (default: 0)\n\nMultiple values can be given for each parameter by separating them with ','\nor by specifying the parameter multiple times. Ranges can be given as\n'first-last' or 'first-last+step' or 'first-last*mult'.",
+        "stderr": "ggml_cuda_init: found 1 CUDA devices (Total VRAM: 15841 MiB):\n  Device 0: NVIDIA GeForce RTX 5070 Ti, compute capability 12.0, VMM: yes, VRAM: 15841 MiB"
+      },
+      "nvcc": {
+        "cmd": [
+          "/tmp/opencode/cuda13/nvidia/cu13/bin/nvcc",
+          "--version"
+        ],
+        "rc": 0,
+        "stdout": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Fri_May_08_10:53:34_AM_PDT_2026\nCuda compilation tools, release 13.2, V13.2.86\nBuild cuda_13.2.r13.2/compiler.37953736_0",
+        "stderr": ""
+      },
+      "devices": {
+        "cmd": [
+          "/tmp/opencode/llama-cuda-build/bin/llama-bench",
+          "--list-devices"
+        ],
+        "rc": 0,
+        "stdout": "Available devices:\n  CUDA0: NVIDIA GeForce RTX 5070 Ti (15841 MiB, 7588 MiB free)",
+        "stderr": "ggml_cuda_init: found 1 CUDA devices (Total VRAM: 15841 MiB):\n  Device 0: NVIDIA GeForce RTX 5070 Ti, compute capability 12.0, VMM: yes, VRAM: 15841 MiB"
+      }
+    },
+    "cmake_cache": {},
+    "server_pid": "3828125",
+    "prebuilt_cpu_repo_build": {
+      "path": "/home/petr/git/llama.cpp/build/bin",
+      "ggml_cuda": false,
+      "version_output": 0
+    },
+    "key_files": {
+      "ggml/src/gguf.cpp": {
+        "path": "/home/petr/git/llama.cpp/ggml/src/gguf.cpp",
+        "exists": true,
+        "size": 58052,
+        "mtime": "2026-08-25T10:31:55.025525+02:00"
+      },
+      "ggml/src/ggml-quants.c": {
+        "path": "/home/petr/git/llama.cpp/ggml/src/ggml-quants.c",
+        "exists": true,
+        "size": 228250,
+        "mtime": "2026-08-25T10:31:54.987525+02:00"
+      },
+      "ggml/src/ggml-common.h": {
+        "path": "/home/petr/git/llama.cpp/ggml/src/ggml-common.h",
+        "exists": true,
+        "size": 135128,
+        "mtime": "2026-08-25T10:31:54.904527+02:00"
+      },
+      "ggml/src/ggml-cuda/ggml-cuda.cu": {
+        "path": "/home/petr/git/llama.cpp/ggml/src/ggml-cuda/ggml-cuda.cu",
+        "exists": true,
+        "size": 227998,
+        "mtime": "2026-08-25T10:31:54.925527+02:00"
+      },
+      "ggml/src/ggml-cuda/common.cuh": {
+        "path": "/home/petr/git/llama.cpp/ggml/src/ggml-cuda/common.cuh",
+        "exists": true,
+        "size": 63110,
+        "mtime": "2026-08-25T10:31:54.921527+02:00"
+      }
+    }
+  },
+  "ollama": {
+    "version": {
+      "cmd": [
+        "ollama",
+        "--version"
+      ],
+      "rc": 0,
+      "stdout": "ollama version is 0.40.16",
+      "stderr": ""
+    },
+    "api_version": {
+      "cmd": [
+        "curl",
+        "-sS",
+        "http://127.0.0.1:11434/api/version"
+      ],
+      "rc": 0,
+      "stdout": "{\"version\":\"0.40.16\"}",
+      "stderr": ""
+    },
+    "service_pid": "6861",
+    "binary": {
+      "path": "/usr/local/bin/ollama",
+      "exists": true,
+      "size": 44289232,
+      "mtime": "2026-11-10T00:01:43+01:00"
+    },
+    "binary_sha256": "a0c1e355537b0c037f2190edd339197fe3eb00387a46d6e26be695250262a790",
+    "runner_binary": {
+      "path": "/usr/local/lib/ollama/llama-server",
+      "exists": true,
+      "size": 15096,
+      "mtime": "2026-11-09T16:28:18+01:00"
+    },
+    "runner_version": {
+      "cmd": [
+        "/usr/local/lib/ollama/llama-server",
+        "--version"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "version: 0.9.0-dev (build 1, commit 6c01da627)\nbuilt with GNU 13.3.1 for Linux x86_64"
+    },
+    "bundled_cuda": {
+      "libcudart": {
+        "path": "/usr/local/lib/ollama/cuda_v13/libcudart.so.13.0.96",
+        "exists": true,
+        "size": 704288,
+        "mtime": "2015-07-08T02:00:00+02:00"
+      },
+      "libcublas": {
+        "path": "/usr/local/lib/ollama/cuda_v13/libcublas.so.13.1.1.3",
+        "exists": true,
+        "size": 54177976,
+        "mtime": "2015-07-08T02:00:00+02:00"
+      },
+      "libggml_cuda": {
+        "path": "/usr/local/lib/ollama/cuda_v13/libggml-cuda.so",
+        "exists": true,
+        "size": 280523136,
+        "mtime": "2026-11-09T16:36:25+01:00"
+      }
+    },
+    "model_tag": "llama3.2:3b",
+    "model_show": {
+      "thinking": {
+        "values": [
+          false
+        ],
+        "default": false
+      },
+      "license": "LLAMA 3.2 COMMUNITY LICENSE AGREEMENT\nLlama 3.2 Version Release Date: September 25, 2024\n\n\u201cAgreement\u201d means the terms and conditions for use, reproduction, distribution \nand modification of the Llama Materials set forth herein.\n\n\u201cDocumentation\u201d means the specifications, manuals and documentation accompanying Llama 3.2\ndistributed by Meta at https://llama.meta.com/doc/overview.\n\n\u201cLicensee\u201d or \u201cyou\u201d means you, or your employer or any other person or entity (if you are \nentering into this Agreement on such person or entity\u2019s behalf), of the age required under\napplicable laws, rules or regulations to provide legal consent and that has legal authority\nto bind your employer or such other person or entity if you are entering in this Agreement\non their behalf.\n\n\u201cLlama 3.2\u201d means the foundational large language models and software and algorithms, including\nmachine-learning model code, trained model weights, inference-enabling code, training-enabling code,\nfine-tuning enabling code and other elements of the foregoing distributed by Meta at \nhttps://www.llama.com/llama-downloads.\n\n\u201cLlama Materials\u201d means, collectively, Meta\u2019s proprietary Llama 3.2 and Documentation (and \nany portion thereof) made available under this Agreement.\n\n\u201cMeta\u201d or \u201cwe\u201d means Meta Platforms Ireland Limited (if you are located in or, \nif you are an entity, your principal place of business is in the EEA or Switzerland) \nand Meta Platforms, Inc. (if you are located outside of the EEA or Switzerland). \n\n\nBy clicking \u201cI Accept\u201d below or by using or distributing any portion or element of the Llama Materials,\nyou agree to be bound by this Agreement.\n\n\n1. License Rights and Redistribution.\n\n    a. Grant of Rights. You are granted a non-exclusive, worldwide, \nnon-transferable and royalty-free limited license under Meta\u2019s intellectual property or other rights \nowned by Meta embodied in the Llama Materials to use, reproduce, distribute, copy, create derivative works \nof, and make modifications to the Llama Materials.  \n\n    b. Redistribution and Use.  \n\n        i. If you distribute or make available the Llama Materials (or any derivative works thereof), \nor a product or service (including another AI model) that contains any of them, you shall (A) provide\na copy of this Agreement with any such Llama Materials; and (B) prominently display \u201cBuilt with Llama\u201d\non a related website, user interface, blogpost, about page, or product documentation. If you use the\nLlama Materials or any outputs or results of the Llama Materials to create, train, fine tune, or\notherwise improve an AI model, which is distributed or made available, you shall also include \u201cLlama\u201d\nat the beginning of any such AI model name.\n\n        ii. If you receive Llama Materials, or any derivative works thereof, from a Licensee as part\nof an integrated end user product, then Section 2 of this Agreement will not apply to you. \n\n        iii. You must retain in all copies of the Llama Materials that you distribute the \nfollowing attribution notice within a \u201cNotice\u201d text file distributed as a part of such copies: \n\u201cLlama 3.2 is licensed under the Llama 3.2 Community License, Copyright \u00a9 Meta Platforms,\nInc. All Rights Reserved.\u201d\n\n        iv. Your use of the Llama Materials must comply with applicable laws and regulations\n(including trade compliance laws and regulations) and adhere to the Acceptable Use Policy for\nthe Llama Materials (available at https://www.llama.com/llama3_2/use-policy), which is hereby \nincorporated by reference into this Agreement.\n  \n2. Additional Commercial Terms. If, on the Llama 3.2 version release date, the monthly active users\nof the products or services made available by or for Licensee, or Licensee\u2019s affiliates, \nis greater than 700 million monthly active users in the preceding calendar month, you must request \na license from Meta, which Meta may grant to you in its sole discretion, and you are not authorized to\nexercise any of the rights under this Agreement unless or until Meta otherwise expressly grants you such rights.\n\n3. Disclaimer of Warranty. UNLESS REQUIRED BY APPLICABLE LAW, THE LLAMA MATERIALS AND ANY OUTPUT AND \nRESULTS THEREFROM ARE PROVIDED ON AN \u201cAS IS\u201d BASIS, WITHOUT WARRANTIES OF ANY KIND, AND META DISCLAIMS\nALL WARRANTIES OF ANY KIND, BOTH EXPRESS AND IMPLIED, INCLUDING, WITHOUT LIMITATION, ANY WARRANTIES\nOF TITLE, NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. YOU ARE SOLELY RESPONSIBLE\nFOR DETERMINING THE APPROPRIATENESS OF USING OR REDISTRIBUTING THE LLAMA MATERIALS AND ASSUME ANY RISKS ASSOCIATED\nWITH YOUR USE OF THE LLAMA MATERIALS AND ANY OUTPUT AND RESULTS.\n\n4. Limitation of Liability. IN NO EVENT WILL META OR ITS AFFILIATES BE LIABLE UNDER ANY THEORY OF LIABILITY, \nWHETHER IN CONTRACT, TORT, NEGLIGENCE, PRODUCTS LIABILITY, OR OTHERWISE, ARISING OUT OF THIS AGREEMENT, \nFOR ANY LOST PROFITS OR ANY INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL, EXEMPLARY OR PUNITIVE DAMAGES, EVEN \nIF META OR ITS AFFILIATES HAVE BEEN ADVISED OF THE POSSIBILITY OF ANY OF THE FOREGOING.\n\n5. Intellectual Property.\n\n    a. No trademark licenses are granted under this Agreement, and in connection with the Llama Materials, \nneither Meta nor Licensee may use any name or mark owned by or associated with the other or any of its affiliates, \nexcept as required for reasonable and customary use in describing and redistributing the Llama Materials or as \nset forth in this Section 5(a). Meta hereby grants you a license to use \u201cLlama\u201d (the \u201cMark\u201d) solely as required \nto comply with the last sentence of Section 1.b.i. You will comply with Meta\u2019s brand guidelines (currently accessible \nat https://about.meta.com/brand/resources/meta/company-brand/). All goodwill arising out of your use of the Mark \nwill inure to the benefit of Meta.\n\n    b. Subject to Meta\u2019s ownership of Llama Materials and derivatives made by or for Meta, with respect to any\n    derivative works and modifications of the Llama Materials that are made by you, as between you and Meta,\n    you are and will be the owner of such derivative works and modifications.\n\n    c. If you institute litigation or other proceedings against Meta or any entity (including a cross-claim or\n    counterclaim in a lawsuit) alleging that the Llama Materials or Llama 3.2 outputs or results, or any portion\n    of any of the foregoing, constitutes infringement of intellectual property or other rights owned or licensable\n    by you, then any licenses granted to you under this Agreement shall terminate as of the date such litigation or\n    claim is filed or instituted. You will indemnify and hold harmless Meta from and against any claim by any third\n    party arising out of or related to your use or distribution of the Llama Materials.\n\n6. Term and Termination. The term of this Agreement will commence upon your acceptance of this Agreement or access\nto the Llama Materials and will continue in full force and effect until terminated in accordance with the terms\nand conditions herein. Meta may terminate this Agreement if you are in breach of any term or condition of this\nAgreement. Upon termination of this Agreement, you shall delete and cease use of the Llama Materials. Sections 3,\n4 and 7 shall survive the termination of this Agreement. \n\n7. Governing Law and Jurisdiction. This Agreement will be governed and construed under the laws of the State of \nCalifornia without regard to choice of law principles, and the UN Convention on Contracts for the International\nSale of Goods does not apply to this Agreement. The courts of California shall have exclusive jurisdiction of\nany dispute arising out of this Agreement.\n**Llama 3.2** **Acceptable Use Policy**\n\nMeta is committed to promoting safe and fair use of its tools and features, including Llama 3.2. If you access or use Llama 3.2, you agree to this Acceptable Use Policy (\u201c**Policy**\u201d). The most recent copy of this policy can be found at [https://www.llama.com/llama3_2/use-policy](https://www.llama.com/llama3_2/use-policy).\n\n**Prohibited Uses**\n\nWe want everyone to use Llama 3.2 safely and responsibly. You agree you will not use, or allow others to use, Llama 3.2 to:\n\n\n\n1. Violate the law or others\u2019 rights, including to:\n    1. Engage in, promote, generate, contribute to, encourage, plan, incite, or further illegal or unlawful activity or content, such as:\n        1. Violence or terrorism\n        2. Exploitation or harm to children, including the solicitation, creation, acquisition, or dissemination of child exploitative content or failure to report Child Sexual Abuse Material\n        3. Human trafficking, exploitation, and sexual violence\n        4. The illegal distribution of information or materials to minors, including obscene materials, or failure to employ legally required age-gating in connection with such information or materials.\n        5. Sexual solicitation\n        6. Any other criminal activity\n    1. Engage in, promote, incite, or facilitate the harassment, abuse, threatening, or bullying of individuals or groups of individuals\n    2. Engage in, promote, incite, or facilitate discrimination or other unlawful or harmful conduct in the provision of employment, employment benefits, credit, housing, other economic benefits, or other essential goods and services\n    3. Engage in the unauthorized or unlicensed practice of any profession including, but not limited to, financial, legal, medical/health, or related professional practices\n    4. Collect, process, disclose, generate, or infer private or sensitive information about individuals, including information about individuals\u2019 identity, health, or demographic information, unless you have obtained the right to do so in accordance with applicable law\n    5. Engage in or facilitate any action or generate any content that infringes, misappropriates, or otherwise violates any third-party rights, including the outputs or results of any products or services using the Llama Materials\n    6. Create, generate, or facilitate the creation of malicious code, malware, computer viruses or do anything else that could disable, overburden, interfere with or impair the proper working, integrity, operation or appearance of a website or computer system\n    7. Engage in any action, or facilitate any action, to intentionally circumvent or remove usage restrictions or other safety measures, or to enable functionality disabled by Meta\n2. Engage in, promote, incite, facilitate, or assist in the planning or development of activities that present a risk of death or bodily harm to individuals, including use of Llama 3.2 related to the following:\n    8. Military, warfare, nuclear industries or applications, espionage, use for materials or activities that are subject to the International Traffic Arms Regulations (ITAR) maintained by the United States Department of State or to the U.S. Biological Weapons Anti-Terrorism Act of 1989 or the Chemical Weapons Convention Implementation Act of 1997\n    9. Guns and illegal weapons (including weapon development)\n    10. Illegal drugs and regulated/controlled substances\n    11. Operation of critical infrastructure, transportation technologies, or heavy machinery\n    12. Self-harm or harm to others, including suicide, cutting, and eating disorders\n    13. Any content intended to incite or promote violence, abuse, or any infliction of bodily harm to an individual\n3. Intentionally deceive or mislead others, including use of Llama 3.2 related to the following:\n    14. Generating, promoting, or furthering fraud or the creation or promotion of disinformation\n    15. Generating, promoting, or furthering defamatory content, including the creation of defamatory statements, images, or other content\n    16. Generating, promoting, or further distributing spam\n    17. Impersonating another individual without consent, authorization, or legal right\n    18. Representing that the use of Llama 3.2 or outputs are human-generated\n    19. Generating or facilitating false online engagement, including fake reviews and other means of fake online engagement\n4. Fail to appropriately disclose to end users any known dangers of your AI system\n5. Interact with third party tools, models, or software designed to generate unlawful content or engage in unlawful or harmful conduct and/or represent that the outputs of such tools, models, or software are associated with Meta or Llama 3.2\n\nWith respect to any multimodal models included in Llama 3.2, the rights granted under Section 1(a) of the Llama 3.2 Community License Agreement are not being granted to you if you are an individual domiciled in, or a company with a principal place of business in, the European Union. This restriction does not apply to end users of a product or service that incorporates any such multimodal models.\n\nPlease report any violation of this Policy, software \u201cbug,\u201d or other problems that could lead to a violation of this Policy through one of the following means:\n\n\n\n* Reporting issues with the model: [https://github.com/meta-llama/llama-models/issues](https://l.workplace.com/l.php?u=https%3A%2F%2Fgithub.com%2Fmeta-llama%2Fllama-models%2Fissues&h=AT0qV8W9BFT6NwihiOHRuKYQM_UnkzN_NmHMy91OT55gkLpgi4kQupHUl0ssR4dQsIQ8n3tfd0vtkobvsEvt1l4Ic6GXI2EeuHV8N08OG2WnbAmm0FL4ObkazC6G_256vN0lN9DsykCvCqGZ)\n* Reporting risky content generated by the model: [developers.facebook.com/llama_output_feedback](http://developers.facebook.com/llama_output_feedback)\n* Reporting bugs and security concerns: [facebook.com/whitehat/info](http://facebook.com/whitehat/info)\n* Reporting violations of the Acceptable Use Policy or unlicensed uses of Llama 3.2: LlamaUseReport@meta.com",
+      "modelfile": "# Modelfile generated by \"ollama show\"\n# To build a new Modelfile based on this, replace FROM with:\n# FROM llama3.2:3b\n\nFROM /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff\nTEMPLATE \"\"\"<|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\n\n{{ if .System }}{{ .System }}\n{{- end }}\n{{- if .Tools }}When you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities.\n{{- end }}<|eot_id|>\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 }}\n{{- if eq .Role \"user\" }}<|start_header_id|>user<|end_header_id|>\n{{- if and $.Tools $last }}\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}. Do not use variables.\n\n{{ range $.Tools }}\n{{- . }}\n{{ end }}\n{{ .Content }}<|eot_id|>\n{{- else }}\n\n{{ .Content }}<|eot_id|>\n{{- end }}{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- else if eq .Role \"assistant\" }}<|start_header_id|>assistant<|end_header_id|>\n{{- if .ToolCalls }}\n{{ range .ToolCalls }}\n{\"name\": \"{{ .Function.Name }}\", \"parameters\": {{ .Function.Arguments }}}{{ end }}\n{{- else }}\n\n{{ .Content }}\n{{- end }}{{ if not $last }}<|eot_id|>{{ end }}\n{{- else if eq .Role \"tool\" }}<|start_header_id|>ipython<|end_header_id|>\n\n{{ .Content }}<|eot_id|>{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- end }}\n{{- end }}\"\"\"\nPARAMETER stop <|start_header_id|>\nPARAMETER stop <|end_header_id|>\nPARAMETER stop <|eot_id|>\nLICENSE \"LLAMA 3.2 COMMUNITY LICENSE AGREEMENT\nLlama 3.2 Version Release Date: September 25, 2024\n\n\u201cAgreement\u201d means the terms and conditions for use, reproduction, distribution \nand modification of the Llama Materials set forth herein.\n\n\u201cDocumentation\u201d means the specifications, manuals and documentation accompanying Llama 3.2\ndistributed by Meta at https://llama.meta.com/doc/overview.\n\n\u201cLicensee\u201d or \u201cyou\u201d means you, or your employer or any other person or entity (if you are \nentering into this Agreement on such person or entity\u2019s behalf), of the age required under\napplicable laws, rules or regulations to provide legal consent and that has legal authority\nto bind your employer or such other person or entity if you are entering in this Agreement\non their behalf.\n\n\u201cLlama 3.2\u201d means the foundational large language models and software and algorithms, including\nmachine-learning model code, trained model weights, inference-enabling code, training-enabling code,\nfine-tuning enabling code and other elements of the foregoing distributed by Meta at \nhttps://www.llama.com/llama-downloads.\n\n\u201cLlama Materials\u201d means, collectively, Meta\u2019s proprietary Llama 3.2 and Documentation (and \nany portion thereof) made available under this Agreement.\n\n\u201cMeta\u201d or \u201cwe\u201d means Meta Platforms Ireland Limited (if you are located in or, \nif you are an entity, your principal place of business is in the EEA or Switzerland) \nand Meta Platforms, Inc. (if you are located outside of the EEA or Switzerland). \n\n\nBy clicking \u201cI Accept\u201d below or by using or distributing any portion or element of the Llama Materials,\nyou agree to be bound by this Agreement.\n\n\n1. License Rights and Redistribution.\n\n    a. Grant of Rights. You are granted a non-exclusive, worldwide, \nnon-transferable and royalty-free limited license under Meta\u2019s intellectual property or other rights \nowned by Meta embodied in the Llama Materials to use, reproduce, distribute, copy, create derivative works \nof, and make modifications to the Llama Materials.  \n\n    b. Redistribution and Use.  \n\n        i. If you distribute or make available the Llama Materials (or any derivative works thereof), \nor a product or service (including another AI model) that contains any of them, you shall (A) provide\na copy of this Agreement with any such Llama Materials; and (B) prominently display \u201cBuilt with Llama\u201d\non a related website, user interface, blogpost, about page, or product documentation. If you use the\nLlama Materials or any outputs or results of the Llama Materials to create, train, fine tune, or\notherwise improve an AI model, which is distributed or made available, you shall also include \u201cLlama\u201d\nat the beginning of any such AI model name.\n\n        ii. If you receive Llama Materials, or any derivative works thereof, from a Licensee as part\nof an integrated end user product, then Section 2 of this Agreement will not apply to you. \n\n        iii. You must retain in all copies of the Llama Materials that you distribute the \nfollowing attribution notice within a \u201cNotice\u201d text file distributed as a part of such copies: \n\u201cLlama 3.2 is licensed under the Llama 3.2 Community License, Copyright \u00a9 Meta Platforms,\nInc. All Rights Reserved.\u201d\n\n        iv. Your use of the Llama Materials must comply with applicable laws and regulations\n(including trade compliance laws and regulations) and adhere to the Acceptable Use Policy for\nthe Llama Materials (available at https://www.llama.com/llama3_2/use-policy), which is hereby \nincorporated by reference into this Agreement.\n  \n2. Additional Commercial Terms. If, on the Llama 3.2 version release date, the monthly active users\nof the products or services made available by or for Licensee, or Licensee\u2019s affiliates, \nis greater than 700 million monthly active users in the preceding calendar month, you must request \na license from Meta, which Meta may grant to you in its sole discretion, and you are not authorized to\nexercise any of the rights under this Agreement unless or until Meta otherwise expressly grants you such rights.\n\n3. Disclaimer of Warranty. UNLESS REQUIRED BY APPLICABLE LAW, THE LLAMA MATERIALS AND ANY OUTPUT AND \nRESULTS THEREFROM ARE PROVIDED ON AN \u201cAS IS\u201d BASIS, WITHOUT WARRANTIES OF ANY KIND, AND META DISCLAIMS\nALL WARRANTIES OF ANY KIND, BOTH EXPRESS AND IMPLIED, INCLUDING, WITHOUT LIMITATION, ANY WARRANTIES\nOF TITLE, NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. YOU ARE SOLELY RESPONSIBLE\nFOR DETERMINING THE APPROPRIATENESS OF USING OR REDISTRIBUTING THE LLAMA MATERIALS AND ASSUME ANY RISKS ASSOCIATED\nWITH YOUR USE OF THE LLAMA MATERIALS AND ANY OUTPUT AND RESULTS.\n\n4. Limitation of Liability. IN NO EVENT WILL META OR ITS AFFILIATES BE LIABLE UNDER ANY THEORY OF LIABILITY, \nWHETHER IN CONTRACT, TORT, NEGLIGENCE, PRODUCTS LIABILITY, OR OTHERWISE, ARISING OUT OF THIS AGREEMENT, \nFOR ANY LOST PROFITS OR ANY INDIRECT, SPECIAL, CONSEQUENTIAL, INCIDENTAL, EXEMPLARY OR PUNITIVE DAMAGES, EVEN \nIF META OR ITS AFFILIATES HAVE BEEN ADVISED OF THE POSSIBILITY OF ANY OF THE FOREGOING.\n\n5. Intellectual Property.\n\n    a. No trademark licenses are granted under this Agreement, and in connection with the Llama Materials, \nneither Meta nor Licensee may use any name or mark owned by or associated with the other or any of its affiliates, \nexcept as required for reasonable and customary use in describing and redistributing the Llama Materials or as \nset forth in this Section 5(a). Meta hereby grants you a license to use \u201cLlama\u201d (the \u201cMark\u201d) solely as required \nto comply with the last sentence of Section 1.b.i. You will comply with Meta\u2019s brand guidelines (currently accessible \nat https://about.meta.com/brand/resources/meta/company-brand/). All goodwill arising out of your use of the Mark \nwill inure to the benefit of Meta.\n\n    b. Subject to Meta\u2019s ownership of Llama Materials and derivatives made by or for Meta, with respect to any\n    derivative works and modifications of the Llama Materials that are made by you, as between you and Meta,\n    you are and will be the owner of such derivative works and modifications.\n\n    c. If you institute litigation or other proceedings against Meta or any entity (including a cross-claim or\n    counterclaim in a lawsuit) alleging that the Llama Materials or Llama 3.2 outputs or results, or any portion\n    of any of the foregoing, constitutes infringement of intellectual property or other rights owned or licensable\n    by you, then any licenses granted to you under this Agreement shall terminate as of the date such litigation or\n    claim is filed or instituted. You will indemnify and hold harmless Meta from and against any claim by any third\n    party arising out of or related to your use or distribution of the Llama Materials.\n\n6. Term and Termination. The term of this Agreement will commence upon your acceptance of this Agreement or access\nto the Llama Materials and will continue in full force and effect until terminated in accordance with the terms\nand conditions herein. Meta may terminate this Agreement if you are in breach of any term or condition of this\nAgreement. Upon termination of this Agreement, you shall delete and cease use of the Llama Materials. Sections 3,\n4 and 7 shall survive the termination of this Agreement. \n\n7. Governing Law and Jurisdiction. This Agreement will be governed and construed under the laws of the State of \nCalifornia without regard to choice of law principles, and the UN Convention on Contracts for the International\nSale of Goods does not apply to this Agreement. The courts of California shall have exclusive jurisdiction of\nany dispute arising out of this Agreement.\"\nLICENSE \"**Llama 3.2** **Acceptable Use Policy**\n\nMeta is committed to promoting safe and fair use of its tools and features, including Llama 3.2. If you access or use Llama 3.2, you agree to this Acceptable Use Policy (\u201c**Policy**\u201d). The most recent copy of this policy can be found at [https://www.llama.com/llama3_2/use-policy](https://www.llama.com/llama3_2/use-policy).\n\n**Prohibited Uses**\n\nWe want everyone to use Llama 3.2 safely and responsibly. You agree you will not use, or allow others to use, Llama 3.2 to:\n\n\n\n1. Violate the law or others\u2019 rights, including to:\n    1. Engage in, promote, generate, contribute to, encourage, plan, incite, or further illegal or unlawful activity or content, such as:\n        1. Violence or terrorism\n        2. Exploitation or harm to children, including the solicitation, creation, acquisition, or dissemination of child exploitative content or failure to report Child Sexual Abuse Material\n        3. Human trafficking, exploitation, and sexual violence\n        4. The illegal distribution of information or materials to minors, including obscene materials, or failure to employ legally required age-gating in connection with such information or materials.\n        5. Sexual solicitation\n        6. Any other criminal activity\n    1. Engage in, promote, incite, or facilitate the harassment, abuse, threatening, or bullying of individuals or groups of individuals\n    2. Engage in, promote, incite, or facilitate discrimination or other unlawful or harmful conduct in the provision of employment, employment benefits, credit, housing, other economic benefits, or other essential goods and services\n    3. Engage in the unauthorized or unlicensed practice of any profession including, but not limited to, financial, legal, medical/health, or related professional practices\n    4. Collect, process, disclose, generate, or infer private or sensitive information about individuals, including information about individuals\u2019 identity, health, or demographic information, unless you have obtained the right to do so in accordance with applicable law\n    5. Engage in or facilitate any action or generate any content that infringes, misappropriates, or otherwise violates any third-party rights, including the outputs or results of any products or services using the Llama Materials\n    6. Create, generate, or facilitate the creation of malicious code, malware, computer viruses or do anything else that could disable, overburden, interfere with or impair the proper working, integrity, operation or appearance of a website or computer system\n    7. Engage in any action, or facilitate any action, to intentionally circumvent or remove usage restrictions or other safety measures, or to enable functionality disabled by Meta\n2. Engage in, promote, incite, facilitate, or assist in the planning or development of activities that present a risk of death or bodily harm to individuals, including use of Llama 3.2 related to the following:\n    8. Military, warfare, nuclear industries or applications, espionage, use for materials or activities that are subject to the International Traffic Arms Regulations (ITAR) maintained by the United States Department of State or to the U.S. Biological Weapons Anti-Terrorism Act of 1989 or the Chemical Weapons Convention Implementation Act of 1997\n    9. Guns and illegal weapons (including weapon development)\n    10. Illegal drugs and regulated/controlled substances\n    11. Operation of critical infrastructure, transportation technologies, or heavy machinery\n    12. Self-harm or harm to others, including suicide, cutting, and eating disorders\n    13. Any content intended to incite or promote violence, abuse, or any infliction of bodily harm to an individual\n3. Intentionally deceive or mislead others, including use of Llama 3.2 related to the following:\n    14. Generating, promoting, or furthering fraud or the creation or promotion of disinformation\n    15. Generating, promoting, or furthering defamatory content, including the creation of defamatory statements, images, or other content\n    16. Generating, promoting, or further distributing spam\n    17. Impersonating another individual without consent, authorization, or legal right\n    18. Representing that the use of Llama 3.2 or outputs are human-generated\n    19. Generating or facilitating false online engagement, including fake reviews and other means of fake online engagement\n4. Fail to appropriately disclose to end users any known dangers of your AI system\n5. Interact with third party tools, models, or software designed to generate unlawful content or engage in unlawful or harmful conduct and/or represent that the outputs of such tools, models, or software are associated with Meta or Llama 3.2\n\nWith respect to any multimodal models included in Llama 3.2, the rights granted under Section 1(a) of the Llama 3.2 Community License Agreement are not being granted to you if you are an individual domiciled in, or a company with a principal place of business in, the European Union. This restriction does not apply to end users of a product or service that incorporates any such multimodal models.\n\nPlease report any violation of this Policy, software \u201cbug,\u201d or other problems that could lead to a violation of this Policy through one of the following means:\n\n\n\n* Reporting issues with the model: [https://github.com/meta-llama/llama-models/issues](https://l.workplace.com/l.php?u=https%3A%2F%2Fgithub.com%2Fmeta-llama%2Fllama-models%2Fissues&h=AT0qV8W9BFT6NwihiOHRuKYQM_UnkzN_NmHMy91OT55gkLpgi4kQupHUl0ssR4dQsIQ8n3tfd0vtkobvsEvt1l4Ic6GXI2EeuHV8N08OG2WnbAmm0FL4ObkazC6G_256vN0lN9DsykCvCqGZ)\n* Reporting risky content generated by the model: [developers.facebook.com/llama_output_feedback](http://developers.facebook.com/llama_output_feedback)\n* Reporting bugs and security concerns: [facebook.com/whitehat/info](http://facebook.com/whitehat/info)\n* Reporting violations of the Acceptable Use Policy or unlicensed uses of Llama 3.2: LlamaUseReport@meta.com\"\n",
+      "parameters": "stop                           \"<|start_header_id|>\"\nstop                           \"<|end_header_id|>\"\nstop                           \"<|eot_id|>\"",
+      "template": "<|start_header_id|>system<|end_header_id|>\n\nCutting Knowledge Date: December 2023\n\n{{ if .System }}{{ .System }}\n{{- end }}\n{{- if .Tools }}When you receive a tool call response, use the output to format an answer to the orginal user question.\n\nYou are a helpful assistant with tool calling capabilities.\n{{- end }}<|eot_id|>\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 }}\n{{- if eq .Role \"user\" }}<|start_header_id|>user<|end_header_id|>\n{{- if and $.Tools $last }}\n\nGiven the following functions, please respond with a JSON for a function call with its proper arguments that best answers the given prompt.\n\nRespond in the format {\"name\": function name, \"parameters\": dictionary of argument name and its value}. Do not use variables.\n\n{{ range $.Tools }}\n{{- . }}\n{{ end }}\n{{ .Content }}<|eot_id|>\n{{- else }}\n\n{{ .Content }}<|eot_id|>\n{{- end }}{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- else if eq .Role \"assistant\" }}<|start_header_id|>assistant<|end_header_id|>\n{{- if .ToolCalls }}\n{{ range .ToolCalls }}\n{\"name\": \"{{ .Function.Name }}\", \"parameters\": {{ .Function.Arguments }}}{{ end }}\n{{- else }}\n\n{{ .Content }}\n{{- end }}{{ if not $last }}<|eot_id|>{{ end }}\n{{- else if eq .Role \"tool\" }}<|start_header_id|>ipython<|end_header_id|>\n\n{{ .Content }}<|eot_id|>{{ if $last }}<|start_header_id|>assistant<|end_header_id|>\n\n{{ end }}\n{{- end }}\n{{- end }}",
+      "template_source": "go_template",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M"
+      },
+      "model_info": {
+        "general.architecture": "llama",
+        "general.basename": "Llama-3.2",
+        "general.file_type": 15,
+        "general.finetune": "Instruct",
+        "general.languages": [
+          "en",
+          "de",
+          "fr",
+          "it",
+          "pt",
+          "hi",
+          "es",
+          "th"
+        ],
+        "general.parameter_count": 3212749888,
+        "general.quantization_version": 2,
+        "general.size_label": "3B",
+        "general.tags": [
+          "facebook",
+          "meta",
+          "pytorch",
+          "llama",
+          "llama-3",
+          "text-generation"
+        ],
+        "general.type": "model",
+        "llama.attention.head_count": 24,
+        "llama.attention.head_count_kv": 8,
+        "llama.attention.key_length": 128,
+        "llama.attention.layer_norm_rms_epsilon": 1e-05,
+        "llama.attention.value_length": 128,
+        "llama.block_count": 28,
+        "llama.context_length": 131072,
+        "llama.embedding_length": 3072,
+        "llama.feed_forward_length": 8192,
+        "llama.rope.dimension_count": 128,
+        "llama.rope.freq_base": 500000,
+        "llama.vocab_size": 128256,
+        "tokenizer.ggml.bos_token_id": 128000,
+        "tokenizer.ggml.eos_token_id": 128009,
+        "tokenizer.ggml.merges": [],
+        "tokenizer.ggml.model": "gpt2",
+        "tokenizer.ggml.pre": "llama-bpe",
+        "tokenizer.ggml.token_type": [],
+        "tokenizer.ggml.tokens": []
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "modified_at": "2026-11-25T20:02:20.976502874+01:00"
+    },
+    "model_blob": "/usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "model_blob_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "model_blob_size": 2019377376
+  },
+  "comparison_configuration": {
+    "enr_native": {
+      "server_port": 28793,
+      "runtime_version": "2.6.12",
+      "model_path": "/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "model_id": "Llama-3.2-3B-Instruct-Q4_K_M",
+      "execution_path": "fused_cuda (llama3 adapter)",
+      "gpu_offload": "all layers fused on device",
+      "kv_cache": "F32 dynamic host-plan/device allocation",
+      "context_config": "model max_seq_len 131072; benchmark requests up to 32768 prompt + 1 output; lazy KV growth",
+      "prefill_batch": "chunks capped at 2048 tokens (GpuTransformer.prefillBatched chunkCap)",
+      "decode": "single-token fused path",
+      "sampling": "temperature 0, top_p 0.9, top_k 40, repeat_penalty 1.1, seed 42 (ENR defaults; raw API explicit)",
+      "chat_template": "Llama 3 template, llama3_chat_date=off (Cutting Knowledge Date only, no Today Date)"
+    },
+    "llama_cpp": {
+      "server_port": 28794,
+      "binary": "/tmp/opencode/llama-cuda-build/bin/llama-server",
+      "source_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+      "args": "-ngl 99 -c 40960 -b 2048 -ub 512 -np 8 -kvu -fa auto --fit off --no-webui --metrics",
+      "kv_cache": "F16 (llama.cpp defaults ctk=f16 ctv=f16)",
+      "context_config": "40960 context, unified KV, 8 slots",
+      "batch_size": 2048,
+      "ubatch_size": 512,
+      "gpu_layers": 99,
+      "flash_attn": "auto",
+      "sampling": "temperature 0, top_p 0.9, top_k 40, repeat_penalty 1.1, seed 42",
+      "engine_bench_tool": "llama-bench (build commit eb25b7263) defaults: -b 2048 -ub 512 -fa auto -ngl -1/all, ctk/ctv f16"
+    },
+    "ollama": {
+      "server_port": 11434,
+      "service": "production ollama serve (pid 6861, version 0.40.16)",
+      "model_tag": "llama3.2:3b",
+      "model_blob_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+      "model_blob_size": 2019377376,
+      "model_representation": "byte-identical GGUF blob to ENR/llama.cpp model (SHA-256 verified)",
+      "context_config": "num_ctx=40960 requested per API call",
+      "kv_cache_type": "NOT_DISCOVERABLE via API (Ollama 0.40.16 production service not restarted/modified)",
+      "batch_size": "NOT_DISCOVERABLE via API",
+      "ubatch_size": "NOT_DISCOVERABLE via API",
+      "gpu_offload": "production Ollama GPU runner (llama.cpp 0.9.0-dev commit 6c01da627 per bundled llama-server --version)",
+      "sampling": "temperature 0, top_p 0.9, top_k 40, repeat_penalty 1.1, seed 42 (raw=true for raw prompt tests; chat API for quality tests)"
+    }
+  }
+}

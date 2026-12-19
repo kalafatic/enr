@@ -1,0 +1,2 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+ENR_ENGINE_BENCH_OK /tmp/opencode/threeway_2026-12-19/raw/enr_engine_bench.json load_ms=3427.799525

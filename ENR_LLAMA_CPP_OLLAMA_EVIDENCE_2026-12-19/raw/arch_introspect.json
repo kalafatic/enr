@@ -1,0 +1,4 @@
+[
+{"path":"/home/petr/.enr/models/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf","file_size":9527497632,"introspect_ms":222,"family":"qwen35","vocabSize":248320,"dModel":4096,"numHeads":16,"numKvHeads":4,"numBlocks":32,"dff":12288,"maxSeqLen":262144,"executable":true,"missing":[],"requiredCapabilities":["CONV1D","DELTANET","DENSE_SWIGLU","GATED_ATTENTION","MROPE"],"hasSsm":true,"hasMoe":false,"isHybrid":true,"hasMla":false}
+{"path":"/home/petr/.enr/models/qwen4/qwen4.gguf","file_size":36078191648,"introspect_ms":116,"family":"qwen4exp","vocabSize":248320,"dModel":2048,"numHeads":16,"numKvHeads":2,"numBlocks":41,"dff":0,"maxSeqLen":1048576,"executable":true,"missing":[],"requiredCapabilities":["ATTENTION_INDEXER","CONV1D","DELTANET","DENSE_SWIGLU","GATED_ATTENTION","HYPER_CONNECTION","MOE_TOPK","MROPE","PER_LAYER_EMBEDDINGS"],"hasSsm":true,"hasMoe":true,"isHybrid":true,"hasMla":false}
+]

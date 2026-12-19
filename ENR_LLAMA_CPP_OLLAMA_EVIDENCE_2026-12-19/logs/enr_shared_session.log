@@ -1,0 +1,6 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Dec 19, 2026 11:11:42 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model llama-audit from /home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf on backend cuda (3212749888 params, 12255 MB)
+{"session_id":"51736004-5190-4bf9-994b-f191c28ea3e8","results":[{"reason":"MAX_TOKENS_REACHED","error":null,"generated_tokens":8,"prompt_tokens":7},{"reason":"MAX_TOKENS_REACHED","error":null,"generated_tokens":8,"prompt_tokens":7}],"wall_ms":123,"context_length":30,"live_sessions":1}
+Dec 19, 2026 11:11:42 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model llama-audit (compute backend released)

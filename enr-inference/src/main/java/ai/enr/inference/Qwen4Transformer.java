@@ -678,6 +678,26 @@ public final class Qwen4Transformer extends Transformer {
             }
             mixed[n] = (float) (acc / hc);
         }
+        if (config().embeddingTied() || !weights.hasTensor("output.weight")) {
+            QuantizedWeight emb = weights.quantizedWeight("token_embd.weight");
+            FloatTensor xt = FloatTensor.of(mixed, 1, nEmb);
+            if (emb != null) {
+                return backend.matmulQuantized(xt, emb).data();
+            }
+            FloatTensor e = weights.get("token_embd.weight"); // [vocab][nEmb]
+            int vocab = (int) e.shape()[0];
+            float[] data = e.data();
+            float[] logits = new float[vocab];
+            for (int v = 0; v < vocab; v++) {
+                double acc = 0.0;
+                int off = v * nEmb;
+                for (int j = 0; j < nEmb; j++) {
+                    acc += data[off + j] * mixed[j];
+                }
+                logits[v] = (float) acc;
+            }
+            return logits;
+        }
         return matmulQ("output.weight", mixed, nEmb); // [vocab]
     }
 

@@ -63,12 +63,46 @@ public final class EnrRuntime {
     private static final class ActiveStream {
         private final String modelId;
         private final long startedAt;
-        private final GenerationEngine.GenerationRequest request;
+        private final int maxTokens;
+        private final InferenceSession session;
+        private final ai.enr.inference.CancellationToken cancellation;
+        private boolean completed;
+        private boolean cancelAccepted;
 
-        private ActiveStream(String modelId, long startedAt, GenerationEngine.GenerationRequest request) {
+        private ActiveStream(String modelId, long startedAt, int maxTokens,
+                             InferenceSession session,
+                             ai.enr.inference.CancellationToken cancellation) {
             this.modelId = modelId;
             this.startedAt = startedAt;
-            this.request = request;
+            this.maxTokens = maxTokens;
+            this.session = session;
+            this.cancellation = cancellation;
+        }
+
+        /** Cancels this request iff it has not already completed; returns acceptance. */
+        private synchronized boolean cancel() {
+            if (completed) {
+                return false;
+            }
+            cancelAccepted = true;
+            synchronized (session.cancellationLock()) {
+                cancellation.cancel();
+            }
+            return true;
+        }
+
+        /** Marks the request completed; returns whether cancellation won the race. */
+        private synchronized boolean complete() {
+            completed = true;
+            return cancelAccepted;
+        }
+
+        private synchronized boolean isCompleted() {
+            return completed;
+        }
+
+        private synchronized int maxTokens() {
+            return maxTokens;
         }
     }
 
@@ -102,8 +136,11 @@ public final class EnrRuntime {
         }
     }
 
-    private java.util.concurrent.ScheduledFuture<?> armTimeout(InferenceSession session,
-                                                               Integer timeoutSeconds) {
+    private java.util.concurrent.ScheduledFuture<?> armTimeout(
+            ai.enr.inference.CancellationToken cancellation, Integer timeoutSeconds) {
+        if (cancellation == null) {
+            return null;
+        }
         int effective = timeoutSeconds != null && timeoutSeconds > 0
                 ? timeoutSeconds : config.requestTimeoutSeconds();
         if (effective <= 0) {
@@ -111,9 +148,9 @@ public final class EnrRuntime {
         }
         return housekeeper.schedule(() -> {
             try {
-                session.cancel();
+                cancellation.cancel();
             } catch (RuntimeException e) {
-                // session may already be gone
+                // request may already be gone
             }
         }, effective, java.util.concurrent.TimeUnit.SECONDS);
     }
@@ -190,14 +227,15 @@ public final class EnrRuntime {
         session.touch();
 
         model.beginGeneration();
-        var timeoutTask = armTimeout(session, options.timeoutSeconds());
+        ai.enr.inference.CancellationToken cancellation = new ai.enr.inference.CancellationToken();
+        var timeoutTask = armTimeout(cancellation, options.timeoutSeconds());
         try {
             long tok0 = System.nanoTime();
             int[] promptIds = model.tokenizer().encodeToArray(prompt);
             double tokenizationMs = (System.nanoTime() - tok0) / 1_000_000.0;
             int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
             var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
-                    options.sampling(), options.stopTokenIds());
+                    options.sampling(), options.stopTokenIds(), cancellation);
             var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
             boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
             boolean cancelled = result.reason() == GenerationEngine.TerminationReason.CANCELLED;
@@ -268,42 +306,64 @@ public final class EnrRuntime {
         session.touch();
 
         String requestId = UUID.randomUUID().toString();
+        int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
+        ai.enr.inference.CancellationToken cancellation = new ai.enr.inference.CancellationToken();
+        ActiveStream active = new ActiveStream(modelId, System.currentTimeMillis(), maxTokens,
+                session, cancellation);
+        // Register the active request before tokenization so cancellation by the
+        // request_id emitted in the SSE start event always targets the right
+        // request and can take effect during tokenization/prefill as well as decode.
+        activeStreams.put(requestId, active);
         // Track tokenization as part of the active generation so a forced model
         // unload cannot destroy the CUDA context while prompt encoding is running.
         model.beginGeneration();
-        var timeoutTask = armTimeout(session, options.timeoutSeconds());
-        int[] promptIds;
-        long tok0 = System.nanoTime();
+        var timeoutTask = armTimeout(cancellation, options.timeoutSeconds());
+        final int[] promptIdsFinal;
+        final double tokenizationMs;
         try {
-            promptIds = model.tokenizer().encodeToArray(prompt);
+            long tok0 = System.nanoTime();
+            promptIdsFinal = model.tokenizer().encodeToArray(prompt);
+            tokenizationMs = (System.nanoTime() - tok0) / 1_000_000.0;
         } catch (RuntimeException e) {
             if (timeoutTask != null) {
                 timeoutTask.cancel(false);
             }
+            active.complete();
+            activeStreams.remove(requestId);
             model.endGeneration();
             if (options.sessionId() == null) {
                 sessionManager.remove(session.id(), modelManager);
             }
             throw e;
         }
-        double tokenizationMs = (System.nanoTime() - tok0) / 1_000_000.0;
-        int maxTokens = options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens();
-        var request = new GenerationEngine.GenerationRequest(promptIds, maxTokens,
-                options.sampling(), options.stopTokenIds());
-        activeStreams.put(requestId, new ActiveStream(modelId, System.currentTimeMillis(), request));
+        var request = new GenerationEngine.GenerationRequest(promptIdsFinal, maxTokens,
+                options.sampling(), options.stopTokenIds(), cancellation);
 
         CompletableFuture<TextResult> future = CompletableFuture.supplyAsync(() -> {
             try {
                 var result = model.newGenerationEngine().generate(session, request, model.tokenizer(), listener);
-                boolean failed = result.reason() == GenerationEngine.TerminationReason.ERROR;
-                boolean cancelled = result.reason() == GenerationEngine.TerminationReason.CANCELLED;
+                boolean cancelAccepted = active.complete();
+                GenerationEngine.TerminationReason reason = result.reason();
+                // If cancellation won the race with completion, report the
+                // request truthfully as CANCELLED (no token is emitted after the
+                // cancellation guard was acquired; a token already in flight may
+                // have completed before the cancel call returned).
+                if (cancelAccepted && reason != GenerationEngine.TerminationReason.CANCELLED
+                        && reason != GenerationEngine.TerminationReason.ERROR) {
+                    reason = GenerationEngine.TerminationReason.CANCELLED;
+                }
+                boolean failed = reason == GenerationEngine.TerminationReason.ERROR;
+                boolean cancelled = reason == GenerationEngine.TerminationReason.CANCELLED;
                 double ttftMs = tokenizationMs + result.firstTokenMs();
-                metrics.recordRequest(promptIds.length, result.generatedTokenIds().size(),
+                metrics.recordRequest(promptIdsFinal.length, result.generatedTokenIds().size(),
                         result.elapsedMs(), failed, cancelled, tokenizationMs, result.prefillMs(),
                         result.decodeMs(), ttftMs);
-                return new TextResult(result.text(), result.generatedTokenIds(), promptIds.length,
-                        result.generatedTokenIds().size(), result.reason(), result.elapsedMs(),
+                return new TextResult(result.text(), result.generatedTokenIds(), promptIdsFinal.length,
+                        result.generatedTokenIds().size(), reason, result.elapsedMs(),
                         result.error(), tokenizationMs, result.prefillMs(), result.decodeMs(), ttftMs);
+            } catch (RuntimeException | Error e) {
+                active.complete();
+                throw e;
             } finally {
                 if (timeoutTask != null) {
                     timeoutTask.cancel(false);
@@ -318,24 +378,49 @@ public final class EnrRuntime {
         return new StreamHandle(requestId, future, session);
     }
 
-    public void cancelStream(String requestId, String sessionId) {
-        ActiveStream active = activeStreams.get(requestId);
-        if (active != null) {
-            InferenceSession session = sessionId != null ? sessionManager.find(sessionId).orElse(null) : null;
-            if (session != null) {
-                session.cancel();
+    /**
+     * Cancels an active request by request id and/or session id. Returns true
+     * only when an active request or existing session was actually affected;
+     * cancelling an already-completed/unknown request returns false so callers
+     * can report status truthfully.
+     */
+    public boolean cancelStream(String requestId, String sessionId) {
+        boolean accepted = false;
+        if (requestId != null && !requestId.isBlank()) {
+            ActiveStream active = activeStreams.get(requestId);
+            if (active != null && active.cancel()) {
+                accepted = true;
             }
         }
-        if (sessionId != null) {
-            sessionManager.find(sessionId).ifPresent(InferenceSession::cancel);
+        if (sessionId != null && !sessionId.isBlank()) {
+            var session = sessionManager.find(sessionId);
+            if (session.isPresent()) {
+                boolean activeOnSession = false;
+                for (ActiveStream stream : activeStreams.values()) {
+                    if (stream.session == session.get() && stream.cancel()) {
+                        activeOnSession = true;
+                        accepted = true;
+                    }
+                }
+                if (session.get().isGenerating()) {
+                    session.get().cancel();
+                    activeOnSession = true;
+                    accepted = true;
+                }
+                if (!activeOnSession) {
+                    // Nothing active on this session; do not leave a sticky
+                    // cancellation that would poison the next request.
+                }
+            }
         }
+        return accepted;
     }
 
     /** Currently executing (streaming and blocking) inference requests. */
     public List<ActiveStreamInfo> activeStreams() {
         return activeStreams.entrySet().stream()
                 .map(e -> new ActiveStreamInfo(e.getKey(), e.getValue().modelId,
-                        e.getValue().startedAt, e.getValue().request.maxTokens()))
+                        e.getValue().startedAt, e.getValue().maxTokens()))
                 .sorted(java.util.Comparator.comparingLong(ActiveStreamInfo::startedAt))
                 .toList();
     }
@@ -383,7 +468,29 @@ public final class EnrRuntime {
     public void shutdown() {
         running = false;
         housekeeper.shutdownNow();
-        sessionManager.all().keySet().forEach(id -> sessionManager.remove(id, modelManager));
+        // Cancel in-flight sessions and let generations drain before removing
+        // session KV/device state or destroying the shared CUDA context.
+        for (InferenceSession session : sessionManager.all().values()) {
+            session.cancel();
+        }
+        long deadline = System.currentTimeMillis() + 30_000;
+        boolean drained = true;
+        for (ModelInstance model : modelManager.list()) {
+            while (model.activeGenerations() > 0 && System.currentTimeMillis() < deadline) {
+                try {
+                    Thread.sleep(5);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            if (model.activeGenerations() > 0) {
+                drained = false;
+            }
+        }
+        if (drained) {
+            sessionManager.all().keySet().forEach(id -> sessionManager.remove(id, modelManager));
+        }
         modelManager.shutdown();
     }
 }

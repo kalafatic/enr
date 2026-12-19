@@ -1,0 +1,433 @@
+EXT_BENCH_START 2026-12-19T18:05:02.212+01:00
+ENR server ready
+Warmup done 235.64187753388654 229.81901752370007
+long enr target=4096 rep=0 prompt=4061 cached=None ttft=373.00808400000005 prefill=322.934148 decode_tps=238.53877181111 status=200 err=None
+long ollama target=4096 rep=0 prompt=4061 cached=2 ttft=302.494083 prefill=300.597 decode_tps=219.46268219974763 status=200 err=None
+long ollama target=4096 rep=1 prompt=4060 cached=1 ttft=302.755388 prefill=300.481 decode_tps=228.54530910753058 status=200 err=None
+long enr target=4096 rep=1 prompt=4060 cached=None ttft=340.290749 prefill=321.559416 decode_tps=240.19100608651758 status=200 err=None
+long enr target=8192 rep=0 prompt=8153 cached=None ttft=760.035076 prefill=734.036427 decode_tps=193.52105336273934 status=200 err=None
+long ollama target=8192 rep=0 prompt=8153 cached=1 ttft=641.840457 prefill=639.546 decode_tps=204.69257733541437 status=200 err=None
+long ollama target=8192 rep=1 prompt=8154 cached=1 ttft=644.462963 prefill=642.565 decode_tps=213.26366720204734 status=200 err=None
+long enr target=8192 rep=1 prompt=8154 cached=None ttft=759.551685 prefill=734.02191 decode_tps=199.03822738147 status=200 err=None
+long enr target=16384 rep=0 prompt=16295 cached=None ttft=1806.5079050000002 prefill=1754.97863 decode_tps=133.82172911591476 status=200 err=None
+long ollama target=16384 rep=0 prompt=16295 cached=1 ttft=1569.003401 prefill=1564.84 decode_tps=168.71141385437042 status=200 err=None
+long ollama target=16384 rep=1 prompt=16297 cached=1 ttft=1572.657219 prefill=1570.514 decode_tps=169.21994891672793 status=200 err=None
+long enr target=16384 rep=1 prompt=16297 cached=None ttft=1797.427582 prefill=1760.734027 decode_tps=132.69432171141176 status=200 err=None
+long enr target=32768 rep=0 prompt=32580 cached=None ttft=73.989263 prefill=None decode_tps=0 status=500 err=Device allocation failed: cuMemAlloc failed: 2
+long ollama target=32768 rep=0 prompt=32580 cached=1 ttft=4707.615918 prefill=4700.453 decode_tps=114.24858349607807 status=200 err=None
+long ollama target=32768 rep=1 prompt=32578 cached=1 ttft=4705.821276 prefill=4703.434 decode_tps=120.63180955491315 status=200 err=None
+long enr target=32768 rep=1 prompt=32578 cached=None ttft=78.216569 prefill=None decode_tps=0 status=500 err=Device allocation failed: cuMemAlloc failed: 2
+Exception in thread Thread-18 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=1 rep=0 agg_tps=0.0 errors=1 walls=[None]
+conc ollama level=1 rep=0 agg_tps=0.0 errors=1 walls=[1.869]
+conc ollama level=1 rep=1 agg_tps=0.0 errors=1 walls=[2.181]
+Exception in thread Thread-24 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=1 rep=1 agg_tps=0.0 errors=1 walls=[None]
+Exception in thread Thread-27 (worker):
+Exception in thread Thread-26 (worker):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=2 rep=0 agg_tps=0.0 errors=2 walls=[None, None]
+conc ollama level=2 rep=0 agg_tps=0.0 errors=2 walls=[2.045, 2.203]
+conc ollama level=2 rep=1 agg_tps=0.0 errors=2 walls=[2.271, 2.053]
+Exception in thread Thread-36 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-35 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=2 rep=1 agg_tps=0.0 errors=2 walls=[None, None]
+Exception in thread Thread-41 (worker):
+Traceback (most recent call last):
+Exception in thread Thread-38 (worker):
+Exception in thread Thread-40 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-39 (worker):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+    self.run()
+    self.run()
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+    self._target(*self._args, **self._kwargs)
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=4 rep=0 agg_tps=0.0 errors=4 walls=[None, None, None, None]
+conc ollama level=4 rep=0 agg_tps=0.0 errors=4 walls=[2.535, 2.869, 3.771, 2.54]
+conc ollama level=4 rep=1 agg_tps=0.0 errors=4 walls=[2.716, 2.44, 3.385, 4.244]
+Exception in thread Thread-56 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-55 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-53 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+Exception in thread Thread-54 (worker):
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self.run()
+    self.run()
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    self._target(*self._args, **self._kwargs)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    self._target(*self._args, **self._kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+TypeError: can only concatenate str (not "tuple") to str
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=4 rep=1 agg_tps=0.0 errors=4 walls=[None, None, None, None]
+Exception in thread Thread-65 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-59 (worker):
+Traceback (most recent call last):
+Exception in thread Thread-58 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+Exception in thread Thread-62 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-60 (worker):
+Exception in thread Thread-64 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+Exception in thread Thread-63 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+Exception in thread Thread-61 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self.run()
+    self._target(*self._args, **self._kwargs)
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self.run()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self._target(*self._args, **self._kwargs)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    self._target(*self._args, **self._kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+TypeError: can only concatenate str (not "tuple") to str
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=8 rep=0 agg_tps=0.0 errors=8 walls=[None, None, None, None, None, None, None, None]
+conc ollama level=8 rep=0 agg_tps=0.0 errors=8 walls=[4.088, 3.636, 3.708, 5.513, 5.253, 3.257, 1.837, 4.339]
+conc ollama level=8 rep=1 agg_tps=0.0 errors=8 walls=[4.22, 4.099, 4.432, 2.358, 2.644, 3.929, 3.779, 3.701]
+Exception in thread Thread-92 (worker):
+Traceback (most recent call last):
+Exception in thread Thread-86 (worker):
+Traceback (most recent call last):
+Exception in thread Thread-89 (worker):
+Exception in thread Thread-85 (worker):
+Exception in thread Thread-88 (worker):
+Traceback (most recent call last):
+Exception in thread Thread-91 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Exception in thread Thread-87 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+Exception in thread Thread-90 (worker):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self.run()
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+    self.run()
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self._target(*self._args, **self._kwargs)
+    self.run()
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    self._target(*self._args, **self._kwargs)
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    self._target(*self._args, **self._kwargs)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+TypeError: can only concatenate str (not "tuple") to str
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+    self._target(*self._args, **self._kwargs)
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 197, in worker
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+TypeError: can only concatenate str (not "tuple") to str
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    rec=enr_infer(prompt,CONC_MAX_TOKENS) if engine=='enr' else ollama_generate(prompt,CONC_MAX_TOKENS)
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 96, in enr_infer
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+TypeError: can only concatenate str (not "tuple") to str
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+    body={'model':ENR_MODEL_ID,'prompt':'<|begin_of_text|>'+prompt_text,'max_tokens':max_tokens,**COMMON_REQ}
+TypeError: can only concatenate str (not "tuple") to str
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+                                        ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+TypeError: can only concatenate str (not "tuple") to str
+TypeError: can only concatenate str (not "tuple") to str
+conc enr level=8 rep=1 agg_tps=0.0 errors=8 walls=[None, None, None, None, None, None, None, None]
+Traceback (most recent call last):
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 259, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py", line 239, in main
+    'warmup':{'enr':warm_enr,'ollama':warm_ol},'long_context':{'results':long_records,'summary':long_summary,'gpu_samples':long_gpu},
+                                                                                                                           ^^^^^^^^
+NameError: name 'long_gpu' is not defined

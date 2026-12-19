@@ -1,0 +1,1347 @@
+{
+  "report_schema": "enr.llama_cpp.upstream_optimization.v1",
+  "title": "ENR llama.cpp Upstream Reuse Optimization Results",
+  "generated_at": "2026-12-19T18:29:19+01:00",
+  "status_overall": "IMPLEMENTED_AND_VERIFIED",
+  "verdict": "PASS",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, driver 595.112.07, 16303 MiB, compute capability 12.0 (sm_120), 70 SMs",
+    "java": "openjdk version \"25.0.5.1\" 2026-11-17",
+    "llama_cpp_head": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "enr_head": "c7904bc0e4c18c5a515b6eef7a373021c34173c4",
+    "ollama_version": "0.40.16",
+    "ollama_runner": "llama-server 0.9.0-dev build 1 commit 6c01da627",
+    "model_path": "/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+    "model_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "model_bytes": 2019377376,
+    "ollama_command": "/usr/local/lib/ollama/llama-server --model <blob> --port <port> --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4"
+  },
+  "sections": {
+    "A_upstream_provenance": {
+      "llama_cpp_repository": "/home/petr/git/llama.cpp",
+      "llama_cpp_head": "eb25b7263e1604b4382295563f5a924002d6f87c",
+      "llama_cpp_worktree_clean": true,
+      "ollama_runner_version": "0.9.0-dev (build 1, commit 6c01da627)",
+      "ollama_binary_sha256": {
+        "llama-server": "234b05b2138264f8fb263c3205e85f4c290e8afe5067e280a4f6f90cdac5696b",
+        "libllama.so.0.9.0": "0d380c14df1d5ba0ed3f2c1fed0d6cba8fd2af863e183540e56239fd2bce74c7",
+        "libllama-common.so.0.9.0": "9db088432d489b295d8c3f1d5dc7ad5267b38a2f85d884b9a8ae9a675d0905f2",
+        "libllama-server-impl.so": "780b5d1604fabcbe7829d17ef20a5b8f46d6b234c5df82c0df1345c87f1f5b64",
+        "cuda_v13/libggml-cuda.so": "647e33e0b7f3bb08495b6cf868591692dcd9f0b4faf973d166d3ed8c6d0b391f"
+      },
+      "ollama_actual_execution_path": {
+        "start_command": "/usr/local/lib/ollama/llama-server --model <blob> --port <port> --host 127.0.0.1 --no-webui --offline -c 40960 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4",
+        "n_slots": 1,
+        "n_ctx_slot": 40960,
+        "sampler_chain_log": "logits -> ?penalties -> ?dry -> ?top-n-sigma -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy",
+        "backend_sampling": "disabled by default; no --backend_sampling flag in runner command; binary contains experimental backend sampling option/symbols",
+        "graph_logs": "graphs reused = 9716; graph reallocs = 0/0"
+      },
+      "provenance_evidence": "ENR_UPSTREAM_FORENSIC_EVIDENCE_2026-12-19/raw/upstream_provenance_refs.txt",
+      "provenance_extract": "Upstream forensic provenance (captured 2026-12-19)\n==================================================\nllama.cpp repository: /home/petr/git/llama.cpp\nllama.cpp HEAD: eb25b7263e1604b4382295563f5a924002d6f87c (working tree clean/unchanged)\nENR repository: /home/petr/git/enr-221126\nENR HEAD: c7904bc0e4c18c5a515b6eef7a373021c34173c4 (pre-existing dirty tree preserved)\n\nInstalled Ollama:\n  version: 0.40.16\n  /usr/local/lib/ollama/llama-server --version:\n    version: 0.9.0-dev (build 1, commit 6c01da627)\n    built with GNU 13.3.1 for Linux x86_64\n  Bundled libs: libllama.so.0.9.0, libllama-common.so.0.9.0,\n    libllama-server-impl.so, cuda_v13/libggml-cuda.so, cuda_v13/libcudart.so.13.0.96,\n    cuda_v13/libcublas.so.13.1.1.3\n  Exported sampler API symbols in libllama.so:\n    llama_set_sampler, llama_get_sampled_token_ith, llama_get_sampled_logits_ith,\n    llama_get_sampled_logits_count_ith, llama_get_sampled_probs_ith,\n    llama_sampler_backend_begin, llama_sampler_backend_n_nodes\n  libllama-server-impl.so strings:\n    \"Use backend sampling instead of llama.cpp sampling\"\n  libllama-common.so strings:\n    \"enable backend sampling (experimental) (default: disabled)\"\n    \"%s: Backend sampler selected token: '%d'. Will not run any CPU samplers\"\n    \"%s: backend sampling is not compatible with grammar, disabling\"\n  Live runner journal evidence (current run):\n    slot launch_slot_ ... sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma\n      -> ?top-k -> ?typical -> ?top-p -> ?min-p -> ?xtc -> temp-ext -> greedy\n    (all sampler names have '?' prefix, no \"+\" backend-sampled markers; no\n     \"Backend sampler selected token\" log; backend sampling remains disabled by default)\n  Prior captured Ollama API props evidence in workspace repo:\n    ENR_LLAMA_CPP_OLLAMA_EVIDENCE_2026-12-19/raw/api_semantics_raw.json\n    shows \"backend_sampling\": false.\n  Live runner CUDA graph log evidence:\n    slot print_timing: ... graphs reused = 9716\n    slot print_timing: ... graph reallocs = 0 / 0 (same size) / (changed size)\n  Runner uses CUDA library under /usr/local/lib/ollama/cuda_v13/ (CUDA 13 runtime,\n    graph APIs imported by libggml-cuda.so); use local llama.cpp source as algorithm\n    reference, Ollama bundled binary as actual installed runner provenance (commit\n    6c01da627; not claimed byte-identical to local HEAD eb25b726).\n  Ollama runner options observed via journal/previous evidence:\n    --flash-attn auto -b 2048 -ub 2048 --context-shift --keep 4; n_ctx_slot 40960,\n    n_keep 4; cache prompt enabled.\n\nUpstream source mapping (local llama.cpp @ eb25b7263):\nCUDA Graphs:\n  ggml/src/ggml-cuda/common.cuh:1231   struct ggml_cuda_graph\n  ggml/src/ggml-cuda/common.cuh:1428-1452 graph cache/eviction\n  ggml/src/ggml-cuda/common.cuh:1488-1496 non-blocking stream creation\n  ggml/src/ggml-cuda/common.cuh:1535   ggml_cuda_mm_fusion_args_host/device\n  ggml/src/ggml-cuda/ggml-cuda.cu:2548 ggml_cuda_graph_check_compability\n  ggml/src/ggml-cuda/ggml-cuda.cu:2581 graph key\n  ggml/src/ggml-cuda/ggml-cuda.cu:2585-2653 property/update_executable\n  ggml/src/ggml-cuda/ggml-cuda.cu:4012-4228 capture/instantiate/launch\n  ggml/src/ggml-cuda/ggml-cuda.cu:4247-4302 backend graph_compute warmup/capture\n  ggml/src/ggml-cuda/ggml-cuda.cu:703-725 stream/context cleanup\n  ggml/src/ggml-cuda/ggml-cuda.cu:2435-2452 async tensor set/get on stream\n  ggml/src/ggml-cuda/ggml-cuda.cu:786-800 buffer set/get synchronous on per-thread stream\n  src/llama-context.cpp:1339 graph reuse / set_inputs / graph_compute\n  src/llama-graph.cpp:69 llm_graph_input_embd::set_input\n  src/llama-graph.cpp:127 llm_graph_input_pos::set_input\n  src/llama-graph.cpp:1267 llm_graph_input_sampling::set_input\n  src/llama-graph.cpp:1353 llm_graph_result::set_inputs\n\nQ8_1 + MMVQ:\n  ggml/src/ggml-cuda/quantize.cu:54 quantize_q8_1; :558 quantize_row_q8_1_cuda\n  ggml/src/ggml-cuda/mmvq.cu:397 calc_nwarps; :524 calc_rows_per_block\n  ggml/src/ggml-cuda/mmvq.cu:546 mul_mat_vec_q; :850 switch_fusion;\n    :904 switch_ncols_dst; :1249 ggml_cuda_mul_mat_vec_q (quantizes src1 at :1332)\n  ggml/src/ggml-cuda/vecdotq.cuh:508 q4_K_q8_1_impl_vmmq; :627 q6_K_q8_1_impl_mmvq;\n    :953/:1025 dispatch\n  ggml/src/ggml-cuda/ggml-cuda.cu:1787 should_fuse_mul_mat_vec_q;\n    :3599/:3693/:3754/:3793 fused GLU call sites; :3886/:3951 bias fusion sites\n  Key finding: quantize_row_q8_1_cuda is invoked per MUL_MAT node from\n    ggml_cuda_mul_mat_vec_q; no global activation Q8_1 cache/reuse across distinct\n    matmuls. Gate/up share one invocation only through the fusion pass\n    (same src1 pointer). ENR's 85 quantize launches/token (O 28 + gate/up 28 +\n    down 28 + logits 1) mirror upstream's per-matmul quantization; QKV in ENR\n    remains one fused FP32 kernel (upstream has separate Q/K/V matmuls and would\n    quantize their shared activation per matmul).\n\nSampling / logits:\n  ggml/src/ggml-cuda/argmax.cu:8 argmax_f32; :69 ggml_cuda_argmax\n    (one block per row, warp/block reduction over F32 logits -> I32 token)\n  src/llama-sampler.cpp:1021 llama_sampler_greedy; :1062 backend_init;\n    :1076 backend_apply (adds ggml_argmax op named greedy_argmax);\n    :1263 dist backend_init; :1417 llama_sampler_backend_begin;\n    :1440 top_k; :1537 top_p; :1739 min_p; :2012 temp; :2122 temp_ext;\n    :2856 penalties (backend paths; top-k/top-p/temp/penalties require support)\n  src/llama-sampler.h:38-39 backend sampler API\n  src/llama-context.cpp:1209 set_sampler; :1231 sampler backend_init;\n    :1584 copy_tensor_async_rows; :1618 needs_raw_logits;\n    :1789 llama_sampler_backend_begin; :1962-1965 sampled output copies;\n    :2032 output_reserve; :2300+ graph sampling nodes reserve\n  src/llama-graph.cpp:3711 llm_graph_context::build_sampling (appends sampling graph)\n  src/llama-context.cpp:843 get_logits; :878 get_logits_ith;\n    :1018 get_sampled_logits_ith; :1066/1074 counts; include/llama.h:1026-1083\n  common/sampling.cpp:120-159 set_logits: if sampled_probs/logits exist use compact\n    tensors; else llama_get_logits_ith full vocab copy;\n    :594 common_sampler_sample calls llama_synchronize then backend-sampled token\n    check; :762 common_sampler_print prints sampler names (no '+'/'-' prefix in this\n    revision; Ollama bundled build shows '?' prefix and no backend token)\n  common/common.h:295 backend_sampling default false (experimental); :331 spec\n    draft backend sampling default true.\n  Actual installed Ollama runner: backend_sampling disabled/default; full CPU\n    sampler chain and full logits readback in normal /api/chat path.\n\nFlash Attention decode / long context:\n  ggml/src/ggml-cuda/fattn.cu:358 ggml_cuda_get_best_fattn_kernel;\n    :570 ggml_cuda_flash_attn_ext; :259 ggml_cuda_flash_attn_ext_vec;\n    :247-258 FATTN_VEC_CASE dispatch\n  ggml/src/ggml-cuda/fattn-vec.cuh:21 flash_attn_ext_vec (128 threads/block);\n    :534/:547 host case dispatch; :96 vectorized load/dot; :305-410 half2 V/KQ\n    accumulation (V_DOT2_F32_F16 paths)\n  ggml/src/ggml-cuda/fattn-common.cuh:973 launch_fattn; occupancy + wave\n    efficiency parallel_blocks selection (stream-k/parallel KV blocks)\n  Selection for Llama3 3B decode on sm_120: Q->ne[1]==1, D=128, F16 KV,\n    GQA ratio 3, cc>=Ada => BEST_FATTN_KERNEL_VEC (fattn.cu:438-447).\n  ENR equivalent: attention_decode_warps[_f16]_dyn for short KV and\n    attention_decode_gqa_split_g{1..4}[_dyn] + attention_decode_combine for\n    long KV; split count property enr.decode.split.{minlen,targetblocks,max,longblocks}.\n\nConcurrency / scheduling:\n  include/llama.h llama_batch / llama_seq_id; src/llama-context.cpp decode/\n    process_ubatch / graph_params / ubatch_prepare_reserve; KV cache slot\n    allocation in llama-kv-cache; tools/server server-context batching/parallel\n    slots. ENR shared GpuTransformer serializes per-model decode with gpuLock and\n    has no batch-decode path across sessions (prefill batching is single-session)."
+    },
+    "B_existing_enr_implementation": {
+      "execution_path": [
+        "GenerationEngine.generateLocked -> Transformer/GpuTransformer.forward(ids, KVCache) -> GpuTransformer.prefill or decodeOne -> CUDA kernels -> final logits in session scratch -> downloadFloats -> Java Sampler.sample -> emit token",
+        "GpuTransformer shares fused weights/scratch per FusedSession and serializes per-model GPU work with gpuLock; CUDA graph path captures dynamic-parameter decode kernels keyed by split count.",
+        "Before this task decode always downloaded full float[128256] logits per token and sampled on CPU; decode split-KV used fixed 8 splits, 16 warps/block, software f16_to_f32 conversion in attention inner loop."
+      ],
+      "files": [
+        "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+        "enr-inference/src/main/java/ai/enr/inference/GenerationEngine.java",
+        "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+        "enr-inference/src/main/java/ai/enr/inference/sample/Sampler.java",
+        "enr-inference/src/main/java/ai/enr/inference/sample/SamplingConfig.java",
+        "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java",
+        "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaDriver.java",
+        "enr-compute-cuda/src/main/cuda/prefill_kernels.cu",
+        "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx"
+      ],
+      "existing_mechanisms_preserved": [
+        "Stream-K INT8 tensor-core MMQ prefill + tiled fallback",
+        "decode MMVQ Q8_1 activation + Q4_K/Q6_K dp4a + fused gate/up+SiLU + residual add",
+        "per-session CUDA graph capture/replay + fixed [token,pos] device block + dynamic kernels",
+        "F16 KV cache fast path",
+        "host Sampler semantics for penalties/temperature/top-K/top-P"
+      ]
+    },
+    "C_concrete_differences": [
+      {
+        "area": "Sampling/logits transfer",
+        "upstream": "CUDA argmax kernel + backend sampling graph integration can return only sampled token/compact rows; common/llama server default/Ollama actual path disables backend sampling and copies full logits",
+        "enr_before": "full float[vocab] D2H per token + host Java argmax/sampling",
+        "enr_after": "greedy no-penalty path runs ported GPU argmax inside decode graph and copies 4-byte token; non-greedy/penalty paths unchanged full-logits host sampler"
+      },
+      {
+        "area": "Graph replay parameter update",
+        "upstream": "set_inputs copies token/pos into stable graph input tensors before async graph launch; buffer set is synchronous on per-thread stream or async on context stream",
+        "enr_before": "single pinned host params buffer + unconditional pre-replay cuStreamSynchronize",
+        "enr_after": "4-slot pinned host ring + per-slot CUDA completion events; only synchronizes stream if slot event not ready"
+      },
+      {
+        "area": "Long-context decode attention",
+        "upstream": "flash_attn_ext_vec with occupancy/wave-based parallel KV blocks and hardware F16 half/half2 ops selected for sm_120 decode",
+        "enr_before": "fixed 8 split-KV blocks under-filled 70-SM grid; software branchy f16_to_f32 per F16 K/V value",
+        "enr_after": "SM/wave-informed split target (16 splits \u22648K, 35 splits \u226516K on 70 SM) and hardware cvt.f32.f16 inner-loop conversion"
+      },
+      {
+        "area": "Quantization launches",
+        "upstream": "one quantize_row_q8_1_cuda per MMVQ MUL_MAT node; fusion shares one call for paired gate/up only; no cross-tensor activation Q8_1 reuse",
+        "enr_before": "85 quantize launches/token for distinct attention/shared gateup/down/logits activations (plus fused gate/up sharing)",
+        "enr_after": "same 85 launches; tested producer RMSNorm+quantize fusion reduced calls to 255/token but regressed real decode ~4%, reverted"
+      },
+      {
+        "area": "Concurrency",
+        "upstream": "llama.cpp context batch/ubatch scheduling and Ollama server slot scheduling; actual Ollama runner uses -np 1 (one slot)",
+        "enr_before": "per-model gpuLock serializes decode and prefill; one token per decode forward",
+        "enr_after": "unchanged; measured flat aggregate throughput and growing per-request latency; removing lock unsafe and insufficient without shared batch-decode scheduler"
+      }
+    ],
+    "D_reused_code": [
+      {
+        "component": "CUDA greedy argmax kernel",
+        "upstream": "ggml/src/ggml-cuda/argmax.cu:8 argmax_f32 / :69 ggml_cuda_argmax; src/llama-sampler.cpp:1076 greedy backend_apply",
+        "enr": "prefill_kernels.cu argmax_f32 + CudaBackend fnArgmax/downloadInt + GpuTransformer.greedyToken/lastLogits + GenerationEngine greedy fast path + Transformer API hooks",
+        "modifications": "deterministic lower-token-id tie-break matching ENR Sampler; one-row last-token logits output; integrated into decode CUDA graph as an extra kernel only for greedy mode; 4-byte token readback instead of full logits",
+        "verification": "ArgmaxKernelTest; DecodeGreedyArgmaxTest; GenerationGreedyFastPathTest; GreedyArgmaxVerify bit-identical tokens/logits; internal 3.374\u21923.187 ms/token and alloc 513792\u2192496 B/token"
+      },
+      {
+        "component": "Graph params event ring",
+        "upstream": "src/llama-graph.cpp set_inputs + ggml-cuda buffer/async tensor copy stream ordering",
+        "enr": "CudaDriver cuEventQuery binding + CudaBackend 4-slot pinned param ring/per-slot events + launchDecodeGraph",
+        "modifications": "event-based stale host slot protection; device params ordering on graph stream; no blocking pre-replay sync in steady state",
+        "verification": "graph parity/lifecycle tests; measured neutral/slightly noisy (~-0.2%); safety requires event completion before slot reuse"
+      },
+      {
+        "component": "Long-context attention tuning",
+        "upstream": "fattn.cu:358 selection; fattn-common.cuh:973 launch_fattn occupancy/wave parallel_blocks; fattn-vec.cuh hardware half/half2 ops",
+        "enr": "GpuTransformer.decodeSplitCount property max/target/longblocks with cuda.smCount(); prefill_kernels.cu f16_to_f32_hw cvt.f32.f16 in attention decode/split loads",
+        "modifications": "ENR keeps its shared GQA split-KV kernels; adapts upstream occupancy/wave idea and hardware conversion; no full flash-attn vec kernel port",
+        "verification": "LongContextSplitParityTest maxAbs0.110761/relRms0.008659 tokens equal at 16K; GqaDecodeSplitAttentionTest tokens100; long-context internal 32K 63.0\u2192123.3 tok/s (1.96\u00d7), 16K 104.9\u2192173.8 (1.66\u00d7)"
+      },
+      {
+        "component": "Previously ported MMVQ/Q8_1/Stream-K",
+        "upstream": "quantize.cu, vecdotq.cuh, mmvq.cu, ggml-cuda fusion sites, mmq*, CUDA graph lifecycle",
+        "enr": "preserved existing ported code in prefill_kernels.cu/CudaBackend/GpuTransformer",
+        "modifications": "none in this task beyond adding argmax kernel and split/heuristic changes; all prior provenance retained",
+        "verification": "full reactor + gated suite; short API decode 254.44\u2192305.7 tok/s vs baseline; prefill unchanged run2 (+0.77/+0.63/-0.03/-0.21/-0.26/-0.34%)"
+      }
+    ],
+    "E_rejected_approaches": [
+      {
+        "approach": "Fusing decode RMSNorm with Q8_1 activation quantization (FFN + final norm; 29 fewer launches)",
+        "evidence": "kernel profile showed calls 284\u2192255 and apparent kernel-event time reduction, but controlled production A/B (greedy fast path 64 tokens) regressed: fuse=false 3.2502/3.2463 ms vs fuse=true 3.3832/3.3827 ms; reverted",
+        "reason": "single-block RMSNorm must loop over all 12-21 quantization blocks serially, losing the parallel 12-block quantize kernel; fewer launches did not mean faster real path",
+        "raw_files": [
+          "raw/greedy_ab_r1_false.json",
+          "raw/greedy_ab_r1_true.json",
+          "raw/greedy_ab_r2_false.json",
+          "raw/greedy_ab_r2_true.json",
+          "raw/after_fusion_profile.json"
+        ]
+      },
+      {
+        "approach": "QKV MMVQ with separate q/k/v MMVQ + rope (prior preserved evidence)",
+        "evidence": "cold per-op benchmark qkv_fp_ms=0.5259 vs qkv_mmvq_ms=1.0308 ms/token",
+        "reason": "separate quantize+3 matvec+rope is ~2\u00d7 slower than fused FP32 qkv_rope_fused; kept fused path",
+        "raw_files": [
+          "/tmp/opencode/enr_decode_opt_2026-12-19/raw/opbench_mmvq.json"
+        ]
+      },
+      {
+        "approach": "Removing gpuLock or adding a new continuous-batching scheduler",
+        "evidence": "concurrency 1/2/4/8 API: ENR aggregate 273/280/281/282 tok/s flat, per-request wall P95 239/462/913/1819 ms, errors 0; GPU util rises 13.5\u219282.5%; Ollama -np1 aggregate ~227-235 flat",
+        "reason": "shared CUDA context/graph stream/model scratch require exclusive ownership; removing lock does not create batch decode and risks races; continuous batching would require a shared batch-decode executor/scheduler beyond smallest safe change/architecture preservation",
+        "raw_files": [
+          "raw/api_concurrency_raw.json"
+        ]
+      },
+      {
+        "approach": "Full GPU backend top-k/top-p/dist sampler port",
+        "evidence": "installed Ollama runner command has no --backend_sampling; sampler chain shows CPU path and default backend_sampling disabled; ENR RNG/sampler semantics differ",
+        "reason": "would change sampling semantics/RNG and require unsupported-op/grammar/penalty handling; only exact greedy no-penalty argmax was safe to transfer",
+        "raw_files": [
+          "raw/ollama_runner_final.log",
+          "raw/ollama_backend_sampling_strings.txt"
+        ]
+      }
+    ],
+    "F_performance": {
+      "short_decode_api": {
+        "method": "same preserved baseline methodology: isolated ENR 28793 vs Ollama 11434, 5 complete reps per target, alternating order, temp0/top_p1/top_k0/repeat1/seed42; baseline raw preserved; final run1/run2 118 records each, 0 errors",
+        "decode_medians_tps": [
+          {
+            "target_tokens": 32,
+            "baseline_enr": 259.45,
+            "run1_enr": 317.08,
+            "run2_enr": 316.25,
+            "run1_change_pct": 22.21,
+            "run2_change_pct": 21.89,
+            "baseline_ollama": 250.37,
+            "run1_ollama": 277.11,
+            "run2_ollama": 270.9,
+            "run1_ratio": 1.1442,
+            "run2_ratio": 1.1674
+          },
+          {
+            "target_tokens": 128,
+            "baseline_enr": 248.68,
+            "run1_enr": 311.27,
+            "run2_enr": 310.81,
+            "run1_change_pct": 25.17,
+            "run2_change_pct": 24.98,
+            "baseline_ollama": 262.05,
+            "run1_ollama": 264.17,
+            "run2_ollama": 263.75,
+            "run1_ratio": 1.1783,
+            "run2_ratio": 1.1784
+          },
+          {
+            "target_tokens": 256,
+            "baseline_enr": 260.97,
+            "run1_enr": 302.72,
+            "run2_enr": 304.74,
+            "run1_change_pct": 16.0,
+            "run2_change_pct": 16.77,
+            "baseline_ollama": 261.05,
+            "run1_ollama": 259.95,
+            "run2_ollama": 267.49,
+            "run1_ratio": 1.1645,
+            "run2_ratio": 1.1393
+          },
+          {
+            "target_tokens": 512,
+            "baseline_enr": 254.68,
+            "run1_enr": 300.84,
+            "run2_enr": 300.05,
+            "run1_change_pct": 18.12,
+            "run2_change_pct": 17.81,
+            "baseline_ollama": 262.99,
+            "run1_ollama": 259.69,
+            "run2_ollama": 260.53,
+            "run1_ratio": 1.1585,
+            "run2_ratio": 1.1517
+          },
+          {
+            "target_tokens": 1024,
+            "baseline_enr": 248.44,
+            "run1_enr": 296.61,
+            "run2_enr": 295.67,
+            "run1_change_pct": 19.39,
+            "run2_change_pct": 19.01,
+            "baseline_ollama": 257.97,
+            "run1_ollama": 256.76,
+            "run2_ollama": 260.23,
+            "run1_ratio": 1.1552,
+            "run2_ratio": 1.1362
+          }
+        ],
+        "decode_average": {
+          "run1": {
+            "enr": 305.7,
+            "ollama": 263.53
+          },
+          "run2": {
+            "enr": 305.5,
+            "ollama": 264.58
+          },
+          "baseline": {
+            "enr": 254.44,
+            "ollama": 258.89
+          }
+        },
+        "prefill_medians_tps": [
+          {
+            "target_tokens": 128,
+            "baseline_enr": 8955.4,
+            "run1_enr": 8354.0,
+            "run2_enr": 9024.4,
+            "run1_change_pct": -6.72,
+            "run2_change_pct": 0.77,
+            "baseline_ollama": 9364.5,
+            "run1_ollama": 8849.6,
+            "run2_ollama": 9120.1,
+            "run1_ratio": 0.944,
+            "run2_ratio": 0.9895
+          },
+          {
+            "target_tokens": 512,
+            "baseline_enr": 11444.2,
+            "run1_enr": 11249.8,
+            "run2_enr": 11516.8,
+            "run1_change_pct": -1.7,
+            "run2_change_pct": 0.63,
+            "baseline_ollama": 13296.0,
+            "run1_ollama": 12552.6,
+            "run2_ollama": 13296.6,
+            "run1_ratio": 0.8962,
+            "run2_ratio": 0.8661
+          },
+          {
+            "target_tokens": 1024,
+            "baseline_enr": 13033.6,
+            "run1_enr": 12998.8,
+            "run2_enr": 13030.3,
+            "run1_change_pct": -0.27,
+            "run2_change_pct": -0.03,
+            "baseline_ollama": 14965.1,
+            "run1_ollama": 14212.8,
+            "run2_ollama": 14604.4,
+            "run1_ratio": 0.9146,
+            "run2_ratio": 0.8922
+          },
+          {
+            "target_tokens": 2048,
+            "baseline_enr": 13331.5,
+            "run1_enr": 13328.0,
+            "run2_enr": 13303.8,
+            "run1_change_pct": -0.03,
+            "run2_change_pct": -0.21,
+            "baseline_ollama": 13592.6,
+            "run1_ollama": 13267.2,
+            "run2_ollama": 13758.2,
+            "run1_ratio": 1.0046,
+            "run2_ratio": 0.967
+          },
+          {
+            "target_tokens": 4096,
+            "baseline_enr": 12550.6,
+            "run1_enr": 12553.7,
+            "run2_enr": 12518.0,
+            "run1_change_pct": 0.02,
+            "run2_change_pct": -0.26,
+            "baseline_ollama": 13669.3,
+            "run1_ollama": 13581.7,
+            "run2_ollama": 13743.0,
+            "run1_ratio": 0.9243,
+            "run2_ratio": 0.9109
+          },
+          {
+            "target_tokens": 8192,
+            "baseline_enr": 11078.0,
+            "run1_enr": 11064.7,
+            "run2_enr": 11040.7,
+            "run1_change_pct": -0.12,
+            "run2_change_pct": -0.34,
+            "baseline_ollama": 12619.2,
+            "run1_ollama": 12575.5,
+            "run2_ollama": 12649.5,
+            "run1_ratio": 0.8799,
+            "run2_ratio": 0.8728
+          }
+        ],
+        "prefill_average": {
+          "run1": {
+            "enr": 11591.5,
+            "ollama": 12506.6
+          },
+          "run2": {
+            "enr": 11739.0,
+            "ollama": 12862.0
+          },
+          "baseline": {
+            "enr": 11732.2,
+            "ollama": 12917.8
+          }
+        },
+        "notes": "run1 prefill 128/512 dip matched Ollama environment dip; run2 shows no prefill regression (all within -0.34%..+0.77%); decode run1/run2 avg +20.1%/+20.1% over preserved baseline and +16.0%/+15.5% over Ollama average."
+      },
+      "short_decode_internal": {
+        "baseline_forward": {
+          "graphs_enabled": true,
+          "mmvq_effective": true,
+          "wall_ms_per_token_median": 3.6321,
+          "cpu_time_ms_per_token_median": 3.6337,
+          "java_alloc_bytes_per_token_median": 513712,
+          "decode_tps": 275.32,
+          "max_active_graphs": 1,
+          "graph_failure": null
+        },
+        "final_forward_and_greedy": {
+          "full_logits": {
+            "mode": "forwardFullLogits",
+            "tokens": 64,
+            "wall_ms_median": 3.374,
+            "wall_ms_p05": 3.3078,
+            "wall_ms_p95": 3.7946,
+            "cpu_ms_median": 3.3762,
+            "alloc_bytes_median": 513792,
+            "decode_tps": 296.38
+          },
+          "greedy_fast": {
+            "mode": "greedyToken",
+            "tokens": 64,
+            "wall_ms_median": 3.1874,
+            "wall_ms_p05": 3.1547,
+            "wall_ms_p95": 3.2403,
+            "cpu_ms_median": 3.1843,
+            "alloc_bytes_median": 496,
+            "decode_tps": 313.73
+          },
+          "graphs": true,
+          "graphsRemaining": 0
+        },
+        "argmax_ab_initial": {
+          "full_logits": {
+            "mode": "forwardFullLogits",
+            "tokens": 64,
+            "wall_ms_median": 3.4441,
+            "wall_ms_p05": 3.3888,
+            "wall_ms_p95": 3.7177,
+            "cpu_ms_median": 3.446,
+            "alloc_bytes_median": 513712,
+            "decode_tps": 290.35
+          },
+          "greedy_fast": {
+            "mode": "greedyToken",
+            "tokens": 64,
+            "wall_ms_median": 3.2476,
+            "wall_ms_p05": 3.1977,
+            "wall_ms_p95": 3.2993,
+            "cpu_ms_median": 3.2497,
+            "alloc_bytes_median": 416,
+            "decode_tps": 307.92
+          },
+          "graphs": true,
+          "graphsRemaining": 0
+        },
+        "final_short_profile": {
+          "gen": 64,
+          "wall_ms": 324.19559,
+          "calls": 18176,
+          "kernel_ms": 266.02924709557556,
+          "host_ms": 62.59945099999996,
+          "ops": {
+            "mmvq_gate_up_silu_q4_k": {
+              "calls": 1792,
+              "kms": 69.9420151039958,
+              "hms": 6.619135999999974
+            },
+            "rmsnorm": {
+              "calls": 3648,
+              "kms": 40.22860735771246,
+              "hms": 12.312120999999989
+            },
+            "qkv_rope_fused": {
+              "calls": 1792,
+              "kms": 36.23516808450222,
+              "hms": 6.540925999999978
+            },
+            "mmvq_q4_k_add": {
+              "calls": 2688,
+              "kms": 36.12460803706199,
+              "hms": 9.223555999999975
+            },
+            "mmvq_q6_k_add": {
+              "calls": 896,
+              "kms": 25.462048023939133,
+              "hms": 2.9854570000000016
+            },
+            "mmvq_q6_k": {
+              "calls": 64,
+              "kms": 24.50108841061592,
+              "hms": 0.22436399999999995
+            },
+            "quantize_q8_1_decode": {
+              "calls": 5440,
+              "kms": 20.159008082933724,
+              "hms": 17.798835000000054
+            },
+            "attention_decode_warps_f16": {
+              "calls": 1792,
+              "kms": 12.647455994971097,
+              "hms": 6.524772999999984
+            },
+            "embedding": {
+              "calls": 64,
+              "kms": 0.72924799984321,
+              "hms": 0.3702829999999999
+            }
+          }
+        },
+        "final_vs_baseline": {
+          "baseline_tps": 275.32,
+          "final_greedy_tps": 313.73,
+          "baseline_ms": 3.6321,
+          "final_greedy_ms": 3.1874,
+          "latency_reduction_pct": 12.24,
+          "alloc_before_bytes": 513712,
+          "alloc_after_bytes": 496
+        }
+      },
+      "long_context_internal": {
+        "method": "LongContextBench/LongContextGreedyBench: exact prompt token arrays 4096/8192/16384/32768 populate KV then 32 decode tokens; P05/P95 from per-token wall times; profile mode uses CUDA event kernel profiler (graphs disabled under profiler; reported separately)",
+        "rows": [
+          {
+            "context": 4096,
+            "baseline_forward_tps": 191.77,
+            "baseline_forward_token_ms_median": 5.1917,
+            "final_forward_tps": 234.38,
+            "final_forward_token_ms_median": 4.2249,
+            "final_greedy_tps": 257.62,
+            "final_greedy_token_ms_median": 3.8368,
+            "final_greedy_token_ms_p05": 3.8267,
+            "final_greedy_token_ms_p95": 3.9152,
+            "final_greedy_alloc_bytes": 696,
+            "vram_before_mib": 3537,
+            "vram_after_mib": 4045,
+            "speedup_greedy_vs_baseline": 1.343
+          },
+          {
+            "context": 8192,
+            "baseline_forward_tps": 153.75,
+            "baseline_forward_token_ms_median": 6.4871,
+            "final_forward_tps": 219.44,
+            "final_forward_token_ms_median": 4.5436,
+            "final_greedy_tps": 226.18,
+            "final_greedy_token_ms_median": 4.4089,
+            "final_greedy_token_ms_p05": 4.3998,
+            "final_greedy_token_ms_p95": 4.4241,
+            "final_greedy_alloc_bytes": 696,
+            "vram_before_mib": 3539,
+            "vram_after_mib": 4549,
+            "speedup_greedy_vs_baseline": 1.471
+          },
+          {
+            "context": 16384,
+            "baseline_forward_tps": 104.9,
+            "baseline_forward_token_ms_median": 9.5203,
+            "final_forward_tps": 170.6,
+            "final_forward_token_ms_median": 5.8505,
+            "final_greedy_tps": 173.78,
+            "final_greedy_token_ms_median": 5.7317,
+            "final_greedy_token_ms_p05": 5.7218,
+            "final_greedy_token_ms_p95": 5.7933,
+            "final_greedy_alloc_bytes": 496,
+            "vram_before_mib": 3539,
+            "vram_after_mib": 5557,
+            "speedup_greedy_vs_baseline": 1.657
+          },
+          {
+            "context": 32768,
+            "baseline_forward_tps": 63.02,
+            "baseline_forward_token_ms_median": 15.7913,
+            "final_forward_tps": 119.04,
+            "final_forward_token_ms_median": 8.3427,
+            "final_greedy_tps": 123.32,
+            "final_greedy_token_ms_median": 8.0541,
+            "final_greedy_token_ms_p05": 8.0299,
+            "final_greedy_token_ms_p95": 8.3197,
+            "final_greedy_alloc_bytes": 496,
+            "vram_before_mib": 3539,
+            "vram_after_mib": 7573,
+            "speedup_greedy_vs_baseline": 1.957
+          }
+        ],
+        "profile_breakdown_ms_per_token": {
+          "4096": {
+            "baseline": {
+              "token_ms_median_profile": 6.159,
+              "kernel_ms_per_token": 5.722,
+              "host_ms_per_token": 1.309,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 1.795,
+              "attention_combine_ms": 0.113,
+              "attention_total_ms": 1.908,
+              "q4_mmvq_add_ms": 0.609,
+              "q6_mmvq_add_ms": 0.413,
+              "gate_up_silu_ms": 1.081,
+              "logits_mmvq_ms": 0.383,
+              "quantize_ms": 0.375,
+              "rmsnorm_ms": 0.349,
+              "qkv_ms": 0.588,
+              "embedding_ms": 0.016
+            },
+            "final": {
+              "token_ms_median_profile": 6.245,
+              "kernel_ms_per_token": 5.127,
+              "host_ms_per_token": 1.561,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 0.809,
+              "attention_combine_ms": 0.152,
+              "attention_total_ms": 0.961,
+              "q4_mmvq_add_ms": 0.641,
+              "q6_mmvq_add_ms": 0.408,
+              "gate_up_silu_ms": 1.169,
+              "logits_mmvq_ms": 0.384,
+              "quantize_ms": 0.479,
+              "rmsnorm_ms": 0.445,
+              "qkv_ms": 0.625,
+              "embedding_ms": 0.018
+            }
+          },
+          "8192": {
+            "baseline": {
+              "token_ms_median_profile": 7.744,
+              "kernel_ms_per_token": 7.013,
+              "host_ms_per_token": 1.243,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 3.318,
+              "attention_combine_ms": 0.114,
+              "attention_total_ms": 3.432,
+              "q4_mmvq_add_ms": 0.573,
+              "q6_mmvq_add_ms": 0.401,
+              "gate_up_silu_ms": 1.06,
+              "logits_mmvq_ms": 0.383,
+              "quantize_ms": 0.287,
+              "rmsnorm_ms": 0.297,
+              "qkv_ms": 0.565,
+              "embedding_ms": 0.015
+            },
+            "final": {
+              "token_ms_median_profile": 5.529,
+              "kernel_ms_per_token": 5.029,
+              "host_ms_per_token": 1.135,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 1.322,
+              "attention_combine_ms": 0.144,
+              "attention_total_ms": 1.466,
+              "q4_mmvq_add_ms": 0.568,
+              "q6_mmvq_add_ms": 0.404,
+              "gate_up_silu_ms": 1.059,
+              "logits_mmvq_ms": 0.383,
+              "quantize_ms": 0.278,
+              "rmsnorm_ms": 0.297,
+              "qkv_ms": 0.562,
+              "embedding_ms": 0.013
+            }
+          },
+          "16384": {
+            "baseline": {
+              "token_ms_median_profile": 10.878,
+              "kernel_ms_per_token": 10.163,
+              "host_ms_per_token": 0.983,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 6.382,
+              "attention_combine_ms": 0.14,
+              "attention_total_ms": 6.522,
+              "q4_mmvq_add_ms": 0.619,
+              "q6_mmvq_add_ms": 0.403,
+              "gate_up_silu_ms": 1.06,
+              "logits_mmvq_ms": 0.383,
+              "quantize_ms": 0.29,
+              "rmsnorm_ms": 0.301,
+              "qkv_ms": 0.566,
+              "embedding_ms": 0.02
+            },
+            "final": {
+              "token_ms_median_profile": 6.869,
+              "kernel_ms_per_token": 6.437,
+              "host_ms_per_token": 0.912,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 2.554,
+              "attention_combine_ms": 0.249,
+              "attention_total_ms": 2.803,
+              "q4_mmvq_add_ms": 0.611,
+              "q6_mmvq_add_ms": 0.411,
+              "gate_up_silu_ms": 1.064,
+              "logits_mmvq_ms": 0.382,
+              "quantize_ms": 0.293,
+              "rmsnorm_ms": 0.298,
+              "qkv_ms": 0.566,
+              "embedding_ms": 0.01
+            }
+          },
+          "32768": {
+            "baseline": {
+              "token_ms_median_profile": 16.844,
+              "kernel_ms_per_token": 16.234,
+              "host_ms_per_token": 0.931,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 12.496,
+              "attention_combine_ms": 0.114,
+              "attention_total_ms": 12.61,
+              "q4_mmvq_add_ms": 0.608,
+              "q6_mmvq_add_ms": 0.402,
+              "gate_up_silu_ms": 1.064,
+              "logits_mmvq_ms": 0.382,
+              "quantize_ms": 0.297,
+              "rmsnorm_ms": 0.298,
+              "qkv_ms": 0.562,
+              "embedding_ms": 0.01
+            },
+            "final": {
+              "token_ms_median_profile": 9.386,
+              "kernel_ms_per_token": 8.731,
+              "host_ms_per_token": 1.049,
+              "calls_per_token": 312.0,
+              "attention_split_g3_ms": 4.783,
+              "attention_combine_ms": 0.317,
+              "attention_total_ms": 5.1,
+              "q4_mmvq_add_ms": 0.606,
+              "q6_mmvq_add_ms": 0.409,
+              "gate_up_silu_ms": 1.062,
+              "logits_mmvq_ms": 0.383,
+              "quantize_ms": 0.293,
+              "rmsnorm_ms": 0.3,
+              "qkv_ms": 0.567,
+              "embedding_ms": 0.011
+            }
+          }
+        },
+        "split_heuristic_ab": {
+          "12": {
+            "4096": 4.7382,
+            "8192": 5.6203,
+            "16384": 8.5401,
+            "32768": 12.8789
+          },
+          "16": {
+            "4096": 4.5944,
+            "8192": 5.1791,
+            "16384": 6.9014,
+            "32768": 10.437
+          },
+          "24": {
+            "4096": 4.8886,
+            "8192": 5.6828,
+            "16384": 7.9153,
+            "32768": 11.9921
+          },
+          "35": {
+            "4096": 4.6714,
+            "8192": 5.1922,
+            "16384": 6.7594,
+            "32768": 10.1103
+          },
+          "20": {
+            "4096": 4.9793,
+            "8192": 5.96,
+            "16384": 8.4636,
+            "32768": 13.4982
+          }
+        },
+        "notes": "baseline 32K attention profile 12.496 ms/token; final 4.783 ms/token; hardware cvt.f32.f16 + split35/16 remove most long-context gap. Production greedy includes 4-byte token D2H + argmax graph node."
+      },
+      "long_context_api": {
+        "method": "isolated engine runs at each long context with other engine unloaded; same raw prompt text and target 4096/8192/16384/32768 tokens both engines; max_tokens=32; 2 reps alternating order; actual prompt tokens recorded; Ollama prompt_eval_cached_count 1 (BOS only, no prefix reuse); GPU memory sampled during each request",
+        "rows": [
+          {
+            "context_target": 4096,
+            "enr_prompt_tokens": [
+              4142,
+              4141
+            ],
+            "ollama_prompt_tokens": [
+              4142,
+              4141
+            ],
+            "enr_decode_tps_median": 253.683,
+            "ollama_decode_tps_median": 221.562,
+            "ratio": 1.145,
+            "enr_ttft_ms_median": 376.143,
+            "ollama_ttft_ms_median": 308.556,
+            "enr_wall_ms_median": 505.121,
+            "ollama_wall_ms_median": 629.659,
+            "enr_prefill_ms_median": 347.47,
+            "ollama_prefill_ms_median": 306.323,
+            "enr_frontend_prompt_eval_cached": [],
+            "ollama_prompt_eval_cached": [
+              1,
+              1
+            ],
+            "enr_gpu_mem_max_mib": 4758.0,
+            "ollama_gpu_mem_max_mib": 8618.0
+          },
+          {
+            "context_target": 8192,
+            "enr_prompt_tokens": [
+              8205,
+              8206
+            ],
+            "ollama_prompt_tokens": [
+              8205,
+              8206
+            ],
+            "enr_decode_tps_median": 220.045,
+            "ollama_decode_tps_median": 200.729,
+            "ratio": 1.0962,
+            "enr_ttft_ms_median": 757.005,
+            "ollama_ttft_ms_median": 652.929,
+            "enr_wall_ms_median": 909.987,
+            "ollama_wall_ms_median": 1163.685,
+            "enr_prefill_ms_median": 722.537,
+            "ollama_prefill_ms_median": 650.902,
+            "enr_frontend_prompt_eval_cached": [],
+            "ollama_prompt_eval_cached": [
+              1,
+              1
+            ],
+            "enr_gpu_mem_max_mib": 5867.0,
+            "ollama_gpu_mem_max_mib": 8620.0
+          },
+          {
+            "context_target": 16384,
+            "enr_prompt_tokens": [
+              16339,
+              16341
+            ],
+            "ollama_prompt_tokens": [
+              16339,
+              16341
+            ],
+            "enr_decode_tps_median": 176.32,
+            "ollama_decode_tps_median": 158.475,
+            "ratio": 1.1126,
+            "enr_ttft_ms_median": 1845.463,
+            "ollama_ttft_ms_median": 1580.536,
+            "enr_wall_ms_median": 2032.739,
+            "ollama_wall_ms_median": 2515.844,
+            "enr_prefill_ms_median": 1763.319,
+            "ollama_prefill_ms_median": 1576.184,
+            "enr_frontend_prompt_eval_cached": [],
+            "ollama_prompt_eval_cached": [
+              1,
+              1
+            ],
+            "enr_gpu_mem_max_mib": 8135.0,
+            "ollama_gpu_mem_max_mib": 8618.0
+          },
+          {
+            "context_target": 32768,
+            "enr_prompt_tokens": [
+              32601,
+              32599
+            ],
+            "ollama_prompt_tokens": [
+              32601,
+              32599
+            ],
+            "enr_decode_tps_median": 121.828,
+            "ollama_decode_tps_median": 118.691,
+            "ratio": 1.0264,
+            "enr_ttft_ms_median": 4995.471,
+            "ollama_ttft_ms_median": 4660.694,
+            "enr_wall_ms_median": 5264.741,
+            "ollama_wall_ms_median": 6375.159,
+            "enr_prefill_ms_median": 4866.735,
+            "ollama_prefill_ms_median": 4655.618,
+            "enr_frontend_prompt_eval_cached": [],
+            "ollama_prompt_eval_cached": [
+              1,
+              1
+            ],
+            "enr_gpu_mem_max_mib": 10135.0,
+            "ollama_gpu_mem_max_mib": 8628.0
+          }
+        ]
+      },
+      "concurrency_api": {
+        "method": "1/2/4/8 simultaneous HTTP requests against isolated ENR/Ollama, 64 max tokens each, same prompt set per level, 2 runs alternating engine order; GPU sampled every 150ms",
+        "rows": [
+          {
+            "simultaneous_requests": 1,
+            "enr_aggregate_tps_median": 272.986,
+            "ollama_aggregate_tps_median": 226.681,
+            "enr_engine_reported_per_req_tps_median": 299.554,
+            "enr_wall_derived_per_req_tps_median": 273.8,
+            "ollama_engine_reported_per_req_tps_median": 256.558,
+            "ollama_wall_derived_per_req_tps_median": 226.95,
+            "enr_ttft_ms_median": 17.115,
+            "enr_ttft_ms_p95": 17.851,
+            "ollama_ttft_ms_median": 17.794,
+            "ollama_ttft_ms_p95": 19.881,
+            "enr_wall_ms_median": 233.662,
+            "enr_wall_ms_p95": 238.622,
+            "ollama_wall_ms_median": 282.086,
+            "ollama_wall_ms_p95": 289.61,
+            "enr_errors": 0,
+            "ollama_errors": 0,
+            "enr_gpu_util_median_pct": 13.5,
+            "ollama_gpu_util_median_pct": 20.25,
+            "enr_gpu_mem_median_mib": 10692.0,
+            "ollama_gpu_mem_median_mib": 10664.0,
+            "enr_generated_tokens_median": 64.0,
+            "ollama_generated_tokens_median": 64.0
+          },
+          {
+            "simultaneous_requests": 2,
+            "enr_aggregate_tps_median": 280.207,
+            "ollama_aggregate_tps_median": 232.012,
+            "enr_engine_reported_per_req_tps_median": 288.999,
+            "enr_wall_derived_per_req_tps_median": 202.61,
+            "ollama_engine_reported_per_req_tps_median": 265.133,
+            "ollama_wall_derived_per_req_tps_median": 173.69,
+            "enr_ttft_ms_median": 26.148,
+            "enr_ttft_ms_p95": 242.517,
+            "ollama_ttft_ms_median": 15.918,
+            "ollama_ttft_ms_p95": 16.605,
+            "enr_wall_ms_median": 346.169,
+            "enr_wall_ms_p95": 462.291,
+            "ollama_wall_ms_median": 413.407,
+            "ollama_wall_ms_p95": 551.056,
+            "enr_errors": 0,
+            "ollama_errors": 0,
+            "enr_gpu_util_median_pct": 59.0,
+            "ollama_gpu_util_median_pct": 27.0,
+            "enr_gpu_mem_median_mib": 10706.0,
+            "ollama_gpu_mem_median_mib": 10664.0,
+            "enr_generated_tokens_median": 64.0,
+            "ollama_generated_tokens_median": 64.0
+          },
+          {
+            "simultaneous_requests": 4,
+            "enr_aggregate_tps_median": 280.671,
+            "ollama_aggregate_tps_median": 230.95,
+            "enr_engine_reported_per_req_tps_median": 146.441,
+            "enr_wall_derived_per_req_tps_median": 90.31,
+            "ollama_engine_reported_per_req_tps_median": 265.438,
+            "ollama_wall_derived_per_req_tps_median": 94.61,
+            "enr_ttft_ms_median": 56.123,
+            "enr_ttft_ms_p95": 486.876,
+            "ollama_ttft_ms_median": 16.59,
+            "ollama_ttft_ms_p95": 31.193,
+            "enr_wall_ms_median": 708.54,
+            "enr_wall_ms_p95": 913.4,
+            "ollama_wall_ms_median": 698.847,
+            "ollama_wall_ms_p95": 1126.008,
+            "enr_errors": 0,
+            "ollama_errors": 0,
+            "enr_gpu_util_median_pct": 95.0,
+            "ollama_gpu_util_median_pct": 91.0,
+            "enr_gpu_mem_median_mib": 10734.0,
+            "ollama_gpu_mem_median_mib": 10664.0,
+            "enr_generated_tokens_median": 64.0,
+            "ollama_generated_tokens_median": 64.0
+          },
+          {
+            "simultaneous_requests": 8,
+            "enr_aggregate_tps_median": 281.887,
+            "ollama_aggregate_tps_median": 235.042,
+            "enr_engine_reported_per_req_tps_median": 66.399,
+            "enr_wall_derived_per_req_tps_median": 47.26,
+            "ollama_engine_reported_per_req_tps_median": 268.755,
+            "ollama_wall_derived_per_req_tps_median": 52.89,
+            "enr_ttft_ms_median": 118.652,
+            "enr_ttft_ms_p95": 313.138,
+            "ollama_ttft_ms_median": 17.871,
+            "ollama_ttft_ms_p95": 42.716,
+            "enr_wall_ms_median": 1369.832,
+            "enr_wall_ms_p95": 1819.083,
+            "ollama_wall_ms_median": 1224.07,
+            "ollama_wall_ms_p95": 2173.884,
+            "enr_errors": 0,
+            "ollama_errors": 0,
+            "enr_gpu_util_median_pct": 82.5,
+            "ollama_gpu_util_median_pct": 83.5,
+            "enr_gpu_mem_median_mib": 10805.5,
+            "ollama_gpu_mem_median_mib": 10666.0,
+            "enr_generated_tokens_median": 64.0,
+            "ollama_generated_tokens_median": 64.0
+          }
+        ],
+        "notes": "ENR aggregate throughput flat (273\u2192282 tok/s) confirms per-model gpuLock serialization; per-request latency/TTFT grow; Ollama actual runner uses -np 1 so also aggregate-flat ~227\u2192235 while its reported decode_tps is queue-excluded active time. Errors 0 everywhere; cancellation/unload reload covered by gated suite."
+      },
+      "graph_replay_sync": {
+        "change": "unconditional pre-replay cuStreamSynchronize replaced by 4-slot pinned host ring + per-slot cuEventQuery/Record",
+        "evidence": "greedy internal runs after ring: 3.2531/3.2576 ms vs before ring 3.2502/3.2463 ms (neutral within noise); no correctness/lifecycle failures; chosen for safe non-blocking ordering, not performance claim"
+      },
+      "rejected_fusion": {
+        "rounds": {
+          "round1_false": {
+            "full_ms": 3.6216,
+            "greedy_ms": 3.2502
+          },
+          "round1_true": {
+            "full_ms": 3.5874,
+            "greedy_ms": 3.3832
+          },
+          "round2_false": {
+            "full_ms": 3.4544,
+            "greedy_ms": 3.2463
+          },
+          "round2_true": {
+            "full_ms": 3.5583,
+            "greedy_ms": 3.3827
+          }
+        },
+        "profile_after_fusion_calls_per_token": 255.0,
+        "conclusion": "reverted; no numerical/test widening left behind"
+      }
+    },
+    "G_correctness": {
+      "full_maven_reactor": {
+        "tests": 528,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 68
+      },
+      "gated_real_model_suite": {
+        "classes": 17,
+        "tests": 30,
+        "failures": 0,
+        "errors": 0,
+        "per_class": [
+          {
+            "class": "ai.enr.compute.cuda.CudaContextLifecycleTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.LongContextSplitParityTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.GpuConcurrentTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.GpuAcceptanceTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.MultiWarpAttentionTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.DecodeGraphMmvqTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.DecodeGreedyArgmaxTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.RealQuantizedCudaTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.PrefillKernelsTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.CriticalRemediationRealGpuTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.MmqMmaNumericalTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.MmvqNumericalTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.GpuUnloadDuringInferenceTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.GqaDecodeSplitAttentionTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.ArgmaxKernelTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.LlamaQualityRegressionTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          {
+            "class": "ai.enr.tests.GpuPrefillAndLifecycleTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "key_outputs": {
+          "long_context_split_parity": "long-context split parity: context=16384 gen=8 maxAbsLogitDiff=0.1107610 relRms=0.008659398",
+          "concurrent_ok": "concurrent ok=8/8",
+          "post_unload_generation": "post-unload generation reason=CANCELLED tokens=78 failed=false",
+          "reload_inference": "reload inference generated=16 failed=false",
+          "split_decode_parity": "split decode parity: tokens=100 maxAbsLogitDiff=0.1960897445678711 relRms=0.0088547826180525",
+          "quality_regression_answer": "quality regression answer: COBALT-2749",
+          "prefill_lifecycle": "prefill tokens=300 maxDiff=0.2699248790740967 argmax 39935 vs 39935 vram_after_warm=2011772928 vram_after_release=2011772928",
+          "vram_after_unload": "vram_after_unload=[1489, 1489, 1489, 1489, 1489]",
+          "mmvq_only_case0": "MMVQ-only case=0 prompt=44 gen=32 maxAbs=0.127081 maxLogit=21.363 relRms=0.015427",
+          "mmvq_only_case1": "MMVQ-only case=1 prompt=17 gen=64 maxAbs=0.147879 maxLogit=33.411 relRms=0.005452",
+          "mmvq_only_case2": "MMVQ-only case=2 prompt=200 gen=96 maxAbs=0.111575 maxLogit=20.882 relRms=0.010893",
+          "graph_mmvq_case0": "graphs+MMVQ case=0 prompt=44 gen=32 maxAbs=0.127081 maxLogit=21.363 relRms=0.015427",
+          "gated_classes": 17,
+          "gated_tests": 30,
+          "gated_failures": 0,
+          "gated_errors": 0,
+          "gated_per_class": [
+            {
+              "class": "ai.enr.compute.cuda.CudaContextLifecycleTest",
+              "tests": 2,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.LongContextSplitParityTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.GpuConcurrentTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.GpuAcceptanceTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.MultiWarpAttentionTest",
+              "tests": 3,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.DecodeGraphMmvqTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.DecodeGreedyArgmaxTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.RealQuantizedCudaTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.PrefillKernelsTest",
+              "tests": 6,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.CriticalRemediationRealGpuTest",
+              "tests": 5,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.MmqMmaNumericalTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.MmvqNumericalTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.GpuUnloadDuringInferenceTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.GqaDecodeSplitAttentionTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.ArgmaxKernelTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.LlamaQualityRegressionTest",
+              "tests": 2,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            {
+              "class": "ai.enr.tests.GpuPrefillAndLifecycleTest",
+              "tests": 1,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          ],
+          "mvn_total": {
+            "tests": 528,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 68
+          }
+        }
+      },
+      "argmax_direct": "ArgmaxKernelTest passed: exact match vs Java first-max semantics on adversarial ties/negatives/-0.0f/lengths 1..128256 (full Llama vocab), in full reactor and gated run",
+      "preserved_mmvq_logits_bit_identical": "Final decode logits compared against preserved pre-task MMVQ logits binary (raw/logits_mmvq.bin from previous task) for 4 cases (44/0,44/100,17/64,200/50): greedy tokens identical and maxAbs=0.0/relRms=0.0 for all cases (raw/logits_final.bin).",
+      "greedy_fast_path": "DecodeGreedyArgmaxTest passed graphs off/on: greedyToken and forward+argmax produce identical token sequences and bit-identical last logits (0.0 max diff) over 44/64,17/48,200/64 incl. split/capacity growth; GenerationGreedyFastPathTest verifies only greedy/no-penalty uses fast path and lastLogits preserved; GreedyArgmaxVerify graphs-on/off all mismatches=0 maxLogitDiff=0",
+      "mmvq_graph_parity": {
+        "mmvq_only_case0": "MMVQ-only case=0 prompt=44 gen=32 maxAbs=0.127081 maxLogit=21.363 relRms=0.015427",
+        "mmvq_only_case1": "MMVQ-only case=1 prompt=17 gen=64 maxAbs=0.147879 maxLogit=33.411 relRms=0.005452",
+        "mmvq_only_case2": "MMVQ-only case=2 prompt=200 gen=96 maxAbs=0.111575 maxLogit=20.882 relRms=0.010893",
+        "graph_mmvq_case0": "graphs+MMVQ case=0 prompt=44 gen=32 maxAbs=0.127081 maxLogit=21.363 relRms=0.015427"
+      },
+      "graph_cleanup": "DecodeGraphMmvqTest and DecodeGreedyArgmaxTest assert graphsAfterRelease=0, graphsAfterClose=0, sessionDeviceBytes=0, liveSessionCount=0, no graphFailure; lifecycle100 checks activeGraphCount=0 after each unload",
+      "long_context_split": "long-context split parity: context=16384 gen=8 maxAbsLogitDiff=0.1107610 relRms=0.008659398",
+      "short_context_split_parity": "split decode parity: tokens=100 maxAbsLogitDiff=0.1960897445678711 relRms=0.0088547826180525",
+      "quality_regression": "quality regression answer: COBALT-2749",
+      "prefill_lifecycle": "prefill tokens=300 maxDiff=0.2699248790740967 argmax 39935 vs 39935 vram_after_warm=2011772928 vram_after_release=2011772928",
+      "concurrency_cancel_unload_reload": {
+        "concurrent_ok": "concurrent ok=8/8",
+        "post_unload_generation": "post-unload generation reason=CANCELLED tokens=78 failed=false",
+        "reload_inference": "reload inference generated=16 failed=false",
+        "vram_after_unload": "vram_after_unload=[1489, 1489, 1489, 1489, 1489]"
+      },
+      "lifecycle_100_cycles": {
+        "cycles": 100,
+        "ok": 100,
+        "failures": 0,
+        "baseline_vram_mib": 1259,
+        "final_vram_mib": 1259,
+        "vram_min_after_unload_mib": 1489,
+        "vram_max_after_unload_mib": 1489,
+        "vram_drift_mib": 0,
+        "load_ms_median": 2026.66,
+        "infer_ms_median": 41.75,
+        "unload_ms_median": 246.22,
+        "graphs_after_infer_values": [
+          0
+        ],
+        "tokens_unique": [
+          8
+        ],
+        "failure_list": []
+      },
+      "sampling_semantics": "SamplerSemanticsTest and GenerationStopTokenTest/ErrorPropagationTest passed unchanged in full reactor; GenerationGreedyFastPathTest verifies penalized greedy and non-greedy temperature use host sampler path; real-model temperature test in gated suite passed",
+      "no_hidden_fallback": "benchmark raw records show runtime backend cuda, selected_provider enr-native, fallback false on all runs; model equivalence SHA-256 identical to Ollama blob"
+    },
+    "H_remaining_bottlenecks": [
+      "Per-token Q8_1 quantization still costs ~0.49-0.52 ms/token under profiler (85 launches/token) for MMVQ; upstream also quantizes per MUL_MAT; tested RMSNorm+quantize fusion was slower and rejected; attention-output/producer-quantize fusion not implemented (would require custom kernel adaptation beyond upstream).",
+      "Non-greedy / penalized sampling still transfers full 513 KB logits per token and samples on CPU (same semantics as Ollama actual path); only exact greedy no-penalty uses 4-byte token readback.",
+      "Long-context decode attention still dominates at 16K/32K (profile 2.55/4.78 ms/token attention vs ~2.46 ms MMVQ matvecs); ENR scalar horizontal K/V lane loads remain vs upstream 128-bit vectorized flash-attn vec; prefill long-context remains ~5-13% slower than Ollama (ENR 32K prefill 4867 ms vs Ollama 4656 ms; TTFT heavier).",
+      "Concurrency: per-model gpuLock serializes GPU work; aggregate throughput is flat 273\u2192282 tok/s at 1\u21928 simultaneous requests while per-request tail latency grows; continuous batching/multi-session batch decode would require a shared batch executor/scheduler not present in ENR; no unsafe lock removal done.",
+      "CUDA graph replay remains neutral/slightly noisy for steady state and incurs per-session capture overhead (~5.5-6.5 ms on second token); graph replay still synchronizes host per token in GenerationEngine; non-blocking pipelining not possible without changing synchronous decode contract.",
+      "No hardware counters (nsys/ncu unavailable); timing from CUDA events/wall/nvidia-smi; profiled kernel times include event overhead; synchronize/wall residual includes driver scheduling.",
+      "GPU memory at 32K ENR ~10.1 GB including model/allocator/KV headroom vs Ollama ~8.6 GB; growthCapacity adds ~12.5% KV headroom at large prefill; fits 16 GB isolated but leaves less headroom with concurrent models.",
+      "No multi-session continuous batching, no tensor-parallel/multi-GPU, no upstream MoE paths, no GPU top-k/top-p/dist sampling ported; model coverage verified on Llama-3.2-3B-Q4_K_M on sm_120 only."
+    ],
+    "I_architecture_impact": {
+      "shared_components_improved": [
+        "enr-inference/Transformer.java: optional supportsGreedyToken/greedyToken/lastLogits default contract (CPU default unchanged)",
+        "enr-inference/GenerationEngine.java: exact greedy no-penalty fast path with preserved lastLogits contract; all other sampling unchanged",
+        "enr-inference/sample/SamplingConfig.java: penaltiesActive() helper shared semantics",
+        "enr-runtime/GpuTransformer.java: shared GPU argmax decode path, graph key split+argmax, SM/wave split-KV heuristic, hardware-conversion attention path/scratch, event-ring integration; no Llama-specific branch",
+        "enr-compute-cuda/CudaDriver.java: cuEventQuery binding; CudaBackend: argmax kernel, downloadInt, 4-slot pinned param event ring/cleanup; prefill_kernels.cu/PTX: argmax_f32 + hardware f16 conversion"
+      ],
+      "adapters_reusing": "ArchitectureExecutors routes every ExecutorKind.STANDARD / DenseTransformerLayout adapter supported by GpuTransformer.computeFallbackReason gates (Llama3Adapter, LlamaLayoutAdapter, and bias-free RoPE/tied Q4_K/Q6_K Qwen2/Qwen3 standard-layout models) to the same GpuTransformer implementation. Qwen35/Qwen4Exp/DeepSeek/Hybrid adapters keep their own executors and are unaffected. No adapter, descriptor, registry or planner changes were needed or made.",
+      "compatibility_tests": [
+        "AdapterIsolationTest",
+        "ArchitectureFrameworkTest",
+        "FamilyApiIntegrationTest",
+        "full reactor 528 tests",
+        "gated Llama real-model suite 30 tests",
+        "GqaDecodeSplitAttentionTest",
+        "LongContextSplitParityTest"
+      ],
+      "new_engine_or_manager_created": false,
+      "llama_cpp_or_ollama_modified": false,
+      "streamk_tiled_preserved": true,
+      "no_hidden_fallback": true
+    },
+    "J_final_decision": {
+      "verdict": "PASS",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "pass": [
+        "Upstream provenance verified from source and installed Ollama binaries/journal; no llama.cpp/Ollama source or service changes.",
+        "Transferred/adapted proven upstream mechanisms: CUDA greedy argmax + graph integration + 4-byte token readback; event-ring graph param ordering; SM/wave split-KV heuristic; hardware F16 conversion in decode attention; preserved prior MMVQ/Q8_1/Stream-K/CUDA graph port.",
+        "Measurable repeatable performance improvement: short API decode average 254.44\u2192305.70/305.50 tok/s (+20.1%/+20.1%) across 32-1024 tokens, beating Ollama 263.53/264.58 average; internal 3.6321\u21923.1874 ms/token (-12.2%, 275.32\u2192313.73 tok/s) and alloc 513,712\u2192496 B/token; long-context decode 4K/8K/16K/32K 191.8/153.8/104.9/63.0\u2192257.6/226.2/173.8/123.3 tok/s (1.34\u00d7/1.47\u00d7/1.66\u00d7/1.96\u00d7), beating Ollama API 221.6/200.7/158.5/118.7 at all four contexts.",
+        "Numerical correctness: argmax kernel exact; greedy fast path bit-identical tokens and last logits graphs off/on; long-context 16K split35 vs unsplit tokens identical maxAbs0.1108 relRms0.00866; existing MMVQ/FP32 model parity tokens/argmax/top5 preserved; COBALT-2749 quality; prefill argmax same/no regression run2.",
+        "Lifecycle/concurrency: full reactor 528 tests 0 failures/errors 68 skipped; gated 30 real-model/kernel tests across 17 classes 0 failures/errors; 100 load/infer/unload cycles with 0 failures, stable VRAM 1489 MiB loop/1259 MiB after shutdown drift0 MiB, graph cleanup 0; concurrent 8/8, cancellation, unload during inference, reload passed.",
+        "Architecture preserved: shared Transformer/GenerationEngine/GpuTransformer/CudaBackend/CudaDriver/kernel changes only; no new engine/manager/scheduler; no Llama-specific forks; other adapters untouched; tests added; no destructive Git operations."
+      ],
+      "conditional": [
+        "Quantization launch reduction (Phase B): no safe new upstream reuse found; RMSNorm+Q8_1 fusion tested and rejected as slower; 85 quantize launches remain (upstream also quantizes per matmul).",
+        "Concurrency aggregate scaling (Phase F): remains flat due per-model gpuLock and no batch decode; removing lock without a shared batching scheduler would be unsafe; documented as remaining gap/measured limitation, not implemented.",
+        "Long-context prefill/TTFT is still slower than Ollama (about 5-13%) even though decode is faster; attention kernel remains scalar-load based vs upstream full vectorized FlashAttention.",
+        "Non-greedy sampling still uses full logits D2H/host sampler (preserving ENR semantics and Ollama actual path); GPU top-k/top-p not ported.",
+        "No hardware performance counters available; long-context GPU memory is higher than Ollama due KV headroom/allocator behavior."
+      ],
+      "fail": [],
+      "manual_verification_commands": [
+        "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn test  # full reactor, 528 tests, no model path needed",
+        "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -pl enr-tests -am test -Dtest=<gated classes> -Denr.model.path=/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf -Dsurefire.failIfNoSpecifiedTests=false",
+        "python3 /tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_short_final.py  # isolated ENR 28793 vs Ollama 11434",
+        "python3 /tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py --skip-conc  # isolated long-context API benchmark",
+        "python3 /tmp/opencode/enr_upstream_analysis_2026-12-19/scripts/bench_api_extended.py --skip-long  # concurrency API benchmark",
+        "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 python3 scripts/compile_prefill_ptx.py  # regenerate PTX after CUDA source edits"
+      ],
+      "evidence_directory": "ENR_UPSTREAM_FORENSIC_EVIDENCE_2026-12-19"
+    }
+  }
+}

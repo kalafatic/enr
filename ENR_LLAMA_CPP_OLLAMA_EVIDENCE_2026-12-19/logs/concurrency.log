@@ -1,0 +1,17 @@
+=== concurrency enr
+conc enr level=1 ok=20/20 wall=2.838s agg_tps=225.496 p95_ms=154.208 dec_tps=266.427
+conc enr level=2 ok=20/20 wall=2.889s agg_tps=221.509 p95_ms=297.3581 dec_tps=119.739
+conc enr level=4 ok=20/20 wall=2.711s agg_tps=236.066 p95_ms=566.3463 dec_tps=64.442
+conc enr level=8 ok=20/20 wall=2.931s agg_tps=218.325 p95_ms=1241.3192 dec_tps=29.156
+shared session ENR [(400, 1.459, None, {'code': 'INVALID_REQUEST', 'message': 'Session not found: audit-shared-session'}), (400, 1.12, None, {'code': 'INVALID_REQUEST', 'message': 'Session not found: audit-shared-session'})]
+=== concurrency llama
+conc llama level=1 ok=20/20 wall=3.391s agg_tps=188.733 p95_ms=185.2743 dec_tps=211.663
+conc llama level=2 ok=20/20 wall=2.527s agg_tps=253.297 p95_ms=262.6279 dec_tps=160.751
+conc llama level=4 ok=20/20 wall=2.011s agg_tps=318.213 p95_ms=411.1146 dec_tps=103.506
+conc llama level=8 ok=20/20 wall=1.869s agg_tps=342.361 p95_ms=741.584 dec_tps=63.471
+=== concurrency ollama
+conc ollama level=1 ok=20/20 wall=2.859s agg_tps=223.876 p95_ms=148.014 dec_tps=261.353
+conc ollama level=2 ok=20/20 wall=2.705s agg_tps=236.579 p95_ms=282.0303 dec_tps=268.823
+conc ollama level=4 ok=20/20 wall=2.673s agg_tps=239.423 p95_ms=544.0975 dec_tps=270.175
+conc ollama level=8 ok=20/20 wall=2.755s agg_tps=232.287 p95_ms=1110.5945 dec_tps=263.414
+DONE /tmp/opencode/threeway_2026-12-19/raw/concurrency_raw.json

@@ -1,0 +1,11 @@
+=== START prefill_decode 2026-12-19T14:26:13+01:00 ===
+=== END prefill_decode rc=0 2026-12-19T14:31:07+01:00 ===
+=== START concurrency 2026-12-19T14:31:07+01:00 ===
+=== END concurrency rc=0 2026-12-19T14:31:56+01:00 ===
+=== START correctness 2026-12-19T14:31:56+01:00 ===
+=== END correctness rc=0 2026-12-19T14:32:45+01:00 ===
+=== START chat_quality 2026-12-19T14:32:45+01:00 ===
+=== END chat_quality rc=0 2026-12-19T14:33:19+01:00 ===
+=== START logits_compare 2026-12-19T14:33:19+01:00 ===
+=== END logits_compare rc=0 2026-12-19T14:33:51+01:00 ===
+=== START lifecycle_memory 2026-12-19T14:33:51+01:00 ===

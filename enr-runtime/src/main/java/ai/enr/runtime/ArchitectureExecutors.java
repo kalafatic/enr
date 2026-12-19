@@ -10,6 +10,7 @@ import ai.enr.inference.Transformer;
 import ai.enr.inference.TransformerConfig;
 import ai.enr.inference.arch.ArchitectureAdapter;
 import ai.enr.inference.arch.ArchitectureRegistry;
+import ai.enr.inference.arch.DenseTransformerLayout;
 import ai.enr.loader.api.Architecture;
 
 /**
@@ -39,9 +40,12 @@ final class ArchitectureExecutors {
                 }
                 yield new HybridTransformer(arch, config, weights, backend);
             }
-            case STANDARD -> backend instanceof CudaBackend
-                    ? new GpuTransformer(config, weights, backend)
-                    : new Transformer(config, weights, backend);
+            case STANDARD -> {
+                DenseTransformerLayout layout = adapter.denseTransformerLayout();
+                yield backend instanceof CudaBackend
+                        ? new GpuTransformer(config, weights, backend, layout)
+                        : new Transformer(config, weights, backend, layout);
+            }
         };
     }
 }

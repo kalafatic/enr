@@ -1,0 +1,604 @@
+{
+  "meta": {
+    "timestamp": "2026-12-19T10:59:18.017+01:00",
+    "model_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "cases": [
+      "capital",
+      "gen",
+      "ttft512",
+      "ttft2048"
+    ],
+    "llama_kv_types": [
+      "f32",
+      "f16"
+    ],
+    "enr_kv": "F32",
+    "tolerance_note": "full-model logit comparison; exact tolerance reported per case"
+  },
+  "rows": [
+    {
+      "case": "capital",
+      "n_tokens": 15,
+      "enr_meta": {
+        "engine": "enr_logits",
+        "n_tokens": 15,
+        "n_vocab": 128256,
+        "argmax": 12366,
+        "top5": [
+          {
+            "id": 12366,
+            "logit": 17.988628
+          },
+          {
+            "id": 2360,
+            "logit": 14.198539
+          },
+          {
+            "id": 720,
+            "logit": 13.94126
+          },
+          {
+            "id": 2290,
+            "logit": 12.716064
+          },
+          {
+            "id": 320,
+            "logit": 12.694972
+          }
+        ],
+        "decode_ms": 48.06247,
+        "backend": "fused_cuda"
+      },
+      "comparisons": {
+        "f32": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 15,
+            "n_vocab": 128256,
+            "argmax": 12366,
+            "top5": [
+              {
+                "id": 12366,
+                "logit": 17.9707165
+              },
+              {
+                "id": 720,
+                "logit": 13.9837627
+              },
+              {
+                "id": 2360,
+                "logit": 13.9386759
+              },
+              {
+                "id": 320,
+                "logit": 12.7895384
+              },
+              {
+                "id": 2290,
+                "logit": 12.7473135
+              }
+            ],
+            "decode_ms": 90.4926,
+            "kv_type": "f32",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.5996029376983643,
+            "rel_rms": 0.057683992836469904,
+            "argmax_enr": 12366,
+            "argmax_other": 12366,
+            "argmax_match": true,
+            "top5_enr": [
+              12366,
+              2360,
+              720,
+              2290,
+              320
+            ],
+            "top5_other": [
+              12366,
+              720,
+              2360,
+              320,
+              2290
+            ],
+            "top5_overlap": 5
+          }
+        },
+        "f16": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 15,
+            "n_vocab": 128256,
+            "argmax": 12366,
+            "top5": [
+              {
+                "id": 12366,
+                "logit": 17.9707165
+              },
+              {
+                "id": 720,
+                "logit": 13.9837627
+              },
+              {
+                "id": 2360,
+                "logit": 13.9386759
+              },
+              {
+                "id": 320,
+                "logit": 12.7895384
+              },
+              {
+                "id": 2290,
+                "logit": 12.7473135
+              }
+            ],
+            "decode_ms": 88.0602,
+            "kv_type": "f16",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.5996029376983643,
+            "rel_rms": 0.057683992836469904,
+            "argmax_enr": 12366,
+            "argmax_other": 12366,
+            "argmax_match": true,
+            "top5_enr": [
+              12366,
+              2360,
+              720,
+              2290,
+              320
+            ],
+            "top5_other": [
+              12366,
+              720,
+              2360,
+              320,
+              2290
+            ],
+            "top5_overlap": 5
+          }
+        }
+      }
+    },
+    {
+      "case": "gen",
+      "n_tokens": 40,
+      "enr_meta": {
+        "engine": "enr_logits",
+        "n_tokens": 40,
+        "n_vocab": 128256,
+        "argmax": 29438,
+        "top5": [
+          {
+            "id": 29438,
+            "logit": 19.378178
+          },
+          {
+            "id": 35907,
+            "logit": 16.62379
+          },
+          {
+            "id": 13492,
+            "logit": 16.500814
+          },
+          {
+            "id": 99612,
+            "logit": 15.975914
+          },
+          {
+            "id": 3146,
+            "logit": 15.755041
+          }
+        ],
+        "decode_ms": 23.166577,
+        "backend": "fused_cuda"
+      },
+      "comparisons": {
+        "f32": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 40,
+            "n_vocab": 128256,
+            "argmax": 29438,
+            "top5": [
+              {
+                "id": 29438,
+                "logit": 19.3298283
+              },
+              {
+                "id": 35907,
+                "logit": 16.6800842
+              },
+              {
+                "id": 13492,
+                "logit": 16.5141106
+              },
+              {
+                "id": 99612,
+                "logit": 15.8677483
+              },
+              {
+                "id": 3146,
+                "logit": 15.7457104
+              }
+            ],
+            "decode_ms": 90.8964,
+            "kv_type": "f32",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.3577241897583008,
+            "rel_rms": 0.03272193006611019,
+            "argmax_enr": 29438,
+            "argmax_other": 29438,
+            "argmax_match": true,
+            "top5_enr": [
+              29438,
+              35907,
+              13492,
+              99612,
+              3146
+            ],
+            "top5_other": [
+              29438,
+              35907,
+              13492,
+              99612,
+              3146
+            ],
+            "top5_overlap": 5
+          }
+        },
+        "f16": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 40,
+            "n_vocab": 128256,
+            "argmax": 29438,
+            "top5": [
+              {
+                "id": 29438,
+                "logit": 19.3298283
+              },
+              {
+                "id": 35907,
+                "logit": 16.6800842
+              },
+              {
+                "id": 13492,
+                "logit": 16.5141106
+              },
+              {
+                "id": 99612,
+                "logit": 15.8677483
+              },
+              {
+                "id": 3146,
+                "logit": 15.7457104
+              }
+            ],
+            "decode_ms": 90.5056,
+            "kv_type": "f16",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.3577241897583008,
+            "rel_rms": 0.03272193006611019,
+            "argmax_enr": 29438,
+            "argmax_other": 29438,
+            "argmax_match": true,
+            "top5_enr": [
+              29438,
+              35907,
+              13492,
+              99612,
+              3146
+            ],
+            "top5_other": [
+              29438,
+              35907,
+              13492,
+              99612,
+              3146
+            ],
+            "top5_overlap": 5
+          }
+        }
+      }
+    },
+    {
+      "case": "ttft512",
+      "n_tokens": 513,
+      "enr_meta": {
+        "engine": "enr_logits",
+        "n_tokens": 513,
+        "n_vocab": 128256,
+        "argmax": 14198,
+        "top5": [
+          {
+            "id": 14198,
+            "logit": 21.455517
+          },
+          {
+            "id": 13,
+            "logit": 14.346327
+          },
+          {
+            "id": 198,
+            "logit": 13.812619
+          },
+          {
+            "id": 293,
+            "logit": 12.991039
+          },
+          {
+            "id": 627,
+            "logit": 12.552694
+          }
+        ],
+        "decode_ms": 54.904855,
+        "backend": "fused_cuda"
+      },
+      "comparisons": {
+        "f32": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 513,
+            "n_vocab": 128256,
+            "argmax": 14198,
+            "top5": [
+              {
+                "id": 14198,
+                "logit": 21.436079
+              },
+              {
+                "id": 13,
+                "logit": 14.4001799
+              },
+              {
+                "id": 198,
+                "logit": 13.985321
+              },
+              {
+                "id": 293,
+                "logit": 12.985157
+              },
+              {
+                "id": 627,
+                "logit": 12.9499493
+              }
+            ],
+            "decode_ms": 129.8238,
+            "kv_type": "f32",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.6798725128173828,
+            "rel_rms": 0.05123146125621635,
+            "argmax_enr": 14198,
+            "argmax_other": 14198,
+            "argmax_match": true,
+            "top5_enr": [
+              14198,
+              13,
+              198,
+              293,
+              627
+            ],
+            "top5_other": [
+              14198,
+              13,
+              198,
+              293,
+              627
+            ],
+            "top5_overlap": 5
+          }
+        },
+        "f16": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 513,
+            "n_vocab": 128256,
+            "argmax": 14198,
+            "top5": [
+              {
+                "id": 14198,
+                "logit": 21.436079
+              },
+              {
+                "id": 13,
+                "logit": 14.4001799
+              },
+              {
+                "id": 198,
+                "logit": 13.985321
+              },
+              {
+                "id": 293,
+                "logit": 12.985157
+              },
+              {
+                "id": 627,
+                "logit": 12.9499493
+              }
+            ],
+            "decode_ms": 128.4386,
+            "kv_type": "f16",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 0.6798725128173828,
+            "rel_rms": 0.05123146125621635,
+            "argmax_enr": 14198,
+            "argmax_other": 14198,
+            "argmax_match": true,
+            "top5_enr": [
+              14198,
+              13,
+              198,
+              293,
+              627
+            ],
+            "top5_other": [
+              14198,
+              13,
+              198,
+              293,
+              627
+            ],
+            "top5_overlap": 5
+          }
+        }
+      }
+    },
+    {
+      "case": "ttft2048",
+      "n_tokens": 2049,
+      "enr_meta": {
+        "engine": "enr_logits",
+        "n_tokens": 2049,
+        "n_vocab": 128256,
+        "argmax": 13,
+        "top5": [
+          {
+            "id": 13,
+            "logit": 21.001553
+          },
+          {
+            "id": 627,
+            "logit": 16.074276
+          },
+          {
+            "id": 382,
+            "logit": 14.291448
+          },
+          {
+            "id": 497,
+            "logit": 13.718488
+          },
+          {
+            "id": 11829,
+            "logit": 13.263831
+          }
+        ],
+        "decode_ms": 176.008158,
+        "backend": "fused_cuda"
+      },
+      "comparisons": {
+        "f32": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 2049,
+            "n_vocab": 128256,
+            "argmax": 13,
+            "top5": [
+              {
+                "id": 13,
+                "logit": 20.3333607
+              },
+              {
+                "id": 627,
+                "logit": 15.8050518
+              },
+              {
+                "id": 382,
+                "logit": 13.6757641
+              },
+              {
+                "id": 497,
+                "logit": 13.5851574
+              },
+              {
+                "id": 11829,
+                "logit": 13.4347687
+              }
+            ],
+            "decode_ms": 229.8688,
+            "kv_type": "f32",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 1.9836759567260742,
+            "rel_rms": 0.1859129881661395,
+            "argmax_enr": 13,
+            "argmax_other": 13,
+            "argmax_match": true,
+            "top5_enr": [
+              13,
+              627,
+              382,
+              497,
+              11829
+            ],
+            "top5_other": [
+              13,
+              627,
+              382,
+              497,
+              11829
+            ],
+            "top5_overlap": 5
+          }
+        },
+        "f16": {
+          "llama_meta": {
+            "engine": "llama_cpp_logits",
+            "n_tokens": 2049,
+            "n_vocab": 128256,
+            "argmax": 13,
+            "top5": [
+              {
+                "id": 13,
+                "logit": 20.3333607
+              },
+              {
+                "id": 627,
+                "logit": 15.8050518
+              },
+              {
+                "id": 382,
+                "logit": 13.6757641
+              },
+              {
+                "id": 497,
+                "logit": 13.5851574
+              },
+              {
+                "id": 11829,
+                "logit": 13.4347687
+              }
+            ],
+            "decode_ms": 219.5258,
+            "kv_type": "f16",
+            "build_commit": "0.2.0-dev"
+          },
+          "metrics": {
+            "max_abs_diff": 1.9836759567260742,
+            "rel_rms": 0.1859129881661395,
+            "argmax_enr": 13,
+            "argmax_other": 13,
+            "argmax_match": true,
+            "top5_enr": [
+              13,
+              627,
+              382,
+              497,
+              11829
+            ],
+            "top5_other": [
+              13,
+              627,
+              382,
+              497,
+              11829
+            ],
+            "top5_overlap": 5
+          }
+        }
+      }
+    }
+  ]
+}

@@ -63,6 +63,62 @@ public interface HybridKernels {
         return null;
     }
 
+    /**
+     * Fused, device-resident Gated DeltaNet decode layer (seq == 1). Mirrors
+     * {@link ai.enr.inference.HybridTransformer#deltaNetLayer} exactly: the four
+     * input projections (attn_qkv/attn_gate/ssm_alpha/ssm_beta), the causal conv1d,
+     * the delta-rule recurrent update, the gated RMSNorm, and the ssm_out projection
+     * all run on the device, so the per-block host&lt;-&gt;device round trips drop from
+     * ~8 to 1. The small g/beta activation (softplus/sigmoid over {@code numVHeads}
+     * scalars) is computed on the host between the projections and the delta rule.
+     * Returns null when the weights/shapes are not eligible; the caller falls back
+     * to the per-matrix path, whose numerics are unchanged.
+     */
+    default float[] deltaNetQ8Decode(
+            float[] xn,
+            ai.enr.core.tensor.QuantizedWeight qkvW,
+            ai.enr.core.tensor.QuantizedWeight gateW,
+            ai.enr.core.tensor.QuantizedWeight alphaW,
+            ai.enr.core.tensor.QuantizedWeight betaW,
+            ai.enr.core.tensor.QuantizedWeight outW,
+            float[] convKernel,
+            float[] convState,
+            float[] recurrentState,
+            float[] ssmNorm,
+            float[] aLog,
+            float[] dtBias,
+            float eps,
+            int numVHeads, int numKHeads, int headKDim, int headVDim) {
+        return null;
+    }
+
+    /**
+     * Fused, device-resident full Gated DeltaNet decoder block (seq == 1): the
+     * attention-norm RMSNorm, the entire delta-net mixer, the residual add, the
+     * post-attention RMSNorm, the fused SwiGLU MLP and the final residual add all
+     * run on the device, returning the next residual stream. Mirrors
+     * {@link ai.enr.inference.HybridTransformer} layer loop exactly, so the output
+     * is bit-identical to the per-matrix path. The small g/beta activation is
+     * still computed on the host (double precision, matching the reference).
+     * Returns null when the weights/shapes are not eligible.
+     */
+    default float[] deltaBlockQ8Decode(
+            float[] x,
+            float[] attnNorm, float[] postNorm, float eps,
+            ai.enr.core.tensor.QuantizedWeight qkvW,
+            ai.enr.core.tensor.QuantizedWeight gateW,
+            ai.enr.core.tensor.QuantizedWeight alphaW,
+            ai.enr.core.tensor.QuantizedWeight betaW,
+            ai.enr.core.tensor.QuantizedWeight outW,
+            float[] convKernel, float[] convState, float[] recurrentState,
+            float[] ssmNorm, float[] aLog, float[] dtBias,
+            ai.enr.core.tensor.QuantizedWeight ffnGateW,
+            ai.enr.core.tensor.QuantizedWeight ffnUpW,
+            ai.enr.core.tensor.QuantizedWeight ffnDownW,
+            int numVHeads, int numKHeads, int headKDim, int headVDim, int dff) {
+        return null;
+    }
+
     /** Releases any device-resident cache associated with this host buffer identity. */
     default void releaseResidentBuffer(float[] buffer) {
     }

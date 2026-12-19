@@ -5,7 +5,10 @@ import ai.enr.inference.arch.ArchitectureDescriptor;
 import ai.enr.inference.arch.ArchitectureRegistry;
 import ai.enr.inference.arch.DeepSeekAdapter;
 import ai.enr.inference.arch.GgufModelView;
+import ai.enr.inference.arch.Llama3Adapter;
 import ai.enr.inference.arch.LlamaLayoutAdapter;
+import ai.enr.inference.arch.Qwen2Adapter;
+import ai.enr.inference.arch.Qwen3Adapter;
 import ai.enr.inference.arch.Qwen35Adapter;
 import ai.enr.inference.arch.Qwen4ExpAdapter;
 import ai.enr.inference.arch.RuntimeCapabilities;
@@ -33,11 +36,11 @@ class AdapterIsolationTest {
     @Test
     void familiesAreRecognizedByExactlyOneAdapter() {
         Map<String, String> familyToId = Map.ofEntries(
-                Map.entry("llama", "llama-layout"),
+                Map.entry("llama", "llama3"),
                 Map.entry("mistral", "llama-layout"),
                 Map.entry("stablelm", "llama-layout"),
-                Map.entry("qwen2", "llama-layout"),
-                Map.entry("qwen3", "llama-layout"),
+                Map.entry("qwen2", "qwen2"),
+                Map.entry("qwen3", "qwen3"),
                 Map.entry("yi", "llama-layout"),
                 Map.entry("internlm2", "llama-layout"),
                 Map.entry("qwen35", "qwen35"),
@@ -65,9 +68,88 @@ class AdapterIsolationTest {
     @Test
     void executorKindsAreDeterministicAndDistinct() {
         assertEquals(ArchitectureAdapter.ExecutorKind.STANDARD, registry.find("llama").orElseThrow().executorKind());
+        assertEquals(ArchitectureAdapter.ExecutorKind.STANDARD, registry.find("qwen2").orElseThrow().executorKind());
+        assertEquals(ArchitectureAdapter.ExecutorKind.STANDARD, registry.find("qwen3").orElseThrow().executorKind());
         assertEquals(ArchitectureAdapter.ExecutorKind.HYBRID, registry.find("qwen35").orElseThrow().executorKind());
         assertEquals(ArchitectureAdapter.ExecutorKind.QWEN4, registry.find("qwen4exp").orElseThrow().executorKind());
         assertEquals(ArchitectureAdapter.ExecutorKind.DEEPSEEK, registry.find("deepseek2").orElseThrow().executorKind());
+    }
+
+    @Test
+    void qwen2AndQwen3AreIndependentAdapters() {
+        // Qwen2 and Qwen3 must coexist as separate adapters; adding Qwen3 must not
+        // change Qwen2's adapter identity or its required capabilities.
+        ArchitectureAdapter qwen2 = registry.find("qwen2").orElseThrow();
+        ArchitectureAdapter qwen3 = registry.find("qwen3").orElseThrow();
+        assertNotSame(qwen2, qwen3);
+        assertEquals("qwen2", qwen2.id());
+        assertEquals("qwen3", qwen3.id());
+        assertTrue(qwen2.recognizes("qwen2") && !qwen2.recognizes("qwen3"));
+        assertTrue(qwen3.recognizes("qwen3") && !qwen3.recognizes("qwen2"));
+        // Llama is also independent of Qwen2/Qwen3.
+        ArchitectureAdapter llama = registry.find("llama").orElseThrow();
+        assertEquals("llama3", llama.id());
+        assertFalse(llama.recognizes("qwen2") || llama.recognizes("qwen3"));
+        assertNotEquals(qwen2.denseTransformerLayout(), qwen3.denseTransformerLayout());
+        assertNotEquals(llama.denseTransformerLayout(), qwen3.denseTransformerLayout());
+        assertNotNull(qwen2.denseTransformerLayout().attentionQBias(0));
+        assertNull(qwen3.denseTransformerLayout().attentionQBias(0));
+        assertNotNull(qwen3.denseTransformerLayout().attentionQNorm(0));
+        assertNull(llama.denseTransformerLayout().attentionQNorm(0));
+    }
+
+    @Test
+    void qwen2AndQwen3DescriptorsExpressGenuineDifferences() {
+        Map<String, Object> kv2 = new LinkedHashMap<>();
+        kv2.put("general.architecture", "qwen2");
+        kv2.put("qwen2.embedding_length", 1536);
+        kv2.put("qwen2.attention.head_count", 12);
+        kv2.put("qwen2.attention.head_count_kv", 2);
+        kv2.put("qwen2.block_count", 28);
+        kv2.put("qwen2.feed_forward_length", 8960);
+        kv2.put("qwen2.context_length", 32768);
+        kv2.put("qwen2.attention.layer_norm_rms_epsilon", 1e-6);
+        kv2.put("qwen2.rope.freq_base", 1e6);
+        kv2.put("tokenizer.ggml.tokens", List.of("<unk>", "<s>", "</s>"));
+        GgufModelView v2 = new GgufModelView(kv2, List.of(
+                "token_embd.weight", "output.weight", "output_norm.weight",
+                "blk.0.attn_q.weight", "blk.0.attn_k.weight", "blk.0.attn_v.weight",
+                "blk.0.attn_q.bias", "blk.0.attn_k.bias", "blk.0.attn_v.bias"));
+        ArchitectureDescriptor d2 = registry.describe(v2);
+        assertEquals("qwen2", d2.family());
+        assertEquals(128, d2.headDim());
+        assertFalse(d2.tieEmbeddings());
+        assertTrue(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.ATTENTION_BIAS));
+        assertTrue(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.UNTIED_OUTPUT));
+        assertFalse(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.QK_NORM));
+        assertTrue(new ai.enr.inference.arch.ExecutionPlanner()
+                .plan(d2, RuntimeCapabilities.current()).executable());
+
+        Map<String, Object> kv3 = new LinkedHashMap<>();
+        kv3.put("general.architecture", "qwen3");
+        kv3.put("qwen3.embedding_length", 5120);
+        kv3.put("qwen3.attention.head_count", 40);
+        kv3.put("qwen3.attention.head_count_kv", 8);
+        kv3.put("qwen3.attention.key_length", 128);
+        kv3.put("qwen3.attention.value_length", 128);
+        kv3.put("qwen3.block_count", 40);
+        kv3.put("qwen3.feed_forward_length", 17408);
+        kv3.put("qwen3.context_length", 40960);
+        kv3.put("qwen3.attention.layer_norm_rms_epsilon", 1e-6);
+        kv3.put("qwen3.rope.freq_base", 1e6);
+        kv3.put("tokenizer.ggml.tokens", List.of("<unk>", "<s>", "</s>"));
+        GgufModelView v3 = new GgufModelView(kv3, List.of(
+                "token_embd.weight", "output.weight", "output_norm.weight",
+                "blk.0.attn_q.weight", "blk.0.attn_k_norm.weight", "blk.0.attn_q_norm.weight"));
+        ArchitectureDescriptor d3 = registry.describe(v3);
+        assertEquals("qwen3", d3.family());
+        assertEquals(128, d3.headDim());
+        assertFalse(d3.tieEmbeddings());
+        assertTrue(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.QK_NORM));
+        assertTrue(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.UNTIED_OUTPUT));
+        assertFalse(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.ATTENTION_BIAS));
+        assertTrue(new ai.enr.inference.arch.ExecutionPlanner()
+                .plan(d3, RuntimeCapabilities.current()).executable());
     }
 
     @Test
@@ -123,6 +205,7 @@ class AdapterIsolationTest {
 
     private long registryFamiliesRecognizing(String family) {
         List<ArchitectureAdapter> adapters = List.of(
+                new Llama3Adapter(), new Qwen2Adapter(), new Qwen3Adapter(),
                 new LlamaLayoutAdapter(), new Qwen35Adapter(),
                 new Qwen4ExpAdapter(), new DeepSeekAdapter());
         return adapters.stream().filter(a -> a.recognizes(family)).count();

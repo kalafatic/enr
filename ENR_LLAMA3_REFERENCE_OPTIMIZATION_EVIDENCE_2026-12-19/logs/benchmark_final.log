@@ -1,0 +1,118 @@
+BENCH_START 2026-12-19T16:51:24.238+01:00
+ENR server ready 462.57 ms {'running': True, 'version': '2.6.12', 'uptime_ms': 144, 'models_loaded': 0, 'sessions_active': 0, 'total_requests': 0, 'total_generated_tokens': 0, 'tokens_per_second': 0}
+Environment/model check done
+Lifecycle done; primary loaded {'memory_used_mib': 10648.0, 'memory_free_mib': 5195.0, 'utilization_gpu_pct': 0.0, 'captured_at': '2026-12-19T16:51:50.838+01:00'}
+Warm-up done
+decode enr req=32 rep=0 status=200 wall=167.2164 actual=32 dur_ms=132.856836 tps=240.86077136444828 early=False err=None
+decode ollama req=32 rep=0 status=200 wall=167.2497 actual=32 dur_ms=145.291 tps=220.24764094128335 early=False err=None
+decode ollama req=32 rep=1 status=200 wall=142.1501 actual=32 dur_ms=121.371 tps=263.6544149755708 early=False err=None
+decode enr req=32 rep=1 status=200 wall=150.1022 actual=32 dur_ms=123.239082 tps=259.657890019012 early=False err=None
+decode enr req=32 rep=2 status=200 wall=147.3544 actual=32 dur_ms=123.504724 tps=259.09940092655887 early=False err=None
+decode ollama req=32 rep=2 status=200 wall=140.468 actual=32 dur_ms=121.341 tps=263.7196001351563 early=False err=None
+decode ollama req=32 rep=3 status=200 wall=135.8028 actual=32 dur_ms=115.579 tps=276.8669048875661 early=False err=None
+decode enr req=32 rep=3 status=200 wall=155.8609 actual=32 dur_ms=126.05441 tps=253.85863136402764 early=False err=None
+decode enr req=32 rep=4 status=200 wall=147.5097 actual=32 dur_ms=123.589804 tps=258.92103526598356 early=False err=None
+decode ollama req=32 rep=4 status=200 wall=135.6 actual=32 dur_ms=117.981 tps=271.23011332333175 early=False err=None
+decode enr req=128 rep=0 status=200 wall=550.1064 actual=128 dur_ms=511.542178 tps=250.22374596841163 early=False err=None
+decode ollama req=128 rep=0 status=200 wall=504.2 actual=128 dur_ms=486.21 tps=263.26073095987334 early=False err=None
+decode ollama req=128 rep=1 status=200 wall=532.5128 actual=128 dur_ms=493.347 tps=259.4522719303046 early=False err=None
+decode enr req=128 rep=1 status=200 wall=555.9528 actual=128 dur_ms=518.667521 tps=246.78622589132587 early=False err=None
+decode enr req=128 rep=2 status=200 wall=543.9501 actual=128 dur_ms=512.559296 tps=249.72720424526258 early=False err=None
+decode ollama req=128 rep=2 status=200 wall=496.4984 actual=128 dur_ms=483.261 tps=264.8672249571143 early=False err=None
+decode ollama req=128 rep=3 status=200 wall=489.1563 actual=128 dur_ms=478.353 tps=267.5848170702389 early=False err=None
+decode enr req=128 rep=3 status=200 wall=545.5575 actual=128 dur_ms=481.473683 tps=265.8504597851509 early=False err=None
+decode enr req=128 rep=4 status=200 wall=523.0254 actual=128 dur_ms=494.38564 tps=258.9071964145237 early=False err=None
+decode ollama req=128 rep=4 status=200 wall=485.4508 actual=128 dur_ms=472.947 tps=270.6434336194119 early=False err=None
+decode enr req=256 rep=0 status=200 wall=1069.9646 actual=256 dur_ms=1022.579568 tps=250.34726686422508 early=False err=None
+decode ollama req=256 rep=0 status=200 wall=991.0383 actual=256 dur_ms=978.903 tps=261.5172289797865 early=False err=None
+decode ollama req=256 rep=1 status=200 wall=997.1553 actual=256 dur_ms=951.795 tps=268.96548101219275 early=False err=None
+decode enr req=256 rep=1 status=200 wall=1031.1066 actual=256 dur_ms=993.782143 tps=257.60173072459804 early=False err=None
+decode enr req=256 rep=2 status=200 wall=1040.4606 actual=256 dur_ms=1003.46107 tps=255.1170221282227 early=False err=None
+decode ollama req=256 rep=2 status=200 wall=969.6708 actual=256 dur_ms=952.196 tps=268.8522110993955 early=False err=None
+decode ollama req=256 rep=3 status=200 wall=1006.7038 actual=256 dur_ms=994.689 tps=257.36687547565117 early=False err=None
+decode enr req=256 rep=3 status=200 wall=1031.3199 actual=256 dur_ms=993.044976 tps=257.7929561973838 early=False err=None
+decode enr req=256 rep=4 status=200 wall=1027.6988 actual=256 dur_ms=991.217446 tps=258.268254895102 early=False err=None
+decode ollama req=256 rep=4 status=200 wall=1074.0086 actual=256 dur_ms=1058.42 tps=241.8699571058748 early=False err=None
+decode enr req=512 rep=0 status=200 wall=2146.7457 actual=512 dur_ms=2092.610827 tps=244.67043436548175 early=False err=None
+decode ollama req=512 rep=0 status=200 wall=1976.3646 actual=512 dur_ms=1959.488 tps=261.29274586014304 early=False err=None
+decode ollama req=512 rep=1 status=200 wall=2014.4423 actual=512 dur_ms=1945.675 tps=263.14775078057744 early=False err=None
+decode enr req=512 rep=1 status=200 wall=2191.6126 actual=512 dur_ms=2136.216379 tps=239.67609509654454 early=False err=None
+decode enr req=512 rep=2 status=200 wall=2160.6379 actual=512 dur_ms=2109.184396 tps=242.74786072331628 early=False err=None
+decode ollama req=512 rep=2 status=200 wall=2152.699 actual=512 dur_ms=2131.344999 tps=240.22389629094488 early=False err=None
+decode ollama req=512 rep=3 status=200 wall=1953.798 actual=512 dur_ms=1940.359 tps=263.86869646287107 early=False err=None
+decode enr req=512 rep=3 status=200 wall=2074.7034 actual=512 dur_ms=2021.022942 tps=253.33705489425364 early=False err=None
+decode enr req=512 rep=4 status=200 wall=2096.7595 actual=512 dur_ms=2045.226806 tps=250.33898367553473 early=False err=None
+decode ollama req=512 rep=4 status=200 wall=2003.2914 actual=512 dur_ms=1986.284 tps=257.76777137609724 early=False err=None
+decode enr req=1024 rep=0 status=200 wall=4183.6729 actual=1024 dur_ms=4101.968395 tps=249.6362481115606 early=False err=None
+decode ollama req=1024 rep=0 status=200 wall=4050.3223 actual=1024 dur_ms=4029.949 tps=254.09750843000742 early=False err=None
+decode ollama req=1024 rep=1 status=200 wall=4111.4779 actual=1024 dur_ms=3977.767 tps=257.4308651059753 early=False err=None
+decode enr req=1024 rep=1 status=200 wall=4313.3901 actual=1024 dur_ms=4229.659759 tps=242.0998516065273 early=False err=None
+decode enr req=1024 rep=2 status=200 wall=4265.079 actual=1024 dur_ms=4184.516015 tps=244.71169337847545 early=False err=None
+decode ollama req=1024 rep=2 status=200 wall=3980.8543 actual=1024 dur_ms=3960.407 tps=258.55928443718034 early=False err=None
+decode ollama req=1024 rep=3 status=200 wall=4084.6587 actual=1024 dur_ms=4071.644 tps=251.4954647311995 early=False err=None
+decode enr req=1024 rep=3 status=200 wall=4369.592 actual=1024 dur_ms=4277.565065 tps=239.3885269866725 early=False err=None
+decode enr req=1024 rep=4 status=200 wall=4258.0297 actual=1024 dur_ms=4175.447153 tps=245.24319491488964 early=False err=None
+decode ollama req=1024 rep=4 status=200 wall=3927.6078 actual=1024 dur_ms=3914.173 tps=261.6133727354412 early=False err=None
+Decode done
+prefill enr target=128 rep=0 status=200 prompt_tokens=128 dur_ms=14.389616 tps=8895.303391000843 ttft=15.768441 err=None
+prefill ollama target=128 rep=0 status=200 prompt_tokens=128 dur_ms=15.659 tps=8174.21291270196 ttft=None err=None
+prefill ollama target=128 rep=1 status=200 prompt_tokens=125 dur_ms=26.701 tps=4681.472604022321 ttft=None err=None
+prefill enr target=128 rep=1 status=200 prompt_tokens=125 dur_ms=14.235849 tps=8780.649471626175 ttft=15.205721 err=None
+prefill enr target=128 rep=2 status=200 prompt_tokens=125 dur_ms=13.773248 tps=9075.564456546488 ttft=14.265308 err=None
+prefill ollama target=128 rep=2 status=200 prompt_tokens=125 dur_ms=16.843 tps=7421.480733836015 ttft=None err=None
+prefill ollama target=128 rep=3 status=200 prompt_tokens=127 dur_ms=13.288 tps=9557.495484647803 ttft=None err=None
+prefill enr target=128 rep=3 status=200 prompt_tokens=127 dur_ms=15.497936 tps=8194.63959587909 ttft=16.582584999999998 err=None
+prefill enr target=128 rep=4 status=200 prompt_tokens=126 dur_ms=15.308718 tps=8230.60428704742 ttft=16.381769000000002 err=None
+prefill ollama target=128 rep=4 status=200 prompt_tokens=126 dur_ms=13.438 tps=9376.395296919183 ttft=None err=None
+prefill enr target=512 rep=0 status=200 prompt_tokens=517 dur_ms=49.361454 tps=10473.759545251645 ttft=52.715292999999996 err=None
+prefill ollama target=512 rep=0 status=200 prompt_tokens=517 dur_ms=38.929 tps=13280.58773664877 ttft=None err=None
+prefill ollama target=512 rep=1 status=200 prompt_tokens=519 dur_ms=39.14 tps=13260.091977516608 ttft=None err=None
+prefill enr target=512 rep=1 status=200 prompt_tokens=519 dur_ms=52.3243 tps=9918.90956974102 ttft=54.609337000000004 err=None
+prefill enr target=512 rep=2 status=200 prompt_tokens=519 dur_ms=45.584553 tps=11385.435763733385 ttft=47.392830000000004 err=None
+prefill ollama target=512 rep=2 status=200 prompt_tokens=519 dur_ms=41.532 tps=12496.388327073102 ttft=None err=None
+prefill ollama target=512 rep=3 status=200 prompt_tokens=517 dur_ms=38.68 tps=13366.080661840744 ttft=None err=None
+prefill enr target=512 rep=3 status=200 prompt_tokens=517 dur_ms=45.034874 tps=11479.99215008351 ttft=47.123845 err=None
+prefill enr target=512 rep=4 status=200 prompt_tokens=517 dur_ms=45.116572 tps=11459.203948385086 ttft=46.754783 err=None
+prefill ollama target=512 rep=4 status=200 prompt_tokens=517 dur_ms=41.097 tps=12579.993673504148 ttft=None err=None
+prefill enr target=1024 rep=0 status=200 prompt_tokens=1024 dur_ms=77.042965 tps=13291.284934322039 ttft=80.139289 err=None
+prefill ollama target=1024 rep=0 status=200 prompt_tokens=1024 dur_ms=68.587 tps=14929.942992112206 ttft=None err=None
+prefill ollama target=1024 rep=1 status=200 prompt_tokens=1025 dur_ms=68.349 tps=14996.561763888278 ttft=None err=None
+prefill enr target=1024 rep=1 status=200 prompt_tokens=1025 dur_ms=79.417052 tps=12906.548079875844 ttft=84.473139 err=None
+prefill enr target=1024 rep=2 status=200 prompt_tokens=1026 dur_ms=80.559421 tps=12735.940592224464 ttft=83.03983600000001 err=None
+prefill ollama target=1024 rep=2 status=200 prompt_tokens=1026 dur_ms=74.834 tps=13710.3455648502 ttft=None err=None
+prefill ollama target=1024 rep=3 status=200 prompt_tokens=1025 dur_ms=71.692 tps=14297.271662110139 ttft=None err=None
+prefill enr target=1024 rep=3 status=200 prompt_tokens=1025 dur_ms=79.276985 tps=12929.351437873174 ttft=82.11368300000001 err=None
+prefill enr target=1024 rep=4 status=200 prompt_tokens=1024 dur_ms=78.099967 tps=13111.401186635583 ttft=82.803169 err=None
+prefill ollama target=1024 rep=4 status=200 prompt_tokens=1024 dur_ms=70.204 tps=14586.06347216683 ttft=None err=None
+prefill enr target=2048 rep=0 status=200 prompt_tokens=2037 dur_ms=154.453525 tps=13188.43321963678 ttft=164.321994 err=None
+prefill ollama target=2048 rep=0 status=200 prompt_tokens=2037 dur_ms=153.018 tps=13312.159353801513 ttft=None err=None
+prefill ollama target=2048 rep=1 status=200 prompt_tokens=2035 dur_ms=150.377 tps=13532.654594785106 ttft=None err=None
+prefill enr target=2048 rep=1 status=200 prompt_tokens=2035 dur_ms=152.934603 tps=13306.341142429355 ttft=163.510739 err=None
+prefill enr target=2048 rep=2 status=200 prompt_tokens=2037 dur_ms=154.876248 tps=13152.436389084012 ttft=159.72783900000002 err=None
+prefill ollama target=2048 rep=2 status=200 prompt_tokens=2037 dur_ms=148.115 tps=13752.8271950849 ttft=None err=None
+prefill ollama target=2048 rep=3 status=200 prompt_tokens=2035 dur_ms=147.905 tps=13758.831682498902 ttft=None err=None
+prefill enr target=2048 rep=3 status=200 prompt_tokens=2035 dur_ms=152.870004 tps=13311.964065886988 ttft=156.95257 err=None
+prefill enr target=2048 rep=4 status=200 prompt_tokens=2035 dur_ms=153.012592 tps=13299.559032370355 ttft=157.25499399999998 err=None
+prefill ollama target=2048 rep=4 status=200 prompt_tokens=2035 dur_ms=152.176 tps=13372.673746188624 ttft=None err=None
+prefill enr target=4096 rep=0 status=200 prompt_tokens=4060 dur_ms=323.146559 tps=12563.958634014109 ttft=331.50194600000003 err=None
+prefill ollama target=4096 rep=0 status=200 prompt_tokens=4060 dur_ms=297.899 tps=13628.780224169937 ttft=None err=None
+prefill ollama target=4096 rep=1 status=200 prompt_tokens=4062 dur_ms=299.469 tps=13564.008294681587 ttft=None err=None
+prefill enr target=4096 rep=1 status=200 prompt_tokens=4062 dur_ms=323.818808 tps=12544.052104595481 ttft=333.751605 err=None
+prefill enr target=4096 rep=2 status=200 prompt_tokens=4059 dur_ms=323.568683 tps=12544.477303447811 ttft=330.873188 err=None
+prefill ollama target=4096 rep=2 status=200 prompt_tokens=4059 dur_ms=295.515 tps=13735.34338358459 ttft=None err=None
+prefill ollama target=4096 rep=3 status=200 prompt_tokens=4058 dur_ms=299.44 tps=13551.96366550895 ttft=None err=None
+prefill enr target=4096 rep=3 status=200 prompt_tokens=4058 dur_ms=324.494865 tps=12505.59080495773 ttft=353.516683 err=None
+prefill enr target=4096 rep=4 status=200 prompt_tokens=4059 dur_ms=323.858208 tps=12533.262704893372 ttft=331.583525 err=None
+prefill ollama target=4096 rep=4 status=200 prompt_tokens=4059 dur_ms=297.282 tps=13653.702545058228 ttft=None err=None
+prefill enr target=8192 rep=0 status=200 prompt_tokens=8153 dur_ms=739.438832 tps=11025.928916862726 ttft=754.2805099999999 err=None
+prefill ollama target=8192 rep=0 status=200 prompt_tokens=8153 dur_ms=643.057 tps=12678.50283878412 ttft=None err=None
+prefill ollama target=8192 rep=1 status=200 prompt_tokens=8153 dur_ms=648.692 tps=12568.368347382117 ttft=None err=None
+prefill enr target=8192 rep=1 status=200 prompt_tokens=8153 dur_ms=738.407203 tps=11041.333246582644 ttft=755.154445 err=None
+prefill enr target=8192 rep=2 status=200 prompt_tokens=8155 dur_ms=738.272556 tps=11046.056004281432 ttft=764.935896 err=None
+prefill ollama target=8192 rep=2 status=200 prompt_tokens=8155 dur_ms=644.586 tps=12651.531370523095 ttft=None err=None
+prefill ollama target=8192 rep=3 status=200 prompt_tokens=8155 dur_ms=653.296 tps=12482.856163209326 ttft=None err=None
+prefill enr target=8192 rep=3 status=200 prompt_tokens=8155 dur_ms=736.119476 tps=11078.364675682076 ttft=748.055327 err=None
+prefill enr target=8192 rep=4 status=200 prompt_tokens=8157 dur_ms=739.676571 tps=11027.792848666557 ttft=752.30135 err=None
+prefill ollama target=8192 rep=4 status=200 prompt_tokens=8157 dur_ms=646.227 tps=12622.499524161016 ttft=None err=None
+Prefill done
+BENCH_DONE /tmp/opencode/enr_ref_opt_2026-12-19/raw/benchmark_raw.json size 3677300

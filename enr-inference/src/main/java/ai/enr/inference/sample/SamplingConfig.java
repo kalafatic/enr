@@ -29,6 +29,14 @@ public record SamplingConfig(
         return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
     }
 
+    public SamplingConfig withFrequencyPenalty(float frequencyPenalty) {
+        return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
+    }
+
+    public SamplingConfig withPresencePenalty(float presencePenalty) {
+        return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
+    }
+
     public SamplingConfig withSeed(long seed) {
         return new SamplingConfig(temperature, topP, topK, repeatPenalty, frequencyPenalty, presencePenalty, seed);
     }
@@ -39,5 +47,10 @@ public record SamplingConfig(
 
     public boolean greedy() {
         return temperature <= 0.0f;
+    }
+
+    /** Whether any history-dependent penalty modifies the raw logits. */
+    public boolean penaltiesActive() {
+        return repeatPenalty > 1.0f || frequencyPenalty != 0.0f || presencePenalty != 0.0f;
     }
 }

@@ -1,0 +1,1 @@
+{"graphs_enabled":true,"mmvq_effective":default-true,"wall_ms_per_token_median":3.6321,"cpu_time_ms_per_token_median":3.6337,"java_alloc_bytes_per_token_median":513712,"decode_tps":275.32,"max_active_graphs":1,"graph_failure":null}

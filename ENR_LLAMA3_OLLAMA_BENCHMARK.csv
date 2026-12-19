@@ -1,0 +1,209 @@
+engine,test_group,test_id,target,rep,prompt_variant,prompt_tokens_input,prompt_tokens_reported,generated_tokens,status,wall_ms,prefill_ms,decode_ms,prefill_tps,decode_tps,wall_tps,ttft_client_ms,ttft_server_ms,cached_tokens,gpu_mem_after_mib,error,notes
+ollama,A_load,cold_reload_first_infer,initial_unloaded_reload_first,0,,,6,1,200,2909.912,50.504,0.001,,,,,,,4216.0,,load_ms=2849.7715;cold_load_duration_ns=2849771469
+ollama,A_load,warm_loaded_infer,initial_unloaded_reload_first,0,,,7,1,200,13.825,10.086,0.001,,,,,,,4216.0,,load_ms=1.1826
+ollama,A_load,cold_reload_first_infer,subsequent_unloaded_reload_warm_pagecache,1,,,6,1,200,2833.115,48.934,0.001,,,,,,,4216.0,,load_ms=2777.9564;cold_load_duration_ns=2777956381
+ollama,A_load,warm_loaded_infer,subsequent_unloaded_reload_warm_pagecache,1,,,7,1,200,26.194,10.818,0.001,,,,,,,4216.0,,load_ms=1.7185
+ollama,A_load,cold_reload_first_infer,subsequent_unloaded_reload_warm_pagecache,2,,,6,1,200,2773.87,49.964,0.001,,,,,,,4216.0,,load_ms=2720.083;cold_load_duration_ns=2720083030
+ollama,A_load,warm_loaded_infer,subsequent_unloaded_reload_warm_pagecache,2,,,7,1,200,17.045,11.602,0.001,,,,,,,4216.0,,load_ms=1.4993
+enr,A_load,load_api_then_first_infer,initial_unloaded_reload_first,0,,,6,0,500,8.668,0,0,,,,,0.143037,,1511.0,CUDA backend initialization failed: cuModuleLoadData failed: 201,load_api_ms=1656.112;load_status=200;gpu_after_load=1511.0
+enr,A_load,warm_loaded_infer,initial_unloaded_reload_first,0,,,7,0,500,4.37,0,0,,,,,0.083119,,1511.0,CUDA backend initialization failed: cuModuleLoadData failed: 201,warm already loaded
+enr,A_load,load_api_then_first_infer,subsequent_unloaded_reload_warm_pagecache,1,,,6,1,200,834.304,830.667934,0,,,,,831.6729459999999,,3537.0,,load_api_ms=2166.236;load_status=200;gpu_after_load=1511.0
+enr,A_load,warm_loaded_infer,subsequent_unloaded_reload_warm_pagecache,1,,,7,1,200,17.433,14.358322,0,,,,,15.256418,,3537.0,,warm already loaded
+enr,A_load,load_api_then_first_infer,subsequent_unloaded_reload_warm_pagecache,2,,,6,1,200,967.941,964.108687,0,,,,,965.065611,,3537.0,,load_api_ms=1827.689;load_status=200;gpu_after_load=1517.0
+enr,A_load,warm_loaded_infer,subsequent_unloaded_reload_warm_pagecache,2,,,7,1,200,17.805,14.444701,0,,,,,15.482703,,3537.0,,warm already loaded
+ollama,B_prefill,blocking_prefill_ttft,32,0,0,32,33,1,200,62.964,57.499,0.001,573.923,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,32,1,1,32,33,1,200,15.757,10.443,0.001,3160.011,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,32,2,2,32,33,1,200,13.538,7.349,0.001,4490.407,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,32,3,3,32,33,1,200,15.044,7.424,0.001,4445.043,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,32,4,4,32,33,1,200,16.051,7.254,0.001,4549.214,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_streaming_ttft,streaming_first_token,32,0,5,32,,,200,16.2652,,,,,,16.2032,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,32,1,6,32,,,200,15.1856,,,,,,15.0949,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,32,2,7,32,,,200,14.144,,,,,,14.088,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,32,3,8,32,,,200,15.8264,,,,,,15.7004,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,32,4,9,32,,,200,14.143,,,,,,14.0745,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_prefill,blocking_prefill_ttft,128,0,0,128,129,1,200,36.17,15.311,0.001,8425.315,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,128,1,1,128,129,1,200,33.56,16.683,0.001,7732.422,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,128,2,2,128,129,1,200,32.232,14.701,0.001,8774.913,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,128,3,3,128,129,1,200,29.796,13.774,0.001,9365.471,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,128,4,4,128,129,1,200,29.102,14.051,0.001,9180.841,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_streaming_ttft,streaming_first_token,128,0,5,128,,,200,29.3094,,,,,,29.187,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,128,1,6,128,,,200,33.312,,,,,,33.1869,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,128,2,7,128,,,200,29.3128,,,,,,28.935,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,128,3,8,128,,,200,28.2705,,,,,,28.154,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,128,4,9,128,,,200,29.6509,,,,,,29.3225,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_prefill,blocking_prefill_ttft,512,0,0,512,513,1,200,53.388,37.193,0.001,13792.918,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,512,1,1,512,513,1,200,84.458,39.174,0.001,13095.42,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,512,2,2,512,513,1,200,80.977,36.471,0.001,14065.97,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,512,3,3,512,513,1,200,81.34,36.462,0.001,14069.442,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,512,4,4,512,513,1,200,82.132,36.24,0.001,14155.629,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_streaming_ttft,streaming_first_token,512,0,5,512,,,200,80.0265,,,,,,79.9152,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,512,1,6,512,,,200,83.869,,,,,,83.7347,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,512,2,7,512,,,200,82.9243,,,,,,82.3704,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,512,3,8,512,,,200,97.4047,,,,,,92.9498,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,512,4,9,512,,,200,92.7944,,,,,,89.9828,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_prefill,blocking_prefill_ttft,2048,0,0,2048,2049,1,200,196.371,139.745,0.001,14662.421,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,2048,1,1,2048,2049,1,200,303.375,138.439,0.001,14800.743,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,2048,2,2,2048,2049,1,200,306.882,135.803,0.001,15088.032,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,2048,3,3,2048,2049,1,200,301.082,136.58,0.001,15002.197,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_prefill,blocking_prefill_ttft,2048,4,4,2048,2049,1,200,322.049,136.661,0.001,14993.305,,,,,1,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+ollama,B_streaming_ttft,streaming_first_token,2048,0,5,2048,,,200,313.9387,,,,,,313.2892,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,2048,1,6,2048,,,200,307.2528,,,,,,307.0918,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,2048,2,7,2048,,,200,308.7873,,,,,,308.6322,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,2048,3,8,2048,,,200,311.5282,,,,,,311.1372,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,B_streaming_ttft,streaming_first_token,2048,4,9,2048,,,200,309.224,,,,,,309.0223,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_prefill,blocking_prefill_ttft,32,0,0,32,33,1,200,18.986,15.959135,0,2067.781,,,,17.132634,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,32,1,1,32,33,1,200,18.174,15.62791,0,2111.607,,,,16.809720000000002,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,32,2,2,32,33,1,200,17.68,15.421184,0,2139.914,,,,16.460825999999997,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,32,3,3,32,33,1,200,17.712,15.61577,0,2113.248,,,,16.591134,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,32,4,4,32,33,1,200,17.552,15.420124,0,2140.061,,,,16.446406,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_streaming_ttft,streaming_first_token,32,0,5,32,,,200,20.1984,,,,,,19.6995,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,32,1,6,32,,,200,17.4463,,,,,,17.006,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,32,2,7,32,,,200,17.4524,,,,,,16.9858,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,32,3,8,32,,,200,17.4869,,,,,,17.1209,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,32,4,9,32,,,200,17.4187,,,,,,17.0221,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_prefill,blocking_prefill_ttft,128,0,0,128,129,1,200,27.768,24.067724,0,5359.875,,,,26.125619,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,128,1,1,128,129,1,200,26.482,23.301498,0,5536.125,,,,24.921609999999998,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,128,2,2,128,129,1,200,25.524,23.084272,0,5588.22,,,,24.345010000000002,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,128,3,3,128,129,1,200,24.811,22.353495,0,5770.91,,,,23.646032,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,128,4,4,128,129,1,200,24.701,22.301135,0,5784.459,,,,23.519744,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_streaming_ttft,streaming_first_token,128,0,5,128,,,200,24.9139,,,,,,24.5199,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,128,1,6,128,,,200,24.747,,,,,,24.3313,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,128,2,7,128,,,200,24.7382,,,,,,24.2284,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,128,3,8,128,,,200,25.5381,,,,,,25.0277,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,128,4,9,128,,,200,25.9473,,,,,,25.4319,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_prefill,blocking_prefill_ttft,512,0,0,512,513,1,200,60.767,55.109069,0,9308.813,,,,58.891613,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,512,1,1,512,513,1,200,58.578,53.798981,0,9535.497,,,,56.508024,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,512,2,2,512,513,1,200,57.062,52.823438,0,9711.598,,,,54.963951,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,512,3,3,512,513,1,200,53.895,49.576144,0,10347.719,,,,51.721937,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,512,4,4,512,513,1,200,54.369,50.013286,0,10257.274,,,,52.298488,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_streaming_ttft,streaming_first_token,512,0,5,512,,,200,54.28,,,,,,53.6542,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,512,1,6,512,,,200,54.0756,,,,,,53.4718,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,512,2,7,512,,,200,53.3746,,,,,,52.8319,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,512,3,8,512,,,200,59.9296,,,,,,59.2792,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,512,4,9,512,,,200,55.6602,,,,,,54.8934,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_prefill,blocking_prefill_ttft,2048,0,0,2048,2049,1,200,191.079,176.546973,0,11605.976,,,,188.160392,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,2048,1,1,2048,2049,1,200,181.015,172.277647,0,11893.592,,,,178.43701099999998,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,2048,2,2,2048,2049,1,200,180.711,172.210848,0,11898.205,,,,178.192605,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,2048,3,3,2048,2049,1,200,180.678,172.253027,0,11895.292,,,,178.168065,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_prefill,blocking_prefill_ttft,2048,4,4,2048,2049,1,200,180.715,172.164778,0,11901.389,,,,178.304353,,,,Mode 2 raw API; max_tokens=1; BOS added=1 both
+enr,B_streaming_ttft,streaming_first_token,2048,0,5,2048,,,200,182.7842,,,,,,181.448,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,2048,1,6,2048,,,200,189.8165,,,,,,188.6144,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,2048,2,7,2048,,,200,182.9334,,,,,,182.4628,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,2048,3,8,2048,,,200,187.7782,,,,,,186.5123,,,,,streaming max_tokens=1; events=1; mode2 raw
+enr,B_streaming_ttft,streaming_first_token,2048,4,9,2048,,,200,186.6786,,,,,,185.0346,,,,,streaming max_tokens=1; events=1; mode2 raw
+ollama,C_generation,generation_decode,32,0,0,38,39,32,200,329.796,9.5,157.551,4105.263,203.11,97.03,,,1,,,text_sha256=5e675812e8a6c56dee669c5168c4f2437617dfca450bd8f6e14700fb2cf01462; reason=length
+ollama,C_generation,generation_decode,32,1,1,38,39,32,200,170.969,8.661,150.58,4502.944,212.51,187.17,,,1,,,text_sha256=138c0c8bdb3294571d2462197de189141b3fe33680058e7901c51000aa0ed5b4; reason=length
+ollama,C_generation,generation_decode,32,2,2,37,38,32,200,192.215,8.78,157.483,4328.018,203.2,166.48,,,1,,,text_sha256=ef3a8d74d53be683aed6aa55e77544ebcf1d7a69abd5aadd62363925e9969ecf; reason=length
+ollama,C_generation,generation_decode,32,3,3,38,39,32,200,177.083,8.594,151.229,4538.05,211.6,180.71,,,1,,,text_sha256=4031822c182de39cc1212959ffc6d2678d6afea436b46490ee3d820dc5569713; reason=length
+ollama,C_generation,generation_decode,32,4,4,38,39,32,200,181.475,8.621,153.386,4523.837,208.62,176.33,,,1,,,text_sha256=ef3a8d74d53be683aed6aa55e77544ebcf1d7a69abd5aadd62363925e9969ecf; reason=length
+ollama,C_generation,generation_decode,128,0,0,39,40,128,200,643.347,8.847,622.4,4521.307,205.66,198.96,,,1,,,text_sha256=fa4602a6a7506e606bd2df8dcc84ccf466ce1f2ec54c4dfd37688fc309fcff9c; reason=length
+ollama,C_generation,generation_decode,128,1,1,37,38,128,200,663.88,9.162,636.024,4147.566,201.25,192.81,,,1,,,text_sha256=e6d2fde5cddbd3da7f78972faa5d740f18678a49505a912c2f9dcee8e1258fcd; reason=length
+ollama,C_generation,generation_decode,128,2,2,38,39,128,200,699.499,8.968,666.055,4348.796,192.18,182.99,,,1,,,text_sha256=d30a89167cbf0b640695a2ed5c811fbc966e6d7a590d0e247a75228da5038697; reason=length
+ollama,C_generation,generation_decode,128,3,3,38,39,128,200,654.508,9.007,626.193,4329.966,204.41,195.57,,,1,,,text_sha256=6dc4e92e4d03b863ad9208835c645716b377892840ec457d54d51cba148e408b; reason=length
+ollama,C_generation,generation_decode,128,4,4,39,40,128,200,648.992,8.982,621.806,4453.351,205.85,197.23,,,1,,,text_sha256=0d4de640e1e145927885ae5c91f9788000165ba150f7fd2d911e51dd68862145; reason=length
+ollama,C_generation,generation_decode,512,0,0,38,39,512,200,2453.537,9.024,2426.512,4321.809,211.0,208.68,,,1,,,text_sha256=4399af2f82dd0c6b4108a954199fa32ca60a525abcde7f5057c8311c78730177; reason=length
+ollama,C_generation,generation_decode,512,1,1,38,39,512,200,2585.96,9.479,2527.916,4114.358,202.54,197.99,,,1,,,text_sha256=757e8262944d515d35a1781e5d5bffea3c102242b6ff4bc87e8d2da57f64eed3; reason=length
+ollama,C_generation,generation_decode,512,2,2,38,39,512,200,2529.176,9.337,2471.471,4176.93,207.16,202.44,,,1,,,text_sha256=98170ad41e9714ba39b0b8d12d32058d6a697cde4672eb9451472c755bb67791; reason=length
+ollama,C_generation,generation_decode,512,3,3,38,39,512,200,2588.232,10.125,2530.312,3851.852,202.35,197.82,,,1,,,text_sha256=69ce08c1d65e919d478f7a56e8a2ad91eefac4cb56a61c69343a424690e9d54e; reason=length
+ollama,C_generation,generation_decode,512,4,4,38,39,512,200,2610.324,10.04,2548.492,3884.462,200.9,196.14,,,1,,,text_sha256=dfcebe0b8d21a3d1dc606023412e73975cc3365543f7ba4acd225f81d52f4439; reason=length
+ollama,C_generation,generation_decode,1024,0,0,39,40,1024,200,4896.098,9.861,4839.326,4056.384,211.6,209.15,,,1,,,text_sha256=c17cabbc30ad2e25fbd2336d3d87f5b6ffd3ea1245b04f7fc151639c8809053c; reason=length
+ollama,C_generation,generation_decode,1024,1,1,38,39,1024,200,5164.214,8.915,5068.456,4374.649,202.03,198.29,,,1,,,text_sha256=e6900fbfdf35da6f693e4d70fea236d6ab9912d66b99c4797af66b4d5f247b68; reason=length
+ollama,C_generation,generation_decode,1024,2,2,38,39,1024,200,5141.157,9.325,5044.723,4182.306,202.98,199.18,,,1,,,text_sha256=1630174befe8e58acfdc43c37c985495b4725f6ce57e7db29f982938b59b006e; reason=length
+ollama,C_generation,generation_decode,1024,3,3,38,39,1024,200,5069.087,9.234,4973.771,4223.522,205.88,202.01,,,1,,,text_sha256=6d9e6093ec9e76faa7e46ce513c4ea8eabed805038a4529fd25b4652fd323a5b; reason=length
+ollama,C_generation,generation_decode,1024,4,4,38,39,1024,200,5046.772,8.88,4944.915,4391.892,207.08,202.9,,,1,,,text_sha256=c4d56a6f113cb4c52c4038ed87d93e762881d8cc3f9b782b3afbd5e8724ba41d; reason=length
+enr,C_generation,generation_decode,32,0,0,38,39,32,200,190.623,32.733206,126.975521,1191.451,244.14,167.87,,,,,,text_sha256=960ccb206804ba10549cb2d846c7435cbf60e2ac51a8906589c5b7c33bc242ce; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,32,1,1,38,39,32,200,145.957,16.888289,120.935987,2309.293,256.33,219.24,,,,,,text_sha256=ef3a8d74d53be683aed6aa55e77544ebcf1d7a69abd5aadd62363925e9969ecf; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,32,2,2,37,38,32,200,145.587,16.643093,120.935156,2283.229,256.34,219.8,,,,,,text_sha256=ef3a8d74d53be683aed6aa55e77544ebcf1d7a69abd5aadd62363925e9969ecf; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,32,3,3,38,39,32,200,155.733,16.587804,131.078395,2351.125,236.5,205.48,,,,,,text_sha256=4031822c182de39cc1212959ffc6d2678d6afea436b46490ee3d820dc5569713; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,32,4,4,38,39,32,200,146.099,16.678432,121.206839,2338.349,255.76,219.03,,,,,,text_sha256=ef3a8d74d53be683aed6aa55e77544ebcf1d7a69abd5aadd62363925e9969ecf; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,128,0,0,39,40,128,200,544.495,17.730634,504.536324,2255.982,251.72,235.08,,,,,,text_sha256=4a311696621d72bbea620330e7079093b0e12bb710dbe959171e283f65d998c1; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,128,1,1,37,38,128,200,512.041,16.313919,474.262873,2329.299,267.78,249.98,,,,,,text_sha256=c63eff877bb6392065670a33227e978f78f43d773ea7920ee88e52f988a580c1; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,128,2,2,38,39,128,200,533.002,16.641523,495.119414,2343.536,256.5,240.15,,,,,,text_sha256=c63eff877bb6392065670a33227e978f78f43d773ea7920ee88e52f988a580c1; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,128,3,3,38,39,128,200,512.211,16.85779,474.274071,2313.471,267.78,249.9,,,,,,text_sha256=cc69919b6e11c09bcb72164953999fb782b675555a0c757ec9c5430c0e35f8b9; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,128,4,4,39,40,128,200,511.66,16.411747,474.273301,2437.279,267.78,250.17,,,,,,text_sha256=bfc87696e0b201a21c913266b5b87be5f77bc3f402db79b8aaa4510160e61211; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,512,0,0,38,39,512,200,2235.385,20.187002,2136.633664,1931.936,239.16,229.04,,,,,,text_sha256=3d0e443b14f55a9e02f69a12f1564336cd87026390514e9fd9db4e34b0b7d82a; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,512,1,1,38,39,512,200,2170.051,16.597363,2074.659576,2349.771,246.31,235.94,,,,,,text_sha256=5de8234d0acc5b1dd281b2ab850b31f8c2e8ccaff8060676596ed0a3d1052f80; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,512,2,2,38,39,512,200,2277.025,16.613333,2181.533804,2347.512,234.24,224.85,,,,,,text_sha256=925f6612e966d922eda73e61f9585aac9c3b0e6e270825ee1b3392924c46649a; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,512,3,3,38,39,512,200,2272.516,17.166414,2176.26566,2271.878,234.81,225.3,,,,,,text_sha256=b330f69bc8f045523074004fbc7c910ab841259760977959825fd9fe2d11769b; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,512,4,4,38,39,512,200,2162.871,16.79547,2066.96679,2322.055,247.22,236.72,,,,,,text_sha256=c03c6c610a6fd97f48c05b579d4dc16511ea7606fc034f466e3484c32bdf3e05; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,1024,0,0,39,40,1024,200,4621.865,16.404037,4434.176201,2438.424,230.71,221.56,,,,,,text_sha256=da2c9fa9c6aebbc5506b24acc74ee0d324e191c4723d23866e6995f1cba5014d; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,1024,1,1,38,39,1024,200,4802.199,16.422458,4627.399537,2374.797,221.07,213.24,,,,,,text_sha256=a2f0b106b098a80ac1b29c75baa06b7d932d34869bc95aa19e0425714ded51c0; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,1024,2,2,38,39,1024,200,4772.014,16.8115,4596.681003,2319.841,222.55,214.58,,,,,,text_sha256=3027b745dfba199e925d253db883c889556e9de84f2d9cb4a60e55e88c68b51c; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,1024,3,3,38,39,1024,200,4697.011,16.748501,4522.585426,2328.567,226.2,218.01,,,,,,text_sha256=820e676b8f4053803f873a423a2f3969f1188bbb0a0a2c2c7812fa478b4e4683; reason=MAX_TOKENS_REACHED
+enr,C_generation,generation_decode,1024,4,4,38,39,1024,200,4643.683,16.712942,4471.526743,2333.521,228.78,220.51,,,,,,text_sha256=fed50609392360109b487b3d397f9cb470e86acfe97aff5733e6e54c64a1d252; reason=MAX_TOKENS_REACHED
+ollama,D_long_context,long_context_prefill,1024,0,0,1024,1025,1,200,135.691,124.481,0.001,8234.188,,,,,1,8630.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,1024,1,1,1024,1025,1,200,161.096,73.539,0.001,13938.182,,,,,1,8630.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,1024,2,2,1024,1025,1,200,159.533,69.728,0.001,14699.977,,,,,1,8630.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,4096,0,0,4096,4097,1,200,389.377,298.58,0.001,13721.616,,,,,1,8640.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,4096,1,1,4096,4097,1,200,634.65,304.88,0.001,13438.074,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,4096,2,2,4096,4097,1,200,609.994,297.032,0.001,13793.127,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,8192,0,0,8192,8193,1,200,978.836,643.305,0.001,12735.794,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,8192,1,1,8192,8193,1,200,1308.338,645.37,0.001,12695.043,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,8192,2,2,8192,8193,1,200,1297.316,645.162,0.001,12699.136,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,16384,0,0,16384,16385,1,200,2300.802,1584.031,0.001,10343.863,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,16384,1,1,16384,16385,1,200,2892.82,1590.408,0.001,10302.388,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,16384,2,2,16384,16385,1,200,2901.715,1581.146,0.001,10362.737,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,32768,0,0,32768,32769,1,200,6385.688,4763.587,0.001,6879.06,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,32768,1,1,32768,32769,1,200,8318.586,4780.312,0.001,6854.992,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+ollama,D_long_context,long_context_prefill,32768,2,2,32768,32769,1,200,7819.775,4771.831,0.001,6867.175,,,,,1,8642.0,,num_ctx=40960; max_tokens=1
+enr,D_long_context,long_context_prefill,1024,0,0,1024,1025,1,200,96.346,86.9503,0,11788.343,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,1024,1,1,1024,1025,1,200,105.718,84.421933,0,12141.395,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,1024,2,2,1024,1025,1,200,89.376,83.358111,0,12296.344,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,4096,0,0,4096,4097,1,200,382.962,368.212059,0,11126.74,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,4096,1,1,4096,4097,1,200,383.54,368.714261,0,11111.585,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,4096,2,2,4096,4097,1,200,385.777,370.887524,0,11046.476,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,8192,0,0,8192,8193,1,200,891.944,865.343511,0,9467.916,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,8192,1,1,8192,8193,1,200,905.062,865.957152,0,9461.207,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,8192,2,2,8192,8193,1,200,924.65,866.391276,0,9456.466,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,16384,0,0,16384,16385,1,200,2303.632,2272.862484,0,7208.971,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,16384,1,1,16384,16385,1,200,2304.172,2274.581504,0,7203.523,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,16384,2,2,16384,16385,1,200,2305.886,2275.239482,0,7201.44,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,32768,0,0,32768,32769,1,200,7102.37,7029.144315,0,4661.876,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,32768,1,1,32768,32769,1,200,7138.152,7038.303617,0,4655.809,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+enr,D_long_context,long_context_prefill,32768,2,2,32768,32769,1,200,7119.502,7032.097171,0,4659.919,,,,,,3537.0,,num_ctx=dynamic; max_tokens=1
+ollama,G_concurrency,concurrency_summary,1,0,,,,64,200,382.515,,,,167.314,,,,,,,requests=1;success=1;errors=0;lat_med=381.86;lat_max=381.86
+ollama,G_concurrency,concurrency_summary,1,1,,,,64,200,340.324,,,,188.056,,,,,,,requests=1;success=1;errors=0;lat_med=339.883;lat_max=339.883
+ollama,G_concurrency,concurrency_summary,2,0,,,,128,200,672.952,,,,190.207,,,,,,,requests=2;success=2;errors=0;lat_med=501.875;lat_max=670.851
+ollama,G_concurrency,concurrency_summary,2,1,,,,128,200,681.387,,,,187.852,,,,,,,requests=2;success=2;errors=0;lat_med=507.841;lat_max=680.27
+ollama,G_concurrency,concurrency_summary,4,0,,,,256,200,1295.639,,,,197.586,,,,,,,requests=4;success=4;errors=0;lat_med=810.402;lat_max=1293.981
+ollama,G_concurrency,concurrency_summary,4,1,,,,256,200,1304.661,,,,196.22,,,,,,,requests=4;success=4;errors=0;lat_med=822.089;lat_max=1303.206
+ollama,G_concurrency,concurrency_summary,8,0,,,,512,200,2627.516,,,,194.861,,,,,,,requests=8;success=8;errors=0;lat_med=1483.198;lat_max=2623.751
+ollama,G_concurrency,concurrency_summary,8,1,,,,512,200,2671.244,,,,191.671,,,,,,,requests=8;success=8;errors=0;lat_med=1491.918;lat_max=2668.979
+enr,G_concurrency,concurrency_summary,1,0,,,,64,200,301.457,,,,212.303,,,,,,,requests=1;success=1;errors=0;lat_med=300.776;lat_max=300.776
+enr,G_concurrency,concurrency_summary,1,1,,,,64,200,264.242,,,,242.202,,,,,,,requests=1;success=1;errors=0;lat_med=263.752;lat_max=263.752
+enr,G_concurrency,concurrency_summary,2,0,,,,128,200,561.165,,,,228.097,,,,,,,requests=2;success=2;errors=0;lat_med=559.876;lat_max=559.887
+enr,G_concurrency,concurrency_summary,2,1,,,,128,200,570.442,,,,224.387,,,,,,,requests=2;success=2;errors=0;lat_med=569.585;lat_max=569.608
+enr,G_concurrency,concurrency_summary,4,0,,,,256,200,1178.678,,,,217.193,,,,,,,requests=4;success=4;errors=0;lat_med=1145.881;lat_max=1176.578
+enr,G_concurrency,concurrency_summary,4,1,,,,256,200,1088.676,,,,235.148,,,,,,,requests=4;success=4;errors=0;lat_med=1085.938;lat_max=1087.635
+enr,G_concurrency,concurrency_summary,8,0,,,,64,partial/500,891.653,,,,71.777,,,,,,"{'status': 500, 'error': 'CUDA synchronize failed: cuCtxSynchronize failed: 201'}; {'status': 500, 'error': 'CUDA synchronize failed: cuCtxSynchronize failed: 201'}",requests=8;success=1;errors=7;lat_med=696.221;lat_max=889.006
+enr,G_concurrency,concurrency_summary,8,1,,,,512,200,2321.885,,,,220.511,,,,,,"{'status': 500, 'error': 'CUDA synchronize failed: cuCtxSynchronize failed: 201'}; {'status': 500, 'error': 'CUDA synchronize failed: cuCtxSynchronize failed: 201'}",requests=8;success=8;errors=0;lat_med=2317.148;lat_max=2318.679
+enr,reverse_order_spot,rev_ttft_512_blocking,512,0,,,513,,200,53.665,49.248215,,10416.621,,,,,,,,
+enr,reverse_order_spot,rev_ttft_512_blocking,512,1,,,513,,200,60.5784,56.123708,,9140.522,,,,,,,,
+enr,reverse_order_spot,rev_ttft_512_blocking,512,2,,,513,,200,52.8937,49.175756,,10431.97,,,,,,,,
+enr,reverse_order_spot,rev_ttft_512_blocking,512,3,,,513,,200,53.2381,49.305084,,10404.607,,,,,,,,
+enr,reverse_order_spot,rev_ttft_512_blocking,512,4,,,513,,200,52.7951,49.152206,,10436.968,,,,,,,,
+enr,reverse_order_spot,rev_ttft_512_streaming,512,0,,,,,200,58.503,,,,,,57.7456,,,,,
+enr,reverse_order_spot,rev_ttft_512_streaming,512,1,,,,,200,53.1438,,,,,,52.9832,,,,,
+enr,reverse_order_spot,rev_ttft_512_streaming,512,2,,,,,200,54.021,,,,,,53.3381,,,,,
+enr,reverse_order_spot,rev_ttft_512_streaming,512,3,,,,,200,54.419,,,,,,53.664,,,,,
+enr,reverse_order_spot,rev_ttft_512_streaming,512,4,,,,,200,55.1362,,,,,,54.4548,,,,,
+enr,reverse_order_spot,rev_generation_128,128,0,,,38,128,200,555.025,18.456447,513.239652,,247.45,230.62,,,,,,reverse order spot check
+enr,reverse_order_spot,rev_generation_128,128,1,,,38,128,200,531.731,16.210735,494.180793,,256.99,240.72,,,,,,reverse order spot check
+enr,reverse_order_spot,rev_generation_128,128,2,,,38,128,200,544.31,16.401061,505.986922,,251.0,235.16,,,,,,reverse order spot check
+enr,reverse_order_spot,rev_generation_128,128,3,,,38,128,200,540.004,16.361662,501.894401,,253.04,237.03,,,,,,reverse order spot check
+enr,reverse_order_spot,rev_generation_128,128,4,,,38,128,200,550.817,16.588709,512.882273,,247.62,232.38,,,,,,reverse order spot check
+ollama,reverse_order_spot,rev_ttft_512_blocking,512,0,,,513,,200,97.5023,90.856,,5646.297,,,,,,,,
+ollama,reverse_order_spot,rev_ttft_512_blocking,512,1,,,513,,200,88.4765,39.917,,12851.667,,,,,,,,
+ollama,reverse_order_spot,rev_ttft_512_blocking,512,2,,,513,,200,85.9221,35.708,,14366.529,,,,,,,,
+ollama,reverse_order_spot,rev_ttft_512_blocking,512,3,,,513,,200,84.901,36.833,,13927.728,,,,,,,,
+ollama,reverse_order_spot,rev_ttft_512_blocking,512,4,,,513,,200,88.5616,36.921,,13894.532,,,,,,,,
+ollama,reverse_order_spot,rev_ttft_512_streaming,512,0,,,,,200,84.2603,,,,,,84.0716,,,,,
+ollama,reverse_order_spot,rev_ttft_512_streaming,512,1,,,,,200,85.6017,,,,,,85.5335,,,,,
+ollama,reverse_order_spot,rev_ttft_512_streaming,512,2,,,,,200,81.6355,,,,,,81.6054,,,,,
+ollama,reverse_order_spot,rev_ttft_512_streaming,512,3,,,,,200,82.4862,,,,,,82.2412,,,,,
+ollama,reverse_order_spot,rev_ttft_512_streaming,512,4,,,,,200,80.1668,,,,,,80.126,,,,,
+ollama,reverse_order_spot,rev_generation_128,128,0,,,38,128,200,672.907,9.159,617.881,,207.16,190.22,,,,,,reverse order spot check
+ollama,reverse_order_spot,rev_generation_128,128,1,,,38,128,200,659.342,8.755,632.825,,202.27,194.13,,,,,,reverse order spot check
+ollama,reverse_order_spot,rev_generation_128,128,2,,,38,128,200,651.085,8.884,622.937,,205.48,196.59,,,,,,reverse order spot check
+ollama,reverse_order_spot,rev_generation_128,128,3,,,38,128,200,680.622,9.837,652.479,,196.18,188.06,,,,,,reverse order spot check
+ollama,reverse_order_spot,rev_generation_128,128,4,,,38,128,200,651.755,8.936,622.625,,205.58,196.39,,,,,,reverse order spot check

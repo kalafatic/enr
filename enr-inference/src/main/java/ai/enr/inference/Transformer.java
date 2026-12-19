@@ -3,6 +3,7 @@ package ai.enr.inference;
 import ai.enr.compute.ComputeBackend;
 import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
+import ai.enr.inference.arch.DenseTransformerLayout;
 
 /**
  * Transformer executor implementing the verified EVO native semantics:
@@ -15,13 +16,25 @@ public class Transformer {
     private final TransformerConfig config;
     private final ModelWeights weights;
     private final ComputeBackend backend;
+    private final DenseTransformerLayout layout;
     private final float attentionScale;
 
     public Transformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend) {
+        this(config, weights, backend, DenseTransformerLayout.standard());
+    }
+
+    public Transformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend,
+                       DenseTransformerLayout layout) {
         this.config = config;
         this.weights = weights;
         this.backend = backend;
+        this.layout = layout == null ? DenseTransformerLayout.standard() : layout;
         this.attentionScale = 1.0f / (float) Math.sqrt(config.headDim());
+    }
+
+    /** Tensor-layout contract consumed by this executor. */
+    public DenseTransformerLayout layout() {
+        return layout;
     }
 
     /**
@@ -30,6 +43,43 @@ public class Transformer {
      */
     public float[] forward(int[] ids, KVCache kvCache) {
         return run(ids, kvCache, false);
+    }
+
+    /**
+     * Whether this executor can return the greedy next token without
+     * materializing the full vocabulary logits vector on the Java heap.
+     * The reference CPU path returns false and uses {@link #forward}.
+     */
+    public boolean supportsGreedyToken() {
+        return false;
+    }
+
+    /**
+     * Runs the model on {@code ids} and returns the greedy argmax token
+     * (temperature 0 with no active penalties). The default implementation
+     * preserves the reference semantics by scanning {@link #forward} output;
+     * GPU executors may override with the upstream llama.cpp CUDA argmax
+     * kernel and copy only the 4-byte sampled token id.
+     */
+    public int greedyToken(int[] ids, KVCache kvCache) {
+        float[] logits = forward(ids, kvCache);
+        int argmax = 0;
+        for (int i = 1; i < logits.length; i++) {
+            if (logits[i] > logits[argmax]) {
+                argmax = i;
+            }
+        }
+        return argmax;
+    }
+
+    /**
+     * Returns the logits of the most recent forward call on {@code kvCache}
+     * without advancing the sequence, when the executor retains them on the
+     * device. Used only to preserve {@link GenerationEngine}'s lastLogits
+     * result contract after a fast greedy step; returns null when unsupported.
+     */
+    public float[] lastLogits(KVCache kvCache) {
+        return null;
     }
 
     /**
@@ -62,25 +112,34 @@ public class Transformer {
         }
 
         for (int b = 0; b < config.numBlocks(); b++) {
-            String p = "blk." + b + ".";
-            float[] attnNorm = weights.get(p + "attn_norm.weight").data();
-            float[] ffnNorm = weights.get(p + "ffn_norm.weight").data();
+            float[] attnNorm = weights.get(layout.attentionNorm(b)).data();
+            float[] ffnNorm = weights.get(layout.ffnNorm(b)).data();
 
             FloatTensor xTensor = FloatTensor.of(x, seqLen, dModel);
             FloatTensor xn = backend.rmsNorm(xTensor, attnNorm, config.normEps());
 
-            FloatTensor q = matmulWeight(xn, p + "attn_q.weight");
-            FloatTensor k = matmulWeight(xn, p + "attn_k.weight");
-            FloatTensor v = matmulWeight(xn, p + "attn_v.weight");
+            FloatTensor q = matmulWeight(xn, layout.attentionQ(b));
+            FloatTensor k = matmulWeight(xn, layout.attentionK(b));
+            FloatTensor v = matmulWeight(xn, layout.attentionV(b));
 
             float[] qd = q.data().clone();
             float[] kd = k.data().clone();
             float[] vd = v.data().clone();
 
-            // Qwen2/Qwen3 add a bias to the q/k/v projections (llama does not).
-            addBias(qd, weights, p + "attn_q.bias");
-            addBias(kd, weights, p + "attn_k.bias");
-            addBias(vd, weights, p + "attn_v.bias");
+            // Qwen2 adds a bias to the q/k/v projections (llama does not).
+            addBias(qd, weights, layout.attentionQBias(b));
+            addBias(kd, weights, layout.attentionKBias(b));
+            addBias(vd, weights, layout.attentionVBias(b));
+
+            // Qwen3 applies per-head RMSNorm to projected Q/K before RoPE.
+            float[] qNorm = optionalData(layout.attentionQNorm(b));
+            float[] kNorm = optionalData(layout.attentionKNorm(b));
+            if (qNorm != null) {
+                applyHeadRmsNorm(qd, seqLen, heads, headDim, qNorm, config.normEps());
+            }
+            if (kNorm != null) {
+                applyHeadRmsNorm(kd, seqLen, kvHeads, headDim, kNorm, config.normEps());
+            }
 
             if (config.usesRope()) {
                 applyRope(qd, seqLen, heads, headDim, startPos);
@@ -136,7 +195,7 @@ public class Transformer {
             }
 
             FloatTensor o = matmulWeight(FloatTensor.of(attnFlat, seqLen, dModel),
-                    p + "attn_output.weight");
+                    layout.attentionOutput(b));
             float[] xAfterAttn = new float[x.length];
             for (int i = 0; i < x.length; i++) {
                 xAfterAttn[i] = x[i] + o.data()[i];
@@ -144,10 +203,10 @@ public class Transformer {
             x = xAfterAttn;
 
             FloatTensor xn2 = backend.rmsNorm(FloatTensor.of(x, seqLen, dModel), ffnNorm, config.normEps());
-            FloatTensor gate = matmulWeight(xn2, p + "ffn_gate.weight");
-            FloatTensor up = matmulWeight(xn2, p + "ffn_up.weight");
+            FloatTensor gate = matmulWeight(xn2, layout.ffnGate(b));
+            FloatTensor up = matmulWeight(xn2, layout.ffnUp(b));
             FloatTensor h = backend.siluMul(gate, up);
-            FloatTensor ffnOut = matmulWeight(h, p + "ffn_down.weight");
+            FloatTensor ffnOut = matmulWeight(h, layout.ffnDown(b));
             float[] xAfterFfn = new float[x.length];
             for (int i = 0; i < x.length; i++) {
                 xAfterFfn[i] = x[i] + ffnOut.data()[i];
@@ -167,7 +226,7 @@ public class Transformer {
             kvCache.append(b, kvKeys, kvValues, seqLen);
         }
 
-        float[] outputNorm = weights.get("output_norm.weight").data();
+        float[] outputNorm = weights.get(layout.outputNorm()).data();
         FloatTensor xn = backend.rmsNorm(FloatTensor.of(x, seqLen, dModel), outputNorm, config.normEps());
 
         if (hiddenOnly) {
@@ -176,26 +235,34 @@ public class Transformer {
 
         FloatTensor logits;
         if (config.embeddingTied()) {
-            QuantizedWeight embQ = weights.quantizedWeight("token_embd.weight");
+            QuantizedWeight embQ = weights.quantizedWeight(layout.tokenEmbedding());
             if (embQ != null) {
                 logits = backend.matmulQuantized(xn, embQ);
             } else {
-                FloatTensor emb = weights.get("token_embd.weight");
-                logits = backend.matmul(xn, FloatTensor.of(emb.data(), dModel, vocabSize));
+                FloatTensor emb = weights.get(layout.tokenEmbedding());
+                // token_embd is stored canonically as [vocab][dModel] (row-major),
+                // while the output projection computes x @ W with W = [dModel][vocab].
+                // Transpose the embedding table instead of reinterpreting its
+                // storage with the wrong layout.
+                FloatTensor embAsRows = FloatTensor.of(emb.data(), vocabSize, dModel);
+                FloatTensor projection = ai.enr.core.tensor.TensorMath.transpose(embAsRows);
+                logits = backend.matmul(xn, projection);
             }
         } else {
-            logits = matmulWeight(xn, "output.weight");
+            String outputWeight = layout.outputWeight() == null ? "output.weight" : layout.outputWeight();
+            logits = matmulWeight(xn, outputWeight);
         }
 
         float[] last = new float[vocabSize];
         System.arraycopy(logits.data(), (seqLen - 1) * vocabSize, last, 0, vocabSize);
+        addBias(last, weights, layout.outputBias());
         return last;
     }
 
     /** Fills {@code x} with the embedding rows for {@code ids}; returns vocab size. */
     private int embedTokens(int[] ids, float[] x) {
         int dModel = config.dModel();
-        QuantizedWeight embQ = weights.quantizedWeight("token_embd.weight");
+        QuantizedWeight embQ = weights.quantizedWeight(layout.tokenEmbedding());
         if (embQ != null) {
             int vocabSize = embQ.rows();
             float[] row = new float[dModel];
@@ -209,7 +276,7 @@ public class Transformer {
             }
             return vocabSize;
         }
-        FloatTensor embeddings = weights.get("token_embd.weight");
+        FloatTensor embeddings = weights.get(layout.tokenEmbedding());
         float[] embData = embeddings.data();
         int vocabSize = (int) embeddings.shape()[0];
         for (int r = 0; r < ids.length; r++) {
@@ -234,6 +301,9 @@ public class Transformer {
 
     /** Adds a per-row bias vector to a flat [rows, cols] projection output, when present. */
     private static void addBias(float[] out, ModelWeights weights, String name) {
+        if (name == null) {
+            return;
+        }
         FloatTensor bias = weights.getOptional(name);
         if (bias == null) {
             return;
@@ -243,6 +313,38 @@ public class Transformer {
         for (int r = 0; r < out.length / d; r++) {
             for (int j = 0; j < d; j++) {
                 out[r * d + j] += b[j];
+            }
+        }
+    }
+
+    private float[] optionalData(String name) {
+        if (name == null) {
+            return null;
+        }
+        FloatTensor tensor = weights.getOptional(name);
+        return tensor == null ? null : tensor.data();
+    }
+
+    /**
+     * Applies weight-scaled RMSNorm independently to every attention head of a
+     * flat [rows, heads * headDim] tensor. Used by architectures (Qwen3) that
+     * normalize Q and K per head after projection and before RoPE.
+     */
+    private static void applyHeadRmsNorm(float[] data, int rows, int heads, int headDim,
+                                         float[] weight, float eps) {
+        for (int r = 0; r < rows; r++) {
+            int rowBase = r * heads * headDim;
+            for (int h = 0; h < heads; h++) {
+                int base = rowBase + h * headDim;
+                double sum = 0.0;
+                for (int d = 0; d < headDim; d++) {
+                    double v = data[base + d];
+                    sum += v * v;
+                }
+                float inv = (float) (1.0 / Math.sqrt(sum / headDim + eps));
+                for (int d = 0; d < headDim; d++) {
+                    data[base + d] = data[base + d] * inv * weight[d];
+                }
             }
         }
     }

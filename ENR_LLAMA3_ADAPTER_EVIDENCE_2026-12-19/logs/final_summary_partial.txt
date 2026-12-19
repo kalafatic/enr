@@ -1,0 +1,89 @@
+PREFILL API TABLE (tok/s median, ENR wall/prefill ms, ratios)
+size ENR Ollama llama E/O E/L ENR_ms ENR_wall
+32 2078.6 398.0 3805.4 5.223 0.546 15.9 19.6
+128 5889.0 1395.0 8409.4 4.222 0.7 21.9 24.4
+512 10823.0 4507.4 12706.5 2.401 0.852 47.4 51.9
+1024 13135.7 6828.3 13896.0 1.924 0.945 78.0 83.6
+2048 13017.4 8761.5 14195.7 1.486 0.917 157.4 167.1
+4096 12663.3 10613.7 13788.6 1.193 0.918 323.5 347.7
+8192 11383.2 11093.5 12406.6 1.026 0.918 719.8 740.0
+16384 9139.3 9830.8 10025.7 0.93 0.912 1792.8 1839.8
+32768 6595.1 6719.6 6759.8 0.981 0.976 4968.7 5060.7
+
+PREFILL OLD API vs NEW ENR
+32 2138.8 2078.6 delta% -2.8
+128 5747.6 5889.0 delta% 2.5
+512 10291.1 10823.0 delta% 5.2
+1024 12326.3 13135.7 delta% 6.6
+2048 11806.0 13017.4 delta% 10.3
+4096 10918.6 12663.3 delta% 16.0
+8192 9458.8 11383.2 delta% 20.3
+16384 7184.0 9139.3 delta% 27.2
+32768 4664.5 6595.1 delta% 41.4
+
+DECODE API TABLE (gen-1 tok/s, wall tps, ratios)
+size ENR Ollama llama E/O E/L ENR_wall_ms ENR_wall_tps
+32 254.3 257.0 211.6 0.989 1.202 144.7 221.2
+128 250.7 260.4 209.1 0.963 1.199 534.8 239.3
+256 252.6 264.2 212.7 0.956 1.188 1045.5 244.9
+512 257.3 262.6 211.5 0.98 1.217 2038.0 251.2
+1024 245.4 261.2 208.1 0.94 1.179 4249.7 241.0
+
+DECODE OLD API vs NEW ENR
+32 260.5 254.3 delta% -2.4
+128 258.0 250.7 delta% -2.8
+256 257.3 252.6 delta% -1.8
+512 235.3 257.3 delta% 9.3
+1024 227.4 245.4 delta% 7.9
+
+ENGINE BENCH OLD(initial) vs FINAL_1419
+prefill
+  32 2139.1 2100.1 delta% -1.8
+  128 6899.8 6768.4 delta% -1.9
+  512 11210.6 11319.3 delta% 1.0
+  1024 12717.5 13093.7 delta% 3.0
+  2048 12441.0 13452.3 delta% 8.1
+  4096 11377.1 12612.9 delta% 10.9
+  8192 9734.6 11411.4 delta% 17.2
+  16384 7348.0 9293.3 delta% 26.5
+  32768 4714.6 6683.0 delta% 41.8
+decode
+  32 250.7 249.4 delta% -0.5
+  128 246.7 237.7 delta% -3.6
+  256 240.1 234.9 delta% -2.2
+  512 244.3 248.7 delta% 1.8
+  1024 222.7 237.7 delta% 6.7
+
+CONCURRENCY OLD vs NEW
+enr 1 old_agg 225.5 new_agg 220.2 new_p95 150.9 ok 20 fail 0
+enr 2 old_agg 221.5 new_agg 225.9 new_p95 319.9 ok 20 fail 0
+enr 4 old_agg 236.1 new_agg 232.5 new_p95 639.1 ok 20 fail 0
+enr 8 old_agg 218.3 new_agg 228.0 new_p95 1166.4 ok 20 fail 0
+llama 1 old_agg 188.7 new_agg 189.1 new_p95 178.7 ok 20 fail 0
+llama 2 old_agg 253.3 new_agg 256.5 new_p95 261.8 ok 20 fail 0
+llama 4 old_agg 318.2 new_agg 314.2 new_p95 419.8 ok 20 fail 0
+llama 8 old_agg 342.4 new_agg 343.7 new_p95 701.8 ok 20 fail 0
+ollama 1 old_agg 223.9 new_agg 223.1 new_p95 150.5 ok 20 fail 0
+ollama 2 old_agg 236.6 new_agg 229.1 new_p95 293.6 ok 20 fail 0
+ollama 4 old_agg 239.4 new_agg 225.0 new_p95 602.5 ok 20 fail 0
+ollama 8 old_agg 232.3 new_agg 235.0 new_p95 1094.3 ok 20 fail 0
+
+MEMORY
+enr loaded 3537.0 3539.0 after_unload 1487.0 1487.0
+  4096 peak 4937.0 -> 4711.0 delta 1400.0 -> 1172.0
+  8192 peak 5945.0 -> 5859.0 delta 2408.0 -> 2320.0
+  16384 peak 7961.0 -> 8135.0 delta 4424.0 -> 4596.0
+  32768 peak 11993.0 -> 10151.0 delta 8456.0 -> 6612.0
+ decode 3711.0 -> 3627.0 delta 174.0 -> 88.0
+ollama loaded 8369.0 8369.0 after_unload 1274.0 1272.0
+  4096 peak 8389.0 -> 8389.0 delta 20.0 -> 20.0
+  8192 peak 8391.0 -> 8391.0 delta 22.0 -> 22.0
+  16384 peak 8393.0 -> 8393.0 delta 24.0 -> 24.0
+  32768 peak 8395.0 -> 8395.0 delta 26.0 -> 26.0
+ decode 8399.0 -> 8399.0 delta 30.0 -> 30.0
+llama loaded 8027.0 8027.0 after_unload 1259.0 1259.0
+  4096 peak 8035.0 -> 8035.0 delta 8.0 -> 8.0
+  8192 peak 8035.0 -> 8035.0 delta 8.0 -> 8.0
+  16384 peak 8035.0 -> 8035.0 delta 8.0 -> 8.0
+  32768 peak 8035.0 -> 8035.0 delta 8.0 -> 8.0
+ decode 8037.0 -> 8037.0 delta 10.0 -> 10.0
