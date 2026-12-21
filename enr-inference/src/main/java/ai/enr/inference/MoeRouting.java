@@ -47,29 +47,61 @@ public final class MoeRouting {
      */
     public static Selection route(float[] logits, float[] expBias, int k,
                                   int nGroups, int nGroupUsed, boolean normalize, float expertScale) {
+        return routeInternal(logits, expBias, k, nGroups, nGroupUsed, normalize, expertScale, false);
+    }
+
+    /**
+     * Sigmoid-gated MoE routing matching llama.cpp's
+     * {@code LLAMA_EXPERT_GATING_FUNC_TYPE_SIGMOID} (MiMo2, Nemotron-H):
+     * {@code probs = sigmoid(logits)}, optional selection bias, top-k on the
+     * biased probabilities, weights from the unbiased sigmoid probabilities,
+     * optional normalisation and multiplicative scale.
+     */
+    public static Selection routeSigmoid(float[] logits, float[] expBias, int k,
+                                         int nGroups, int nGroupUsed, boolean normalize,
+                                         float expertScale) {
+        return routeInternal(logits, expBias, k, nGroups, nGroupUsed, normalize, expertScale, true);
+    }
+
+    private static Selection routeInternal(float[] logits, float[] expBias, int k,
+                                           int nGroups, int nGroupUsed, boolean normalize,
+                                           float expertScale, boolean sigmoid) {
         int n = logits.length;
         if (k > n) {
             k = n;
         }
-        double max = Double.NEGATIVE_INFINITY;
-        for (float v : logits) {
-            max = Math.max(max, v);
-        }
         double[] prob = new double[n];
-        for (int i = 0; i < n; i++) {
-            prob[i] = Math.exp(logits[i] - max);
-        }
         double[] selection = new double[n];
-        double softmaxSum = 0.0;
-        for (int i = 0; i < n; i++) {
-            softmaxSum += prob[i];
-        }
-        if (softmaxSum <= 0.0) {
-            softmaxSum = 1.0;
-        }
-        for (int i = 0; i < n; i++) {
-            prob[i] /= softmaxSum;
-            selection[i] = prob[i] + (expBias != null && i < expBias.length ? expBias[i] : 0.0);
+        if (sigmoid) {
+            for (int i = 0; i < n; i++) {
+                double z = logits[i];
+                // Numerically stable sigmoid.
+                if (z >= 0.0) {
+                    double e = Math.exp(-z);
+                    prob[i] = 1.0 / (1.0 + e);
+                } else {
+                    double e = Math.exp(z);
+                    prob[i] = e / (1.0 + e);
+                }
+                selection[i] = prob[i] + (expBias != null && i < expBias.length ? expBias[i] : 0.0);
+            }
+        } else {
+            double max = Double.NEGATIVE_INFINITY;
+            for (float v : logits) {
+                max = Math.max(max, v);
+            }
+            double softmaxSum = 0.0;
+            for (int i = 0; i < n; i++) {
+                prob[i] = Math.exp(logits[i] - max);
+                softmaxSum += prob[i];
+            }
+            if (softmaxSum <= 0.0) {
+                softmaxSum = 1.0;
+            }
+            for (int i = 0; i < n; i++) {
+                prob[i] /= softmaxSum;
+                selection[i] = prob[i] + (expBias != null && i < expBias.length ? expBias[i] : 0.0);
+            }
         }
 
         // DeepSeek V3 group-limited routing: keep only the top groups, ranked by

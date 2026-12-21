@@ -1,0 +1,100 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-tests[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tests 2.6.12-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tests/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Recompiling the module because of [1mchanged source code[m.
+[[1;34mINFO[m] Compiling 116 source files with javac [debug release 25] to target/test-classes
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.tests.[1mNemotronHRealModelTest[m
+nemotronh prefill=10214.4ms argmax=6993
+nemotronh decode=1990.2ms argmax=1046
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.55 s -- in ai.enr.tests.[1mNemotronHRealModelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNewArchitectureRuntimeTest[m
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 9:11:50 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model phi-2.Q2_K from /home/petr/.enr/models/verify-arch/phi-2.Q2_K.gguf on backend cpu (2779683840 params, 10603 MB)
+runtime phi2 token=[6342] text= Paris reason=MAX_TOKENS_REACHED
+Dec 19, 2026 9:11:55 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K from /home/petr/.enr/models/verify-arch/nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf on backend cpu (8100852736 params, 30902 MB)
+runtime nemotron_h token=[6993] text= Paris reason=MAX_TOKENS_REACHED
+Dec 19, 2026 9:12:05 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model gemma-3-270m-it-Q4_K_M from /home/petr/.enr/models/verify-arch/gemma-3-270m-it-Q4_K_M.gguf on backend cpu (268098176 params, 1022 MB)
+runtime gemma3 token=[9079] text= Paris reason=MAX_TOKENS_REACHED
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.86 s -- in ai.enr.tests.[1mNewArchitectureRuntimeTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealModelTokenizerParityTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.046 s -- in ai.enr.tests.[1mRealModelTokenizerParityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDenseFamilyRealModelTest[m
+phi2 prefill=3769.6ms argmax=6342 token=ĠParis
+phi2 decode=961.7ms argmax=13 token=.
+phi2 incremental-vs-fresh maxDiff=4.590e-06
+qwen3 prefill=8433.0ms argmax=12095 token=ĠParis
+qwen3 decode=2342.2ms argmax=13 token=.
+qwen3 incremental-vs-fresh maxDiff=2.623e-05
+llama prefill=5207.1ms argmax=12366 token=ĠParis
+llama decode=955.1ms argmax=13 token=.
+llama incremental-vs-fresh maxDiff=9.060e-06
+qwen2 prefill=1809.8ms argmax=12095 token=ĠParis
+qwen2 decode=410.3ms argmax=13 token=.
+qwen2 incremental-vs-fresh maxDiff=8.583e-06
+deepseek prefill=13983.7ms argmax=8913 token=ĠParis
+deepseek decode=1170.1ms argmax=11 token=,
+deepseek incremental-vs-fresh maxDiff=3.028e-05
+nemotron prefill=5377.4ms argmax=1276 token=_the
+nemotron decode=974.2ms argmax=5614 token=_capital
+nemotron incremental-vs-fresh maxDiff=1.335e-05
+gemma3 prefill=1305.9ms argmax=9079 token=_Paris
+gemma3 decode=160.0ms argmax=236761 token=.
+gemma3 incremental-vs-fresh maxDiff=2.146e-05
+gemma prefill=3941.8ms argmax=7127 token=_Paris
+gemma decode=807.4ms argmax=235265 token=.
+gemma incremental-vs-fresh maxDiff=8.011e-05
+phi3 prefill=6384.7ms argmax=3681 token=_Paris
+phi3 decode=918.2ms argmax=29889 token=.
+phi3 incremental-vs-fresh maxDiff=9.656e-06
+gemma2 prefill=4694.7ms argmax=235292 token=:
+gemma2 decode=563.6ms argmax=109 token=
+
+
+gemma2 incremental-vs-fresh maxDiff=1.478e-05
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m10[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 95.74 s -- in ai.enr.tests.[1mDenseFamilyRealModelTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1;32mTests run: 15, Failures: 0, Errors: 0, Skipped: 0[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  02:21 min
+[[1;34mINFO[m] Finished at: 2026-12-19T21:13:47+01:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

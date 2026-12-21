@@ -1,0 +1,17 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 10:36:17 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model qwen4 from /home/petr/.enr/models/qwen4/qwen4.gguf on backend cpu (56376690560 params, 215060 MB)
+qwen4 runtime text= Paris. The capital tokens=[11751, 13, 561, 6511] reason=MAX_TOKENS_REACHED error=null
+qwen4 prompt tokens=5 generated=[11751, 13, 561, 6511] text= Paris. The capital (45295 ms)
+qwen4 arch = Architecture[vocab=248320, d_model=2048, heads=16, kv_heads=2, blocks=41, dff=512, max_seq_len=1048576, norm=rms_norm, act=swiglu, pe=rope, hybrid[full_interval=4, ssm_inner=4096, ssm_state=128, ssm_groups=16, dt_rank=32]] tensors=912 loadMs=263
+packed expert load OK; sample=0.021850348

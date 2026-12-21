@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=gemma2_final kind=STANDARD/gemma2 model=gemma-2-2b-it-Q4_K_M.gguf arch=gemma2 warmMs=3094.62 steadyVramMB=1624.38
+BENCH PREFILL label=gemma2_final tokens=6 medianMs=20.678 p95Ms=20.876 medianTokensPerSec=290.17 ttftMs=20.678
+BENCH DECODE label=gemma2_final tokens=8 meanMs=5.075 medianMs=4.207 p95Ms=11.023 maxMs=11.023 meanTokensPerSec=197.06 greedy=[955, 108, 107, 1, 1, 108, 235265, 108]
+BENCH BATCH_SEQ label=gemma2_final batchedMs=20.678 sequentialMs=25.701 batchedTokensPerSec=290.17 sequentialTokensPerSec=233.45
+BENCH CONCURRENCY label=gemma2_final sessions=2 tokensPerSession=4 singleTaskMs=53.57 singleDecodeTokensPerSec=149.35 concurrentWallMs=109.29 concurrentDecodeTokensPerSec=73.20 latencyP50Ms=108.03 latencyP95Ms=109.04
+BENCH OVERHEAD label=gemma2_final kernelLaunches=894 kernelMs=26.136 launchHostMs=3.294 nonKernelWallMs=5.720 totalWallMs=31.856 nonKernelPercent=18.0
+BENCH DONE label=gemma2_final fallbacks={} steadyVramMB=1624.38 endVramMB=1624.38 peakVramMB=1772.90

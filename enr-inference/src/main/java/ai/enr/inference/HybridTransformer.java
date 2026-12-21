@@ -82,8 +82,6 @@ public final class HybridTransformer extends Transformer {
     private final HybridKernels hybridKernels;
     private final ReentrantLock executionLock = new ReentrantLock();
     private static final int PREFILL_CHUNK_TOKENS = 512;
-    private final Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
-            new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Whether the shared hybrid executor can execute this architecture. Only the
@@ -98,9 +96,8 @@ public final class HybridTransformer extends Transformer {
         // not hardcode a family list: the shared hybrid executor is selected for
         // exactly the families whose adapter declares ExecutorKind.HYBRID.
         return ai.enr.inference.arch.ArchitectureRegistry.withBuiltins()
-                .find(arch.family())
-                .map(a -> a.executorKind() == ai.enr.inference.arch.ArchitectureAdapter.ExecutorKind.HYBRID)
-                .orElse(false);
+                .supportsExecutor(arch.family(),
+                        ai.enr.inference.arch.ArchitectureAdapter.ExecutorKind.HYBRID);
     }
 
     public HybridTransformer(Architecture arch, TransformerConfig config, ModelWeights weights,
@@ -178,6 +175,9 @@ public final class HybridTransformer extends Transformer {
                 logits = runLayersLocked(chunk, kvCache, numBlocks, !last);
             }
             return logits;
+        } catch (RuntimeException | Error t) {
+            invalidateSessionAfterFailure(kvCache);
+            throw t;
         } finally {
             executionLock.unlock();
         }
@@ -198,9 +198,53 @@ public final class HybridTransformer extends Transformer {
                 System.arraycopy(hidden, 0, all, pos * dModel, n * dModel);
             }
             return all;
+        } catch (RuntimeException | Error t) {
+            invalidateSessionAfterFailure(kvCache);
+            throw t;
         } finally {
             executionLock.unlock();
         }
+    }
+
+    /**
+     * A failed forward may have already advanced device-resident recurrent/conv
+     * state or partially written layer KV entries. Drop the session and clear
+     * its KV cache so the next request starts from a well-defined empty state
+     * instead of continuing from a partially updated sequence.
+     */
+    private void invalidateSessionAfterFailure(KVCache kvCache) {
+        if (kvCache == null) {
+            return;
+        }
+        State removed;
+        synchronized (sessions) {
+            removed = sessions.remove(kvCache);
+        }
+        if (removed != null && hybridKernels != null) {
+            for (int b = 0; b < numBlocks; b++) {
+                if (removed.recurrent[b] != null) {
+                    hybridKernels.releaseResidentBuffer(removed.recurrent[b]);
+                    Arrays.fill(removed.recurrent[b], 0f);
+                }
+                if (removed.conv[b] != null) {
+                    hybridKernels.releaseResidentBuffer(removed.conv[b]);
+                    Arrays.fill(removed.conv[b], 0f);
+                }
+            }
+        }
+        if (hybridKernels != null) {
+            for (int b = 0; b < numBlocks; b++) {
+                float[] keyCache = kvCache.keyCache(b);
+                float[] valueCache = kvCache.valueCache(b);
+                if (keyCache != null) {
+                    hybridKernels.releaseResidentBuffer(keyCache);
+                }
+                if (valueCache != null) {
+                    hybridKernels.releaseResidentBuffer(valueCache);
+                }
+            }
+        }
+        kvCache.clear();
     }
 
     private float[] run(int[] ids, KVCache kvCache, boolean hiddenOnly) {
@@ -383,11 +427,11 @@ public final class HybridTransformer extends Transformer {
         for (int t = 0; t < seq; t++) {
             for (int h = 0; h < numVHeads; h++) {
                 int idx = t * numVHeads + h;
-                double sp = softplus(alpha[idx] + dtBias[h]);
+                double sp = HybridOps.softplus(alpha[idx] + dtBias[h]);
                 // ssm_a stores -exp(A_log) (llama.cpp converter), so the decay
                 // is a direct product with softplus(alpha + dt_bias).
                 g[idx] = (float) (aLog[h] * sp);
-                beta[idx] = (float) sigmoid(betaRaw[idx]);
+                beta[idx] = (float) HybridOps.sigmoid(betaRaw[idx]);
             }
         }
 
@@ -454,7 +498,7 @@ public final class HybridTransformer extends Transformer {
                     HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
                     for (int d = 0; d < headVDim; d++) {
                         float zv = z[zOff + d];
-                        core[rowOff + d] *= (float) (zv / (1.0 + Math.exp(-zv)));
+                        core[rowOff + d] *= HybridOps.silu(zv);
                     }
                 }
             }
@@ -561,7 +605,7 @@ public final class HybridTransformer extends Transformer {
         } else {
             cpuFallback("attention_sigmoid_mul");
             for (int i = 0; i < flat.length; i++) {
-                flat[i] *= (float) sigmoid(gate[i]);
+                flat[i] *= (float) HybridOps.sigmoid(gate[i]);
             }
         }
 
@@ -609,7 +653,7 @@ public final class HybridTransformer extends Transformer {
             h = new float[seq * dff];
             for (int i = 0; i < h.length; i++) {
                 float g = gate[i];
-                h[i] = (float) (g / (1.0 + Math.exp(-g))) * up[i];
+                h[i] = HybridOps.silu(g) * up[i];
             }
         }
         return matmul(p + "ffn_down.weight", h, seq, dff);
@@ -618,69 +662,14 @@ public final class HybridTransformer extends Transformer {
     // ---- helpers ----
 
     private float[] embed(int[] ids) {
-        int seq = ids.length;
-        float[] x = new float[seq * dModel];
-        QuantizedWeight emb = weights().quantizedWeight("token_embd.weight");
-        if (emb != null) {
-            float[] row = new float[dModel];
-            for (int r = 0; r < seq; r++) {
-                emb.getRow(ids[r], row);
-                System.arraycopy(row, 0, x, r * dModel, dModel);
-            }
-        } else {
-            FloatTensor e = weights().get("token_embd.weight");
-            float[] data = e.data();
-            for (int r = 0; r < seq; r++) {
-                System.arraycopy(data, ids[r] * dModel, x, r * dModel, dModel);
-            }
-        }
+        float[] x = new float[ids.length * dModel];
+        embedTokens(ids, x);
         return x;
     }
 
     /** {@code y = x @ W} where W may be stored quantized or F32. */
     private float[] matmul(String name, float[] x, int seq, int inDim) {
-        FloatTensor xt = FloatTensor.of(x, seq, inDim);
-        QuantizedWeight qw = weights().quantizedWeight(name);
-        if (qw != null) {
-            return backend().matmulQuantized(xt, qw).data();
-        }
-        FloatTensor w = weights().get(name);
-        return backend().matmul(xt, FloatTensor.of(w.data(), w.shape()[0], w.shape()[1])).data();
-    }
-
-    private static void addInPlace(float[] dst, float[] src) {
-        for (int i = 0; i < dst.length; i++) {
-            dst[i] += src[i];
-        }
-    }
-
-    private static double sigmoid(double x) {
-        return 1.0 / (1.0 + Math.exp(-x));
-    }
-
-    /** Numerically stable softplus: {@code log(1 + exp(x))}. */
-    private static double softplus(double x) {
-        if (x > 20.0) {
-            return x;
-        }
-        if (x < -20.0) {
-            return Math.exp(x);
-        }
-        return Math.log1p(Math.exp(x));
-    }
-
-    /** Diagnostics: count of operations that executed through portable CPU fallback. */
-    public Map<String, Long> cpuFallbackCounts() {
-        Map<String, Long> out = new java.util.TreeMap<>();
-        for (Map.Entry<String, java.util.concurrent.atomic.AtomicLong> e : cpuFallbacks.entrySet()) {
-            out.put(e.getKey(), e.getValue().get());
-        }
-        return out;
-    }
-
-    private void cpuFallback(String op) {
-        cpuFallbacks.computeIfAbsent(op, k -> new java.util.concurrent.atomic.AtomicLong())
-                .incrementAndGet();
+        return matmulWeight(FloatTensor.of(x, seq, inDim), name).data();
     }
 
     @Override

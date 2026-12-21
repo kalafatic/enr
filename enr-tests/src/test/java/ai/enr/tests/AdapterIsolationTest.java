@@ -96,6 +96,9 @@ class AdapterIsolationTest {
         assertNull(qwen3.denseTransformerLayout().attentionQBias(0));
         assertNotNull(qwen3.denseTransformerLayout().attentionQNorm(0));
         assertNull(llama.denseTransformerLayout().attentionQNorm(0));
+        assertTrue(qwen2.denseTransformerLayout().neoxRope());
+        assertTrue(qwen3.denseTransformerLayout().neoxRope());
+        assertFalse(llama.denseTransformerLayout().neoxRope());
     }
 
     @Test
@@ -122,6 +125,7 @@ class AdapterIsolationTest {
         assertTrue(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.ATTENTION_BIAS));
         assertTrue(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.UNTIED_OUTPUT));
         assertFalse(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.QK_NORM));
+        assertTrue(d2.requiredCapabilities().contains(ArchitectureDescriptor.Capability.NEOX_ROPE));
         assertTrue(new ai.enr.inference.arch.ExecutionPlanner()
                 .plan(d2, RuntimeCapabilities.current()).executable());
 
@@ -148,6 +152,7 @@ class AdapterIsolationTest {
         assertTrue(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.QK_NORM));
         assertTrue(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.UNTIED_OUTPUT));
         assertFalse(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.ATTENTION_BIAS));
+        assertTrue(d3.requiredCapabilities().contains(ArchitectureDescriptor.Capability.NEOX_ROPE));
         assertTrue(new ai.enr.inference.arch.ExecutionPlanner()
                 .plan(d3, RuntimeCapabilities.current()).executable());
     }

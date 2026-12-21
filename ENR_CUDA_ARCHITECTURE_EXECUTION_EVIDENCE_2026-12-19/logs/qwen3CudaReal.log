@@ -1,0 +1,17 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+qwen3 prefill                    maxDiff=0.208112 maxAbs=30.7084 relRms=0.010395 argmax 12095 vs 12095 (MATCH)
+qwen3 decode 0 tok=12095         maxDiff=0.032495 maxAbs=28.3583 relRms=0.001141 argmax 13 vs 13 (MATCH)
+qwen3 decode 1 tok=13            maxDiff=0.037375 maxAbs=27.1115 relRms=0.001558 argmax 2160 vs 2160 (MATCH)
+qwen3 decode 2 tok=2160          maxDiff=0.044381 maxAbs=31.1743 relRms=0.002505 argmax 279 vs 279 (MATCH)
+qwen3 decode 3 tok=279           maxDiff=0.045792 maxAbs=31.9077 relRms=0.002276 argmax 5114 vs 5114 (MATCH)
+qwen3 kv-growth                  maxDiff=0.204659 maxAbs=38.2716 relRms=0.008151 argmax 12095 vs 12095 (MATCH)

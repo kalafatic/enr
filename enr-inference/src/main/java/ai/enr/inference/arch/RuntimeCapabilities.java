@@ -33,11 +33,10 @@ public record RuntimeCapabilities(Set<Capability> executable, Set<Capability> pr
                 Capability.MLA,
                 Capability.MLA_LEGACY_KV_B,
                 Capability.MOE_TOPK,
-                // Qwen4 shared hybrid executor: hyper-connections and per-layer
-                // embeddings are wired. ATTENTION_INDEXER is served by the exact
-                // dense gated-attention fallback for sequences up to the model's
-                // indexer top-k; Qwen4Transformer rejects longer sequences
-                // explicitly instead of silently approximating the indexer.
+                // Qwen4 shared hybrid executor: hyper-connections, per-layer
+                // embeddings and the k-pool lightning-indexer sparse attention
+                // (QsaIndexer) are wired, including the top-k budget + incomplete
+                // tail selection beyond the model's indexer top_k.
                 Capability.HYPER_CONNECTION,
                 Capability.PER_LAYER_EMBEDDINGS,
                 Capability.ATTENTION_INDEXER,
@@ -45,7 +44,25 @@ public record RuntimeCapabilities(Set<Capability> executable, Set<Capability> pr
                 // per-head Q/K RMSNorm before RoPE, and untied output projection.
                 Capability.ATTENTION_BIAS,
                 Capability.QK_NORM,
-                Capability.UNTIED_OUTPUT);
+                Capability.UNTIED_OUTPUT,
+                Capability.NEOX_ROPE,
+                // Shared dense transformer extensions (Gemma/Phi/Nemotron/MiMo2).
+                Capability.LAYER_NORM,
+                Capability.GEGLU_FFN,
+                Capability.GELU_SEQUENTIAL_FFN,
+                Capability.SWIGLU_FUSED_FFN,
+                Capability.RELU_SQUARED_FFN,
+                Capability.PARALLEL_RESIDUAL_FFN,
+                Capability.POST_NORM,
+                Capability.SLIDING_WINDOW,
+                Capability.ATTENTION_LOGIT_SOFTCAP,
+                Capability.FINAL_LOGIT_SOFTCAP,
+                Capability.FUSED_QKV,
+                Capability.EMBEDDING_SCALE,
+                Capability.ATTENTION_SINKS,
+                Capability.ATTENTION_VALUE_SCALE,
+                Capability.SIGMOID_MOE,
+                Capability.MAMBA2_SSM);
         Set<Capability> primitives = EnumSet.noneOf(Capability.class);
         return new RuntimeCapabilities(executable, primitives);
     }

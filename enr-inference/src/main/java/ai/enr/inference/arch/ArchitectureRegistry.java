@@ -19,6 +19,16 @@ public final class ArchitectureRegistry {
         registry.register(new Qwen2Adapter());
         registry.register(new Qwen3Adapter());
         registry.register(new LlamaLayoutAdapter());
+        registry.register(new GemmaAdapter());
+        registry.register(new Gemma2Adapter());
+        registry.register(new Gemma3Adapter());
+        registry.register(new Phi2Adapter());
+        registry.register(new Phi3Adapter());
+        registry.register(new PhiMoeAdapter());
+        registry.register(new NemotronAdapter());
+        registry.register(new Mimo2Adapter());
+        registry.register(new DeepSeekV1Adapter());
+        registry.register(new NemotronHAdapter());
         registry.register(new Qwen35Adapter());
         registry.register(new Qwen4ExpAdapter());
         registry.register(new DeepSeekAdapter());
@@ -40,6 +50,21 @@ public final class ArchitectureRegistry {
 
     public boolean recognizes(String family) {
         return find(family).isPresent();
+    }
+
+    /** Whether a registered adapter selects the given shared executor kind. */
+    public boolean supportsExecutor(String family, ArchitectureAdapter.ExecutorKind kind) {
+        return find(family).map(a -> a.executorKind() == kind).orElse(false);
+    }
+
+    /**
+     * Support/verification status for a family, independent of registration.
+     * Unregistered families report {@link ArchitectureAdapter.SupportStatus#UNSUPPORTED}.
+     */
+    public ArchitectureAdapter.SupportStatus supportStatus(String family) {
+        return find(family)
+                .map(ArchitectureAdapter::supportStatus)
+                .orElse(ArchitectureAdapter.SupportStatus.UNSUPPORTED);
     }
 
     /** Describes a model via the adapter that recognizes its family. */

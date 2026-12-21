@@ -2,6 +2,7 @@ package ai.enr.inference.arch;
 
 import ai.enr.inference.arch.ArchitectureDescriptor.Capability;
 import ai.enr.inference.arch.ArchitectureDescriptor.MlpKind;
+import ai.enr.inference.arch.ArchitectureDescriptor.MoeSpec;
 import ai.enr.inference.arch.ArchitectureDescriptor.NormVariant;
 import ai.enr.inference.arch.ArchitectureDescriptor.RopeSpec;
 import ai.enr.inference.arch.ArchitectureDescriptor.RopeType;
@@ -26,38 +27,43 @@ import java.util.Set;
  * MLA, hyper-connections, ...) do <em>not</em> extend this class; they implement
  * {@link ArchitectureAdapter} directly.</p>
  */
-public abstract class AbstractStandardTransformerAdapter implements ArchitectureAdapter {
+public abstract class AbstractStandardTransformerAdapter extends AbstractDenseTransformerAdapter {
 
     @Override
     public ArchitectureDescriptor describe(GgufModelView v) {
         String f = v.architecture();
-        int dModel = (int) v.lng(f + ".embedding_length", 0);
-        int heads = (int) v.lng(f + ".attention.head_count", 0);
-        int kvHeads = (int) v.lng(f + ".attention.head_count_kv", heads);
-        int blocks = (int) v.lng(f + ".block_count", 0);
-        int dff = (int) v.lng(f + ".feed_forward_length", 0);
-        int context = (int) v.lng(f + ".context_length", 0);
-        int headDim = (int) v.lng(f + ".attention.key_length", 0);
+        int dModel = v.embeddingLength();
+        int heads = v.headCount();
+        int kvHeads = v.fieldInt("attention.head_count_kv", heads);
+        int blocks = v.blockCount();
+        int dff = v.feedForwardLength();
+        int context = v.contextLength(0);
+        int headDim = v.keyLength(0);
         if (headDim <= 0) {
-            headDim = (int) v.lng(f + ".attention.value_length", 0);
+            headDim = v.valueLength(0);
         }
         if (headDim <= 0) {
             headDim = heads > 0 ? dModel / heads : 0;
         }
-        int ropeDim = (int) v.lng(f + ".rope.dimension_count", headDim);
-        float eps = (float) v.dbl(f + ".attention.layer_norm_rms_epsilon", 1e-5);
-        float theta = (float) v.dbl(f + ".rope.freq_base", 10000.0);
-        int vocab = v.listSize("tokenizer.ggml.tokens");
+        int ropeDim = v.ropeDimensionCount(headDim);
+        float eps = v.normEps(1e-5f);
+        float theta = v.ropeTheta(10000.0f);
+        int vocab = v.tokenizerVocabSize();
 
         List<TokenMixerKind> mixers = new ArrayList<>();
         List<MlpKind> mlps = new ArrayList<>();
         for (int i = 0; i < blocks; i++) {
-            mixers.add(TokenMixerKind.FULL_ATTENTION);
-            mlps.add(MlpKind.DENSE_SWIGLU);
+            mixers.add(tokenMixerKind(v, i));
+            mlps.add(mlpKind(v, i));
         }
-        RopeSpec rope = new RopeSpec(RopeType.PARTIAL, ropeDim, theta, 1f, List.of());
-        Set<Capability> required = EnumSet.of(
-                Capability.ATTENTION_GQA, Capability.DENSE_SWIGLU, Capability.PARTIAL_ROPE);
+        RopeSpec rope = ropeSpec(v, f, ropeDim, theta);
+        Set<Capability> required = EnumSet.of(Capability.ATTENTION_GQA);
+        required.add(Capability.PARTIAL_ROPE);
+        addMlpCapabilities(required, mlps);
+        NormVariant norm = normVariant(v);
+        if (norm == NormVariant.LAYER_NORM) {
+            required.add(Capability.LAYER_NORM);
+        }
         DenseTransformerLayout layout = denseTransformerLayout();
         String outputWeight = layout != null && layout.outputWeight() != null
                 ? layout.outputWeight() : "output.weight";
@@ -65,10 +71,54 @@ public abstract class AbstractStandardTransformerAdapter implements Architecture
         if (!tieEmbeddings) {
             required.add(Capability.UNTIED_OUTPUT);
         }
+        if (layout != null && layout.neoxRope()) {
+            required.add(Capability.NEOX_ROPE);
+        }
         addRequiredCapabilities(required, v);
         return new ArchitectureDescriptor(f, vocab, dModel, heads, kvHeads, headDim, blocks, dff,
-                context, eps, tieEmbeddings, NormVariant.RMS_NORM, rope, mixers, mlps,
-                null, null, null, null, required);
+                context, eps, tieEmbeddings, norm, rope, mixers, mlps,
+                null, moeSpec(v), null, null, required);
+    }
+
+    /** Layer token mixer hook; standard dense families use full attention. */
+    protected TokenMixerKind tokenMixerKind(GgufModelView view, int layer) {
+        return TokenMixerKind.FULL_ATTENTION;
+    }
+
+    /** Per-layer FFN topology hook; classic Llama/Qwen layouts use SwiGLU. */
+    protected MlpKind mlpKind(GgufModelView view, int layer) {
+        return MlpKind.DENSE_SWIGLU;
+    }
+
+    /** Normalization variant hook; classic Llama/Qwen layouts use RMSNorm. */
+    protected NormVariant normVariant(GgufModelView view) {
+        return NormVariant.RMS_NORM;
+    }
+
+    /** Optional MoE descriptor hook; dense families return null. */
+    protected MoeSpec moeSpec(GgufModelView view) {
+        return null;
+    }
+
+    /** RoPE description hook; standard dense layouts use partial RoPE frequencies. */
+    protected RopeSpec ropeSpec(GgufModelView view, String family, int ropeDim, float theta) {
+        return new RopeSpec(RopeType.PARTIAL, ropeDim, theta, view.ropeFreqScale(), List.of());
+    }
+
+    private static void addMlpCapabilities(Set<Capability> required, List<MlpKind> mlps) {
+        for (MlpKind kind : mlps) {
+            switch (kind) {
+                case DENSE_SWIGLU -> required.add(Capability.DENSE_SWIGLU);
+                case DENSE_GEGLU -> required.add(Capability.GEGLU_FFN);
+                case DENSE_GELU -> required.add(Capability.GELU_SEQUENTIAL_FFN);
+                case DENSE_RELU_SQUARED -> required.add(Capability.RELU_SQUARED_FFN);
+                case DENSE_SWIGLU_FUSED -> {
+                    required.add(Capability.SWIGLU_FUSED_FFN);
+                    required.add(Capability.DENSE_SWIGLU);
+                }
+                case MOE_TOPK -> required.add(Capability.MOE_TOPK);
+            }
+        }
     }
 
     /**

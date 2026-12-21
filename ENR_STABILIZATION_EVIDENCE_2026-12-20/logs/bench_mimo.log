@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=mimo kind=HYBRID/qwen35 model=MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf arch=qwen35 warmMs=19084.64 steadyVramMB=8050.66
+BENCH PREFILL label=mimo tokens=12 medianMs=326.911 p95Ms=326.911 medianTokensPerSec=36.71 ttftMs=326.911
+BENCH DECODE label=mimo tokens=4 meanMs=21.935 medianMs=21.376 p95Ms=22.697 maxMs=22.697 meanTokensPerSec=45.59 greedy=[321, 71387, 15999, 4384]
+BENCH BATCH_SEQ label=mimo mode=per-token-executor batchedMs=N/A sequentialMs=N/A
+BENCH CONCURRENCY label=mimo sessions=2 tokensPerSession=2 singleTaskMs=175.63 singleDecodeTokensPerSec=11.39 concurrentWallMs=554.03 concurrentDecodeTokensPerSec=7.22 latencyP50Ms=530.42 latencyP95Ms=553.71
+BENCH OVERHEAD label=mimo kernelLaunches=996 kernelMs=71.848 launchHostMs=4.814 nonKernelWallMs=201.300 totalWallMs=273.149 nonKernelPercent=73.7
+BENCH DONE label=mimo fallbacks={} steadyVramMB=8050.66 endVramMB=8050.66 peakVramMB=9130.27

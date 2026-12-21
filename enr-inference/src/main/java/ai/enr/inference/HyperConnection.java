@@ -69,7 +69,7 @@ public final class HyperConnection {
         float[] inject = new float[hc * t];
         for (int i = 0; i < t; i++) {
             for (int r = 0; r < hcLr; r++) {
-                lo[r * t + i] = silu(loInject[(r) * t + i]);
+                lo[r * t + i] = HybridOps.silu(loInject[(r) * t + i]);
             }
             for (int r = 0; r < hc; r++) {
                 inject[r * t + i] = loInject[(hcLr + r) * t + i];
@@ -108,10 +108,6 @@ public final class HyperConnection {
                 }
             }
         }
-    }
-
-    private static float silu(float x) {
-        return (float) (x / (1.0 + Math.exp(-x)));
     }
 
     /** {@code y = A @ x * scale}, A is [rows][cols] row-major, x is [cols][t]. */

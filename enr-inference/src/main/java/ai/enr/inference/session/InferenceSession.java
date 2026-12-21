@@ -30,8 +30,8 @@ public final class InferenceSession {
         this.id = UUID.randomUUID().toString();
         this.modelId = modelId;
         this.config = config;
-        this.kvCache = new KVCache(config.numBlocks(), config.numKvHeads(),
-                config.headDim(), config.maxSeqLen());
+        this.kvCache = KVCache.withHeadDims(config.numBlocks(), config.numKvHeads(),
+                config.headDim(), config.valueHeadDim(), config.maxSeqLen());
         this.contextTokens = new ArrayList<>();
     }
 
@@ -39,8 +39,8 @@ public final class InferenceSession {
         this.id = id;
         this.modelId = modelId;
         this.config = config;
-        this.kvCache = new KVCache(config.numBlocks(), config.numKvHeads(),
-                config.headDim(), config.maxSeqLen());
+        this.kvCache = KVCache.withHeadDims(config.numBlocks(), config.numKvHeads(),
+                config.headDim(), config.valueHeadDim(), config.maxSeqLen());
         this.contextTokens = new ArrayList<>();
     }
 

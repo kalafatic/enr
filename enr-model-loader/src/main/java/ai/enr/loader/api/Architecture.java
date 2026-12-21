@@ -34,6 +34,7 @@ public final class Architecture {
     private int ssmInnerSize;
     private int ssmTimeStepRank;
     private int[] ropeSections = new int[0];
+    private boolean[] recurrentLayers = new boolean[0];
 
     // ---- Qwen4 (qwen4exp) metadata ----
     private int expertCount;
@@ -73,6 +74,20 @@ public final class Architecture {
     private float ropeYarnBetaSlow;
     private float attentionTempScale;
     private int attentionTempLength;
+
+    // ---- Dense / hybrid family metadata ----
+    private float attentionValueScale = 1.0f;
+    private float attentionLogitSoftcap;
+    private float finalLogitSoftcap;
+    private int slidingWindow;
+    private int slidingWindowPattern;
+    private boolean[] slidingWindowLayers = new boolean[0];
+    private float slidingWindowRopeTheta;
+    private int moeLatentSize;
+    private int expertGatingFunc = -1; // raw GGUF enum: 0 softmax, 1 sigmoid, 2 sqrt-softplus
+    private int[] headCountLayers = new int[0];
+    private int[] headCountKvLayers = new int[0];
+    private int[] feedForwardLayers = new int[0];
 
     public String family() {
         return family;
@@ -192,7 +207,11 @@ public final class Architecture {
     }
 
     public int ropeDim() {
-        return ropeDim > 0 ? ropeDim : headDim();
+        // llama.cpp defaults n_rot_full to n_embd_head_k_full (key length), not
+        // the residual-derived head dimension (dModel/numHeads). They differ for
+        // architectures such as Qwen3-0.6B and Gemma3-270M where key_length is
+        // explicitly larger than dModel/numHeads.
+        return ropeDim > 0 ? ropeDim : keyLength();
     }
 
     public Architecture ropeDim(int ropeDim) {
@@ -306,9 +325,23 @@ public final class Architecture {
         return this;
     }
 
+    /**
+     * Explicit per-layer linear-attention schedule ({@code attention.recurrent_layers})
+     * when present in the metadata; empty means derive from {@code full_attention_interval}.
+     */
+    public boolean[] recurrentLayers() {
+        return recurrentLayers.clone();
+    }
+
+    public Architecture recurrentLayers(boolean[] recurrentLayers) {
+        this.recurrentLayers = recurrentLayers == null ? new boolean[0] : recurrentLayers.clone();
+        return this;
+    }
+
     /** Whether the model interleaves linear-attention (SSM) and full-attention layers. */
     public boolean isHybrid() {
-        return fullAttentionInterval > 0 && ssmInnerSize > 0 && ssmTimeStepRank > 0;
+        return ssmInnerSize > 0 && ssmTimeStepRank > 0
+                && (fullAttentionInterval > 0 || headCountKvLayers.length > 0);
     }
 
     public int headDim() {
@@ -404,6 +437,79 @@ public final class Architecture {
     public int attentionTempLength() { return attentionTempLength; }
     public Architecture attentionTempLength(int v) { this.attentionTempLength = v; return this; }
 
+    // ---- Dense / hybrid family accessors ----
+    /** Optional attention value/output scale ({@code attention.value_scale}); 1.0 when unset. */
+    public float attentionValueScale() { return attentionValueScale; }
+    public Architecture attentionValueScale(float v) { this.attentionValueScale = v > 0f ? v : 1.0f; return this; }
+    /** Gemma2 attention-logit softcapping constant; 0 when disabled. */
+    public float attentionLogitSoftcap() { return attentionLogitSoftcap; }
+    public Architecture attentionLogitSoftcap(float v) { this.attentionLogitSoftcap = v; return this; }
+    /** Optional final logit softcapping constant; 0 when disabled. */
+    public float finalLogitSoftcap() { return finalLogitSoftcap; }
+    public Architecture finalLogitSoftcap(float v) { this.finalLogitSoftcap = v; return this; }
+    /** Sliding-window size for SWA layers; 0 when full attention. */
+    public int slidingWindow() { return slidingWindow; }
+    public Architecture slidingWindow(int v) { this.slidingWindow = v; return this; }
+    /**
+     * Scalar SWA pattern period (llama.cpp {@code set_swa_pattern}, dense-first=false),
+     * or 0 when the pattern is absent/array-derived.
+     */
+    public int slidingWindowPattern() { return slidingWindowPattern; }
+    public Architecture slidingWindowPattern(int v) { this.slidingWindowPattern = v; return this; }
+    /** Explicit per-layer SWA schedule when GGUF stores {@code attention.sliding_window_pattern} as an array. */
+    public boolean[] slidingWindowLayers() { return slidingWindowLayers.clone(); }
+    public Architecture slidingWindowLayers(boolean[] v) {
+        this.slidingWindowLayers = v == null ? new boolean[0] : v.clone();
+        return this;
+    }
+    /** RoPE theta override for SWA layers ({@code rope.freq_base_swa}); 0 when unset. */
+    public float slidingWindowRopeTheta() { return slidingWindowRopeTheta; }
+    public Architecture slidingWindowRopeTheta(float v) { this.slidingWindowRopeTheta = v; return this; }
+    /** MoE latent projection width ({@code moe_latent_size}); 0 disables latent projections. */
+    public int moeLatentSize() { return moeLatentSize; }
+    public Architecture moeLatentSize(int v) { this.moeLatentSize = v; return this; }
+    /** Raw GGUF {@code expert_gating_func} enum, or -1 when absent. */
+    public int expertGatingFunc() { return expertGatingFunc; }
+    public Architecture expertGatingFunc(int v) { this.expertGatingFunc = v; return this; }
+    /** Explicit per-layer attention head counts when GGUF stores an array. */
+    public int[] headCountLayers() { return headCountLayers.clone(); }
+    public Architecture headCountLayers(int[] v) { this.headCountLayers = v == null ? new int[0] : v.clone(); return this; }
+    /** Explicit per-layer KV head counts when GGUF stores an array (0 marks non-attention/recurrent layers). */
+    public int[] headCountKvLayers() { return headCountKvLayers.clone(); }
+    public Architecture headCountKvLayers(int[] v) { this.headCountKvLayers = v == null ? new int[0] : v.clone(); return this; }
+    /** Explicit per-layer FFN widths when GGUF stores an array. */
+    public int[] feedForwardLayers() { return feedForwardLayers.clone(); }
+    public Architecture feedForwardLayers(int[] v) { this.feedForwardLayers = v == null ? new int[0] : v.clone(); return this; }
+    /** Head count for a specific layer, falling back to the scalar/global value. */
+    public int numHeadsForLayer(int layer) {
+        return layer >= 0 && layer < headCountLayers.length && headCountLayers[layer] > 0
+                ? headCountLayers[layer] : numHeads;
+    }
+    /** KV head count for a specific layer; zero is meaningful for recurrent layers. */
+    public int numKvHeadsForLayer(int layer) {
+        return layer >= 0 && layer < headCountKvLayers.length
+                ? headCountKvLayers[layer] : numKvHeads();
+    }
+    /** FFN width for a specific layer; zero is meaningful for non-FFN layers in hybrid models. */
+    public int feedForwardForLayer(int layer) {
+        return layer >= 0 && layer < feedForwardLayers.length
+                ? feedForwardLayers[layer] : dff;
+    }
+    /**
+     * Whether a non-attention recurrent mixer is active on this layer. Explicit
+     * {@code recurrent_layers} takes precedence; otherwise hybrid models with
+     * per-layer metadata mark recurrent layers as those with no attention heads
+     * and no dense FFN, matching llama.cpp's nemotron_h classification.
+     */
+    public boolean isRecurrentLayer(int layer) {
+        if (layer >= 0 && layer < recurrentLayers.length) {
+            return recurrentLayers[layer];
+        }
+        return layer >= 0 && layer < headCountKvLayers.length && headCountKvLayers.length > 1
+                && numKvHeadsForLayer(layer) == 0
+                && layer < feedForwardLayers.length && feedForwardLayers[layer] == 0;
+    }
+
     public void validate() throws LoadException {
         if (vocabSize <= 0) throw new LoadException("Invalid vocab_size: " + vocabSize);
         if (dModel <= 0) throw new LoadException("Invalid d_model: " + dModel);
@@ -421,7 +527,7 @@ public final class Architecture {
         }
         if (dff <= 0) throw new LoadException("Invalid dff: " + dff);
         if (maxSeqLen <= 0) throw new LoadException("Invalid max_seq_len: " + maxSeqLen);
-        if (dModel % numHeads != 0) {
+        if (dModel % numHeads != 0 && headCountLayers.length == 0) {
             throw new LoadException("d_model (" + dModel + ") not divisible by num_heads (" + numHeads + ")");
         }
     }
@@ -475,6 +581,27 @@ public final class Architecture {
         }
         if (ropeSections.length > 0) {
             m.put("rope_sections", java.util.Arrays.toString(ropeSections));
+        }
+        if (slidingWindow > 0) {
+            m.put("sliding_window", slidingWindow);
+        }
+        if (slidingWindowPattern > 0) {
+            m.put("sliding_window_pattern", slidingWindowPattern);
+        }
+        if (slidingWindowLayers.length > 0) {
+            m.put("sliding_window_layers", java.util.Arrays.toString(slidingWindowLayers));
+        }
+        if (attentionLogitSoftcap > 0f) {
+            m.put("attention_logit_softcap", attentionLogitSoftcap);
+        }
+        if (finalLogitSoftcap > 0f) {
+            m.put("final_logit_softcap", finalLogitSoftcap);
+        }
+        if (attentionValueScale != 1.0f) {
+            m.put("attention_value_scale", attentionValueScale);
+        }
+        if (moeLatentSize > 0) {
+            m.put("moe_latent_size", moeLatentSize);
         }
         m.put("embedding_tied", embeddingTied);
         return m;

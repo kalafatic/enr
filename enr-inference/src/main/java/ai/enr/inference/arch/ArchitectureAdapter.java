@@ -1,5 +1,7 @@
 package ai.enr.inference.arch;
 
+import ai.enr.loader.api.Architecture;
+
 /**
  * Architecture adapter: the single extension point for a model family. An adapter
  * recognizes its GGUF family and produces the unified {@link ArchitectureDescriptor}.
@@ -20,7 +22,21 @@ public interface ArchitectureAdapter {
         /** Qwen4 hybrid MoE/hyper-connection/PLE executor. */
         QWEN4,
         /** DeepSeek MLA + MoE executor. */
-        DEEPSEEK
+        DEEPSEEK,
+        /** NVIDIA Nemotron-H hybrid Mamba2 + attention + dense/MoE executor. */
+        NEMOTRON_H
+    }
+
+    /**
+     * Verification/support maturity of an adapter, deliberately separate from
+     * adapter registration: an experimental or partially tested adapter can be
+     * registered without being presented as fully verified.
+     */
+    enum SupportStatus {
+        EXPERIMENTAL,
+        PARTIAL,
+        VERIFIED,
+        UNSUPPORTED
     }
 
     /** Stable adapter id (e.g. {@code "qwen35"}). */
@@ -28,6 +44,14 @@ public interface ArchitectureAdapter {
 
     /** Whether this adapter handles the given GGUF {@code general.architecture} family. */
     boolean recognizes(String family);
+
+    /**
+     * Support/verification status. New adapters default to EXPERIMENTAL until
+     * explicitly promoted after reference and real-model verification.
+     */
+    default SupportStatus supportStatus() {
+        return SupportStatus.EXPERIMENTAL;
+    }
 
     /** Parses the model metadata into the unified descriptor. */
     ArchitectureDescriptor describe(GgufModelView view);
@@ -51,5 +75,23 @@ public interface ArchitectureAdapter {
      */
     default DenseTransformerLayout denseTransformerLayout() {
         return executorKind() == ExecutorKind.STANDARD ? DenseTransformerLayout.standard() : null;
+    }
+
+    /**
+     * Optional behavioral contract for the shared standard dense executor.
+     * Non-standard executors ignore it. Default preserves the classic
+     * RMSNorm + SwiGLU + sequential residual behavior.
+     */
+    default DenseTransformerSpec denseTransformerSpec() {
+        return DenseTransformerSpec.standard();
+    }
+
+    /**
+     * Architecture-aware behavioral contract for the shared dense executor.
+     * Families whose spec depends on parsed model geometry/scale metadata
+     * override this overload; the default keeps static specs unchanged.
+     */
+    default DenseTransformerSpec denseTransformerSpec(Architecture arch) {
+        return denseTransformerSpec();
     }
 }

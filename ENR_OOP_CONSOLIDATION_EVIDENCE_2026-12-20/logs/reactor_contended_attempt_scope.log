@@ -1,0 +1,97 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+tokenizer ms: 4k=35 8k=117 32k=429
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+CUDA device: DeviceInfo[CUDA:0 'NVIDIA GeForce RTX 5070 Ti' available=true memory=15841MB free=549MB]
+Q8_0 MMA seq=64 maxAbs=98.02166 maxDiff=NaN
+Q8 dispatch seq=1 in=512 out=127 mma=false maxDiff=NaN tol=0.001
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m16[m, [1;31mFailures: [0;1;31m5[m, Errors: 0, Skipped: 0, Time elapsed: 3.318 s[1;31m <<< FAILURE![m -- in ai.enr.compute.cuda.[1mCudaBackendTest[m
+[[1;31mERROR[m] ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0DecodeMatchesCpu -- Time elapsed: 0.068 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: max difference NaN exceeds tolerance 0.001 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at ai.enr.compute.cuda.CudaBackendTest.assertClose(CudaBackendTest.java:408)
+	at ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0DecodeMatchesCpu(CudaBackendTest.java:165)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0MmaPrefillMatchesCpuWithBoundedDrift -- Time elapsed: 0.073 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Q8_0 MMA prefill drift too large: maxDiff=NaN maxAbs=98.02166 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0MmaPrefillMatchesCpuWithBoundedDrift(CudaBackendTest.java:185)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0MatmulMatchesCpu -- Time elapsed: 0.046 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: max difference NaN exceeds tolerance 0.001 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at ai.enr.compute.cuda.CudaBackendTest.assertClose(CudaBackendTest.java:408)
+	at ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0MatmulMatchesCpu(CudaBackendTest.java:151)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0ScratchLimitFallsBackToExactBatch -- Time elapsed: 2.532 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: scratch-limit row0 t=0 diff=NaN expected=114.62970990348592 actual=NaN ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0ScratchLimitFallsBackToExactBatch(CudaBackendTest.java:284)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0DispatchBoundariesMatchCpu -- Time elapsed: 0.048 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: dispatch case seq=1 in=512 out=127 maxDiff=NaN exceeds 0.001 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at ai.enr.compute.cuda.CudaBackendTest.quantizedQ8_0DispatchBoundariesMatchCpu(CudaBackendTest.java:230)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  CudaBackendTest.quantizedQ8_0DecodeMatchesCpu:165->assertClose:408 max difference NaN exceeds tolerance 0.001 ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31m  CudaBackendTest.quantizedQ8_0DispatchBoundariesMatchCpu:230 dispatch case seq=1 in=512 out=127 maxDiff=NaN exceeds 0.001 ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31m  CudaBackendTest.quantizedQ8_0MatmulMatchesCpu:151->assertClose:408 max difference NaN exceeds tolerance 0.001 ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31m  CudaBackendTest.quantizedQ8_0MmaPrefillMatchesCpuWithBoundedDrift:185 Q8_0 MMA prefill drift too large: maxDiff=NaN maxAbs=98.02166 ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31m  CudaBackendTest.quantizedQ8_0ScratchLimitFallsBackToExactBatch:284 scratch-limit row0 t=0 diff=NaN expected=114.62970990348592 actual=NaN ==> expected: <true> but was: <false>[m
+[[1;31mERROR[m] [1;31mTests run: 22, Failures: 5, Errors: 0, Skipped: 0[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36menr-compute-cuda[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /home/petr/git/enr-221126/enr-compute-cuda/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[[1;31mERROR[m] 
+[[1;31mERROR[m] After correcting the problems, you can resume the build with the command
+[[1;31mERROR[m]   [1mmvn <args> -rf :enr-compute-cuda[m

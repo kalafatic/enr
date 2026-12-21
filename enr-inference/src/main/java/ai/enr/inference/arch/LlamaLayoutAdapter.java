@@ -23,4 +23,9 @@ public final class LlamaLayoutAdapter extends AbstractStandardTransformerAdapter
             default -> false;
         };
     }
+
+    @Override
+    public SupportStatus supportStatus() {
+        return SupportStatus.PARTIAL;
+    }
 }

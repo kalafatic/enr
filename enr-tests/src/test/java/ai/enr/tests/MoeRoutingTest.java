@@ -114,4 +114,29 @@ class MoeRoutingTest {
         }
         assertEquals(2.5f, sum, 1e-4f);
     }
+
+    @Test
+    void sigmoidRoutingMatchesLlamaCppSemantics() {
+        float[] logits = {0.3f, -1.2f, 2.0f, 0.7f};
+        float[] bias = {0f, 0f, -3f, 0.1f};
+        MoeRouting.Selection sel = MoeRouting.routeSigmoid(logits, bias, 2, 0, 0, true, 1.5f);
+        double[] p = new double[logits.length];
+        double[] select = new double[logits.length];
+        for (int i = 0; i < logits.length; i++) {
+            p[i] = 1.0 / (1.0 + Math.exp(-logits[i]));
+            select[i] = p[i] + bias[i];
+        }
+        Integer[] order = {0, 1, 2, 3};
+        java.util.Arrays.sort(order, (x, y) -> Double.compare(select[y], select[x]));
+        int e0 = order[0], e1 = order[1];
+        double sum = p[e0] + p[e1];
+        assertEquals(e0, sel.indices()[0]);
+        assertEquals(e1, sel.indices()[1]);
+        assertEquals((float) (p[e0] / sum * 1.5f), sel.weights()[0], 1e-6f);
+        assertEquals((float) (p[e1] / sum * 1.5f), sel.weights()[1], 1e-6f);
+        // Unnormalised sigmoid routing keeps the raw probabilities as weights.
+        MoeRouting.Selection raw = MoeRouting.routeSigmoid(logits, bias, 2, 0, 0, false, 0f);
+        assertEquals((float) p[e0], raw.weights()[0], 1e-6f);
+        assertEquals((float) p[e1], raw.weights()[1], 1e-6f);
+    }
 }

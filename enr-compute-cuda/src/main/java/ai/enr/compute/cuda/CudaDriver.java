@@ -153,8 +153,34 @@ public final class CudaDriver {
 
     /** CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES. */
     public static final int CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES = 8;
+    /** CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_BLOCK = 1;
+    /** CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK = 8;
+    /** CU_DEVICE_ATTRIBUTE_WARP_SIZE. */
+    public static final int CU_DEVICE_ATTRIBUTE_WARP_SIZE = 10;
+    /** CU_DEVICE_ATTRIBUTE_MAX_REGISTERS_PER_BLOCK. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_REGISTERS_PER_BLOCK = 12;
     /** CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT. */
     public static final int CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT = 16;
+    /** CU_DEVICE_ATTRIBUTE_L2_CACHE_SIZE. */
+    public static final int CU_DEVICE_ATTRIBUTE_L2_CACHE_SIZE = 38;
+    /** CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_MULTIPROCESSOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_THREADS_PER_MULTIPROCESSOR = 39;
+    /** CU_DEVICE_ATTRIBUTE_ASYNC_ENGINE_COUNT. */
+    public static final int CU_DEVICE_ATTRIBUTE_ASYNC_ENGINE_COUNT = 40;
+    /** CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR = 75;
+    /** CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR = 76;
+    /** CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_MULTIPROCESSOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_MULTIPROCESSOR = 81;
+    /** CU_DEVICE_ATTRIBUTE_MAX_REGISTERS_PER_MULTIPROCESSOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_REGISTERS_PER_MULTIPROCESSOR = 82;
+    /** CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_SHARED_MEMORY_PER_BLOCK_OPTIN = 97;
+    /** CU_DEVICE_ATTRIBUTE_MAX_BLOCKS_PER_MULTIPROCESSOR. */
+    public static final int CU_DEVICE_ATTRIBUTE_MAX_BLOCKS_PER_MULTIPROCESSOR = 106;
     /** CU_STREAM_NON_BLOCKING. */
     public static final int CU_STREAM_NON_BLOCKING = 1;
     /** CU_STREAM_CAPTURE_MODE_RELAXED. */
@@ -170,6 +196,9 @@ public final class CudaDriver {
     public static int cuDriverGetVersion(Arena arena) throws Throwable {
         MemorySegment version = arena.allocate(ValueLayout.JAVA_INT);
         int rc = (int) CU_DRIVER_GET_VERSION.invoke(version);
+        if (rc != CUDA_SUCCESS) {
+            return 0;
+        }
         return version.get(ValueLayout.JAVA_INT, 0);
     }
 

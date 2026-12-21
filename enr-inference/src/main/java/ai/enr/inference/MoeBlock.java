@@ -27,6 +27,35 @@ public final class MoeBlock {
     }
 
     /**
+     * Resolves the packed quantized expert slices selected by routing. The
+     * common GGUF 3-D expert layout has {@code rows * cols} elements per expert
+     * for both up/gate ({@code rows=nExpFfn, cols=nEmb}) and down
+     * ({@code rows=nEmb, cols=nExpFfn}), so one helper handles all three
+     * tensors. Returns {@code null} when {@code tensorName} is {@code null}
+     * (e.g. gate for an un-gated ReLU-squared expert).
+     */
+    public static QuantizedWeight[] expertSlices(ModelWeights weights, String tensorName,
+                                                 int[] experts, int rows, int cols) {
+        if (tensorName == null) {
+            return null;
+        }
+        QuantizedWeight[] slices = new QuantizedWeight[experts.length];
+        for (int i = 0; i < experts.length; i++) {
+            slices[i] = weights.expertQuantized(tensorName, experts[i] * rows * cols,
+                    rows, cols);
+        }
+        return slices;
+    }
+
+    /** Feed-forward nonlinearity of a routed/shared expert. */
+    public enum Activation {
+        /** {@code silu(gate) * up}. */
+        SWIGLU,
+        /** Sequential {@code max(0, up)^2} (no gate projection). */
+        RELU_SQUARED
+    }
+
+    /**
      * Weighted sum of the selected experts' SwiGLU FFNs over packed quantized
      * slices. {@code x} is {@code [nEmb]}; returns {@code [nEmb]}. {@code gate},
      * {@code up} and {@code down} hold the per-expert views aligned with
@@ -36,17 +65,36 @@ public final class MoeBlock {
                                                  QuantizedWeight[] gate, QuantizedWeight[] up,
                                                  QuantizedWeight[] down,
                                                  int[] expertIdx, float[] weights) {
+        return routedExpertsQuantized(x, nEmb, nExpFfn, gate, up, down,
+                expertIdx, weights, Activation.SWIGLU);
+    }
+
+    /** Routed experts over packed quantized slices with the given activation. */
+    public static float[] routedExpertsQuantized(float[] x, int nEmb, int nExpFfn,
+                                                 QuantizedWeight[] gate, QuantizedWeight[] up,
+                                                 QuantizedWeight[] down,
+                                                 int[] expertIdx, float[] weights,
+                                                 Activation activation) {
         float[] out = new float[nEmb];
-        float[] g = new float[nExpFfn];
+        float[] g = gate == null ? null : new float[nExpFfn];
         float[] u = new float[nExpFfn];
         float[] h = new float[nExpFfn];
         float[] d = new float[nEmb];
         for (int s = 0; s < expertIdx.length; s++) {
-            int e = expertIdx[s];
-            gemvQuantized(gate[s], x, g);
             gemvQuantized(up[s], x, u);
-            for (int j = 0; j < nExpFfn; j++) {
-                h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
+            switch (activation) {
+                case SWIGLU -> {
+                    gemvQuantized(gate[s], x, g);
+                    for (int j = 0; j < nExpFfn; j++) {
+                        h[j] = HybridOps.silu(g[j]) * u[j];
+                    }
+                }
+                case RELU_SQUARED -> {
+                    for (int j = 0; j < nExpFfn; j++) {
+                        float v = u[j] > 0f ? u[j] : 0f;
+                        h[j] = v * v;
+                    }
+                }
             }
             gemvQuantized(down[s], h, d);
             float w = weights[s];
@@ -68,14 +116,34 @@ public final class MoeBlock {
                                                  int nExpFfn, QuantizedWeight[] gate,
                                                  QuantizedWeight[] up, QuantizedWeight[] down,
                                                  int[] expertIdx, float[] weights) {
+        return routedExpertsQuantized(backend, x, nEmb, nExpFfn, gate, up, down,
+                expertIdx, weights, Activation.SWIGLU);
+    }
+
+    /** Backend-executing routed experts with the given activation. */
+    public static float[] routedExpertsQuantized(ComputeBackend backend, float[] x, int nEmb,
+                                                 int nExpFfn, QuantizedWeight[] gate,
+                                                 QuantizedWeight[] up, QuantizedWeight[] down,
+                                                 int[] expertIdx, float[] weights,
+                                                 Activation activation) {
         float[] out = new float[nEmb];
         float[] h = new float[nExpFfn];
         FloatTensor xt = FloatTensor.of(x, 1, nEmb);
         for (int s = 0; s < expertIdx.length; s++) {
-            float[] g = backend.matmulQuantized(xt, gate[s]).data();
             float[] u = backend.matmulQuantized(xt, up[s]).data();
-            for (int j = 0; j < nExpFfn; j++) {
-                h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
+            switch (activation) {
+                case SWIGLU -> {
+                    float[] g = backend.matmulQuantized(xt, gate[s]).data();
+                    for (int j = 0; j < nExpFfn; j++) {
+                        h[j] = HybridOps.silu(g[j]) * u[j];
+                    }
+                }
+                case RELU_SQUARED -> {
+                    for (int j = 0; j < nExpFfn; j++) {
+                        float v = u[j] > 0f ? u[j] : 0f;
+                        h[j] = v * v;
+                    }
+                }
             }
             float[] d = backend.matmulQuantized(FloatTensor.of(h, 1, nExpFfn), down[s]).data();
             float w = weights[s];
@@ -108,18 +176,36 @@ public final class MoeBlock {
     public static float[] routedExperts(float[] x, int nEmb, int nExpFfn,
                                         float[] upExps, float[] gateExps, float[] downExps,
                                         int[] expertIdx, float[] weights) {
+        return routedExperts(x, nEmb, nExpFfn, upExps, gateExps, downExps,
+                expertIdx, weights, Activation.SWIGLU);
+    }
+
+    /** Weighted routed experts over flat F32 expert tensors with the given activation. */
+    public static float[] routedExperts(float[] x, int nEmb, int nExpFfn,
+                                        float[] upExps, float[] gateExps, float[] downExps,
+                                        int[] expertIdx, float[] weights, Activation activation) {
         float[] out = new float[nEmb];
-        float[] g = new float[nExpFfn];
+        float[] g = activation == Activation.SWIGLU ? new float[nExpFfn] : null;
         float[] u = new float[nExpFfn];
         float[] h = new float[nExpFfn];
         for (int s = 0; s < expertIdx.length; s++) {
             int e = expertIdx[s];
             float w = weights[s];
             int expBase = e * nExpFfn * nEmb;
-            gemv(gateExps, expBase, nExpFfn, nEmb, x, g);   // [ffn][emb] @ x
             gemv(upExps, expBase, nExpFfn, nEmb, x, u);
-            for (int j = 0; j < nExpFfn; j++) {
-                h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
+            switch (activation) {
+                case SWIGLU -> {
+                    gemv(gateExps, expBase, nExpFfn, nEmb, x, g);
+                    for (int j = 0; j < nExpFfn; j++) {
+                        h[j] = HybridOps.silu(g[j]) * u[j];
+                    }
+                }
+                case RELU_SQUARED -> {
+                    for (int j = 0; j < nExpFfn; j++) {
+                        float v = u[j] > 0f ? u[j] : 0f;
+                        h[j] = v * v;
+                    }
+                }
             }
             int downBase = e * nEmb * nExpFfn;
             for (int i = 0; i < nEmb; i++) {
@@ -147,9 +233,9 @@ public final class MoeBlock {
         gemv(gateShexp, 0, nExpFfn, nEmb, x, g);
         gemv(upShexp, 0, nExpFfn, nEmb, x, u);
         for (int j = 0; j < nExpFfn; j++) {
-            h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
+            h[j] = HybridOps.silu(g[j]) * u[j];
         }
-        float gate = (float) (1.0 / (1.0 + Math.exp(-sharedGateLogit)));
+        float gate = (float) HybridOps.sigmoid(sharedGateLogit);
         float[] out = new float[nEmb];
         for (int i = 0; i < nEmb; i++) {
             double acc = 0.0;

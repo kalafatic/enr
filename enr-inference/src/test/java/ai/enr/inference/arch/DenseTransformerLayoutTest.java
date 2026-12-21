@@ -42,6 +42,8 @@ class DenseTransformerLayoutTest {
         assertEquals(DenseTransformerLayout.llama(), new Llama3Adapter().denseTransformerLayout());
         assertNull(DenseTransformerLayout.llama().attentionQNorm(0));
         assertNull(DenseTransformerLayout.llama().outputBias());
+        assertFalse(DenseTransformerLayout.llama().neoxRope(),
+                "llama uses consecutive-pair RoPE");
     }
 
     @Test
@@ -54,6 +56,7 @@ class DenseTransformerLayoutTest {
         assertEquals("output.weight", qwen2.outputWeight());
         assertNull(qwen2.attentionQNorm(0));
         assertNull(qwen2.attentionKNorm(0));
+        assertTrue(qwen2.neoxRope(), "Qwen2 uses NEOX half-split RoPE");
         assertEquals(DenseTransformerLayout.llama().projectionTensors(5), qwen2.projectionTensors(5));
     }
 
@@ -67,6 +70,7 @@ class DenseTransformerLayoutTest {
         assertNull(qwen3.attentionQBias(0));
         assertNull(qwen3.attentionKBias(0));
         assertNull(qwen3.attentionVBias(0));
+        assertTrue(qwen3.neoxRope(), "Qwen3 uses NEOX half-split RoPE");
         assertEquals(DenseTransformerLayout.llama().projectionTensors(5), qwen3.projectionTensors(5));
     }
 

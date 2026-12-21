@@ -72,6 +72,12 @@ class Qwen4GenerationTest {
         for (int id : generated) {
             assertTrue(id >= 0 && id < arch.vocabSize(), "invalid token id " + id);
         }
+        // Exact greedy agreement with upstream llama.cpp on the released
+        // 40-trunk-layer Qwen4 GGUF (same bytes, same prompt).
+        if (arch.numBlocks() == 41 && arch.vocabSize() == 248320) {
+            assertEquals(List.of(11751, 13, 561, 6511), generated,
+                    "real Qwen4 greedy tokens drifted from upstream reference");
+        }
     }
 
     private static int argmax(float[] v) {

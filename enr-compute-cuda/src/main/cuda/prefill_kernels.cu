@@ -472,7 +472,7 @@ extern "C" __global__ void embedding_dyn(
 extern "C" __global__ void rope_llama_batch(
         float* __restrict__ buf,
         int totalPerRow, int headDim, int ropeDim,
-        float theta, float freqScale, int pos0, int seq) {
+        float theta, float freqScale, int pos0, int seq, int neox) {
     int pairsPerHead = ropeDim >> 1;
     int heads = totalPerRow / headDim;
     int pairsPerRow = heads * pairsPerHead;
@@ -483,16 +483,17 @@ extern "C" __global__ void rope_llama_batch(
     int rem = (int)(idx - (long long)row * pairsPerRow);
     int head = rem / pairsPerHead;
     int pair = rem - head * pairsPerHead;
-    int i = pair << 1;
-    float invFreq = powf(theta, -((float)i / (float)ropeDim)) * freqScale;
+    int i = neox ? pair : (pair << 1);
+    int j = neox ? pair + pairsPerHead : (pair << 1) + 1;
+    float invFreq = powf(theta, -(2.0f * (float)pair / (float)ropeDim)) * freqScale;
     float angle = (float)(pos0 + row) * invFreq;
     float c = cosf(angle);
     float s = sinf(angle);
-    long long off = (long long)row * totalPerRow + (long long)head * headDim + i;
-    float a = buf[off];
-    float b = buf[off + 1];
-    buf[off] = a * c - b * s;
-    buf[off + 1] = a * s + b * c;
+    long long base = (long long)row * totalPerRow + (long long)head * headDim;
+    float a = buf[base + i];
+    float b = buf[base + j];
+    buf[base + i] = a * c - b * s;
+    buf[base + j] = a * s + b * c;
 }
 
 template <bool HALF_KV>
@@ -955,22 +956,24 @@ extern "C" __global__ void qkv_rope_fused_dyn(
 }
 
 __device__ __forceinline__ void apply_rope_pair(float* base, int pair, int headDim,
-        int ropeDim, float theta, float freqScale, int pos) {
-    int i = pair << 1;
-    float invFreq = powf(theta, -((float)i / (float)ropeDim)) * freqScale;
+        int ropeDim, float theta, float freqScale, int pos, int neox) {
+    int pairsPerHead = ropeDim >> 1;
+    int i = neox ? pair : (pair << 1);
+    int j = neox ? pair + pairsPerHead : (pair << 1) + 1;
+    float invFreq = powf(theta, -(2.0f * (float)pair / (float)ropeDim)) * freqScale;
     float angle = (float)pos * invFreq;
     float c = cosf(angle);
     float s = sinf(angle);
     float a = base[i];
-    float b = base[i + 1];
+    float b = base[j];
     base[i] = a * c - b * s;
-    base[i + 1] = a * s + b * c;
+    base[j] = a * s + b * c;
 }
 
 extern "C" __global__ void rope_llama_dual(
         float* q, float* k,
         int qTotal, int kTotal, int headDim, int ropeDim,
-        float theta, float freqScale, int pos) {
+        float theta, float freqScale, int pos, int neox) {
     int pairsPerHead = ropeDim >> 1;
     int qHeads = qTotal / headDim;
     int kHeads = kTotal / headDim;
@@ -981,12 +984,12 @@ extern "C" __global__ void rope_llama_dual(
     if (idx < qPairs) {
         int head = idx / pairsPerHead;
         int pair = idx - head * pairsPerHead;
-        apply_rope_pair(q + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos);
+        apply_rope_pair(q + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos, neox);
     } else {
         int local = idx - qPairs;
         int head = local / pairsPerHead;
         int pair = local - head * pairsPerHead;
-        apply_rope_pair(k + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos);
+        apply_rope_pair(k + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos, neox);
     }
 }
 
@@ -994,7 +997,7 @@ extern "C" __global__ void rope_llama_dual_dyn(
         float* q, float* k,
         const int* __restrict__ params,
         int qTotal, int kTotal, int headDim, int ropeDim,
-        float theta, float freqScale) {
+        float theta, float freqScale, int neox) {
     int pairsPerHead = ropeDim >> 1;
     int qHeads = qTotal / headDim;
     int kHeads = kTotal / headDim;
@@ -1006,12 +1009,12 @@ extern "C" __global__ void rope_llama_dual_dyn(
     if (idx < qPairs) {
         int head = idx / pairsPerHead;
         int pair = idx - head * pairsPerHead;
-        apply_rope_pair(q + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos);
+        apply_rope_pair(q + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos, neox);
     } else {
         int local = idx - qPairs;
         int head = local / pairsPerHead;
         int pair = local - head * pairsPerHead;
-        apply_rope_pair(k + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos);
+        apply_rope_pair(k + head * headDim, pair, headDim, ropeDim, theta, freqScale, pos, neox);
     }
 }
 
@@ -1045,7 +1048,7 @@ extern "C" __global__ void rmsnorm_heads_batch(
         weight = kWeight;
     }
     float* base = rowBuf + (long long) head * headDim;
-    float vals[4];
+    float vals[8];
     int count = 0;
     float sumSq = 0.0f;
     for (int d = lane; d < headDim; d += 32) {
@@ -4609,5 +4612,753 @@ extern "C" __global__ void argmax_f32(
     }
     if (warp == 0 && lane == 0) {
         dst[row] = argmax;
+    }
+}
+
+// ---------------------------------------------------------------- reusable dense extensions
+// Generic row normalization for the shared dense executor extensions:
+// mode 0 = RMSNorm, mode 1 = LayerNorm. Optional weight and bias pointers may be
+// null. One block per row; reduction uses shared double accumulators to match
+// the CPU reference's double precision semantics without lowering tolerances.
+extern "C" __global__ void row_norm(
+        const float* __restrict__ x,
+        const float* __restrict__ w,
+        const float* __restrict__ b,
+        float* __restrict__ y,
+        int rows, int dim, float eps, int mode) {
+    const int row = blockIdx.x;
+    if (row >= rows) return;
+    const int tid = threadIdx.x;
+    __shared__ double red[256];
+    const float* src = x + (long long) row * dim;
+    float* dst = y + (long long) row * dim;
+    if (mode == 0) {
+        double sumSq = 0.0;
+        for (int i = tid; i < dim; i += blockDim.x) {
+            double v = (double) src[i];
+            sumSq += v * v;
+        }
+        red[tid] = sumSq;
+        __syncthreads();
+        for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+            if (tid < s) red[tid] += red[tid + s];
+            __syncthreads();
+        }
+        double inv = 1.0 / sqrt(red[0] / (double) dim + (double) eps);
+        for (int i = tid; i < dim; i += blockDim.x) {
+            double v = (double) src[i] * inv;
+            if (w) v *= (double) w[i];
+            if (b) v += (double) b[i];
+            dst[i] = (float) v;
+        }
+    } else {
+        double sum = 0.0;
+        for (int i = tid; i < dim; i += blockDim.x) sum += (double) src[i];
+        red[tid] = sum;
+        __syncthreads();
+        for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+            if (tid < s) red[tid] += red[tid + s];
+            __syncthreads();
+        }
+        double mean = red[0] / (double) dim;
+        __syncthreads();
+        double varSum = 0.0;
+        for (int i = tid; i < dim; i += blockDim.x) {
+            double v = (double) src[i] - mean;
+            varSum += v * v;
+        }
+        red[tid] = varSum;
+        __syncthreads();
+        for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+            if (tid < s) red[tid] += red[tid + s];
+            __syncthreads();
+        }
+        double inv = 1.0 / sqrt(red[0] / (double) dim + (double) eps);
+        for (int i = tid; i < dim; i += blockDim.x) {
+            double v = ((double) src[i] - mean) * inv;
+            if (w) v *= (double) w[i];
+            if (b) v += (double) b[i];
+            dst[i] = (float) v;
+        }
+    }
+}
+
+// Generic dense activation kernels:
+// gated mode 0 = silu(g)*u, 1 = gelu(g)*u, 2 = relu(g)^2*u.
+// in-place mode 0 = silu(x), 1 = gelu(x), 2 = relu(x)^2.
+__device__ __forceinline__ float dense_gelu(float x) {
+    return 0.5f * x * (1.0f + tanhf(0.7978845608028654f * (x + 0.044715f * x * x * x)));
+}
+
+extern "C" __global__ void gated_activation(
+        const float* __restrict__ g,
+        const float* __restrict__ u,
+        float* __restrict__ y,
+        int n, int mode) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const float gv = g[i];
+    float a;
+    if (mode == 0) {
+        a = gv / (1.0f + expf(-gv));
+    } else if (mode == 1) {
+        a = dense_gelu(gv);
+    } else {
+        a = gv > 0.0f ? gv * gv : 0.0f;
+    }
+    y[i] = a * u[i];
+}
+
+extern "C" __global__ void inplace_activation(float* __restrict__ x, int n, int mode) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const float xv = x[i];
+    if (mode == 0) {
+        x[i] = xv / (1.0f + expf(-xv));
+    } else if (mode == 1) {
+        x[i] = dense_gelu(xv);
+    } else {
+        x[i] = xv > 0.0f ? xv * xv : 0.0f;
+    }
+}
+
+// Adds an optional per-output bias to every row of a [rows][dim] activation.
+extern "C" __global__ void add_bias_batch(
+        float* __restrict__ y,
+        const float* __restrict__ bias,
+        int rows, int dim) {
+    const int row = blockIdx.x;
+    if (row >= rows) return;
+    float* dst = y + (long long) row * dim;
+    for (int i = threadIdx.x; i < dim; i += blockDim.x) {
+        dst[i] += bias[i];
+    }
+}
+
+// Final-logit softcap: y = cap * tanh(y / cap).
+extern "C" __global__ void logit_softcap(float* __restrict__ y, int n, float cap) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) y[i] = cap * tanhf(y[i] / cap);
+}
+
+// ---------------------------------------------------------------- generic extended attention
+// Supports arbitrary headDim <= 256, optional sliding-window mask and optional
+// attention-logit softcap. The cache layout is the same head-major layout used
+// by the standard GpuTransformer kernels:
+//   cacheK/V: [kvHead][capacity][headDim]; q/out: [seq][heads][headDim].
+// The new K/V row is written to the cache by the owning head block; GQA sibling
+// blocks read the new row from kNew/vNew directly, so no cross-block ordering is
+// required. The direct and dyn wrappers share the implementation via template.
+template <bool HALF_KV, bool DYN>
+__device__ __forceinline__ void attention_decode_ext_impl(
+        const float* __restrict__ q,
+        const float* __restrict__ kNew,
+        const float* __restrict__ vNew,
+        void* __restrict__ cacheK,
+        void* __restrict__ cacheV,
+        float* __restrict__ out,
+        const int* __restrict__ params,
+        int heads, int kvHeads, int headDim, int kvLen, int capacity,
+        int window, float scale, float softcap, int explicitPos) {
+    const int head = blockIdx.x;
+    const int tid = threadIdx.x;
+    const int lane = tid & 31;
+    const int warp = tid >> 5;
+    const int nwarps = blockDim.x >> 5;
+    const int group = heads / kvHeads;
+    const int kvHead = head / group;
+    const int pos = DYN ? params[1] : explicitPos;
+    const int totalKv = DYN ? (pos + 1) : kvLen;
+    const int dpl = (headDim + 31) >> 5;
+    const int stride = headDim + 1;
+    extern __shared__ float sh[];
+    float* shO = sh;
+    float* shM = shO + nwarps * stride;
+    float* shL = shM + nwarps;
+
+    if ((head % group) == 0 && tid < headDim) {
+        long long off = ((long long) kvHead * capacity + pos) * headDim + tid;
+        float kf = kNew[(long long) kvHead * headDim + tid];
+        float vf = vNew[(long long) kvHead * headDim + tid];
+        if (HALF_KV) {
+            ((unsigned short*) cacheK)[off] = f32_to_f16(kf);
+            ((unsigned short*) cacheV)[off] = f32_to_f16(vf);
+        } else {
+            ((float*) cacheK)[off] = kf;
+            ((float*) cacheV)[off] = vf;
+        }
+    }
+
+    float qreg[8];
+#pragma unroll
+    for (int d = 0; d < 8; d++) {
+        int col = lane + 32 * d;
+        qreg[d] = (col < headDim) ? q[(long long) head * headDim + col] : 0.0f;
+    }
+    float m = -3.402823466e+38f;
+    float l = 0.0f;
+    float o[8];
+#pragma unroll
+    for (int d = 0; d < 8; d++) o[d] = 0.0f;
+    const long long headBase = (long long) kvHead * capacity * headDim;
+    const int minPos = (window > 0) ? max(0, pos - window + 1) : 0;
+    for (int p = warp; p < totalKv; p += nwarps) {
+        if (p < minPos) continue;
+        const bool last = (p == pos);
+        float dot = 0.0f;
+        if (last) {
+            const float* kn = kNew + (long long) kvHead * headDim;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) dot += qreg[d] * kn[col];
+            }
+        } else if (HALF_KV) {
+            const unsigned short* ck = (const unsigned short*) cacheK;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) dot += qreg[d] * f16_to_f32_hw(ck[headBase + (long long) p * headDim + col]);
+            }
+        } else {
+            const float* ck = (const float*) cacheK;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) dot += qreg[d] * ck[headBase + (long long) p * headDim + col];
+            }
+        }
+        dot = warp_reduce_sum_all(dot) * scale;
+        if (softcap > 0.0f) dot = softcap * tanhf(dot / softcap);
+        float newM = fmaxf(m, dot);
+        float pval = fast_exp(dot - newM);
+        if (newM > m) {
+            float alpha = (m <= -1.0e29f) ? 0.0f : fast_exp(m - newM);
+            l = l * alpha + pval;
+#pragma unroll
+            for (int d = 0; d < 8; d++) o[d] *= alpha;
+            m = newM;
+        } else {
+            l += pval;
+        }
+        if (last) {
+            const float* vn = vNew + (long long) kvHead * headDim;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) o[d] += pval * vn[col];
+            }
+        } else if (HALF_KV) {
+            const unsigned short* cv = (const unsigned short*) cacheV;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) o[d] += pval * f16_to_f32_hw(cv[headBase + (long long) p * headDim + col]);
+            }
+        } else {
+            const float* cv = (const float*) cacheV;
+#pragma unroll
+            for (int d = 0; d < 8; d++) {
+                int col = lane + 32 * d;
+                if (col < headDim) o[d] += pval * cv[headBase + (long long) p * headDim + col];
+            }
+        }
+    }
+#pragma unroll
+    for (int d = 0; d < 8; d++) {
+        int col = lane + 32 * d;
+        if (col < headDim) shO[warp * stride + col] = o[d];
+    }
+    if (lane == 0) {
+        shM[warp] = m;
+        shL[warp] = l;
+    }
+    __syncthreads();
+    if (tid < headDim) {
+        float maxM = -3.402823466e+38f;
+        for (int w = 0; w < nwarps; w++) {
+            if (shL[w] > 0.0f) maxM = fmaxf(maxM, shM[w]);
+        }
+        float acc = 0.0f, sumL = 0.0f;
+        for (int w = 0; w < nwarps; w++) {
+            if (shL[w] > 0.0f) {
+                float a = fast_exp(shM[w] - maxM);
+                sumL += shL[w] * a;
+                acc += shO[w * stride + tid] * a;
+            }
+        }
+        out[(long long) head * headDim + tid] = sumL > 0.0f ? acc / sumL : 0.0f;
+    }
+}
+
+extern "C" __global__ void attention_decode_ext(
+        const float* __restrict__ q, const float* __restrict__ kNew,
+        const float* __restrict__ vNew, void* __restrict__ cacheK,
+        void* __restrict__ cacheV, float* __restrict__ out,
+        int heads, int kvHeads, int headDim, int kvLen, int capacity,
+        int window, float scale, float softcap, int pos) {
+    attention_decode_ext_impl<false, false>(q, kNew, vNew, cacheK, cacheV, out, nullptr,
+            heads, kvHeads, headDim, kvLen, capacity, window, scale, softcap, pos);
+}
+
+extern "C" __global__ void attention_decode_ext_f16(
+        const float* __restrict__ q, const float* __restrict__ kNew,
+        const float* __restrict__ vNew, void* __restrict__ cacheK,
+        void* __restrict__ cacheV, float* __restrict__ out,
+        int heads, int kvHeads, int headDim, int kvLen, int capacity,
+        int window, float scale, float softcap, int pos) {
+    attention_decode_ext_impl<true, false>(q, kNew, vNew, cacheK, cacheV, out, nullptr,
+            heads, kvHeads, headDim, kvLen, capacity, window, scale, softcap, pos);
+}
+
+extern "C" __global__ void attention_decode_ext_dyn(
+        const float* __restrict__ q, const float* __restrict__ kNew,
+        const float* __restrict__ vNew, void* __restrict__ cacheK,
+        void* __restrict__ cacheV, float* __restrict__ out,
+        const int* __restrict__ params,
+        int heads, int kvHeads, int headDim, int capacity,
+        int window, float scale, float softcap) {
+    attention_decode_ext_impl<false, true>(q, kNew, vNew, cacheK, cacheV, out, params,
+            heads, kvHeads, headDim, 0, capacity, window, scale, softcap, 0);
+}
+
+extern "C" __global__ void attention_decode_ext_f16_dyn(
+        const float* __restrict__ q, const float* __restrict__ kNew,
+        const float* __restrict__ vNew, void* __restrict__ cacheK,
+        void* __restrict__ cacheV, float* __restrict__ out,
+        const int* __restrict__ params,
+        int heads, int kvHeads, int headDim, int capacity,
+        int window, float scale, float softcap) {
+    attention_decode_ext_impl<true, true>(q, kNew, vNew, cacheK, cacheV, out, params,
+            heads, kvHeads, headDim, 0, capacity, window, scale, softcap, 0);
+}
+
+// Generic prefill attention: one warp per query token (8 queries per block),
+// causal + optional sliding window + optional softcap, arbitrary headDim <= 256.
+// K/V are read from the head-major cache after kv_append_batch.
+extern "C" __global__ void attention_prefill_ext(
+        const float* __restrict__ q,
+        const float* __restrict__ cacheK,
+        const float* __restrict__ cacheV,
+        float* __restrict__ out,
+        int seq, int heads, int kvHeads, int headDim,
+        int capacity, int pos0, int window, float scale, float softcap) {
+    const int head = blockIdx.y;
+    const int qslot = blockIdx.x * 8 + (threadIdx.x >> 5);
+    const int tid = threadIdx.x;
+    const int lane = tid & 31;
+    const int warp = tid >> 5;
+    const int nwarps = blockDim.x >> 5;
+    if (qslot >= seq) return;
+    const int group = heads / kvHeads;
+    const int kvHead = head / group;
+    const int qpos = pos0 + qslot;
+    const int minC = (window > 0) ? max(0, qpos - window + 1) : 0;
+    const int dpl = (headDim + 31) >> 5;
+    float qreg[8];
+#pragma unroll
+    for (int d = 0; d < 8; d++) {
+        int col = lane + 32 * d;
+        qreg[d] = (col < headDim)
+                ? q[((long long) qslot * heads + head) * headDim + col] : 0.0f;
+    }
+    float m = -3.402823466e+38f;
+    float l = 0.0f;
+    float o[8];
+#pragma unroll
+    for (int d = 0; d < 8; d++) o[d] = 0.0f;
+    const long long headBase = (long long) kvHead * capacity * headDim;
+    // One warp owns this query and scans all attended keys.
+    for (int c = minC; c <= qpos; c++) {
+        float dot = 0.0f;
+        const float* ck = cacheK + headBase + (long long) c * headDim;
+#pragma unroll
+        for (int d = 0; d < 8; d++) {
+            int col = lane + 32 * d;
+            if (col < headDim) dot += qreg[d] * ck[col];
+        }
+        dot = warp_reduce_sum_all(dot) * scale;
+        if (softcap > 0.0f) dot = softcap * tanhf(dot / softcap);
+        float newM = fmaxf(m, dot);
+        float pval = fast_exp(dot - newM);
+        if (newM > m) {
+            float alpha = (m <= -1.0e29f) ? 0.0f : fast_exp(m - newM);
+            l = l * alpha + pval;
+#pragma unroll
+            for (int d = 0; d < 8; d++) o[d] *= alpha;
+            m = newM;
+        } else {
+            l += pval;
+        }
+        const float* cv = cacheV + headBase + (long long) c * headDim;
+#pragma unroll
+        for (int d = 0; d < 8; d++) {
+            int col = lane + 32 * d;
+            if (col < headDim) o[d] += pval * cv[col];
+        }
+    }
+    // Reduce the per-warp partial online-softmax into the block output using
+    // shared memory indexed by warp. Because each query is owned by exactly one
+    // warp in this simpler layout, write directly from that warp.
+    float inv = l > 0.0f ? 1.0f / l : 0.0f;
+    long long outOff = ((long long) qslot * heads + head) * headDim;
+#pragma unroll
+    for (int d = 0; d < 8; d++) {
+        int col = lane + 32 * d;
+        if (col < headDim) out[outOff + col] = o[d] * inv;
+    }
+}
+
+// Q8_0 split-layout embedding lookup (repacked layout: [rows*cols int8 | rows*cols/32 fp16 scales]).
+extern "C" __global__ void embedding_q8_0_split(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        int token,
+        int dModel, int rows) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int blocks = dModel >> 5;
+    const signed char* rowD = (const signed char*) w + (long long) token * dModel;
+    const unsigned char* rowS = w + (long long) rows * dModel
+            + (long long) token * blocks * 2;
+    const int b = d >> 5;
+    const float scale = load_f16(rowS + b * 2);
+    out[d] = scale * (float) rowD[d];
+}
+
+extern "C" __global__ void embedding_q8_0_split_dyn(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        const int* __restrict__ params,
+        int dModel, int rows) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int token = params[0];
+    const int blocks = dModel >> 5;
+    const signed char* rowD = (const signed char*) w + (long long) token * dModel;
+    const unsigned char* rowS = w + (long long) rows * dModel
+            + (long long) token * blocks * 2;
+    const int b = d >> 5;
+    const float scale = load_f16(rowS + b * 2);
+    out[d] = scale * (float) rowD[d];
+}
+
+extern "C" __global__ void embedding_batch_q8_0_split(
+        const unsigned char* __restrict__ w,
+        const int* __restrict__ tokens,
+        float* __restrict__ out,
+        int dModel, int seq, int rows) {
+    const int row = blockIdx.x;
+    if (row >= seq) return;
+    const int token = tokens[row];
+    const int blocks = dModel >> 5;
+    const signed char* rowD = (const signed char*) w + (long long) token * dModel;
+    const unsigned char* rowS = w + (long long) rows * dModel
+            + (long long) token * blocks * 2;
+    float* dst = out + (long long) row * dModel;
+    for (int d = threadIdx.x; d < dModel; d += blockDim.x) {
+        const int b = d >> 5;
+        const float scale = load_f16(rowS + b * 2);
+        dst[d] = scale * (float) rowD[d];
+    }
+}
+
+// Q5_K decode/batch GEMV and embedding: 176-byte super-blocks (d, dmin,
+// 12 scale bytes, 32 high-bit bytes, 128 low-nibble bytes) matching
+// GgufQuant.dequantizeBlockQ5_K. Reused by the shared extended dense path for
+// mixed-quant profiles such as Phi-2/Phi-3 Q4_K_M (Q5_K attn_qkv).
+__device__ __forceinline__ float q5_k_value(const unsigned char* blk, int e) {
+    const float d = load_f16(blk);
+    const float dmin = load_f16(blk + 2);
+    const int group = e >> 6;
+    const int rem = e & 63;
+    const int half = rem >> 5;
+    const int l = rem & 31;
+    const int is = group * 2 + half;
+    const int sm = scale_min_k4(is, blk + 4);
+    const int ql = blk[48 + group * 32 + l] & 0xFF;
+    const int qh = blk[16 + l] & 0xFF;
+    const int nib = half ? (ql >> 4) : (ql & 0xF);
+    const int mask = 1 << (2 * group + half);
+    const int v = nib + ((qh & mask) ? 16 : 0);
+    return d * (float) (sm & 0xFF) * (float) v - dmin * (float) ((sm >> 8) & 0xFF);
+}
+
+extern "C" __global__ void gemv_q5_k_warp(
+        const float* __restrict__ x,
+        const unsigned char* __restrict__ w,
+        float* __restrict__ y,
+        int in, int out) {
+    const int lane = threadIdx.x & 31;
+    const int warp = (blockIdx.x << 3) + (threadIdx.x >> 5);
+    if (warp >= out) return;
+    const int blocks = in >> 8;
+    const unsigned char* rowW = w + (long long) warp * blocks * 176;
+    float acc = 0.0f;
+    for (int b = 0; b < blocks; b++) {
+        const unsigned char* blk = rowW + (long long) b * 176;
+        const float* xb = x + b * 256;
+        for (int e = lane; e < 256; e += 32) {
+            acc += xb[e] * q5_k_value(blk, e);
+        }
+    }
+    acc = warp_reduce_sum(acc);
+    if (lane == 0) y[warp] = acc;
+}
+
+extern "C" __global__ void gemv_q5_k_batch(
+        const float* __restrict__ x,
+        const unsigned char* __restrict__ w,
+        float* __restrict__ y,
+        int in, int out, int seq) {
+    const int lane = threadIdx.x & 31;
+    const int row = (blockIdx.x << 3) + (threadIdx.x >> 5);
+    const int tok = blockIdx.y;
+    if (row >= out || tok >= seq) return;
+    const int blocks = in >> 8;
+    const unsigned char* rowW = w + (long long) row * blocks * 176;
+    const float* xr = x + (long long) tok * in;
+    float acc = 0.0f;
+    for (int b = 0; b < blocks; b++) {
+        const unsigned char* blk = rowW + (long long) b * 176;
+        const float* xb = xr + b * 256;
+        for (int e = lane; e < 256; e += 32) {
+            acc += xb[e] * q5_k_value(blk, e);
+        }
+    }
+    acc = warp_reduce_sum(acc);
+    if (lane == 0) y[(long long) tok * out + row] = acc;
+}
+
+extern "C" __global__ void embedding_q5_k(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        int token,
+        int dModel, int rows) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int blocks = dModel >> 8;
+    const unsigned char* rowW = w + (long long) token * blocks * 176;
+    const int b = d >> 8;
+    const int e = d & 255;
+    out[d] = q5_k_value(rowW + (long long) b * 176, e);
+}
+
+extern "C" __global__ void embedding_q5_k_dyn(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        const int* __restrict__ params,
+        int dModel, int rows) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int token = params[0];
+    const int blocks = dModel >> 8;
+    const unsigned char* rowW = w + (long long) token * blocks * 176;
+    const int b = d >> 8;
+    const int e = d & 255;
+    out[d] = q5_k_value(rowW + (long long) b * 176, e);
+}
+
+extern "C" __global__ void embedding_batch_q5_k(
+        const unsigned char* __restrict__ w,
+        const int* __restrict__ tokens,
+        float* __restrict__ out,
+        int dModel, int seq, int rows) {
+    const int row = blockIdx.x;
+    if (row >= seq) return;
+    const int token = tokens[row];
+    const int blocks = dModel >> 8;
+    const unsigned char* rowW = w + (long long) token * blocks * 176;
+    float* dst = out + (long long) row * dModel;
+    for (int d = threadIdx.x; d < dModel; d += blockDim.x) {
+        const int b = d >> 8;
+        const int e = d & 255;
+        dst[d] = q5_k_value(rowW + (long long) b * 176, e);
+    }
+}
+
+// Generic additional K-quant GEMV/embedding helpers for the extended dense
+// path: Q2_K (10) and Q3_K (11), matching GgufQuant.dequantizeBlockQ2_K /
+// dequantizeBlockQ3_K. The packed block layout and arithmetic are read from
+// the GGUF bytes directly.
+__device__ __forceinline__ unsigned int load_u32(const unsigned char* p) {
+    return (unsigned int) p[0] | ((unsigned int) p[1] << 8)
+            | ((unsigned int) p[2] << 16) | ((unsigned int) p[3] << 24);
+}
+
+__device__ __forceinline__ int int8_byte_word(unsigned int word, int idx) {
+    int b = (int) ((word >> ((idx & 3) * 8)) & 0xFFu);
+    return (b & 0x80) != 0 ? b - 256 : b;
+}
+
+__device__ __forceinline__ float q2_k_value(const unsigned char* blk, int e) {
+    const float d = load_f16(blk + 80);
+    const float dmin = load_f16(blk + 82);
+    const int n = e >> 7;
+    const int local = e & 127;
+    const int j = local >> 5;
+    const int rem = local & 31;
+    const int half = rem >> 4;
+    const int l = rem & 15;
+    const int is = n * 8 + j * 2 + half;
+    const int sc = blk[is] & 0xFF;
+    const float dl = d * (float) (sc & 0xF);
+    const float ml = dmin * (float) (sc >> 4);
+    const int qOff = 16 + n * 32 + half * 16;
+    const int qv = ((blk[qOff + l] & 0xFF) >> (2 * j)) & 3;
+    return dl * (float) qv - ml;
+}
+
+__device__ __forceinline__ float q3_k_value(const unsigned char* blk, int e) {
+    const float d = load_f16(blk + 108);
+    const unsigned int kmask1 = 0x03030303u;
+    const unsigned int kmask2 = 0x0f0f0f0fu;
+    unsigned int a0 = load_u32(blk + 96);
+    unsigned int a1 = load_u32(blk + 100);
+    unsigned int tmp = load_u32(blk + 104);
+    unsigned int a2 = ((a0 >> 4) & kmask2) | (((tmp >> 4) & kmask1) << 4);
+    unsigned int a3 = ((a1 >> 4) & kmask2) | (((tmp >> 6) & kmask1) << 4);
+    a0 = (a0 & kmask2) | (((tmp >> 0) & kmask1) << 4);
+    a1 = (a1 & kmask2) | (((tmp >> 2) & kmask1) << 4);
+    const int n = e >> 7;
+    const int local = e & 127;
+    const int j = local >> 5;
+    const int rem = local & 31;
+    const int half = rem >> 4;
+    const int l = rem & 15;
+    const int is = n * 8 + j * 2 + half;
+    unsigned int word = is < 4 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3;
+    const int sc = int8_byte_word(word, is) - 32;
+    const float dl = d * (float) sc;
+    const int mBit = 1 << (n * 4 + j);
+    const int hmOff = half * 16 + l;
+    const int hm = (blk[hmOff] & mBit) != 0 ? 0 : 4;
+    const int qOff = 32 + n * 32 + half * 16 + l;
+    const int qv = ((blk[qOff] & 0xFF) >> (2 * j)) & 3;
+    return dl * (float) (qv - hm);
+}
+
+__device__ __forceinline__ float iq4_nl_value(const unsigned char* blk, int e) {
+    const float d = load_f16(blk);
+    const int b = blk[2 + (e & 15)] & 0xFF;
+    const int nib = e < 16 ? (b & 0xF) : (b >> 4);
+    const int table[16] = {-127, -104, -83, -65, -49, -35, -22, -10,
+            1, 13, 25, 38, 53, 69, 89, 113};
+    return d * (float) table[nib];
+}
+
+__device__ __forceinline__ float extra_quant_value(const unsigned char* blk, int e, int type) {
+    if (type == 20) return iq4_nl_value(blk, e);
+    return type == 10 ? q2_k_value(blk, e) : q3_k_value(blk, e);
+}
+
+__device__ __forceinline__ int extra_block_bytes(int type) {
+    return type == 20 ? 18 : (type == 10 ? 84 : 110);
+}
+
+__device__ __forceinline__ int extra_block_elems(int type) {
+    return type == 20 ? 32 : 256;
+}
+
+extern "C" __global__ void gemv_extra_warp(
+        const float* __restrict__ x,
+        const unsigned char* __restrict__ w,
+        float* __restrict__ y,
+        int in, int out, int type) {
+    const int lane = threadIdx.x & 31;
+    const int warp = (blockIdx.x << 3) + (threadIdx.x >> 5);
+    if (warp >= out) return;
+    const int be = extra_block_elems(type);
+    const int blocks = in / be;
+    const int bb = extra_block_bytes(type);
+    const unsigned char* rowW = w + (long long) warp * blocks * bb;
+    float acc = 0.0f;
+    for (int b = 0; b < blocks; b++) {
+        const unsigned char* blk = rowW + (long long) b * bb;
+        const float* xb = x + b * be;
+        for (int e = lane; e < be; e += 32) {
+            acc += xb[e] * extra_quant_value(blk, e, type);
+        }
+    }
+    acc = warp_reduce_sum(acc);
+    if (lane == 0) y[warp] = acc;
+}
+
+extern "C" __global__ void gemv_extra_batch(
+        const float* __restrict__ x,
+        const unsigned char* __restrict__ w,
+        float* __restrict__ y,
+        int in, int out, int seq, int type) {
+    const int lane = threadIdx.x & 31;
+    const int row = (blockIdx.x << 3) + (threadIdx.x >> 5);
+    const int tok = blockIdx.y;
+    if (row >= out || tok >= seq) return;
+    const int be = extra_block_elems(type);
+    const int blocks = in / be;
+    const int bb = extra_block_bytes(type);
+    const unsigned char* rowW = w + (long long) row * blocks * bb;
+    const float* xr = x + (long long) tok * in;
+    float acc = 0.0f;
+    for (int b = 0; b < blocks; b++) {
+        const unsigned char* blk = rowW + (long long) b * bb;
+        const float* xb = xr + b * be;
+        for (int e = lane; e < be; e += 32) {
+            acc += xb[e] * extra_quant_value(blk, e, type);
+        }
+    }
+    acc = warp_reduce_sum(acc);
+    if (lane == 0) y[(long long) tok * out + row] = acc;
+}
+
+extern "C" __global__ void embedding_extra(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        int token,
+        int dModel, int type) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int be = extra_block_elems(type);
+    const int blocks = dModel / be;
+    const int bb = extra_block_bytes(type);
+    const unsigned char* rowW = w + (long long) token * blocks * bb;
+    const int b = d / be;
+    const int e = d - b * be;
+    out[d] = extra_quant_value(rowW + (long long) b * bb, e, type);
+}
+
+extern "C" __global__ void embedding_extra_dyn(
+        const unsigned char* __restrict__ w,
+        float* __restrict__ out,
+        const int* __restrict__ params,
+        int dModel, int type) {
+    const int d = blockIdx.x * blockDim.x + threadIdx.x;
+    if (d >= dModel) return;
+    const int token = params[0];
+    const int be = extra_block_elems(type);
+    const int blocks = dModel / be;
+    const int bb = extra_block_bytes(type);
+    const unsigned char* rowW = w + (long long) token * blocks * bb;
+    const int b = d / be;
+    const int e = d - b * be;
+    out[d] = extra_quant_value(rowW + (long long) b * bb, e, type);
+}
+
+extern "C" __global__ void embedding_extra_batch(
+        const unsigned char* __restrict__ w,
+        const int* __restrict__ tokens,
+        float* __restrict__ out,
+        int dModel, int seq, int type) {
+    const int row = blockIdx.x;
+    if (row >= seq) return;
+    const int token = tokens[row];
+    const int be = extra_block_elems(type);
+    const int blocks = dModel / be;
+    const int bb = extra_block_bytes(type);
+    const unsigned char* rowW = w + (long long) token * blocks * bb;
+    float* dst = out + (long long) row * dModel;
+    for (int d = threadIdx.x; d < dModel; d += blockDim.x) {
+        const int b = d / be;
+        const int e = d - b * be;
+        dst[d] = extra_quant_value(rowW + (long long) b * bb, e, type);
     }
 }

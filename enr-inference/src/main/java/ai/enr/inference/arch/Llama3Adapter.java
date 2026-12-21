@@ -21,6 +21,11 @@ public final class Llama3Adapter extends AbstractStandardTransformerAdapter {
         return "llama".equals(family);
     }
 
+    @Override
+    public SupportStatus supportStatus() {
+        return SupportStatus.VERIFIED;
+    }
+
     /** Canonical reference tensor layout for the standard dense decoder executor. */
     @Override
     public DenseTransformerLayout denseTransformerLayout() {

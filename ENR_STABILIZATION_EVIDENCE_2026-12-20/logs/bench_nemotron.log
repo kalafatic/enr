@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=nemotron kind=STANDARD/nemotron model=Minitron-4B-Base-Q4_K_M.gguf arch=nemotron warmMs=6758.61 steadyVramMB=2566.89
+BENCH PREFILL label=nemotron tokens=32 medianMs=43.975 p95Ms=44.316 medianTokensPerSec=727.69 ttftMs=43.975
+BENCH DECODE label=nemotron tokens=8 meanMs=6.568 medianMs=5.625 p95Ms=13.032 maxMs=13.032 meanTokensPerSec=152.25 greedy=[62253, 48066, 252327, 54275, 1300, 26501, 24837, 252324]
+BENCH BATCH_SEQ label=nemotron batchedMs=43.975 sequentialMs=170.197 batchedTokensPerSec=727.69 sequentialTokensPerSec=188.02
+BENCH CONCURRENCY label=nemotron sessions=4 tokensPerSession=4 singleTaskMs=63.63 singleDecodeTokensPerSec=62.86 concurrentWallMs=289.48 concurrentDecodeTokensPerSec=55.27 latencyP50Ms=286.84 latencyP95Ms=289.24
+BENCH OVERHEAD label=nemotron kernelLaunches=1094 kernelMs=50.615 launchHostMs=6.148 nonKernelWallMs=7.234 totalWallMs=57.849 nonKernelPercent=12.5
+BENCH DONE label=nemotron fallbacks={} steadyVramMB=2566.89 endVramMB=2566.89 peakVramMB=2889.42

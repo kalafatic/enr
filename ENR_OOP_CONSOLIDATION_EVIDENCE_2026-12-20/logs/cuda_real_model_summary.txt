@@ -1,0 +1,10 @@
+Representative real-model CUDA regression after OOP consolidation (free VRAM ~15558 MiB):
+- DenseFamilyCudaTest: 7/7 PASS (gemma, gemma2, gemma3, phi2, phi3, nemotron, qwen3-small); oracle tokens match; batch-vs-seq relRms 1.30e-7..1.72e-6; fallbacks={} on GPU paths; log dense_family_cuda_tests.log
+- QwenRealModelCudaTest: 2/2 PASS (qwen2 1.5B, qwen3 8B); all argmax match; log qwen_real_model_cuda_tests.log
+- LlamaQualityRegressionTest: 2/2 PASS; answer COBALT-2749; log llama_quality_cuda.log
+- DeepSeekV1RealModelCudaTest: 1/1 PASS; tokens 8913 -> 11, cuda-vs-cpu relRms 5.373e-7; log deepseek_nemotronh_cuda.log
+- NemotronHRealModelCudaTest: 1/1 PASS; tokens 6993 -> 1046, cuda-vs-cpu relRms 1.719e-6; log deepseek_nemotronh_cuda.log
+- MiMoCudaPathTest: 1/1 PASS; CUDA vs CPU max diff 2.193e-5, first token 248068; log mimo_cuda_tests.log
+- MiMoCudaOracleTest: 1/1 PASS; 10/10 reference tokens, fallbacks={}; log mimo_cuda_tests.log
+- Qwen4CudaGenerationTest: 1/1 PASS; tokens [11751, 13, 561, 6511] text " Paris. The capital", fallbacks={}; log qwen4_cuda_generation.log
+Coverage: all 13 baseline CUDA-verified families re-verified after the OOP consolidation.

@@ -44,6 +44,13 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private final int smCount;
     private final String driverVersion;
     private final String unavailableReason;
+    private final GpuCapabilities capabilities;
+    private final KernelRegistry kernelRegistry;
+    private final KernelPlan kernelPlan;
+    private long sm120Module;
+    private volatile boolean sm120ModuleAvailable;
+    private long fnSm120GemvQ8_0SplitExact;
+    private long fnSm120GemvQ8_0BatchExactSplit;
 
     private Arena arena;
     private long module;
@@ -64,13 +71,17 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private volatile boolean closed;
     private final AtomicLong allocatedBytes = new AtomicLong();
     private final AtomicLong peakAllocatedBytes = new AtomicLong();
+    private final AtomicLong activeAllocationCount = new AtomicLong();
+    private final AtomicLong deviceAllocationCount = new AtomicLong();
+    private final AtomicLong deviceFreeCount = new AtomicLong();
+    private final AtomicLong allocationFailureCount = new AtomicLong();
+    private final AtomicLong cleanupFailureCount = new AtomicLong();
     // Weak keys: transient activation arrays must never be kept alive by the
     // device cache (previously strong HashMap keys caused multi-GB heap retention
     // and MIMO long-prompt OOM). Model weight arrays remain strongly referenced
     // by ModelWeights and stay cached. Stale device pointers are reclaimed when
     // a weakly-held key becomes unreachable.
     private final java.util.Map<float[], DeviceTensor> deviceCache = new WeakHashMap<>();
-    private final java.util.Map<float[], Integer> arraySeen = new WeakHashMap<>();
     private final java.util.Map<Long, DeviceTensor> cachedFloatTensors = new java.util.HashMap<>();
     private long cachedFloatBytes;
     // Device-resident per-session hybrid state (DeltaNet recurrence, conv carry)
@@ -96,19 +107,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private long stagingPtr;
     private MemorySegment stagingSegment;
     private long stagingCapacity;
-    private static final int DEVICE_CACHE_MAX_TENSORS = 1024;
-    private static final long DEVICE_CACHE_MAX_BYTES = 1L << 30; // 1 GiB resident cap
-    /**
-     * Upload/release call interval between full weak-cache sweeps. A sweep
-     * iterates every cached tensor to build a live-pointer set, so running it
-     * on each call is O(n) host work per kernel launch (measured at ~87% of
-     * inference-thread CPU in JFR profiles). Dead weak keys only delay
-     * reclamation of already-unreachable cached buffers; they can never
-     * produce a cache hit, so amortising the sweep is memory-safe. The cache
-     * byte/tensor caps are enforced at insert time independently.
-     */
-    private static final int DEVICE_CACHE_SWEEP_INTERVAL = 4096;
-    private int deviceCacheCallsUntilSweep = DEVICE_CACHE_SWEEP_INTERVAL; // guarded by deviceCache
+
 
     /**
      * Size-classed device scratch pool for short-lived per-operator
@@ -170,6 +169,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private long fnHybridAttention;
     private long fnQkvGather;
     private long fnSsmGateActivation;
+    private long fnMamba2Conv;
+    private long fnMamba2Scan;
+    private long fnMamba2GroupNorm;
     private long prefillModule;
     private long fnGemvQ4KWarp;
     private long fnGemvQ6KWarp;
@@ -262,6 +264,31 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private long fnGemvQ8_0SplitExact;
     private long fnGemvQ8_0BatchExactSplit;
     private long fnDequantQ8_0SplitF16;
+    // Reusable dense-extension kernels (row norm, activations, biases, softcap,
+    // generic attention with headDim <= 256 / SWA / score softcap).
+    private long fnRowNorm;
+    private long fnGatedActivation;
+    private long fnInplaceActivation;
+    private long fnAddBiasBatch;
+    private long fnLogitSoftcap;
+    private long fnAttentionPrefillExt;
+    private long fnAttentionDecodeExt;
+    private long fnAttentionDecodeExtF16;
+    private long fnAttentionDecodeExtDyn;
+    private long fnAttentionDecodeExtF16Dyn;
+    private long fnEmbeddingQ8_0Split;
+    private long fnEmbeddingQ8_0SplitDyn;
+    private long fnEmbeddingBatchQ8_0Split;
+    private long fnGemvQ5KWarp;
+    private long fnGemvQ5KBatch;
+    private long fnEmbeddingQ5K;
+    private long fnEmbeddingQ5KDyn;
+    private long fnEmbeddingBatchQ5K;
+    private long fnGemvExtraWarp;
+    private long fnGemvExtraBatch;
+    private long fnEmbeddingExtra;
+    private long fnEmbeddingExtraDyn;
+    private long fnEmbeddingExtraBatch;
     private final java.util.Map<float[], Long> mlaWeightCache = new java.util.HashMap<>();
     private long mlaWeightCachedBytes;
     private long convScratchPtr;
@@ -293,60 +320,120 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private final ThreadLocal<LaunchScratch> launchScratch = ThreadLocal.withInitial(LaunchScratch::new);
     private record QuantKey(byte[] data, int byteOffset, int rows, int cols, int ggmlType) {}
     private static final class CachedWeight {
+        final QuantKey key;
         final long ptr;
         final long bytes;
-        CachedWeight(long ptr, long bytes) { this.ptr = ptr; this.bytes = bytes; }
+        boolean pinned;
+        int activeUses;
+        CachedWeight(QuantKey key, long ptr, long bytes) {
+            this.key = key;
+            this.ptr = ptr;
+            this.bytes = bytes;
+        }
     }
     private final java.util.LinkedHashMap<QuantKey, CachedWeight> quantWeightCache =
             new java.util.LinkedHashMap<>(64, 0.75f, true);
     private long quantWeightCacheBytes;
+    /** Bytes currently evictable (unpinned and not leased by an active operation). */
+    private long quantWeightCacheReclaimableBytes;
+    /** O(1) pointer index for explicit release/ownership checks (mirrors cachedFloatTensors). */
+    private final java.util.concurrent.ConcurrentHashMap<Long, CachedWeight> cachedWeightByPtr =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    /** Uncached weight pointers returned by the legacy raw-pointer hook; freed on explicit free or close. */
+    private final java.util.concurrent.ConcurrentHashMap<Long, Long> detachedWeightAllocations =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     public CudaBackend() {
-        boolean ok = false;
-        int ordinal = -1;
-        String name = "unknown";
-        long total = 0;
-        int sms = 0;
-        String driver = "unknown";
-        String reason = null;
-        try {
-            if (!CudaDriver.available()) {
-                reason = "libcuda.so.1 not found";
-            } else {
-                try (Arena probe = Arena.ofConfined()) {
-                    int rc = CudaDriver.cuInit(0);
-                    if (rc != CudaDriver.CUDA_SUCCESS) {
-                        reason = "cuInit failed: " + rc;
-                    } else {
-                        driver = String.valueOf(CudaDriver.cuDriverGetVersion(probe));
-                        int count = CudaDriver.cuDeviceGetCount(probe);
-                        if (count <= 0) {
-                            reason = "no CUDA devices";
-                        } else {
-                            ordinal = CudaDriver.cuDeviceGet(probe, 0);
-                            name = CudaDriver.cuDeviceGetName(probe, ordinal);
-                            total = CudaDriver.cuDeviceTotalMem(probe, ordinal);
-                            try {
-                                sms = CudaDriver.cuDeviceGetAttribute(probe,
-                                        CudaDriver.CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, ordinal);
-                            } catch (Throwable ignored) {
-                                sms = 0;
-                            }
-                            ok = true;
-                        }
-                    }
-                }
-            }
-        } catch (Throwable t) {
-            reason = t.getMessage();
-        }
+        GpuCapabilities detected = GpuDetector.detect();
+        this.capabilities = detected;
+        boolean ok = detected.available();
         this.available = ok;
-        this.deviceOrdinal = ordinal;
-        this.deviceName = name;
-        this.totalMemory = total;
-        this.smCount = sms;
-        this.driverVersion = driver;
-        this.unavailableReason = reason;
+        this.deviceOrdinal = ok ? detected.deviceIndex() : -1;
+        this.deviceName = ok ? detected.deviceName() : "unknown";
+        this.totalMemory = ok ? detected.totalMemoryBytes() : 0L;
+        this.smCount = ok ? detected.smCount() : 0;
+        this.driverVersion = detected.driverCudaVersion() > 0
+                ? String.valueOf(detected.driverCudaVersion()) : "unknown";
+        this.unavailableReason = ok ? null : detected.hardwareReason();
+        this.kernelRegistry = KernelRegistry.builtins();
+        this.kernelPlan = new KernelPlan(detected, kernelRegistry,
+                this::isKernelRuntimeAvailable);
+    }
+
+    /** Verified hardware/toolkit capabilities discovered at runtime initialization. */
+    public GpuCapabilities capabilities() {
+        return capabilities;
+    }
+
+    public KernelRegistry kernelRegistry() {
+        return kernelRegistry;
+    }
+
+    public KernelPlan kernelPlan() {
+        return kernelPlan;
+    }
+
+    /** Planning-time selection using the backend's capability snapshot and registry. */
+    public KernelSelection selectKernel(KernelQuery query) {
+        return kernelPlan.select(query);
+    }
+
+    /** Plans a single-token quantized matvec (decode) request. */
+    public KernelSelection planQuantMatvec(int ggmlType, int in, int out) {
+        return kernelPlan.select(KernelQuery.builder(KernelOp.QUANT_MATVEC)
+                .ggmlType(ggmlType).inDim(in).outDim(out).seqLen(1)
+                .mode(ExecutionMode.DECODE).build());
+    }
+
+    /** Plans a quantized matmul (prefill/batch) request. */
+    public KernelSelection planQuantMatmul(int ggmlType, int in, int out, int seqLen) {
+        return kernelPlan.select(KernelQuery.builder(KernelOp.QUANT_MATMUL)
+                .ggmlType(ggmlType).inDim(in).outDim(out).seqLen(seqLen)
+                .mode(ExecutionMode.PREFILL).build());
+    }
+
+    /** Four-level support status (hardware, toolkit, kernel, runtime). */
+    public GpuSupportStatus supportStatus() {
+        boolean hardware = capabilities.available();
+        boolean toolkit = capabilities.toolkitSupported();
+        KernelSelection probe = kernelPlan.select(KernelQuery.builder(KernelOp.MATMUL_F32)
+                .inDim(128).outDim(128).seqLen(1).build());
+        boolean kernel = hardware && toolkit && probe.available();
+        boolean runtime = modulesReady && !closed;
+        String detail = hardware
+                ? capabilities.deviceName() + " " + capabilities.compileTarget()
+                + " driver CUDA " + capabilities.driverVersionString()
+                + "; toolkit=" + toolkit + " (" + capabilities.toolkitReason() + ")"
+                + "; kernel=" + (probe.available() ? probe.kernelId() : probe.reason())
+                + "; runtime=" + runtime
+                : capabilities.hardwareReason();
+        return new GpuSupportStatus(hardware, toolkit, kernel, runtime, detail);
+    }
+
+    /** True when the isolated SM120 module was loaded and its symbols resolved. */
+    public boolean sm120ModuleAvailable() {
+        return sm120ModuleAvailable;
+    }
+
+    public long fnSm120GemvQ8_0SplitExact() {
+        return fnSm120GemvQ8_0SplitExact;
+    }
+
+    public long fnSm120GemvQ8_0BatchExactSplit() {
+        return fnSm120GemvQ8_0BatchExactSplit;
+    }
+
+    private boolean isKernelRuntimeAvailable(KernelDescriptor descriptor) {
+        if (descriptor == null) {
+            return false;
+        }
+        if (GpuKernelDescriptors.SM120_PTX.equals(descriptor.moduleResource())) {
+            // Before modules are initialized, eligibility is purely capability/
+            // toolkit based; once initialized, an optional module failure must
+            // exclude exact-architecture descriptors at selection time.
+            return !modulesReady || sm120ModuleAvailable;
+        }
+        return true;
     }
 
     @Override
@@ -378,6 +465,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      */
     public boolean supportsMmqMma(int ggmlType, int k, int seq) {
         return available
+                && capabilities.supportsInt8TensorCores()
                 && (ggmlType == GgufQuant.GGML_TYPE_Q4_K || ggmlType == GgufQuant.GGML_TYPE_Q6_K)
                 && (k & 255) == 0 && seq >= 2;
     }
@@ -399,7 +487,8 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      * ratio. Hybrid, MLA and recurrent attention paths must not use this kernel.
      */
     public boolean supportsMultiWarpAttention(int headDim, int heads, int kvHeads) {
-        return available && headDim == 128 && heads > 0 && kvHeads > 0 && heads % kvHeads == 0;
+        return available && capabilities.supportsFp16TensorCores()
+                && headDim == 128 && heads > 0 && kvHeads > 0 && heads % kvHeads == 0;
     }
 
     /** Dynamic shared-memory bytes for {@code attention_prefill_mma_mw} with the given warp count. */
@@ -589,6 +678,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             fnHybridAttention = CudaDriver.cuModuleGetFunction(arena, hybridModule, "hybrid_attention");
             fnQkvGather = CudaDriver.cuModuleGetFunction(arena, hybridModule, "qkv_gather");
             fnSsmGateActivation = CudaDriver.cuModuleGetFunction(arena, hybridModule, "ssm_gate_activation");
+            fnMamba2Conv = CudaDriver.cuModuleGetFunction(arena, hybridModule, "mamba2_conv_batch");
+            fnMamba2Scan = CudaDriver.cuModuleGetFunction(arena, hybridModule, "mamba2_scan_batch");
+            fnMamba2GroupNorm = CudaDriver.cuModuleGetFunction(arena, hybridModule, "mamba2_group_norm");
             String prefillPtx = loadResource("/ai/enr/compute/cuda/enr_prefill_kernels.ptx");
             try (Arena local = Arena.ofConfined()) {
                 MemorySegment prefillSeg = local.allocateFrom(prefillPtx, StandardCharsets.UTF_8);
@@ -694,11 +786,86 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             fnGemvQ8_0SplitExact = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q8_0_split_exact");
             fnGemvQ8_0BatchExactSplit = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q8_0_batch_exact_split");
             fnDequantQ8_0SplitF16 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "dequant_q8_0_split_to_f16");
+            fnRowNorm = CudaDriver.cuModuleGetFunction(arena, prefillModule, "row_norm");
+            fnGatedActivation = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gated_activation");
+            fnInplaceActivation = CudaDriver.cuModuleGetFunction(arena, prefillModule, "inplace_activation");
+            fnAddBiasBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "add_bias_batch");
+            fnLogitSoftcap = CudaDriver.cuModuleGetFunction(arena, prefillModule, "logit_softcap");
+            fnAttentionPrefillExt = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_prefill_ext");
+            fnAttentionDecodeExt = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_decode_ext");
+            fnAttentionDecodeExtF16 = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_decode_ext_f16");
+            fnAttentionDecodeExtDyn = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_decode_ext_dyn");
+            fnAttentionDecodeExtF16Dyn = CudaDriver.cuModuleGetFunction(arena, prefillModule, "attention_decode_ext_f16_dyn");
+            fnEmbeddingQ8_0Split = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_q8_0_split");
+            fnEmbeddingQ8_0SplitDyn = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_q8_0_split_dyn");
+            fnEmbeddingBatchQ8_0Split = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_batch_q8_0_split");
+            fnGemvQ5KWarp = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q5_k_warp");
+            fnGemvQ5KBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_q5_k_batch");
+            fnEmbeddingQ5K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_q5_k");
+            fnEmbeddingQ5KDyn = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_q5_k_dyn");
+            fnEmbeddingBatchQ5K = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_batch_q5_k");
+            fnGemvExtraWarp = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_extra_warp");
+            fnGemvExtraBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "gemv_extra_batch");
+            fnEmbeddingExtra = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_extra");
+            fnEmbeddingExtraDyn = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_extra_dyn");
+            fnEmbeddingExtraBatch = CudaDriver.cuModuleGetFunction(arena, prefillModule, "embedding_extra_batch");
             registerKernelNames();
+            loadSm120Module();
             modulesReady = true;
+            kernelPlan.invalidate();
         } catch (Throwable t) {
             cleanupAfterFailedInit();
             throw new IllegalStateException("CUDA backend initialization failed: " + t.getMessage(), t);
+        }
+    }
+
+    /**
+     * Loads the isolated Blackwell SM120 specialization module when the exact
+     * architecture and bundled resource are present. Failure is non-fatal: the
+     * registry excludes exact-architecture descriptors and generic CUDA kernels
+     * remain the reference/fallback path.
+     */
+    private void loadSm120Module() {
+        sm120ModuleAvailable = false;
+        fnSm120GemvQ8_0SplitExact = 0L;
+        fnSm120GemvQ8_0BatchExactSplit = 0L;
+        if (capabilities.profile() != GpuProfile.BLACKWELL_SM120
+                || !KernelRegistry.sm120DefaultEnabled()) {
+            return;
+        }
+        String ptx = loadResourceOptional(GpuKernelDescriptors.SM120_PTX);
+        if (ptx == null || ptx.isBlank()) {
+            LOG.info("SM120 kernel module resource not present; using generic CUDA kernels");
+            return;
+        }
+        long loaded = 0L;
+        try {
+            try (Arena local = Arena.ofConfined()) {
+                MemorySegment ptxSeg = local.allocateFrom(ptx, StandardCharsets.UTF_8);
+                loaded = CudaDriver.cuModuleLoadData(arena, ptxSeg);
+            }
+            long split = CudaDriver.cuModuleGetFunction(arena, loaded,
+                    "sm120_gemv_q8_0_split_exact");
+            long batch = CudaDriver.cuModuleGetFunction(arena, loaded,
+                    "sm120_gemv_q8_0_batch_exact_split");
+            sm120Module = loaded;
+            fnSm120GemvQ8_0SplitExact = split;
+            fnSm120GemvQ8_0BatchExactSplit = batch;
+            sm120ModuleAvailable = true;
+            synchronized (kernelNames) {
+                kernelNames.put(split, "sm120_gemv_q8_0_split_exact");
+                kernelNames.put(batch, "sm120_gemv_q8_0_batch_exact_split");
+            }
+        } catch (Throwable t) {
+            if (loaded != 0L) {
+                try { CudaDriver.cuModuleUnload(loaded); } catch (Throwable ignored) {}
+            }
+            sm120Module = 0L;
+            fnSm120GemvQ8_0SplitExact = 0L;
+                fnSm120GemvQ8_0BatchExactSplit = 0L;
+            sm120ModuleAvailable = false;
+            LOG.warning(() -> "SM120 kernel module unavailable, using generic CUDA kernels: "
+                    + t.getMessage());
         }
     }
 
@@ -712,7 +879,8 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         if (context != 0L) {
             try { CudaDriver.cuCtxSetCurrent(context); } catch (Throwable ignored) {}
         }
-        for (long m : new long[]{module, quantModule, fusedModule, hybridModule, prefillModule}) {
+        for (long m : new long[]{module, quantModule, fusedModule, hybridModule, prefillModule,
+                sm120Module}) {
             if (m != 0L) {
                 try { CudaDriver.cuModuleUnload(m); } catch (Throwable ignored) {}
             }
@@ -722,6 +890,10 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         fusedModule = 0;
         hybridModule = 0;
         prefillModule = 0;
+        sm120Module = 0;
+        sm120ModuleAvailable = false;
+        fnSm120GemvQ8_0SplitExact = 0L;
+        fnSm120GemvQ8_0BatchExactSplit = 0L;
         if (arena != null) {
             try { arena.close(); } catch (Throwable ignored) {}
             arena = null;
@@ -759,6 +931,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             kernelNames.put(fnHybridAttention, "hybrid_attention");
             kernelNames.put(fnQkvGather, "qkv_gather");
             kernelNames.put(fnSsmGateActivation, "ssm_gate_activation");
+            kernelNames.put(fnMamba2Conv, "mamba2_conv_batch");
+            kernelNames.put(fnMamba2Scan, "mamba2_scan_batch");
+            kernelNames.put(fnMamba2GroupNorm, "mamba2_group_norm");
             kernelNames.put(fnGemvQ4KWarp, "gemv_q4_k_warp");
             kernelNames.put(fnGemvQ6KWarp, "gemv_q6_k_warp");
             kernelNames.put(fnGemvQ4KBatch, "gemv_q4_k_batch");
@@ -847,6 +1022,29 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             kernelNames.put(fnGemvQ8_0SplitExact, "gemv_q8_0_split_exact");
             kernelNames.put(fnGemvQ8_0BatchExactSplit, "gemv_q8_0_batch_exact_split");
             kernelNames.put(fnDequantQ8_0SplitF16, "dequant_q8_0_split_to_f16");
+            kernelNames.put(fnRowNorm, "row_norm");
+            kernelNames.put(fnGatedActivation, "gated_activation");
+            kernelNames.put(fnInplaceActivation, "inplace_activation");
+            kernelNames.put(fnAddBiasBatch, "add_bias_batch");
+            kernelNames.put(fnLogitSoftcap, "logit_softcap");
+            kernelNames.put(fnAttentionPrefillExt, "attention_prefill_ext");
+            kernelNames.put(fnAttentionDecodeExt, "attention_decode_ext");
+            kernelNames.put(fnAttentionDecodeExtF16, "attention_decode_ext_f16");
+            kernelNames.put(fnAttentionDecodeExtDyn, "attention_decode_ext_dyn");
+            kernelNames.put(fnAttentionDecodeExtF16Dyn, "attention_decode_ext_f16_dyn");
+            kernelNames.put(fnEmbeddingQ8_0Split, "embedding_q8_0_split");
+            kernelNames.put(fnEmbeddingQ8_0SplitDyn, "embedding_q8_0_split_dyn");
+            kernelNames.put(fnEmbeddingBatchQ8_0Split, "embedding_batch_q8_0_split");
+            kernelNames.put(fnGemvQ5KWarp, "gemv_q5_k_warp");
+            kernelNames.put(fnGemvQ5KBatch, "gemv_q5_k_batch");
+            kernelNames.put(fnEmbeddingQ5K, "embedding_q5_k");
+            kernelNames.put(fnEmbeddingQ5KDyn, "embedding_q5_k_dyn");
+            kernelNames.put(fnEmbeddingBatchQ5K, "embedding_batch_q5_k");
+            kernelNames.put(fnGemvExtraWarp, "gemv_extra_warp");
+            kernelNames.put(fnGemvExtraBatch, "gemv_extra_batch");
+            kernelNames.put(fnEmbeddingExtra, "embedding_extra");
+            kernelNames.put(fnEmbeddingExtraDyn, "embedding_extra_dyn");
+            kernelNames.put(fnEmbeddingExtraBatch, "embedding_extra_batch");
         }
     }
 
@@ -919,9 +1117,17 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     }
 
     private static String loadResource(String path) {
+        String value = loadResourceOptional(path);
+        if (value == null) {
+            throw new IllegalStateException("PTX kernel resource not found: " + path);
+        }
+        return value;
+    }
+
+    private static String loadResourceOptional(String path) {
         try (InputStream in = CudaBackend.class.getResourceAsStream(path)) {
             if (in == null) {
-                throw new IllegalStateException("PTX kernel resource not found: " + path);
+                return null;
             }
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -950,6 +1156,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                         scratchPoolPtrs.remove(recycled[0]);
                         scratchPoolBytes -= recycled[1];
                         allocatedBytes.addAndGet(recycled[1]);
+                        activeAllocationCount.incrementAndGet();
                         return recycled[0];
                     }
                 }
@@ -961,15 +1168,18 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             long ptr = CudaDriver.cuMemAlloc(arena, request);
             long now = allocatedBytes.addAndGet(request);
             peakAllocatedBytes.accumulateAndGet(now, Math::max);
+            activeAllocationCount.incrementAndGet();
+            deviceAllocationCount.incrementAndGet();
             return ptr;
         } catch (Throwable t) {
+            allocationFailureCount.incrementAndGet();
             throw new IllegalStateException("Device allocation failed: " + t.getMessage(), t);
         }
     }
 
-    private void freeDevice(long ptr, long bytes) {
+    private boolean freeDevice(long ptr, long bytes) {
         if (ptr == 0L) {
-            return;
+            return true;
         }
         long cls = scratchClass(bytes);
         if (cls != 0L && !closed) {
@@ -977,8 +1187,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 if (scratchPoolPtrs.contains(ptr)) {
                     // Duplicate free of a pooled buffer: dropping it keeps the
                     // pooled copy valid instead of aliasing one pointer into
-                    // two future allocations.
-                    return;
+                    // two future allocations. Report it rather than hiding it.
+                    recordCleanupFailure("duplicate free of pooled device pointer " + ptr, null);
+                    return true;
                 }
                 if (scratchPoolBytes + cls <= SCRATCH_POOL_MAX_BYTES
                         && scratchPool.size() < SCRATCH_POOL_MAX_CLASSES) {
@@ -990,16 +1201,23 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                         scratchPoolBytes += cls;
                         // Pooled buffers are free from the backend's point of
                         // view: allocatedVramBytes() reports checked-out memory.
-                        long remaining = allocatedBytes.addAndGet(-cls);
-                        if (remaining < 0) {
-                            allocatedBytes.set(0);
-                        }
-                        return;
+                        allocatedBytes.updateAndGet(v -> Math.max(0L, v - cls));
+                        activeAllocationCount.updateAndGet(v -> Math.max(0L, v - 1));
+                        return true;
                     }
                 }
             }
         }
-        freeDeviceNow(ptr, bytes);
+        return freeDeviceNow(ptr, bytes);
+    }
+
+    private void recordCleanupFailure(String what, Throwable error) {
+        cleanupFailureCount.incrementAndGet();
+        if (error == null) {
+            LOG.warning("CUDA cleanup failure: " + what);
+        } else {
+            LOG.warning("CUDA cleanup failure: " + what + ": " + error.getMessage());
+        }
     }
 
     /**
@@ -1007,10 +1225,12 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      * scratch pool (used by explicit reclamation paths such as
      * {@link #clearResidentBuffers()}, where retaining the memory would defeat
      * the purpose of the call).
+     *
+     * @return true when the driver accepted the free; false on cleanup failure
      */
-    private void freeDeviceNow(long ptr, long bytes) {
+    private boolean freeDeviceNow(long ptr, long bytes) {
         if (ptr == 0L) {
-            return;
+            return true;
         }
         long cls = scratchClass(bytes);
         long accounted = cls != 0L ? cls : bytes;
@@ -1019,14 +1239,19 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         // the address space must be reclaimed explicitly during close().
         try {
             bindContext();
-            CudaDriver.cuMemFree(ptr);
-        } catch (Throwable ignored) {
-            // best effort on shutdown
+            int rc = CudaDriver.cuMemFree(ptr);
+            if (rc != CudaDriver.CUDA_SUCCESS) {
+                recordCleanupFailure("cuMemFree(" + ptr + ") returned " + rc, null);
+                return false;
+            }
+        } catch (Throwable t) {
+            recordCleanupFailure("cuMemFree(" + ptr + ") failed", t);
+            return false;
         }
-        long remaining = allocatedBytes.addAndGet(-accounted);
-        if (remaining < 0) {
-            allocatedBytes.set(0);
-        }
+        deviceFreeCount.incrementAndGet();
+        allocatedBytes.updateAndGet(v -> Math.max(0L, v - accounted));
+        activeAllocationCount.updateAndGet(v -> Math.max(0L, v - 1));
+        return true;
     }
 
     /** Bytes currently retained by the scratch pool (free, reusable). */
@@ -1058,9 +1283,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         for (long[] e : entries) {
             try {
                 bindContext();
-                CudaDriver.cuMemFree(e[0]);
-            } catch (Throwable ignored) {
-                // best effort
+                int rc = CudaDriver.cuMemFree(e[0]);
+                if (rc != CudaDriver.CUDA_SUCCESS) {
+                    recordCleanupFailure("scratch pool cuMemFree(" + e[0] + ") returned " + rc, null);
+                } else {
+                    deviceFreeCount.incrementAndGet();
+                }
+            } catch (Throwable t) {
+                recordCleanupFailure("scratch pool cuMemFree(" + e[0] + ") failed", t);
             }
         }
     }
@@ -1072,6 +1302,24 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      * updates {@code cachedFloatTensors} together with {@code deviceCache}.
      */
     private void release(DeviceTensor tensor) {
+        if (tensor == null) {
+            return;
+        }
+        if (tensor.owner != null) {
+            if (tensor.leased) {
+                synchronized (quantWeightCache) {
+                    CachedWeight cw = tensor.owner;
+                    if (cw.activeUses > 0) {
+                        cw.activeUses--;
+                        if (cw.activeUses == 0 && !cw.pinned
+                                && (quantWeightCache.get(cw.key) == cw)) {
+                            quantWeightCacheReclaimableBytes += cw.bytes;
+                        }
+                    }
+                }
+            }
+            return;
+        }
         synchronized (deviceCache) {
             if (cachedFloatTensors.containsKey(tensor.ptr)) {
                 return;
@@ -1080,24 +1328,51 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         freeDevice(tensor.ptr, tensor.bytes);
     }
 
-    /**
-     * Runs the full weak-key sweep at most every
-     * {@link #DEVICE_CACHE_SWEEP_INTERVAL} cache-maintenance calls. Caller
-     * holds the {@code deviceCache} monitor.
-     */
-    private void maybeSweepDeviceCache() {
-        if (--deviceCacheCallsUntilSweep <= 0) {
-            deviceCacheCallsUntilSweep = DEVICE_CACHE_SWEEP_INTERVAL;
-            expungeFloatCache();
-        }
-    }
-
     public long allocatedVramBytes() {
         return allocatedBytes.get();
     }
 
     public long peakAllocatedVramBytes() {
         return peakAllocatedBytes.get();
+    }
+
+    /** Number of currently checked-out device allocations (pooled free buffers excluded). */
+    public long activeAllocationCount() {
+        return activeAllocationCount.get();
+    }
+
+    /** Number of successful driver-level cuMemAlloc calls made by this backend. */
+    public long deviceAllocationCount() {
+        return deviceAllocationCount.get();
+    }
+
+    /** Number of successful driver-level cuMemFree calls made by this backend. */
+    public long deviceFreeCount() {
+        return deviceFreeCount.get();
+    }
+
+    /** Number of failed device allocation attempts (e.g. CUDA out of memory). */
+    public long allocationFailureCount() {
+        return allocationFailureCount.get();
+    }
+
+    /** Number of device release/cleanup failures observed (never silently dropped). */
+    public long cleanupFailureCount() {
+        return cleanupFailureCount.get();
+    }
+
+    /** Bytes currently retained by the quantized weight cache. */
+    public long quantizedWeightCacheBytes() {
+        synchronized (quantWeightCache) {
+            return quantWeightCacheBytes;
+        }
+    }
+
+    /** Number of entries currently retained by the quantized weight cache. */
+    public int quantizedWeightCacheEntries() {
+        synchronized (quantWeightCache) {
+            return quantWeightCache.size();
+        }
     }
 
     private void expungeResidentBuffers() {
@@ -1155,17 +1430,37 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 return rb.ptr;
             }
             if (rb != null) {
+                if (!freeDeviceNow(rb.ptr, rb.bytes)) {
+                    throw new IllegalStateException(
+                            "Failed to release resized resident state buffer at " + rb.ptr);
+                }
                 residentBuffers.remove(state);
-                residentTracked.remove(rb.ptr);
-                freeDevice(rb.ptr, rb.bytes);
+                residentTracked.remove(rb.ptr, rb);
             }
             long bytes = (long) state.length * 4L;
-            long ptr = allocDevice(bytes);
-            uploadFloatRange(state, 0, state.length, ptr);
-            ResidentBuffer created = new ResidentBuffer(ptr, bytes, state.length);
-            residentBuffers.put(state, created);
-            residentTracked.put(ptr, created);
-            return ptr;
+            long ptr = 0L;
+            try {
+                ptr = allocDevice(bytes);
+                uploadFloatRange(state, 0, state.length, ptr);
+                ResidentBuffer created = new ResidentBuffer(ptr, bytes, state.length);
+                try {
+                    residentBuffers.put(state, created);
+                    residentTracked.put(ptr, created);
+                } catch (Throwable t) {
+                    residentBuffers.remove(state, created);
+                    residentTracked.remove(ptr, created);
+                    throw t;
+                }
+                return ptr;
+            } catch (Throwable t) {
+                if (ptr != 0L) {
+                    freeDeviceWithSuppressed(ptr, bytes, t);
+                }
+                if (t instanceof RuntimeException re) {
+                    throw re;
+                }
+                throw new IllegalStateException("Resident state upload failed: " + t.getMessage(), t);
+            }
         }
     }
 
@@ -1176,17 +1471,37 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             long need = (long) prefixFloats * 4L;
             if (rb == null || rb.bytes < need) {
                 if (rb != null) {
+                    if (!freeDeviceNow(rb.ptr, rb.bytes)) {
+                        throw new IllegalStateException(
+                                "Failed to release resized resident KV buffer at " + rb.ptr);
+                    }
                     residentBuffers.remove(cache);
-                    residentTracked.remove(rb.ptr);
-                    freeDevice(rb.ptr, rb.bytes);
+                    residentTracked.remove(rb.ptr, rb);
                 }
                 long bytes = Math.max(need * 2L, 4096L);
-                long ptr = allocDevice(bytes);
-                uploadFloatRange(cache, 0, prefixFloats, ptr);
-                ResidentBuffer created = new ResidentBuffer(ptr, bytes, prefixFloats);
-                residentBuffers.put(cache, created);
-                residentTracked.put(ptr, created);
-                return ptr;
+                long ptr = 0L;
+                try {
+                    ptr = allocDevice(bytes);
+                    uploadFloatRange(cache, 0, prefixFloats, ptr);
+                    ResidentBuffer created = new ResidentBuffer(ptr, bytes, prefixFloats);
+                    try {
+                        residentBuffers.put(cache, created);
+                        residentTracked.put(ptr, created);
+                    } catch (Throwable t) {
+                        residentBuffers.remove(cache, created);
+                        residentTracked.remove(ptr, created);
+                        throw t;
+                    }
+                    return ptr;
+                } catch (Throwable t) {
+                    if (ptr != 0L) {
+                        freeDeviceWithSuppressed(ptr, bytes, t);
+                    }
+                    if (t instanceof RuntimeException re) {
+                        throw re;
+                    }
+                    throw new IllegalStateException("Resident KV upload failed: " + t.getMessage(), t);
+                }
             }
             if (rb.uploadedFloats < prefixFloats) {
                 uploadFloatRange(cache, rb.uploadedFloats, prefixFloats - rb.uploadedFloats,
@@ -1253,84 +1568,38 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             }
             throw new IllegalStateException("H2D copy failed: " + t.getMessage(), t);
         }
-        DeviceTensor tensor = new DeviceTensor(ptr, bytes);
-        rememberForCaching(data, tensor);
-        return tensor;
+        return new DeviceTensor(ptr, bytes);
     }
 
     /**
-     * Returns a cached device copy if the same float[] instance has been
-     * uploaded before (stable arrays: model weights). One-shot activation
-     * arrays are never cached. The KV cache buffers are excluded by the
-     * caller (they are mutated in place between calls).
+     * Returns an explicitly cached device copy if the same float[] instance is
+     * a registered stable weight ({@link #uploadStableFloats} /
+     * {@link #matmulStableWeight}). Arbitrary activation arrays are never
+     * registered here because callers may legally reuse and mutate them.
      */
     private DeviceTensor cachedDeviceTensor(float[] data) {
         synchronized (deviceCache) {
-            // No sweep here: WeakHashMap.get() itself expunges dead keys, a
-            // dead key can never produce a hit, and the ptr index is only
-            // reconciled by the amortised sweep in maybeSweepDeviceCache().
             return deviceCache.get(data);
-        }
-    }
-
-    /**
-     * Reclaims cached device buffers whose host float[] keys have been GC'd.
-     * Caller holds the deviceCache monitor. Only weakly reachable entries are
-     * collected here, so an in-flight operation holding its input array strongly
-     * can never have its device tensor freed underneath it. Invoked amortised
-     * through maybeSweepDeviceCache() on the hot path.
-     */
-    private void expungeFloatCache() {
-        deviceCache.size(); // WeakHashMap expunges stale entries
-        if (cachedFloatTensors.isEmpty()) {
-            return;
-        }
-        HashSet<Long> live = new HashSet<>();
-        for (DeviceTensor t : deviceCache.values()) {
-            live.add(t.ptr);
-        }
-        java.util.Iterator<java.util.Map.Entry<Long, DeviceTensor>> it =
-                cachedFloatTensors.entrySet().iterator();
-        while (it.hasNext()) {
-            var e = it.next();
-            if (!live.contains(e.getKey())) {
-                DeviceTensor stale = e.getValue();
-                it.remove();
-                cachedFloatBytes -= stale.bytes;
-                freeDevice(stale.ptr, stale.bytes);
-            }
-        }
-    }
-
-    private void rememberForCaching(float[] data, DeviceTensor tensor) {
-        synchronized (deviceCache) {
-            maybeSweepDeviceCache();
-            int seen = arraySeen.getOrDefault(data, 0) + 1;
-            arraySeen.put(data, seen);
-            if (seen >= 2 && !deviceCache.containsKey(data)) {
-                if (deviceCache.size() < DEVICE_CACHE_MAX_TENSORS
-                        && cachedFloatBytes + tensor.bytes <= DEVICE_CACHE_MAX_BYTES) {
-                    deviceCache.put(data, tensor);
-                    cachedFloatTensors.put(tensor.ptr, tensor);
-                    cachedFloatBytes += tensor.bytes;
-                }
-            }
         }
     }
 
     private void clearDeviceCache() {
         synchronized (deviceCache) {
+            HashSet<Long> freed = new HashSet<>();
+            for (DeviceTensor tensor : cachedFloatTensors.values()) {
+                if (tensor != null && freed.add(tensor.ptr)) {
+                    freeDeviceNow(tensor.ptr, tensor.bytes);
+                }
+            }
+            // Defensive: free any deviceCache entry not present in the pointer index.
             for (DeviceTensor tensor : deviceCache.values()) {
-                try {
-                    freeDevice(tensor.ptr, tensor.bytes);
-                } catch (RuntimeException ignored) {
-                    // best effort
+                if (tensor != null && freed.add(tensor.ptr)) {
+                    freeDeviceNow(tensor.ptr, tensor.bytes);
                 }
             }
             deviceCache.clear();
             cachedFloatTensors.clear();
             cachedFloatBytes = 0L;
-            arraySeen.clear();
         }
     }
 
@@ -1365,7 +1634,10 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         launchRaw(function, ptrArgs, intArgs, gridX, gridY, blockX, blockY, sharedMemBytes);
     }
 
-    private record DeviceTensor(long ptr, long bytes) {
+    private record DeviceTensor(long ptr, long bytes, CachedWeight owner, boolean leased) {
+        DeviceTensor(long ptr, long bytes) {
+            this(ptr, bytes, null, false);
+        }
     }
 
     @Override
@@ -1376,13 +1648,50 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         int m = (int) a.shape()[0];
         int k = (int) a.shape()[1];
         int n = (int) b.shape()[1];
-        DeviceTensor da = upload(a.data());
-        DeviceTensor db = upload(b.data());
-        DeviceTensor dc = new DeviceTensor(allocDevice((long) m * n * 4), (long) m * n * 4);
+        DeviceTensor da = null;
+        DeviceTensor db = null;
+        DeviceTensor dc = null;
         try {
+            da = upload(a.data());
+            db = upload(b.data());
+            long outBytes = (long) m * n * 4;
+            dc = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnMatmul, new long[]{da.ptr, db.ptr, dc.ptr}, new int[]{m, n, k},
                     (n + TILE - 1) / TILE, (m + TILE - 1) / TILE, TILE, TILE);
             return new FloatTensor(new long[]{m, n}, download(dc));
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
+        } finally {
+            release(da);
+            release(db);
+            release(dc);
+        }
+    }
+
+    @Override
+    public FloatTensor matmulStableWeight(FloatTensor a, FloatTensor b) {
+        if (!available) {
+            return cpuFallback.matmul(a, b);
+        }
+        int m = (int) a.shape()[0];
+        int k = (int) a.shape()[1];
+        int n = (int) b.shape()[1];
+        DeviceTensor da = null;
+        DeviceTensor db = null;
+        DeviceTensor dc = null;
+        try {
+            da = upload(a.data());
+            db = new DeviceTensor(uploadStableFloats(b.data()),
+                    (long) b.data().length * 4L);
+            long outBytes = (long) m * n * 4;
+            dc = new DeviceTensor(allocDevice(outBytes), outBytes);
+            launch(fnMatmul, new long[]{da.ptr, db.ptr, dc.ptr}, new int[]{m, n, k},
+                    (n + TILE - 1) / TILE, (m + TILE - 1) / TILE, TILE, TILE);
+            return new FloatTensor(new long[]{m, n}, download(dc));
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             release(da);
             release(db);
@@ -1412,13 +1721,27 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         boolean q4 = w.ggmlType() == GgufQuant.GGML_TYPE_Q4_K;
         boolean q6 = w.ggmlType() == GgufQuant.GGML_TYPE_Q6_K;
         boolean q8 = w.ggmlType() == GgufQuant.GGML_TYPE_Q8_0;
-        if (!q4 && !q6 && !q8) {
+        boolean q5 = w.ggmlType() == GgufQuant.GGML_TYPE_Q5_K;
+        boolean q2 = w.ggmlType() == GgufQuant.GGML_TYPE_Q2_K;
+        boolean q3 = w.ggmlType() == GgufQuant.GGML_TYPE_Q3_K;
+        boolean iq4 = w.ggmlType() == GgufQuant.GGML_TYPE_IQ4_NL;
+        boolean extraQuant = q2 || q3 || iq4;
+        boolean extraAligned = (!extraQuant || in % (iq4 ? 32 : 256) == 0)
+                && (!q5 || in % 256 == 0);
+        if (!q4 && !q6 && !q8 && !q5 && !extraQuant) {
             return cpuFallback.matmulQuantized(x, w);
         }
-        DeviceTensor dx = upload(x.data());
-        DeviceTensor dw = uploadQuantized(w);
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) seqLen * out * 4), (long) seqLen * out * 4);
+        if (!extraAligned) {
+            return cpuFallback.matmulQuantized(x, w);
+        }
+        DeviceTensor dx = null;
+        DeviceTensor dw = null;
+        DeviceTensor dy = null;
         try {
+            dx = upload(x.data());
+            dw = uploadQuantized(w);
+            long outBytes = (long) seqLen * out * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             boolean fastHandled = false;
             if (q8 && seqLen == 1) {
                 // Q8_0 weights are repacked to the aligned split layout on
@@ -1445,7 +1768,8 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 } else {
                     // Exact FP32 accumulation preserves strict CPU equivalence
                     // (1e-3) for small batches / untileable shapes.
-                    launch(fnGemvQ8_0BatchExactSplit, new long[]{dx.ptr, dw.ptr, dw.ptr + (long) out * in, dy.ptr},
+                    launch(q8_0BatchFunction(in, out, seqLen),
+                            new long[]{dx.ptr, dw.ptr, dw.ptr + (long) out * in, dy.ptr},
                             new int[]{in, out, seqLen}, (out + 7) / 8, 1, BLOCK, 1, 0);
                 }
                 fastHandled = true;
@@ -1453,6 +1777,25 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 launch(q4 ? fnGemvQ4KWarp : fnGemvQ6KWarp,
                         new long[]{dx.ptr, dw.ptr, dy.ptr}, new int[]{in, out},
                         (out + 7) / 8, 1, BLOCK, 1, 0);
+                fastHandled = true;
+            } else if (extraQuant) {
+                int type = w.ggmlType();
+                if (seqLen == 1) {
+                    launch(fnGemvExtraWarp, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                            new int[]{in, out, type}, (out + 7) / 8, 1, BLOCK, 1, 0);
+                } else {
+                    launch(fnGemvExtraBatch, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                            new int[]{in, out, seqLen, type}, (out + 7) / 8, seqLen, BLOCK, 1, 0);
+                }
+                fastHandled = true;
+            } else if (q5) {
+                if (seqLen == 1) {
+                    launch(fnGemvQ5KWarp, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                            new int[]{in, out}, (out + 7) / 8, 1, BLOCK, 1, 0);
+                } else {
+                    launch(fnGemvQ5KBatch, new long[]{dx.ptr, dw.ptr, dy.ptr},
+                            new int[]{in, out, seqLen}, (out + 7) / 8, seqLen, BLOCK, 1, 0);
+                }
                 fastHandled = true;
             }
             if (!fastHandled) {
@@ -1471,10 +1814,13 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 }
             }
             return new FloatTensor(new long[]{seqLen, out}, download(dy));
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             release(dx);
+            release(dw); // cache lease release or uncached temporary free
             release(dy);
-            // dw stays resident in the quantized weight cache
         }
     }
 
@@ -1482,7 +1828,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      * Effective cache budget for quantized weights. Uses the configured cap but
      * also accounts for currently free device memory so external allocations or
      * large activation buffers cannot be starved by the resident weight cache.
-     * Existing cache entries count as reclaimable via LRU eviction.
+     * Only unpinned entries with no active operation lease are reclaimable.
      */
     private long effectiveWeightCacheLimit() {
         long cap = Math.max(512L << 20, Math.min(totalMemory * 3 / 4, 12L << 30));
@@ -1490,100 +1836,271 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             bindContext();
             long[] info = CudaDriver.cuMemGetInfo(probe);
             long reserve = Math.max(512L << 20, Math.min(2L << 30, totalMemory / 16));
-            long usable = info[0] + quantWeightCacheBytes - reserve;
+            long usable = info[0] + quantWeightCacheReclaimableBytes - reserve;
             return Math.max(0L, Math.min(cap, usable));
         } catch (Throwable t) {
             return cap;
         }
     }
 
-    /** Frees the least-recently-used cached quantized weight. Caller holds the cache lock. */
+    /** Frees the least-recently-used evictable cached quantized weight. Caller holds the cache lock. */
     private boolean evictOldestWeight() {
         if (quantWeightCache.isEmpty()) {
             return false;
         }
         var it = quantWeightCache.entrySet().iterator();
-        var eldest = it.next();
-        it.remove();
-        freeDevice(eldest.getValue().ptr, eldest.getValue().bytes);
-        quantWeightCacheBytes -= eldest.getValue().bytes;
-        return true;
+        while (it.hasNext()) {
+            var eldest = it.next();
+            CachedWeight cw = eldest.getValue();
+            if (cw.pinned || cw.activeUses > 0) {
+                continue;
+            }
+            if (!freeDeviceNow(cw.ptr, cw.bytes)) {
+                return false;
+            }
+            it.remove();
+            cachedWeightByPtr.remove(cw.ptr, cw);
+            quantWeightCacheBytes -= cw.bytes;
+            quantWeightCacheReclaimableBytes =
+                    Math.max(0L, quantWeightCacheReclaimableBytes - cw.bytes);
+            return true;
+        }
+        return false;
     }
 
-    /** Uploads a quantized weight's compact bytes to the device, caching it. */
+    private long allocateWeightBuffer(int rawSize) {
+        while (true) {
+            try {
+                return allocDevice(rawSize);
+            } catch (RuntimeException e) {
+                if (!evictOldestWeight()) {
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private void freeDeviceWithSuppressed(long ptr, long bytes, Throwable primary) {
+        if (ptr == 0L) {
+            return;
+        }
+        if (!freeDevice(ptr, bytes) && primary != null) {
+            primary.addSuppressed(new IllegalStateException(
+                    "Device cleanup failed for allocation " + ptr + " (" + bytes + " bytes)"));
+        }
+    }
+
+    /**
+     * Drains queued default-stream work after a failure before operation-scoped
+     * buffers are released, so a failed later launch cannot make an earlier
+     * queued kernel read freed memory. Any drain failure is attached to the
+     * original exception rather than replacing it.
+     */
+    private void syncBeforeCleanup(Throwable primary) {
+        try {
+            syncDevice();
+        } catch (Throwable cleanup) {
+            if (primary != null) {
+                primary.addSuppressed(cleanup);
+            }
+            recordCleanupFailure("CUDA synchronization during failure cleanup failed", cleanup);
+        }
+    }
+
+    /** Uploads a quantized weight for operation-scoped use; caller must release the returned lease. */
     private DeviceTensor uploadQuantized(QuantizedWeight w) {
+        return uploadQuantizedInternal(w, false, true);
+    }
+
+    /**
+     * Uploads a model-level quantized weight whose device pointer remains
+     * resident for the model lifetime. Pinned entries are never evicted by the
+     * LRU slice cache; allocation failure surfaces as an explicit OOM instead
+     * of invalidating a live GpuTransformer weight table.
+     */
+    private DeviceTensor uploadQuantized(QuantizedWeight w, boolean pin) {
+        return uploadQuantizedInternal(w, pin, !pin);
+    }
+
+    /**
+     * Checks out a cached quantized weight pointer without an operation lease
+     * (used by the legacy raw-pointer diagnostic hook). Uncached results are
+     * tracked for explicit free or backend close.
+     */
+    private DeviceTensor uploadQuantizedLegacy(QuantizedWeight w) {
+        DeviceTensor tensor = uploadQuantizedInternal(w, false, false);
+        if (tensor.owner == null) {
+            try {
+                detachedWeightAllocations.put(tensor.ptr, tensor.bytes);
+            } catch (Throwable t) {
+                IllegalStateException failure = new IllegalStateException(
+                        "Uncached weight ownership tracking failed: " + t.getMessage(), t);
+                freeDeviceWithSuppressed(tensor.ptr, tensor.bytes, failure);
+                throw failure;
+            }
+        }
+        return tensor;
+    }
+
+    private DeviceTensor uploadQuantizedInternal(QuantizedWeight w, boolean pin, boolean lease) {
+        ensureReady();
         QuantKey key = new QuantKey(w.data(), w.byteOffset(), w.rows(), w.cols(), w.ggmlType());
         int rawSize = w.rawSizeBytes();
         int dataOff = w.byteOffset();
+        boolean q8 = w.ggmlType() == GgufQuant.GGML_TYPE_Q8_0
+                && w.cols() > 0 && w.cols() % 32 == 0;
         synchronized (quantWeightCache) {
             CachedWeight cached = quantWeightCache.get(key);
             if (cached != null) {
-                return new DeviceTensor(cached.ptr, cached.bytes);
+                if (pin && !cached.pinned) {
+                    if (cached.activeUses == 0) {
+                        quantWeightCacheReclaimableBytes =
+                                Math.max(0L, quantWeightCacheReclaimableBytes - cached.bytes);
+                    }
+                    cached.pinned = true;
+                }
+                if (lease) {
+                    if (cached.activeUses == 0 && !cached.pinned) {
+                        quantWeightCacheReclaimableBytes =
+                                Math.max(0L, quantWeightCacheReclaimableBytes - cached.bytes);
+                    }
+                    cached.activeUses++;
+                }
+                return new DeviceTensor(cached.ptr, cached.bytes, cached, lease);
             }
-            // Keep the device weight cache bounded so repeated expert slices cannot
-            // exhaust VRAM; evict least-recently-used weights before growing or when
-            // an allocation fails due to other resident GPU allocations.
             long maxCacheBytes = effectiveWeightCacheLimit();
-            if (rawSize > maxCacheBytes) {
-                long ptr;
-                while (true) {
+            boolean cacheable = pin || rawSize <= maxCacheBytes;
+            if (!cacheable) {
+                long ptr = 0L;
+                try {
+                    ptr = allocateWeightBuffer(rawSize);
                     try {
-                        ptr = allocDevice(rawSize);
+                        uploadBytes(dataOff, rawSize, ptr, w.data());
+                    } catch (Throwable t) {
+                        throw new IllegalStateException("Quantized weight upload failed: "
+                                + t.getMessage(), t);
+                    }
+                    if (q8) {
+                        long raw = ptr;
+                        ptr = 0L; // repack owns the raw buffer and frees it on success or failure
+                        ptr = repackQ8_0(raw, rawSize, w.rows(), w.cols());
+                    }
+                    long resultPtr = ptr;
+                    ptr = 0L;
+                    // Not cacheable: caller owns the temporary allocation and releases it.
+                    return new DeviceTensor(resultPtr, rawSize);
+                } catch (Throwable t) {
+                    if (ptr != 0L) {
+                        freeDeviceWithSuppressed(ptr, rawSize, t);
+                    }
+                    if (t instanceof RuntimeException re) {
+                        throw re;
+                    }
+                    throw new IllegalStateException("Quantized weight upload failed: "
+                            + t.getMessage(), t);
+                }
+            }
+            if (!pin) {
+                while (quantWeightCacheBytes + rawSize > maxCacheBytes) {
+                    if (!evictOldestWeight()) {
                         break;
-                    } catch (RuntimeException e) {
-                        if (!evictOldestWeight()) {
-                            throw e;
-                        }
                     }
                 }
+            }
+            long ptr = 0L;
+            try {
+                ptr = allocateWeightBuffer(rawSize);
                 try {
                     uploadBytes(dataOff, rawSize, ptr, w.data());
                 } catch (Throwable t) {
-                    freeDevice(ptr, rawSize);
-                    throw new IllegalStateException("Quantized weight upload failed: " + t.getMessage(), t);
+                    throw new IllegalStateException("Quantized weight upload failed: "
+                            + t.getMessage(), t);
                 }
-                return new DeviceTensor(ptr, rawSize); // not cacheable; caller keeps until context close
-            }
-            while (quantWeightCacheBytes + rawSize > maxCacheBytes && evictOldestWeight()) {
-                // evict until the budget allows the new weight
-            }
-            long ptr;
-            while (true) {
+                if (q8) {
+                    long raw = ptr;
+                    ptr = 0L;
+                    ptr = repackQ8_0(raw, rawSize, w.rows(), w.cols());
+                }
+                CachedWeight cw = new CachedWeight(key, ptr, rawSize);
+                cw.pinned = pin;
+                cw.activeUses = lease ? 1 : 0;
+                boolean counted = false;
                 try {
-                    ptr = allocDevice(rawSize);
-                    break;
-                } catch (RuntimeException e) {
-                    if (!evictOldestWeight()) {
-                        throw e;
+                    quantWeightCache.put(key, cw);
+                    if (quantWeightCache.get(key) != cw) {
+                        throw new IllegalStateException(
+                                "Quantized weight cache insertion failed: entry replaced");
                     }
+                    quantWeightCacheBytes += rawSize;
+                    if (!cw.pinned && cw.activeUses == 0) {
+                        quantWeightCacheReclaimableBytes += rawSize;
+                    }
+                    counted = true;
+                    cachedWeightByPtr.put(cw.ptr, cw);
+                    DeviceTensor result = new DeviceTensor(ptr, rawSize, cw, lease);
+                    ptr = 0L; // ownership transferred to cache
+                    return result;
+                } catch (Throwable t) {
+                    if (quantWeightCache.get(key) == cw) {
+                        quantWeightCache.remove(key);
+                        if (counted) {
+                            quantWeightCacheBytes -= rawSize;
+                            if (!cw.pinned && cw.activeUses == 0) {
+                                quantWeightCacheReclaimableBytes =
+                                        Math.max(0L, quantWeightCacheReclaimableBytes - rawSize);
+                            }
+                        }
+                    }
+                    cachedWeightByPtr.remove(cw.ptr, cw);
+                    long rollbackPtr = ptr != 0L ? ptr : cw.ptr;
+                    if (rollbackPtr != 0L) {
+                        freeDeviceWithSuppressed(rollbackPtr, rawSize, t);
+                        ptr = 0L;
+                    }
+                    if (t instanceof RuntimeException re) {
+                        throw re;
+                    }
+                    throw new IllegalStateException("Quantized weight cache insertion failed: "
+                            + t.getMessage(), t);
                 }
-            }
-            try {
-                uploadBytes(dataOff, rawSize, ptr, w.data());
             } catch (Throwable t) {
-                freeDevice(ptr, rawSize);
-                throw new IllegalStateException("Quantized weight upload failed: " + t.getMessage(), t);
+                if (ptr != 0L) {
+                    freeDeviceWithSuppressed(ptr, rawSize, t);
+                }
+                if (t instanceof RuntimeException re) {
+                    throw re;
+                }
+                throw new IllegalStateException("Quantized weight upload failed: "
+                        + t.getMessage(), t);
             }
-            if (w.ggmlType() == GgufQuant.GGML_TYPE_Q8_0 && w.cols() > 0 && w.cols() % 32 == 0) {
-                ptr = repackQ8_0(ptr, rawSize, w.rows(), w.cols());
-            }
-            CachedWeight cw = new CachedWeight(ptr, rawSize);
-            quantWeightCache.put(key, cw);
-            quantWeightCacheBytes += rawSize;
-            return new DeviceTensor(ptr, rawSize);
         }
+    }
+
+    /** Uploads a model-owned weight and pins it against LRU cache eviction. */
+    public long pinnedQuantizedWeightDevicePtr(QuantizedWeight w) {
+        return uploadQuantized(w, true).ptr;
     }
 
     /**
      * Repacks a raw Q8_0 weight (34-byte blocks: f16 scale d + 32 i8) into the
      * aligned split layout [int8 data (rows*cols bytes) | fp16 scales
      * (rows*cols/16 bytes)] in a same-sized buffer, then frees the raw buffer.
-     * Same total bytes, so the resident weight cache footprint is unchanged;
-     * decode GEMV reads become 32-byte-aligned and contiguous (~+32% bandwidth,
-     * bit-exact — see ENR_MIMO_BANDWIDTH_ANALYSIS.md).
+     * Takes ownership of {@code rawPtr}: the raw allocation is released on
+     * success and rolled back on any failure. Same total bytes, so the resident
+     * weight cache footprint is unchanged; decode GEMV reads become 32-byte-aligned
+     * and contiguous (~+32% bandwidth, bit-exact — see ENR_MIMO_BANDWIDTH_ANALYSIS.md).
      */
     private long repackQ8_0(long rawPtr, int rawSize, int rows, int cols) {
-        long repacked = allocDevice(rawSize);
+        long repacked;
+        try {
+            repacked = allocDevice(rawSize);
+        } catch (Throwable t) {
+            freeDeviceWithSuppressed(rawPtr, rawSize, t);
+            if (t instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new IllegalStateException("Q8_0 repack failed: " + t.getMessage(), t);
+        }
         try {
             launchRaw(fnRepackQ8_0,
                     new long[]{rawPtr, repacked, repacked + (long) rows * cols},
@@ -1593,8 +2110,11 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             // buffer is returned to the pool so it can never be reused mid-read.
             syncDevice();
         } catch (Throwable t) {
-            freeDevice(repacked, rawSize);
-            throw new IllegalStateException("Q8_0 repack failed: " + t.getMessage(), t);
+            IllegalStateException failure =
+                    new IllegalStateException("Q8_0 repack failed: " + t.getMessage(), t);
+            freeDeviceWithSuppressed(repacked, rawSize, failure);
+            freeDeviceWithSuppressed(rawPtr, rawSize, failure);
+            throw failure;
         }
         freeDevice(rawPtr, rawSize);
         return repacked;
@@ -1606,9 +2126,38 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
      * scale array begins at {@code wPtr + out*in} bytes.
      */
     private void gemvQ8_0Split(long xPtr, long wPtr, long yPtr, int in, int out) {
-        launchRaw(fnGemvQ8_0SplitExact,
+        launchRaw(q8_0DecodeFunction(in, out),
                 new long[]{xPtr, wPtr, wPtr + (long) out * in, yPtr},
                 new int[]{in, out}, (out + 7) / 8, 1, BLOCK, 1, 0);
+    }
+
+    /**
+     * Function handle selected at planning time for the Q8_0 single-token
+     * quantized matvec. Selects the isolated SM120 kernel only when the exact
+     * architecture, module availability and query eligibility all match;
+     * otherwise the existing generic split-layout kernel is the fallback.
+     */
+    public long q8_0DecodeFunction(int in, int out) {
+        ensureReady();
+        KernelSelection selection = planQuantMatvec(GgufQuant.GGML_TYPE_Q8_0, in, out);
+        if (selection.available()
+                && "sm120.gemv_q8_0_split_exact".equals(selection.kernelId())
+                && fnSm120GemvQ8_0SplitExact != 0L) {
+            return fnSm120GemvQ8_0SplitExact;
+        }
+        return fnGemvQ8_0SplitExact;
+    }
+
+    /** Function handle selected at planning time for Q8_0 exact batch matmul. */
+    public long q8_0BatchFunction(int in, int out, int seqLen) {
+        ensureReady();
+        KernelSelection selection = planQuantMatmul(GgufQuant.GGML_TYPE_Q8_0, in, out, seqLen);
+        if (selection.available()
+                && "sm120.gemv_q8_0_batch_exact_split".equals(selection.kernelId())
+                && fnSm120GemvQ8_0BatchExactSplit != 0L) {
+            return fnSm120GemvQ8_0BatchExactSplit;
+        }
+        return fnGemvQ8_0BatchExactSplit;
     }
 
     private void uploadBytes(int dataOffset, int length, long devicePtr, byte[] data) {
@@ -1652,14 +2201,22 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         if (bytes <= 0) return 0L;
         if (convScratchBytes >= bytes && convScratchPtr != 0L) return convScratchPtr;
         if (convScratchPtr != 0L) {
-            freeDevice(convScratchPtr, convScratchBytes);
+            long oldPtr = convScratchPtr;
+            long oldBytes = convScratchBytes;
             convScratchPtr = 0L;
             convScratchBytes = 0L;
+            if (!freeDeviceNow(oldPtr, oldBytes)) {
+                convScratchPtr = oldPtr;
+                convScratchBytes = oldBytes;
+                throw new IllegalStateException(
+                        "Failed to release conversion scratch at " + oldPtr);
+            }
         }
         long aligned = (bytes + 255L) & ~255L;
-        convScratchPtr = allocDevice(aligned);
+        long allocated = allocDevice(aligned);
+        convScratchPtr = allocated;
         convScratchBytes = aligned;
-        return convScratchPtr;
+        return allocated;
     }
 
     // ---- public low-level hooks for the fused GPU transformer ----
@@ -1673,7 +2230,42 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     }
 
     public void freeDevicePtr(long ptr, long bytes) {
+        if (ptr == 0L) {
+            return;
+        }
+        Long detachedBytes = detachedWeightAllocations.remove(ptr);
+        if (detachedBytes != null) {
+            freeDevice(ptr, detachedBytes);
+            return;
+        }
+        CachedWeight cachedWeight = cachedWeightByPtr.get(ptr);
+        if (cachedWeight != null) {
+            freeCachedWeightExplicitly(cachedWeight);
+            return;
+        }
         freeDevice(ptr, bytes);
+    }
+
+    private void freeCachedWeightExplicitly(CachedWeight cw) {
+        synchronized (quantWeightCache) {
+            if (cw.activeUses > 0) {
+                throw new IllegalStateException(
+                        "Cannot free cached quantized weight while it is in active use: " + cw.ptr);
+            }
+            if (!freeDeviceNow(cw.ptr, cw.bytes)) {
+                throw new IllegalStateException(
+                        "Failed to free cached quantized weight at " + cw.ptr);
+            }
+            if (quantWeightCache.get(cw.key) == cw) {
+                quantWeightCache.remove(cw.key);
+                quantWeightCacheBytes -= cw.bytes;
+                if (!cw.pinned && cw.activeUses == 0) {
+                    quantWeightCacheReclaimableBytes =
+                            Math.max(0L, quantWeightCacheReclaimableBytes - cw.bytes);
+                }
+            }
+            cachedWeightByPtr.remove(cw.ptr, cw);
+        }
     }
 
     public long uploadRawBytes(byte[] data) {
@@ -1721,8 +2313,10 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 }
             }
         } catch (Throwable t) {
-            freeDevice(ptr, bytes);
-            throw new IllegalStateException("Float upload failed: " + t.getMessage(), t);
+            IllegalStateException failure =
+                    new IllegalStateException("Float upload failed: " + t.getMessage(), t);
+            freeDeviceWithSuppressed(ptr, bytes, failure);
+            throw failure;
         }
         DeviceTensor tensor = new DeviceTensor(ptr, bytes);
         synchronized (deviceCache) {
@@ -1732,14 +2326,25 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 freeDevice(ptr, bytes);
                 return raced.ptr;
             }
-            if (deviceCache.size() < DEVICE_CACHE_MAX_TENSORS
-                    && cachedFloatBytes + bytes <= DEVICE_CACHE_MAX_BYTES) {
+            // Stable weight/norm arrays must be reusable across repeated calls
+            // (e.g. per-layer stable norms in fused decode) and are freed on
+            // close. Rejecting residency would re-upload and accumulate copies on
+            // every call. Cache every stable array by identity and track its
+            // pointer for deterministic close-time release.
+            try {
                 deviceCache.put(data, tensor);
                 cachedFloatTensors.put(ptr, tensor);
                 cachedFloatBytes += bytes;
+            } catch (Throwable t) {
+                if (deviceCache.get(data) == tensor) {
+                    deviceCache.remove(data, tensor);
+                }
+                cachedFloatTensors.remove(ptr, tensor);
+                IllegalStateException failure = new IllegalStateException(
+                        "Float cache insertion failed: " + t.getMessage(), t);
+                freeDeviceWithSuppressed(ptr, bytes, failure);
+                throw failure;
             }
-            // Even if the budget rejected caching, the caller keeps this pointer
-            // for the remainder of the request; the backend frees it on close.
             return ptr;
         }
     }
@@ -2204,7 +2809,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     /** Returns the cached device pointer for a quantized weight, uploading it once. */
     public long quantizedWeightDevicePtr(QuantizedWeight w) {
         ensureReady();
-        return uploadQuantized(w).ptr;
+        return uploadQuantizedLegacy(w).ptr;
     }
 
     public long fnGemvQ4KFast() {
@@ -2351,7 +2956,107 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     public long fnGemvQ4KAddShared() { return fnGemvQ4KAddShared; }
     public long fnGemvQ4KShared() { return fnGemvQ4KShared; }
     public long fnGemvQ8_0Warp() { return fnGemvQ8_0Warp; }
+    public long fnRowNorm() { return fnRowNorm; }
+    public long fnGatedActivation() { return fnGatedActivation; }
+    public long fnInplaceActivation() { return fnInplaceActivation; }
+    public long fnAddBiasBatch() { return fnAddBiasBatch; }
+    public long fnLogitSoftcap() { return fnLogitSoftcap; }
+    public long fnAttentionPrefillExt() { return fnAttentionPrefillExt; }
+    public long fnAttentionDecodeExt() { return fnAttentionDecodeExt; }
+    public long fnAttentionDecodeExtF16() { return fnAttentionDecodeExtF16; }
+    public long fnAttentionDecodeExtDyn() { return fnAttentionDecodeExtDyn; }
+    public long fnAttentionDecodeExtF16Dyn() { return fnAttentionDecodeExtF16Dyn; }
+    public long fnEmbeddingQ8_0Split() { return fnEmbeddingQ8_0Split; }
+    public long fnEmbeddingQ8_0SplitDyn() { return fnEmbeddingQ8_0SplitDyn; }
+    public long fnEmbeddingBatchQ8_0Split() { return fnEmbeddingBatchQ8_0Split; }
+    public long fnGemvQ8_0SplitExact() { return fnGemvQ8_0SplitExact; }
+    public long fnGemvQ8_0BatchExactSplit() { return fnGemvQ8_0BatchExactSplit; }
+    public long fnDequantQ8_0SplitF16() { return fnDequantQ8_0SplitF16; }
+    public long fnGemvQ5KWarp() { return fnGemvQ5KWarp; }
+    public long fnGemvQ5KBatch() { return fnGemvQ5KBatch; }
+    public long fnEmbeddingQ5K() { return fnEmbeddingQ5K; }
+    public long fnEmbeddingQ5KDyn() { return fnEmbeddingQ5KDyn; }
+    public long fnEmbeddingBatchQ5K() { return fnEmbeddingBatchQ5K; }
+    public long fnGemvExtraWarp() { return fnGemvExtraWarp; }
+    public long fnGemvExtraBatch() { return fnGemvExtraBatch; }
+    public long fnEmbeddingExtra() { return fnEmbeddingExtra; }
+    public long fnEmbeddingExtraDyn() { return fnEmbeddingExtraDyn; }
+    public long fnEmbeddingExtraBatch() { return fnEmbeddingExtraBatch; }
+
+    /** Scales a device-resident float vector in place using the shared kernel. */
+    public void scaleDeviceInPlace(long ptr, float scalar, int n) {
+        if (n <= 0) return;
+        ensureReady();
+        launchRaw(fnScaleInplace, new long[]{ptr},
+                new int[]{Float.floatToIntBits(scalar), n},
+                (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+    }
     public long fnDequantQ8_0F16() { return fnDequantQ8_0F16; }
+
+    @Override
+    public float[] mamba2Forward(float[] projection, int seq, int dInner, int dState,
+                                 int nHead, int nGroup, int dConv,
+                                 float[] convKernel, float[] convBias, float[] dtBias,
+                                 float[] a, float[] d, float[] normWeight,
+                                 float[] convState, float[] ssmState, float eps) {
+        if (!available || closed) return null;
+        if (projection == null || convKernel == null || dtBias == null || a == null
+                || d == null || normWeight == null || seq <= 0 || dInner <= 0
+                || dState <= 0 || nHead <= 0 || nGroup <= 0 || dConv <= 1
+                || dInner % nHead != 0 || dInner % nGroup != 0 || nHead % nGroup != 0) {
+            return null;
+        }
+        ensureReady();
+        int convDim = dInner + 2 * nGroup * dState;
+        int dProj = dInner + convDim + nHead;
+        if (projection.length != seq * dProj) return null;
+        if (convState == null) convState = new float[(dConv - 1) * convDim];
+        if (ssmState == null) ssmState = new float[dInner * dState];
+        long projPtr = 0, kernelPtr = 0, biasPtr = 0, dtPtr = 0, aPtr = 0, dPtr = 0, normPtr = 0;
+        long convOutPtr = 0, yPtr = 0, outPtr = 0;
+        long convStatePtr = residentStatePtr(convState);
+        long ssmStatePtr = residentStatePtr(ssmState);
+        try {
+            projPtr = uploadRawFloats(projection);
+            kernelPtr = uploadRawFloats(convKernel);
+            biasPtr = convBias == null ? 0L : uploadRawFloats(convBias);
+            dtPtr = uploadRawFloats(dtBias);
+            aPtr = uploadRawFloats(a);
+            dPtr = uploadRawFloats(d);
+            normPtr = uploadRawFloats(normWeight);
+            convOutPtr = allocDevice((long) seq * convDim * 4L);
+            yPtr = allocDevice((long) seq * dInner * 4L);
+            outPtr = allocDevice((long) seq * dInner * 4L);
+            launchRaw(fnMamba2Conv,
+                    new long[]{projPtr, convOutPtr, convStatePtr, kernelPtr, biasPtr},
+                    new int[]{seq, dInner, convDim, dProj, dConv},
+                    (convDim + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+            launchRaw(fnMamba2Scan,
+                    new long[]{projPtr, convOutPtr, ssmStatePtr, dtPtr, aPtr, dPtr, yPtr},
+                    new int[]{seq, dInner, dState, nHead, nGroup, convDim, dProj},
+                    (dInner + 63) / 64, 1, 64, 1, 0);
+            launchRaw(fnMamba2GroupNorm,
+                    new long[]{yPtr, normPtr, outPtr},
+                    new int[]{seq, dInner, nGroup, Float.floatToIntBits(eps)},
+                    seq * nGroup, 1, BLOCK, 1, 0);
+            syncDevice();
+            return downloadFloats(outPtr, seq * dInner);
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
+        } finally {
+            if (projPtr != 0) freeDevicePtr(projPtr, (long) projection.length * 4L);
+            if (kernelPtr != 0) freeDevicePtr(kernelPtr, (long) convKernel.length * 4L);
+            if (biasPtr != 0) freeDevicePtr(biasPtr, (long) convBias.length * 4L);
+            if (dtPtr != 0) freeDevicePtr(dtPtr, (long) dtBias.length * 4L);
+            if (aPtr != 0) freeDevicePtr(aPtr, (long) a.length * 4L);
+            if (dPtr != 0) freeDevicePtr(dPtr, (long) d.length * 4L);
+            if (normPtr != 0) freeDevicePtr(normPtr, (long) normWeight.length * 4L);
+            if (convOutPtr != 0) freeDevicePtr(convOutPtr, (long) seq * convDim * 4L);
+            if (yPtr != 0) freeDevicePtr(yPtr, (long) seq * dInner * 4L);
+            if (outPtr != 0) freeDevicePtr(outPtr, (long) seq * dInner * 4L);
+        }
+    }
 
     @Override
     public float[] denseMlpQ8(float[] x, QuantizedWeight gate, QuantizedWeight up,
@@ -2381,15 +3086,19 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         ensureReady();
         int chunk = Math.min(seq, 256);
         long xDev = 0, yDev = 0, gateBuf = 0, upBuf = 0, hBuf = 0;
+        DeviceTensor gateUpload = null, upUpload = null, downUpload = null;
         try {
             xDev = uploadRawFloats(x);
             yDev = allocDevice((long) seq * dModel * 4L);
             gateBuf = allocDevice((long) chunk * dff * 4L);
             upBuf = allocDevice((long) chunk * dff * 4L);
             hBuf = allocDevice((long) chunk * dff * 4L);
-            long gateW = uploadQuantized(gate).ptr;
-            long upW = uploadQuantized(up).ptr;
-            long downW = uploadQuantized(down).ptr;
+            gateUpload = uploadQuantized(gate);
+            upUpload = uploadQuantized(up);
+            downUpload = uploadQuantized(down);
+            long gateW = gateUpload.ptr;
+            long upW = upUpload.ptr;
+            long downW = downUpload.ptr;
             long wf16 = gemvPath ? 0L
                     : ensureConversionScratch(Math.max(gateF16Bytes, downF16Bytes));
             int shared = (128 * 72 + 64 * 72) * 2;
@@ -2436,12 +3145,18 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             }
             syncDevice();
             return downloadFloats(yDev, seq * dModel);
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             if (xDev != 0) freeDevicePtr(xDev, (long) x.length * 4L);
             if (yDev != 0) freeDevicePtr(yDev, (long) seq * dModel * 4L);
             if (gateBuf != 0) freeDevicePtr(gateBuf, (long) chunk * dff * 4L);
             if (upBuf != 0) freeDevicePtr(upBuf, (long) chunk * dff * 4L);
             if (hBuf != 0) freeDevicePtr(hBuf, (long) chunk * dff * 4L);
+            release(gateUpload);
+            release(upUpload);
+            release(downUpload);
         }
     }
 
@@ -2496,6 +3211,8 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         long xDev = 0, qkvDev = 0, zDev = 0, aDev = 0, bDev = 0, convDev = 0;
         long qDev = 0, kDev = 0, vDev = 0, coreDev = 0, yDev = 0;
         long gDev = 0, betaDev = 0, convKernelPtr = 0, ssmNormPtr = 0;
+        DeviceTensor qkvUpload = null, gateUpload = null, alphaUpload = null,
+                betaUpload = null, outUpload = null;
         try {
             xDev = uploadRawFloats(xn);
             qkvDev = allocDevice((long) convDim * 4L);
@@ -2509,11 +3226,16 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             coreDev = allocDevice((long) valueDim * 4L);
             yDev = allocDevice((long) dModel * 4L);
 
-            long qkvWPtr = uploadQuantized(qkvW).ptr;
-            long gateWPtr = uploadQuantized(gateW).ptr;
-            long alphaWPtr = uploadQuantized(alphaW).ptr;
-            long betaWPtr = uploadQuantized(betaW).ptr;
-            long outWPtr = uploadQuantized(outW).ptr;
+            qkvUpload = uploadQuantized(qkvW);
+            gateUpload = uploadQuantized(gateW);
+            alphaUpload = uploadQuantized(alphaW);
+            betaUpload = uploadQuantized(betaW);
+            outUpload = uploadQuantized(outW);
+            long qkvWPtr = qkvUpload.ptr;
+            long gateWPtr = gateUpload.ptr;
+            long alphaWPtr = alphaUpload.ptr;
+            long betaWPtr = betaUpload.ptr;
+            long outWPtr = outUpload.ptr;
 
             // 1. Input projections (all device-resident).
             gemvQ8_0Split(xDev, qkvWPtr, qkvDev, dModel, convDim);
@@ -2562,6 +3284,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
 
             syncDevice();
             return downloadFloats(yDev, dModel);
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             if (convKernelPtr != 0) freeDevicePtr(convKernelPtr, (long) convKernel.length * 4L);
             if (ssmNormPtr != 0) freeDevicePtr(ssmNormPtr, (long) ssmNorm.length * 4L);
@@ -2578,6 +3303,11 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             if (yDev != 0) freeDevicePtr(yDev, (long) dModel * 4L);
             if (gDev != 0) freeDevicePtr(gDev, (long) numVHeads * 4L);
             if (betaDev != 0) freeDevicePtr(betaDev, (long) numVHeads * 4L);
+            release(qkvUpload);
+            release(gateUpload);
+            release(alphaUpload);
+            release(betaUpload);
+            release(outUpload);
         }
     }
 
@@ -2645,6 +3375,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         long gDev = 0, betaDev = 0, convKernelPtr = 0, ssmNormPtr = 0;
         long attnNormPtr = 0, postNormPtr = 0, aLogPtr = 0, dtBiasPtr = 0;
         long gateBuf = 0, upBuf = 0, hBuf = 0;
+        DeviceTensor qkvUpload = null, gateUpload = null, alphaUpload = null,
+                betaUpload = null, outUpload = null, ffnGateUpload = null,
+                ffnUpUpload = null, ffnDownUpload = null;
         try {
             xDev = uploadRawFloats(x);
             xnDev = allocDevice((long) dModel * 4L);
@@ -2665,14 +3398,22 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             upBuf = allocDevice((long) dff * 4L);
             hBuf = allocDevice((long) dff * 4L);
 
-            long qkvWPtr = uploadQuantized(qkvW).ptr;
-            long gateWPtr = uploadQuantized(gateW).ptr;
-            long alphaWPtr = uploadQuantized(alphaW).ptr;
-            long betaWPtr = uploadQuantized(betaW).ptr;
-            long outWPtr = uploadQuantized(outW).ptr;
-            long ffnGateWPtr = uploadQuantized(ffnGateW).ptr;
-            long ffnUpWPtr = uploadQuantized(ffnUpW).ptr;
-            long ffnDownWPtr = uploadQuantized(ffnDownW).ptr;
+            qkvUpload = uploadQuantized(qkvW);
+            gateUpload = uploadQuantized(gateW);
+            alphaUpload = uploadQuantized(alphaW);
+            betaUpload = uploadQuantized(betaW);
+            outUpload = uploadQuantized(outW);
+            ffnGateUpload = uploadQuantized(ffnGateW);
+            ffnUpUpload = uploadQuantized(ffnUpW);
+            ffnDownUpload = uploadQuantized(ffnDownW);
+            long qkvWPtr = qkvUpload.ptr;
+            long gateWPtr = gateUpload.ptr;
+            long alphaWPtr = alphaUpload.ptr;
+            long betaWPtr = betaUpload.ptr;
+            long outWPtr = outUpload.ptr;
+            long ffnGateWPtr = ffnGateUpload.ptr;
+            long ffnUpWPtr = ffnUpUpload.ptr;
+            long ffnDownWPtr = ffnDownUpload.ptr;
 
             attnNormPtr = uploadStableFloats(attnNorm);
             // 1. attention-norm RMSNorm (same kernel as backend().rmsNorm).
@@ -2735,6 +3476,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
 
             syncDevice();
             return downloadFloats(mixerDev, dModel);
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             // convKernelPtr/ssmNormPtr/attnNormPtr/postNormPtr/aLogPtr/dtBiasPtr are
             // stable weight arrays owned by the device cache (uploadStableFloats);
@@ -2759,6 +3503,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             if (gateBuf != 0) freeDevicePtr(gateBuf, (long) dff * 4L);
             if (upBuf != 0) freeDevicePtr(upBuf, (long) dff * 4L);
             if (hBuf != 0) freeDevicePtr(hBuf, (long) dff * 4L);
+            release(qkvUpload);
+            release(gateUpload);
+            release(alphaUpload);
+            release(betaUpload);
+            release(outUpload);
+            release(ffnGateUpload);
+            release(ffnUpUpload);
+            release(ffnDownUpload);
         }
     }
 
@@ -2794,8 +3546,16 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     public void clearResidentBuffers() {
         synchronized (residentLock) {
             expungeResidentBuffers();
+            HashSet<Long> freedResident = new HashSet<>();
             for (ResidentBuffer rb : residentBuffers.values()) {
-                try { freeDeviceNow(rb.ptr, rb.bytes); } catch (Throwable ignored) {}
+                if (freedResident.add(rb.ptr)) {
+                    freeDeviceNow(rb.ptr, rb.bytes);
+                }
+            }
+            for (ResidentBuffer rb : residentTracked.values()) {
+                if (freedResident.add(rb.ptr)) {
+                    freeDeviceNow(rb.ptr, rb.bytes);
+                }
             }
             residentBuffers.clear();
             residentTracked.clear();
@@ -2847,16 +3607,91 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     }
 
     @Override
+    public FloatTensor rowNorm(FloatTensor x, float[] weight, float[] bias,
+                               boolean layerNorm, float eps) {
+        if (!available) {
+            return cpuFallback.rowNorm(x, weight, bias, layerNorm, eps);
+        }
+        int rows = (int) x.shape()[0];
+        int dim = (int) x.shape()[1];
+        ensureReady();
+        long xp = 0, wp = 0, bp = 0, yp = 0;
+        try {
+            xp = uploadRawFloats(x.data());
+            wp = weight == null ? 0L : uploadRawFloats(weight);
+            bp = bias == null ? 0L : uploadRawFloats(bias);
+            yp = allocDevice((long) rows * dim * 4L);
+            launchRaw(fnRowNorm, new long[]{xp, wp, bp, yp},
+                    new int[]{rows, dim, Float.floatToIntBits(eps), layerNorm ? 1 : 0},
+                    rows, 1, BLOCK, 1, 0);
+            syncDevice();
+            float[] out = downloadFloats(yp, rows * dim);
+            return FloatTensor.of(out, rows, dim);
+        } finally {
+            if (xp != 0) freeDevicePtr(xp, (long) x.data().length * 4L);
+            if (wp != 0) freeDevicePtr(wp, (long) weight.length * 4L);
+            if (bp != 0) freeDevicePtr(bp, (long) bias.length * 4L);
+            if (yp != 0) freeDevicePtr(yp, (long) rows * dim * 4L);
+        }
+    }
+
+    @Override
+    public float[] gatedActivation(float[] gate, float[] up, int mode) {
+        if (!available) {
+            return cpuFallback.gatedActivation(gate, up, mode);
+        }
+        ensureReady();
+        int n = gate.length;
+        long gp = 0, upPtr = 0, yp = 0;
+        try {
+            gp = uploadRawFloats(gate);
+            upPtr = uploadRawFloats(up);
+            yp = allocDevice((long) n * 4L);
+            launchRaw(fnGatedActivation, new long[]{gp, upPtr, yp}, new int[]{n, mode},
+                    (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+            syncDevice();
+            return downloadFloats(yp, n);
+        } finally {
+            if (gp != 0) freeDevicePtr(gp, (long) n * 4L);
+            if (upPtr != 0) freeDevicePtr(upPtr, (long) n * 4L);
+            if (yp != 0) freeDevicePtr(yp, (long) n * 4L);
+        }
+    }
+
+    @Override
+    public float[] inplaceActivation(float[] x, int mode) {
+        if (!available) {
+            return cpuFallback.inplaceActivation(x, mode);
+        }
+        ensureReady();
+        int n = x.length;
+        long xp = 0;
+        try {
+            xp = uploadRawFloats(x);
+            launchRaw(fnInplaceActivation, new long[]{xp}, new int[]{n, mode},
+                    (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+            syncDevice();
+            return downloadFloats(xp, n);
+        } finally {
+            if (xp != 0) freeDevicePtr(xp, (long) n * 4L);
+        }
+    }
+
+    @Override
     public FloatTensor rmsNorm(FloatTensor x, float[] weight, float eps) {
         if (!available) {
             return cpuFallback.rmsNorm(x, weight, eps);
         }
         int rows = (int) x.shape()[0];
         int dim = (int) x.shape()[1];
-        DeviceTensor dx = upload(x.data());
-        DeviceTensor dw = upload(weight);
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) rows * dim * 4), (long) rows * dim * 4);
+        DeviceTensor dx = null;
+        DeviceTensor dw = null;
+        DeviceTensor dy = null;
         try {
+            dx = upload(x.data());
+            dw = upload(weight);
+            long outBytes = (long) rows * dim * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnRmsnorm, new long[]{dx.ptr, dw.ptr, dy.ptr}, new int[]{dim, Float.floatToIntBits(eps)},
                     rows, 1, BLOCK, 1, BLOCK * 4);
             return new FloatTensor(x.shape(), download(dy));
@@ -2874,9 +3709,12 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         }
         int rows = (int) x.shape()[0];
         int cols = (int) x.shape()[1];
-        DeviceTensor dx = upload(x.data());
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) rows * cols * 4), (long) rows * cols * 4);
+        DeviceTensor dx = null;
+        DeviceTensor dy = null;
         try {
+            dx = upload(x.data());
+            long outBytes = (long) rows * cols * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnSoftmaxMasked, new long[]{dx.ptr, dy.ptr}, new int[]{rows, cols, cols - 1, rows, cols},
                     rows, 1, BLOCK, 1, BLOCK * 4);
             return new FloatTensor(x.shape(), download(dy));
@@ -2892,9 +3730,12 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             return cpuFallback.silu(x);
         }
         int n = (int) x.size();
-        DeviceTensor dx = upload(x.data());
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) n * 4), (long) n * 4);
+        DeviceTensor dx = null;
+        DeviceTensor dy = null;
         try {
+            dx = upload(x.data());
+            long outBytes = (long) n * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnSiluMul, new long[]{dx.ptr, dx.ptr, dy.ptr}, new int[]{n},
                     (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1);
             return new FloatTensor(x.shape(), download(dy));
@@ -2910,10 +3751,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             return cpuFallback.siluMul(gate, up);
         }
         int n = (int) gate.size();
-        DeviceTensor dg = upload(gate.data());
-        DeviceTensor du = upload(up.data());
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) n * 4), (long) n * 4);
+        DeviceTensor dg = null;
+        DeviceTensor du = null;
+        DeviceTensor dy = null;
         try {
+            dg = upload(gate.data());
+            du = upload(up.data());
+            long outBytes = (long) n * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnSiluMul, new long[]{dg.ptr, du.ptr, dy.ptr}, new int[]{n},
                     (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1);
             return new FloatTensor(gate.shape(), download(dy));
@@ -2930,10 +3775,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             return cpuFallback.add(a, b);
         }
         int n = (int) a.size();
-        DeviceTensor da = upload(a.data());
-        DeviceTensor db = upload(b.data());
-        DeviceTensor dc = new DeviceTensor(allocDevice((long) n * 4), (long) n * 4);
+        DeviceTensor da = null;
+        DeviceTensor db = null;
+        DeviceTensor dc = null;
         try {
+            da = upload(a.data());
+            db = upload(b.data());
+            long outBytes = (long) n * 4;
+            dc = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnAdd, new long[]{da.ptr, db.ptr, dc.ptr}, new int[]{n},
                     (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1);
             return new FloatTensor(a.shape(), download(dc));
@@ -2950,10 +3799,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             return cpuFallback.mul(a, b);
         }
         int n = (int) a.size();
-        DeviceTensor da = upload(a.data());
-        DeviceTensor db = upload(b.data());
-        DeviceTensor dc = new DeviceTensor(allocDevice((long) n * 4), (long) n * 4);
+        DeviceTensor da = null;
+        DeviceTensor db = null;
+        DeviceTensor dc = null;
         try {
+            da = upload(a.data());
+            db = upload(b.data());
+            long outBytes = (long) n * 4;
+            dc = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnMul, new long[]{da.ptr, db.ptr, dc.ptr}, new int[]{n},
                     (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1);
             return new FloatTensor(a.shape(), download(dc));
@@ -2985,8 +3838,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
 
     private void scaleInPlace(FloatTensor tensor, float scalar) {
         int n = (int) tensor.size();
-        DeviceTensor d = upload(tensor.data());
+        DeviceTensor d = null;
         try {
+            d = upload(tensor.data());
             launch(fnScaleInplace, new long[]{d.ptr}, new int[]{Float.floatToIntBits(scalar), n},
                     (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1);
             float[] scaled = download(d);
@@ -3000,10 +3854,14 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         int m = (int) (a.shape()[0] * a.shape()[1]);
         int k = (int) a.shape()[2];
         int n = (int) (b.shape()[0] * b.shape()[1]);
-        DeviceTensor da = upload(a.data());
-        DeviceTensor db = upload(b.data());
-        DeviceTensor dc = new DeviceTensor(allocDevice((long) m * n * 4), (long) m * n * 4);
+        DeviceTensor da = null;
+        DeviceTensor db = null;
+        DeviceTensor dc = null;
         try {
+            da = upload(a.data());
+            db = upload(b.data());
+            long outBytes = (long) m * n * 4;
+            dc = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnMatmulT, new long[]{da.ptr, db.ptr, dc.ptr}, new int[]{m, n, k},
                     (n + TILE - 1) / TILE, (m + TILE - 1) / TILE, TILE, TILE);
             return new FloatTensor(new long[]{m, n}, download(dc));
@@ -3017,9 +3875,12 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private FloatTensor maskedSoftmax(FloatTensor scores, int startPos, int seqLen, int kvSeqLen) {
         int rows = (int) scores.shape()[0];
         int cols = (int) scores.shape()[1];
-        DeviceTensor dx = upload(scores.data());
-        DeviceTensor dy = new DeviceTensor(allocDevice((long) rows * cols * 4), (long) rows * cols * 4);
+        DeviceTensor dx = null;
+        DeviceTensor dy = null;
         try {
+            dx = upload(scores.data());
+            long outBytes = (long) rows * cols * 4;
+            dy = new DeviceTensor(allocDevice(outBytes), outBytes);
             launch(fnSoftmaxMasked, new long[]{dx.ptr, dy.ptr},
                     new int[]{rows, cols, startPos, seqLen, kvSeqLen},
                     rows, 1, BLOCK, 1, BLOCK * 4);
@@ -3207,13 +4068,18 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         synchronized (mlaWeightCache) {
             Long ptr = mlaWeightCache.get(data);
             if (ptr != null) return ptr;
+            long allocated = uploadRawFloats(data);
+            try {
+                mlaWeightCache.put(data, allocated);
+                mlaWeightCachedBytes += (long) data.length * 4L;
+            } catch (Throwable t) {
+                IllegalStateException failure = new IllegalStateException(
+                        "MLA weight cache insertion failed: " + t.getMessage(), t);
+                freeDeviceWithSuppressed(allocated, (long) data.length * 4L, failure);
+                throw failure;
+            }
+            return allocated;
         }
-        long ptr = uploadRawFloats(data);
-        synchronized (mlaWeightCache) {
-            mlaWeightCache.put(data, ptr);
-            mlaWeightCachedBytes += (long) data.length * 4L;
-        }
-        return ptr;
     }
 
     @Override
@@ -3237,6 +4103,9 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                     nHead, 1, BLOCK, 1, shared);
             syncDevice();
             return downloadFloats(op, nHead * vDim);
+        } catch (RuntimeException | Error t) {
+            syncBeforeCleanup(t);
+            throw t;
         } finally {
             if (qnp != 0) freeDevicePtr(qnp, (long) qNope.length * 4);
             if (qpp != 0) freeDevicePtr(qpp, (long) qPe.length * 4);
@@ -3283,10 +4152,15 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             fusedModule = 0;
             hybridModule = 0;
             prefillModule = 0;
+            sm120Module = 0;
+            sm120ModuleAvailable = false;
+            fnSm120GemvQ8_0SplitExact = 0L;
+                fnSm120GemvQ8_0BatchExactSplit = 0L;
             if (arena != null) {
                 arena.close();
                 arena = null;
             }
+            kernelPlan.invalidate();
             return;
         }
         // The shared CUDA context owns every device allocation made for this
@@ -3328,49 +4202,79 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         clearDeviceCache();
         synchronized (quantWeightCache) {
             for (CachedWeight cw : quantWeightCache.values()) {
-                try { freeDevice(cw.ptr, cw.bytes); } catch (RuntimeException ignored) {}
+                if (cw.activeUses > 0) {
+                    LOG.warning("Closing CUDA backend with active weight lease: ptr=" + cw.ptr);
+                }
+                freeDeviceNow(cw.ptr, cw.bytes);
             }
             quantWeightCache.clear();
+            cachedWeightByPtr.clear();
             quantWeightCacheBytes = 0L;
+            quantWeightCacheReclaimableBytes = 0L;
         }
+        for (var entry : new java.util.ArrayList<>(detachedWeightAllocations.entrySet())) {
+            freeDeviceNow(entry.getKey(), entry.getValue());
+        }
+        detachedWeightAllocations.clear();
         synchronized (mlaWeightCache) {
-            try { bindContext(); } catch (Throwable ignored) {}
-            for (Long ptr : mlaWeightCache.values()) {
-                try { CudaDriver.cuMemFree(ptr); } catch (Throwable ignored) {}
+            for (var entry : mlaWeightCache.entrySet()) {
+                long ptr = entry.getValue();
+                long bytes = (long) entry.getKey().length * 4L;
+                freeDeviceNow(ptr, bytes);
             }
             mlaWeightCache.clear();
             mlaWeightCachedBytes = 0L;
         }
         if (convScratchPtr != 0L) {
-            try { bindContext(); CudaDriver.cuMemFree(convScratchPtr); } catch (Throwable ignored) {}
+            freeDeviceNow(convScratchPtr, convScratchBytes);
             convScratchPtr = 0L;
             convScratchBytes = 0L;
         }
         synchronized (stagingLock) {
             bindContext();
             if (stagingPtr != 0L) {
-                try { CudaDriver.cuMemHostFree(stagingPtr); } catch (Throwable ignored) {}
+                try {
+                    int rc = CudaDriver.cuMemHostFree(stagingPtr);
+                    if (rc != CudaDriver.CUDA_SUCCESS) {
+                        recordCleanupFailure("cuMemHostFree returned " + rc, null);
+                    }
+                } catch (Throwable t) {
+                    recordCleanupFailure("cuMemHostFree failed", t);
+                }
             }
             stagingPtr = 0L;
             stagingSegment = null;
             stagingCapacity = 0L;
         }
         synchronized (residentLock) {
+            HashSet<Long> freedResident = new HashSet<>();
             for (ResidentBuffer rb : residentBuffers.values()) {
-                try { freeDevice(rb.ptr, rb.bytes); } catch (Throwable ignored) {}
+                if (freedResident.add(rb.ptr)) {
+                    freeDeviceNow(rb.ptr, rb.bytes);
+                }
+            }
+            for (ResidentBuffer rb : residentTracked.values()) {
+                if (freedResident.add(rb.ptr)) {
+                    freeDeviceNow(rb.ptr, rb.bytes);
+                }
             }
             residentBuffers.clear();
             residentTracked.clear();
         }
         flushScratchPool();
-        allocatedBytes.set(0);
+        long remainingBytes = allocatedBytes.get();
+        if (remainingBytes != 0L) {
+            LOG.warning("CUDA backend close completed with " + remainingBytes
+                    + " tracked bytes remaining; cleanupFailures=" + cleanupFailureCount.get());
+        }
         peakAllocatedBytes.set(0);
         // Unload this backend's PTX modules (their device code was loaded onto the
         // shared context). The shared context itself is deliberately NOT destroyed:
         // it is a runtime-level resource that must survive model unload so the next
         // model load reuses the same address space and memory pool.
         try { bindContext(); } catch (Throwable ignored) {}
-        for (long m : new long[]{module, quantModule, fusedModule, hybridModule, prefillModule}) {
+        for (long m : new long[]{module, quantModule, fusedModule, hybridModule, prefillModule,
+                sm120Module}) {
             if (m != 0L) {
                 try { CudaDriver.cuModuleUnload(m); } catch (Throwable ignored) {}
             }
@@ -3382,6 +4286,11 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         fusedModule = 0;
         hybridModule = 0;
         prefillModule = 0;
+        sm120Module = 0;
+        sm120ModuleAvailable = false;
+        fnSm120GemvQ8_0SplitExact = 0L;
+        fnSm120GemvQ8_0BatchExactSplit = 0L;
+        kernelPlan.invalidate();
         if (arena != null) {
             arena.close();
             arena = null;

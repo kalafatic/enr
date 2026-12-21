@@ -1,0 +1,707 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--------------------------< [0;36mai.enr:enr-tests[0;1m >--------------------------[m
+[[1;34mINFO[m] [1mBuilding ENR Tests 2.6.12-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] skip non existing resourceDirectory /home/petr/git/enr-221126/enr-tests/src/main/resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] No sources to compile
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 1 resource
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-surefire-plugin:3.2.5:test[m [1m(default-test)[m @ [36menr-tests[0;1m ---[m
+[[1;34mINFO[m] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[[1;34mINFO[m] 
+[[1;34mINFO[m] -------------------------------------------------------
+[[1;34mINFO[m]  T E S T S
+[[1;34mINFO[m] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4RuntimeTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.010 s -- in ai.enr.tests.[1mQwen4RuntimeTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelManagementServiceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m14[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.457 s -- in ai.enr.tests.[1mModelManagementServiceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekCudaMlaTest[m
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+DeepSeek CUDA vs CPU max|logit diff| = 1.4901161193847656E-8
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.499 s -- in ai.enr.tests.[1mDeepSeekCudaMlaTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLoggingConfigTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in ai.enr.tests.[1mLoggingConfigTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCudaProfileTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCriticalRemediationHeavyGpuTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m4[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m4[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mCriticalRemediationHeavyGpuTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mProviderErrorPropagationTest[m
+Dec 19, 2026 9:16:13 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41849
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45777
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37999
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40581
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35523
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35659
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.050 s -- in ai.enr.tests.[1mProviderErrorPropagationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaOpsCorrectnessTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.355 s -- in ai.enr.tests.[1mCudaOpsCorrectnessTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLongContextSplitParityTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mLongContextSplitParityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelIdentityTest[m
+Dec 19, 2026 9:16:14 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:32901
+Dec 19, 2026 9:16:14 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model alias-a:latest from /tmp/junit18429852975585327483/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44747
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model catalog-model:latest from /tmp/junit4073719116194375267/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model catalog-model:latest (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.413 s -- in ai.enr.tests.[1mModelIdentityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMimoDecodeProfileTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMimoDecodeProfileTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDualBackendTest[m
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34281
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit946248005765339294/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41503
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40583
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41795
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit2566111769962879470/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35499
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit10380810841750614833/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38945
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit18100240669889817966/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45207
+Dec 19, 2026 9:16:15 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41205
+Dec 19, 2026 9:16:15 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit2541182073276806783/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.810 s -- in ai.enr.tests.[1mDualBackendTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuConcurrentTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuConcurrentTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeBlockQuantizedTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in ai.enr.tests.[1mMoeBlockQuantizedTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mReasoningContentTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in ai.enr.tests.[1mReasoningContentTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealHuggingFaceRepoTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mRealHuggingFaceRepoTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuAcceptanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.70 s -- in ai.enr.tests.[1mMultiWarpAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMlaAttentionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ai.enr.tests.[1mMlaAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeqBlockDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mDeqBlockDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4TokenizerParityTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mQwen4TokenizerParityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOpenAiCompatibilityTest[m
+Dec 19, 2026 9:16:26 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41733
+Dec 19, 2026 9:16:26 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit539655569234159530/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37831
+Dec 19, 2026 9:16:27 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit12616706891203034343/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36181
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37545
+Dec 19, 2026 9:16:27 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit14670156137260203042/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35237
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34255
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41787
+Dec 19, 2026 9:16:27 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit10702684803722558664/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36111
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.044 s -- in ai.enr.tests.[1mOpenAiCompatibilityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHuggingFacePullApiTest[m
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40313
+Dec 19, 2026 9:16:27 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33701
+Dec 19, 2026 9:16:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36799
+Dec 19, 2026 9:16:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42219
+Dec 19, 2026 9:16:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44697
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.317 s -- in ai.enr.tests.[1mHuggingFacePullApiTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDecodeGraphMmvqTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mDecodeGraphMmvqTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHyperConnectionTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tests.[1mHyperConnectionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDecodeGreedyArgmaxTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mDecodeGreedyArgmaxTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCpuThroughputTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCpuThroughputTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQuantizedCudaKernelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.393 s -- in ai.enr.tests.[1mQuantizedCudaKernelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealQuantizedCudaTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mRealQuantizedCudaTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoCudaOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoCudaOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNemotronHRealModelTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.014 s -- in ai.enr.tests.[1mNemotronHRealModelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRemediationUnitTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in ai.enr.tests.[1mRemediationUnitTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelTestActionTest[m
+Dec 19, 2026 9:16:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38395
+Dec 19, 2026 9:16:34 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit11183757954516214021/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:34 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45519
+Dec 19, 2026 9:16:34 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit656903347355378981/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.465 s -- in ai.enr.tests.[1mModelTestActionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekV1ReferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in ai.enr.tests.[1mDeepSeekV1ReferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNewArchitectureRuntimeTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m3[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m3[m, Time elapsed: 0.006 s -- in ai.enr.tests.[1mNewArchitectureRuntimeTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaDriverPrimitiveCostTest[m
+bytes=  16384 alloc_us=   5.9 free_us=   4.4 h2d_us=   7.3 d2h_us=  14.1 sync_us=   3.1
+bytes=  65536 alloc_us=   9.4 free_us=   7.0 h2d_us=  27.4 d2h_us=  44.4 sync_us=   0.8
+bytes= 262144 alloc_us=  14.7 free_us=   9.8 h2d_us=  31.8 d2h_us=  47.2 sync_us=   0.7
+bytes=1048576 alloc_us=  76.3 free_us=  36.3 h2d_us= 155.4 d2h_us= 197.9 sync_us=   0.8
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.735 s -- in ai.enr.tests.[1mCudaDriverPrimitiveCostTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFamilyApiIntegrationTest[m
+Dec 19, 2026 9:16:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38917
+Dec 19, 2026 9:16:35 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34329
+Dec 19, 2026 9:16:35 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:36 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39525
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46019
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33141
+Dec 19, 2026 9:16:36 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40675
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36769
+Dec 19, 2026 9:16:36 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m7[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.500 s -- in ai.enr.tests.[1mFamilyApiIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaToolCallingTest[m
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42707
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34203
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38681
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40779
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38631
+Dec 19, 2026 9:16:36 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit8723730576772026229/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34663
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34577
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39551
+Dec 19, 2026 9:16:36 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42793
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39581
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43129
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46603
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33501
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38611
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45617
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35561
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43723
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46343
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36637
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40419
+Dec 19, 2026 9:16:37 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35711
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m21[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.437 s -- in ai.enr.tests.[1mOllamaToolCallingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPrefillKernelsTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m6[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m6[m, Time elapsed: 0.002 s -- in ai.enr.tests.[1mPrefillKernelsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPerformanceBenchmark[m
+Dec 19, 2026 9:16:37 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+concurrent_requests=64 concurrency=8 wall_ms=26 throughput_requests_per_sec=2461.5 avg_request_latency_ms=2.9
+=== Model: tiny-evo.gguf ===
+load_ms=3 params=920 weight_bytes=3680
+cpu_ttft_ms=0 (prefill 5 tokens)
+cpu_decode_tokens=20 decode_ms=2 tokens_per_sec=10000.0
+cpu_vram_used=0
+cuda_ttft_ms=180 (prefill 5 tokens)
+cuda_decode_tokens=20 decode_ms=25 tokens_per_sec=800.0
+cuda_vram_used=32768
+=== Model: evo.gguf ===
+load_ms=2 params=53952 weight_bytes=215808
+cpu_ttft_ms=0 (prefill 3 tokens)
+cpu_decode_tokens=0 decode_ms=0 tokens_per_sec=Infinity
+cpu_vram_used=0
+cuda_ttft_ms=35 (prefill 3 tokens)
+cuda_decode_tokens=0 decode_ms=0 tokens_per_sec=Infinity
+cuda_vram_used=196608
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.423 s -- in ai.enr.tests.[1mPerformanceBenchmark[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCliLoggingEndToEndTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.556 s -- in ai.enr.tests.[1mCliLoggingEndToEndTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNemotronHReferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in ai.enr.tests.[1mNemotronHReferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeRoutingTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tests.[1mMoeRoutingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m5[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m5[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mCriticalRemediationRealGpuTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRopeFrequenciesTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.tests.[1mRopeFrequenciesTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mWebControlCenterCorsTest[m
+Dec 19, 2026 9:16:38 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36533
+Dec 19, 2026 9:16:38 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33125
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42665
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35287
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44143
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34351
+Dec 19, 2026 9:16:39 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6280523303723012390/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39091
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46133
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39143
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45739
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46079
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m11[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.786 s -- in ai.enr.tests.[1mWebControlCenterCorsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelStoreForceRemoveTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ai.enr.tests.[1mModelStoreForceRemoveTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4IndexerRealModelTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4IndexerRealModelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mAdapterIsolationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in ai.enr.tests.[1mAdapterIsolationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDenseExtensionsReferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m6[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ai.enr.tests.[1mDenseExtensionsReferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaModelDiscoveryTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in ai.enr.tests.[1mOllamaModelDiscoveryTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuLongContextTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuLongContextTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuTransformerBenchmarkTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mGpuTransformerBenchmarkTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLongContextAttentionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mLongContextAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMimo2ReferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ai.enr.tests.[1mMimo2ReferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaForwardTimingTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mCudaForwardTimingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQ6KBlockDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQ6KBlockDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoCudaPathTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mMiMoCudaPathTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRemainingArchitectureSupportTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tests.[1mRemainingArchitectureSupportTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHuggingFaceCatalogTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m17[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s -- in ai.enr.tests.[1mHuggingFaceCatalogTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mStreamingFallbackGuardTest[m
+Dec 19, 2026 9:16:39 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model think-model from /tmp/junit122554350691670166/models/think-model/think-model.evo on backend cpu (600 params, 0 MB)
+Dec 19, 2026 9:16:39 PM ai.enr.inference.GenerationEngine generateLocked
+SEVERE: Native inference failed for model session think-model after 2 generated token(s): consumer aborted after reasoning
+java.lang.IllegalStateException: consumer aborted after reasoning
+	at ai.enr.tests.StreamingFallbackGuardTest.lambda$reasoningChunkBeforeFailureDoesNotTriggerOllamaFallback$0(StreamingFallbackGuardTest.java:148)
+	at ai.enr.manager.EnrManager.lambda$chatStream$0(EnrManager.java:1659)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$0(EnrManager.java:1806)
+	at ai.enr.manager.ReasoningContent$Streaming.feedThink(ReasoningContent.java:139)
+	at ai.enr.manager.ReasoningContent$Streaming.feed(ReasoningContent.java:82)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$1(EnrManager.java:1809)
+	at ai.enr.inference.GenerationEngine.generateLocked(GenerationEngine.java:185)
+	at ai.enr.inference.GenerationEngine.generate(GenerationEngine.java:82)
+	at ai.enr.runtime.EnrRuntime.lambda$inferStream$0(EnrRuntime.java:344)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1781)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in ai.enr.tests.[1mStreamingFallbackGuardTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mManagerTest[m
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40793
+Dec 19, 2026 9:16:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45693
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39891
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37567
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38883
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37819
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44237
+Dec 19, 2026 9:16:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit16259728244958360778/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39025
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39991
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34393
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34611
+Dec 19, 2026 9:16:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36781
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40297
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38453
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44551
+Dec 19, 2026 9:16:41 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit1829782008030000924/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:41 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43799
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m14[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.462 s -- in ai.enr.tests.[1mManagerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMmvqNumericalTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.267 s -- in ai.enr.tests.[1mMmvqNumericalTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mSystemdSupportTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.tests.[1mSystemdSupportTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4DeltaLayerTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4DeltaLayerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuTransformerCorrectnessTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuTransformerCorrectnessTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4GenerationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4GenerationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDecodeBandwidthTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mDecodeBandwidthTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwenTransformerReferenceTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ai.enr.tests.[1mQwenTransformerReferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuUnloadDuringInferenceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMoeBlockTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in ai.enr.tests.[1mMoeBlockTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mRealModelTokenizerParityTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mRealModelTokenizerParityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mChatMLTokenizationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mChatMLTokenizationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoMemoryAndConcurrencyTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoMemoryAndConcurrencyTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mTwoModeRoutingTest[m
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44055
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40299
+Dec 19, 2026 9:16:41 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-native-model from /tmp/junit8576979887361618468/boot1/models/enr-native-model/enr-native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44427
+Dec 19, 2026 9:16:41 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model native-model from /tmp/junit1417575708947128284/boot1/models/native-model/native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45741
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44447
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37945
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34665
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34961
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45389
+Dec 19, 2026 9:16:42 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39831
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38927
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44859
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35841
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39599
+Dec 19, 2026 9:16:43 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6145177808553254968/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42791
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33339
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41463
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37335
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40477
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46435
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34371
+Dec 19, 2026 9:16:43 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-tiny from /tmp/junit11904807631796148922/boot1/models/enr-tiny/enr-tiny.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45271
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35815
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43873
+Dec 19, 2026 9:16:43 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33081
+Dec 19, 2026 9:16:43 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5668522039810962632/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33113
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35121
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m27[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.509 s -- in ai.enr.tests.[1mTwoModeRoutingTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaInferenceIntegrationTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.205 s -- in ai.enr.tests.[1mCudaInferenceIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaQuantizedLogitsTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mCudaQuantizedLogitsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mApiIntegrationTest[m
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43147
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43833
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44261
+Dec 19, 2026 9:16:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44529
+Dec 19, 2026 9:16:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34557
+Dec 19, 2026 9:16:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39859
+Dec 19, 2026 9:16:44 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:44 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40897
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45991
+Dec 19, 2026 9:16:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33179
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43337
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38821
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33491
+Dec 19, 2026 9:16:45 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:45 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.892 s -- in ai.enr.tests.[1mApiIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mArchitectureFrameworkTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m8[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.537 s -- in ai.enr.tests.[1mArchitectureFrameworkTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mModelManagementHttpTest[m
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39909
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39537
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44499
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35145
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37919
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33973
+Dec 19, 2026 9:16:45 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37143
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36035
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46107
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37301
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35409
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35451
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40531
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.598 s -- in ai.enr.tests.[1mModelManagementHttpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwenKernelNumericalTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m3[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.282 s -- in ai.enr.tests.[1mQwenKernelNumericalTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaCompatibilityTest[m
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46749
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41725
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37475
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40111
+Dec 19, 2026 9:16:46 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43995
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36563
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44271
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46141
+Dec 19, 2026 9:16:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit3204470907570170135/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34787
+Dec 19, 2026 9:16:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit3756273917024805326/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37963
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44125
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40363
+Dec 19, 2026 9:16:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit536468986009805371/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:32983
+Dec 19, 2026 9:16:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit12414672893146282262/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41961
+Dec 19, 2026 9:16:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38499
+Dec 19, 2026 9:16:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit16339563867874320089/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 9:16:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:32793
+Dec 19, 2026 9:16:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35401
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m15[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.835 s -- in ai.enr.tests.[1mOllamaCompatibilityTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGqaDecodeSplitAttentionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGqaDecodeSplitAttentionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mArgmaxKernelTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.233 s -- in ai.enr.tests.[1mArgmaxKernelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mNativeIndependenceAcceptanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mNativeIndependenceAcceptanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mForceRemoveHttpTest[m
+Dec 19, 2026 9:16:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37223
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m1[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s -- in ai.enr.tests.[1mForceRemoveHttpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4ForwardTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4ForwardTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFusedFallbackTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mFusedFallbackTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mConfigDumpTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mConfigDumpTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mChatTemplatesTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m13[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ai.enr.tests.[1mChatTemplatesTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDenseFamilyRealModelTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m10[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m10[m, Time elapsed: 0.011 s -- in ai.enr.tests.[1mDenseFamilyRealModelTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoHybridOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m3[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m3[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoHybridOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mOllamaModelProviderTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m12[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.926 s -- in ai.enr.tests.[1mOllamaModelProviderTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mLlamaQualityRegressionTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0 s -- in ai.enr.tests.[1mLlamaQualityRegressionTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGatedDeltaNetTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.078 s -- in ai.enr.tests.[1mGatedDeltaNetTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekRuntimeIntegrationTest[m
+Dec 19, 2026 9:16:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit1618826849102684848/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 9:16:50 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit894721056890559121/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 9:16:50 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model deepseek2-tiny (compute backend released)
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.289 s -- in ai.enr.tests.[1mDeepSeekRuntimeIntegrationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mDeepSeekTransformerTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m5[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in ai.enr.tests.[1mDeepSeekTransformerTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mMiMoMultiPromptOracleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mMiMoMultiPromptOracleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4RealModelLifecycleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mQwen4RealModelLifecycleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mHybridOpsTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m4[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ai.enr.tests.[1mHybridOpsTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4LoadTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4LoadTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mFusedOpDiagTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mFusedOpDiagTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mCudaMutableUploadTest[m
+[[1;34mINFO[m] [1;32mTests run: [0;1;32m2[m, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in ai.enr.tests.[1mCudaMutableUploadTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mPrefillPerformanceTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mPrefillPerformanceTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwen4CudaGenerationTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mQwen4CudaGenerationTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m1[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m1[m, Time elapsed: 0 s -- in ai.enr.tests.[1mGpuPrefillAndLifecycleTest[m
+[[1;34mINFO[m] Running ai.enr.tests.[1mQwenRealModelCudaTest[m
+[[1;33mWARNING[m] [1;33mTests [0;1mrun: [0;1m2[m, Failures: 0, Errors: 0, [1;33mSkipped: [0;1;33m2[m, Time elapsed: 0.001 s -- in ai.enr.tests.[1mQwenRealModelCudaTest[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] Results:
+[[1;34mINFO[m] 
+[[1;33mWARNING[m] [1;33mTests run: 413, Failures: 0, Errors: 0, Skipped: 81[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] [1;32mBUILD SUCCESS[m
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m
+[[1;34mINFO[m] Total time:  41.318 s
+[[1;34mINFO[m] Finished at: 2026-12-19T21:16:50+01:00
+[[1;34mINFO[m] [1m------------------------------------------------------------------------[m

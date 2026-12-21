@@ -39,7 +39,12 @@ public final class GgufQuant {
     public static final int GGML_TYPE_Q4_K = 12;
     public static final int GGML_TYPE_Q5_K = 13;
     public static final int GGML_TYPE_Q6_K = 14;
+    public static final int GGML_TYPE_IQ4_NL = 20;
     public static final int GGML_TYPE_BF16 = 30;
+    private static final int QK4_NL = 32;
+    private static final int[] KVALUES_IQ4NL = {
+            -127, -104, -83, -65, -49, -35, -22, -10, 1, 13, 25, 38, 53, 69, 89, 113
+    };
 
     private static final int QK = 32;   // simple-quant block size
     private static final int QK_K = 256; // K-quant super-block size
@@ -71,6 +76,7 @@ public final class GgufQuant {
             case GGML_TYPE_Q4_K -> elementCount / QK_K * 144L;
             case GGML_TYPE_Q5_K -> elementCount / QK_K * 176L;
             case GGML_TYPE_Q6_K -> elementCount / QK_K * 210L;
+            case GGML_TYPE_IQ4_NL -> elementCount / QK4_NL * 18L;
             default -> -1L;
         };
     }
@@ -178,6 +184,7 @@ public final class GgufQuant {
             case GGML_TYPE_Q4_K -> dequantizeQ4_K(raw, n);
             case GGML_TYPE_Q5_K -> dequantizeQ5_K(raw, n);
             case GGML_TYPE_Q6_K -> dequantizeQ6_K(raw, n);
+            case GGML_TYPE_IQ4_NL -> dequantizeIq4Nl(raw, n);
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         };
     }
@@ -189,7 +196,7 @@ public final class GgufQuant {
     public static int blockSize(int ggmlType) {
         return switch (ggmlType) {
             case GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_Q4_0, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0,
-                    GGML_TYPE_Q5_1, GGML_TYPE_Q8_0 -> QK;
+                    GGML_TYPE_Q5_1, GGML_TYPE_Q8_0, GGML_TYPE_IQ4_NL -> QK;
             case GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_Q2_K, GGML_TYPE_Q3_K -> QK_K;
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         };
@@ -209,6 +216,7 @@ public final class GgufQuant {
             case GGML_TYPE_Q4_K -> 144;
             case GGML_TYPE_Q5_K -> 176;
             case GGML_TYPE_Q6_K -> 210;
+            case GGML_TYPE_IQ4_NL -> 18;
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         };
     }
@@ -232,6 +240,7 @@ public final class GgufQuant {
             case GGML_TYPE_Q4_K -> dequantizeBlockQ4_K(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q5_K -> dequantizeBlockQ5_K(dst, dstOff, raw, rawOff);
             case GGML_TYPE_Q6_K -> dequantizeBlockQ6_K(dst, dstOff, raw, rawOff);
+            case GGML_TYPE_IQ4_NL -> dequantizeBlockIq4Nl(dst, dstOff, raw, rawOff);
             default -> throw new IllegalStateException("Unsupported GGML quantized type " + ggmlType);
         }
     }
@@ -415,7 +424,7 @@ public final class GgufQuant {
         for (int n = 0; n < QK_K; n += 128) {
             int shift = 0;
             for (int j = 0; j < 4; j++) {
-                float dl = d * (int8Byte(is == 0 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
+                float dl = d * (int8Byte(is < 4 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
                 is++;
                 int base = dstOff + n + j * 32;
                 for (int l = 0; l < 16; l++) {
@@ -423,7 +432,7 @@ public final class GgufQuant {
                     int hm = (raw[hmOff + l] & m) != 0 ? 0 : 4;
                     dst[base + l] = dl * (qv - hm);
                 }
-                dl = d * (int8Byte(is == 0 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
+                dl = d * (int8Byte(is < 4 ? a0 : is < 8 ? a1 : is < 12 ? a2 : a3, is) - 32);
                 is++;
                 for (int l = 0; l < 16; l++) {
                     int qv = ((raw[qOff + 16 + l] & 0xFF) >>> shift) & 3;
@@ -495,6 +504,25 @@ public final class GgufQuant {
             u1 <<= 2;
             u2 <<= 2;
         }
+    }
+
+    /** IQ4_NL: fp16 scale + 16 packed nibble bytes per 32-element block. */
+    private static void dequantizeBlockIq4Nl(float[] dst, int dstOff, byte[] raw, int off) {
+        float d = fp16ToFp32(readU16(raw, off));
+        for (int j = 0; j < 16; j++) {
+            int b = raw[off + 2 + j] & 0xFF;
+            dst[dstOff + j] = d * KVALUES_IQ4NL[b & 0xF];
+            dst[dstOff + 16 + j] = d * KVALUES_IQ4NL[b >> 4];
+        }
+    }
+
+    private static float[] dequantizeIq4Nl(byte[] raw, int n) {
+        float[] out = new float[n];
+        for (int i = 0; i < n; i += QK4_NL) {
+            int off = (i / QK4_NL) * 18;
+            dequantizeBlockIq4Nl(out, i, raw, off);
+        }
+        return out;
     }
 
     private static void dequantizeBlockQ6_K(float[] dst, int dstOff, byte[] raw, int off) {

@@ -1,0 +1,22 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+FAMILY qwen2 PROMPT [785, 6722, 315, 9625, 374] tied=false headDim=128 ropeDim=128
+FUSED true REASON null
+step0 12095=20.5880 7407=18.8638 264=18.6257 1304=18.4705 320=18.3198
+TOKEN 0 12095
+step1 13=23.0826 11=22.8865 323=21.4796 624=20.8865 382=19.8084
+TOKEN 1 13
+step2 576=18.3516 15920=17.5769 3555=17.1754 1416=17.0976 1084=17.0449
+TOKEN 2 576
+step3 6722=20.8356 3146=18.5339 8585=18.2576 3283=18.1225 7042=18.0190
+TOKEN 3 6722
+step4 315=25.5204 3283=22.1916 374=22.0233 323=19.4116 9720=19.3872

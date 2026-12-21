@@ -40,10 +40,31 @@ class Qwen4LoadTest {
         assertEquals(4, arch.hcCount());
         assertEquals(256, arch.hcLowRank());
         assertEquals(4, arch.indexerHeadCount());
+        assertEquals(128, arch.indexerKeyLength());
+        assertEquals(2048, arch.indexerTopK());
         assertEquals(1, arch.nextnPredictLayers());
         assertEquals(3, arch.pleNgramSize());
-
+        assertEquals(8, arch.pleHeadsPerNgram());
+        assertEquals(4, arch.pleConvKernel());
+        assertArrayEquals(new int[]{1}, arch.pleLayers());
+        assertEquals(128, arch.embeddingLengthPerLayerInput());
+        assertEquals(512, arch.expertFfnLength());
+        assertEquals(512, arch.expertSharedFfnLength());
+        assertEquals(64, arch.ropeDim());
+        assertArrayEquals(new int[]{11, 11, 10, 0}, arch.ropeSections());
+        assertEquals(41, arch.compressRatios().length);
+        assertEquals(4, arch.compressRatios()[3]);
+        assertEquals(4, arch.compressRatios()[40]);
+        assertEquals(41, arch.recurrentLayers().length);
+        assertTrue(arch.recurrentLayers()[0]);
+        assertFalse(arch.recurrentLayers()[3]);
+        assertFalse(arch.recurrentLayers()[40]);
         ModelWeights weights = new ModelWeights(model);
+        // QSA indexer projections are BF16 in the released GGUF; the norms are F32.
+        assertEquals(ai.enr.core.gguf.GgufQuant.GGML_TYPE_BF16,
+                weights.quantizedWeight("blk.3.indexer.q_proj.weight").ggmlType());
+        assertEquals(128, weights.get("blk.3.indexer.k_norm.weight").data().length);
+        assertEquals(512 * 2048, weights.get("blk.3.indexer.q_proj.weight").data().length);
         assertTrue(weights.hasTensor("blk.0.ffn_gate_exps.weight"));
 
         // expert 0 of a [nEmb=2048, nFfn=512, nExpert=256] gate tensor: rows=512, cols=2048

@@ -1,0 +1,23 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+qwen2 prefill                    maxDiff=0.532620 maxAbs=20.6555 relRms=0.034000 argmax 12095 vs 12095 (MATCH)
+qwen2 decode 0 tok=12095         maxDiff=0.479190 maxAbs=23.0012 relRms=0.027849 argmax 13 vs 13 (MATCH)
+qwen2 decode 1 tok=13            maxDiff=0.434072 maxAbs=18.4163 relRms=0.030721 argmax 576 vs 576 (MATCH)
+qwen2 decode 2 tok=576           maxDiff=0.453525 maxAbs=20.9626 relRms=0.030040 argmax 6722 vs 6722 (MATCH)
+qwen2 decode 3 tok=6722          maxDiff=0.420381 maxAbs=25.6940 relRms=0.024778 argmax 315 vs 315 (MATCH)
+qwen2 kv-growth                  maxDiff=0.697377 maxAbs=27.4565 relRms=0.036233 argmax 1597 vs 1597 (MATCH)
+qwen3 prefill                    maxDiff=0.000052 maxAbs=30.7114 relRms=0.000004 argmax 12095 vs 12095 (MATCH)
+qwen3 decode 0 tok=12095         maxDiff=0.000025 maxAbs=28.4066 relRms=0.000001 argmax 13 vs 13 (MATCH)
+qwen3 decode 1 tok=13            maxDiff=0.000031 maxAbs=27.1504 relRms=0.000001 argmax 2160 vs 2160 (MATCH)
+qwen3 decode 2 tok=2160          maxDiff=0.000041 maxAbs=31.1770 relRms=0.000002 argmax 279 vs 279 (MATCH)
+qwen3 decode 3 tok=279           maxDiff=0.000046 maxAbs=31.9009 relRms=0.000002 argmax 5114 vs 5114 (MATCH)
+qwen3 kv-growth                  maxDiff=0.014431 maxAbs=38.2716 relRms=0.000505 argmax 12095 vs 12095 (MATCH)

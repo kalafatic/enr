@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=qwen2 kind=STANDARD/qwen2 model=Qwen2.5-1.5B-Instruct-Q4_K_M.gguf arch=qwen2 warmMs=2627.57 steadyVramMB=1064.55
+BENCH PREFILL label=qwen2 tokens=32 medianMs=11.895 p95Ms=12.613 medianTokensPerSec=2690.29 ttftMs=11.895
+BENCH DECODE label=qwen2 tokens=8 meanMs=2.488 medianMs=2.389 p95Ms=2.963 maxMs=2.963 meanTokensPerSec=401.99 greedy=[44378, 39270, 11, 63762, 323, 34776, 28137, 13]
+BENCH BATCH_SEQ label=qwen2 batchedMs=11.895 sequentialMs=62.605 batchedTokensPerSec=2690.29 sequentialTokensPerSec=511.14
+BENCH CONCURRENCY label=qwen2 sessions=4 tokensPerSession=4 singleTaskMs=19.60 singleDecodeTokensPerSec=204.12 concurrentWallMs=92.37 concurrentDecodeTokensPerSec=173.21 latencyP50Ms=91.19 latencyP95Ms=92.10
+BENCH OVERHEAD label=qwen2 kernelLaunches=791 kernelMs=21.485 launchHostMs=5.598 nonKernelWallMs=15.784 totalWallMs=37.269 nonKernelPercent=42.4
+BENCH DONE label=qwen2 fallbacks={} steadyVramMB=1064.55 endVramMB=1064.55 peakVramMB=1105.77

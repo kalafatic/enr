@@ -1,0 +1,478 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+quant type=10 batch maxDiff=8.046627044677734E-7
+quant type=10 warp maxDiff=5.960464477539062E-7
+quant type=10 embedding maxDiff=0.0
+quant type=11 batch maxDiff=3.5762786865234375E-6
+quant type=11 warp maxDiff=1.3113021850585938E-6
+quant type=11 embedding maxDiff=0.0
+gated_activation mode=0 maxDiff=3.072490911693038E-8
+gated_activation mode=1 maxDiff=8.49085506349212E-8
+gated_activation mode=2 maxDiff=5.034280547988601E-8
+inplace_activation mode=0 maxDiff=6.162601340342633E-8
+inplace_activation mode=1 maxDiff=1.145573629290908E-7
+inplace_activation mode=2 maxDiff=0.0
+logit_softcap maxDiff=1.2800980608851376E-7
+row_norm mode=0 maxDiff=0.0
+row_norm mode=1 maxDiff=0.0
+attention_prefill_ext maxDiff=5.960464477539063E-8
+attention_decode_ext maxDiff=4.470348358154297E-8
+q5_k_batch maxDiff=3.4332275390625E-5
+q5_k_warp maxDiff=2.09808349609375E-5
+q5_k_embedding maxDiff=0.0
+DeepSeek CUDA vs CPU max|logit diff| = 1.4901161193847656E-8
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39437
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39375
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44583
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45447
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34587
+Dec 19, 2026 10:33:28 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44267
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38855
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model alias-a:latest from /tmp/junit17861370715954172077/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42017
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model catalog-model:latest from /tmp/junit7029177601546922754/ollama-models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266 on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model catalog-model:latest (compute backend released)
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43041
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit3897653675306816896/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34267
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36135
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37057
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit4959331251735221072/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:29 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37555
+Dec 19, 2026 10:33:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit2561651690826736084/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44217
+Dec 19, 2026 10:33:30 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit14577889768489016738/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46441
+Dec 19, 2026 10:33:30 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40165
+Dec 19, 2026 10:33:30 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5165211822818437969/d1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:39 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33031
+Dec 19, 2026 10:33:39 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5927826812434466045/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36991
+Dec 19, 2026 10:33:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit1276431309394232335/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39753
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42583
+Dec 19, 2026 10:33:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit16472533030295527022/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39901
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46821
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35763
+Dec 19, 2026 10:33:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit5948574382470139111/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45405
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34501
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38079
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44597
+Dec 19, 2026 10:33:40 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43881
+Dec 19, 2026 10:33:41 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45935
+Dec 19, 2026 10:33:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37359
+Dec 19, 2026 10:33:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit16234264682713488985/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:47 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42475
+Dec 19, 2026 10:33:47 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit13215545804219176506/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+bytes=  16384 alloc_us=   7.3 free_us=   3.0 h2d_us=  12.7 d2h_us=  15.4 sync_us=   3.4
+bytes=  65536 alloc_us=   5.9 free_us=   4.1 h2d_us=  16.6 d2h_us=  20.2 sync_us=   0.6
+bytes= 262144 alloc_us=  12.5 free_us=   9.0 h2d_us=  35.6 d2h_us=  56.4 sync_us=   0.6
+bytes=1048576 alloc_us=  43.4 free_us=  33.7 h2d_us= 152.4 d2h_us= 204.6 sync_us=   0.5
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35021
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40925
+Dec 19, 2026 10:33:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:48 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44049
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36471
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33805
+Dec 19, 2026 10:33:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40709
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42141
+Dec 19, 2026 10:33:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42231
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36173
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45695
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42271
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33631
+Dec 19, 2026 10:33:48 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit8346515279645517829/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:48 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39873
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40177
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34037
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46755
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36169
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42171
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39649
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37009
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36563
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40537
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37271
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44011
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46441
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33175
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38781
+Dec 19, 2026 10:33:49 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45915
+Dec 19, 2026 10:33:49 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+concurrent_requests=64 concurrency=8 wall_ms=24 throughput_requests_per_sec=2666.7 avg_request_latency_ms=2.2
+=== Model: tiny-evo.gguf ===
+load_ms=6 params=920 weight_bytes=3680
+cpu_ttft_ms=0 (prefill 5 tokens)
+cpu_decode_tokens=20 decode_ms=1 tokens_per_sec=20000.0
+cpu_vram_used=0
+cuda_ttft_ms=186 (prefill 5 tokens)
+cuda_decode_tokens=20 decode_ms=18 tokens_per_sec=1111.1
+cuda_vram_used=32768
+=== Model: evo.gguf ===
+load_ms=1 params=53952 weight_bytes=215808
+cpu_ttft_ms=0 (prefill 3 tokens)
+cpu_decode_tokens=0 decode_ms=0 tokens_per_sec=Infinity
+cpu_vram_used=0
+cuda_ttft_ms=34 (prefill 3 tokens)
+cuda_decode_tokens=0 decode_ms=0 tokens_per_sec=Infinity
+cuda_vram_used=196608
+Dec 19, 2026 10:33:50 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38633
+Dec 19, 2026 10:33:50 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33905
+Dec 19, 2026 10:33:50 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34865
+Dec 19, 2026 10:33:50 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42979
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33627
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35777
+Dec 19, 2026 10:33:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6461568010976496150/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43145
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37261
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37385
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34129
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36037
+Dec 19, 2026 10:33:51 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model think-model from /tmp/junit6432317820056764260/models/think-model/think-model.evo on backend cpu (600 params, 0 MB)
+Dec 19, 2026 10:33:51 PM ai.enr.inference.GenerationEngine generateLocked
+SEVERE: Native inference failed for model session think-model after 2 generated token(s): consumer aborted after reasoning
+java.lang.IllegalStateException: consumer aborted after reasoning
+	at ai.enr.tests.StreamingFallbackGuardTest.lambda$reasoningChunkBeforeFailureDoesNotTriggerOllamaFallback$0(StreamingFallbackGuardTest.java:148)
+	at ai.enr.manager.EnrManager.lambda$chatStream$0(EnrManager.java:1659)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$0(EnrManager.java:1806)
+	at ai.enr.manager.ReasoningContent$Streaming.feedThink(ReasoningContent.java:139)
+	at ai.enr.manager.ReasoningContent$Streaming.feed(ReasoningContent.java:82)
+	at ai.enr.manager.EnrManager.lambda$runLocalStream$1(EnrManager.java:1809)
+	at ai.enr.inference.GenerationEngine.generateLocked(GenerationEngine.java:185)
+	at ai.enr.inference.GenerationEngine.generate(GenerationEngine.java:82)
+	at ai.enr.runtime.EnrRuntime.lambda$inferStream$0(EnrRuntime.java:344)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.exec(CompletableFuture.java:1781)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:511)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1450)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:2019)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:187)
+
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34641
+Dec 19, 2026 10:33:51 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34453
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37687
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33387
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:32909
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36019
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40017
+Dec 19, 2026 10:33:52 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit9684403034150249052/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40067
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37147
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46817
+Dec 19, 2026 10:33:52 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42529
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44205
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46143
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43115
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37361
+Dec 19, 2026 10:33:53 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit15536355816977689307/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:53 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45911
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35943
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39049
+Dec 19, 2026 10:33:53 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-native-model from /tmp/junit2296444333580764667/boot1/models/enr-native-model/enr-native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:53 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42851
+Dec 19, 2026 10:33:53 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model native-model from /tmp/junit11372496620700703123/boot1/models/native-model/native-model.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35041
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38517
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34789
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35981
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37653
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40659
+Dec 19, 2026 10:33:54 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39599
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35983
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42523
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40167
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38847
+Dec 19, 2026 10:33:55 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit6149822145579033053/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33523
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37861
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43775
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41871
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37251
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42367
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33783
+Dec 19, 2026 10:33:55 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model enr-tiny from /tmp/junit18364962333509590644/boot1/models/enr-tiny/enr-tiny.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44755
+Dec 19, 2026 10:33:55 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46461
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33179
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38075
+Dec 19, 2026 10:33:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit1385123882634920505/boot1/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38523
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39849
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33813
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33711
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44271
+Dec 19, 2026 10:33:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:46769
+Dec 19, 2026 10:33:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/evo.gguf on backend cpu (53952 params, 0 MB)
+Dec 19, 2026 10:33:56 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45689
+Dec 19, 2026 10:33:56 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41473
+Dec 19, 2026 10:33:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36545
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39981
+Dec 19, 2026 10:33:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43185
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33145
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44909
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38715
+Dec 19, 2026 10:33:57 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /home/petr/git/enr-221126/enr-tests/../enr-model-loader/src/test/resources/models/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:57 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model tiny-evo (compute backend released)
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36261
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:39043
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43645
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43291
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41043
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37587
+Dec 19, 2026 10:33:57 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:34573
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41635
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43711
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43777
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33389
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45727
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:42815
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:44593
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37677
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43199
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35319
+Dec 19, 2026 10:33:58 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43745
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:43563
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33255
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38745
+Dec 19, 2026 10:33:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit12956407256717118601/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40555
+Dec 19, 2026 10:33:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit7839957609223368759/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35591
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:37027
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:36223
+Dec 19, 2026 10:33:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit12914145865567743557/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:33:59 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:40419
+Dec 19, 2026 10:33:59 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit10517885598206132182/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:34:00 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:35277
+Dec 19, 2026 10:34:00 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:33337
+Dec 19, 2026 10:34:00 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model tiny-evo from /tmp/junit17191899541867182841/models/tiny-evo/tiny-evo.gguf on backend cpu (920 params, 0 MB)
+Dec 19, 2026 10:34:00 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:45099
+Dec 19, 2026 10:34:00 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:41411
+Dec 19, 2026 10:34:00 PM ai.enr.server.EnrServer start
+INFO: ENR HTTP server listening on /127.0.0.1:38047
+mamba2 cuda vs cpu maxDiff=1.1920928955078125E-7
+mamba2 cuda token-carry vs cpu maxDiff=1.1920928955078125E-7
+Dec 19, 2026 10:34:01 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit3534542946356156813/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 10:34:02 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model deepseek2-tiny from /tmp/junit17962642252242593841/deepseek2-tiny.gguf on backend cpu (3562 params, 0 MB)
+Dec 19, 2026 10:34:02 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model deepseek2-tiny (compute backend released)

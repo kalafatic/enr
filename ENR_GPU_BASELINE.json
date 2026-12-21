@@ -1,0 +1,129 @@
+{
+  "report": "ENR_GPU_BASELINE",
+  "date": "2026-12-20",
+  "repository": {
+    "path": "/home/petr/git/enr-221126",
+    "head": "00eb1fd543c882a1e4ba65e28c24098b73df2b95",
+    "version": "2.6.12-SNAPSHOT",
+    "workingTree": "uncommitted changes preserved; no git mutations"
+  },
+  "environment": {
+    "java": "OpenJDK 25.0.5.1",
+    "javaHome": "/usr/lib/jvm/java-25-openjdk-amd64",
+    "maven": "3.8.7"
+  },
+  "gpu": {
+    "device": "NVIDIA GeForce RTX 5070 Ti",
+    "driver": "595.112.07",
+    "driverCudaVersion": 13020,
+    "driverCudaVersionString": "13.2",
+    "computeCapability": "12.0",
+    "compileTarget": "sm_120",
+    "profile": "BLACKWELL_SM120",
+    "family": "blackwell",
+    "totalMemoryBytes": 16611278848,
+    "totalMemoryMiB": 15841,
+    "nvidiaSmiTotalMiB": 16303,
+    "smCount": 70,
+    "warpSize": 32,
+    "maxThreadsPerBlock": 1024,
+    "maxThreadsPerMultiProcessor": 1536,
+    "maxBlocksPerMultiProcessor": 24,
+    "maxSharedMemoryPerBlock": 49152,
+    "maxSharedMemoryPerBlockOptin": 101376,
+    "maxSharedMemoryPerMultiProcessor": 102400,
+    "maxRegistersPerBlock": 65536,
+    "maxRegistersPerMultiProcessor": 65536,
+    "l2CacheSizeBytes": 50331648,
+    "asyncEngineCount": 2,
+    "featureFlags": {
+      "fp16": true,
+      "fp16TensorCores": true,
+      "int8TensorCores": true,
+      "dp4a": true,
+      "bf16": true,
+      "cudaGraphs": true,
+      "tensorCores": true
+    }
+  },
+  "toolkit": {
+    "bundledPtxVersion": "8.8",
+    "minimumDriverCudaVersionForPtx": "12.9",
+    "driverSupportsBundledPtx": true,
+    "nvrtcLocation": "~/.local/lib/python3.12/site-packages/nvidia/cuda_nvrtc/lib",
+    "runtimeDependency": "driver JIT only; no toolkit runtime dependency"
+  },
+  "externalContention": {
+    "process": "/usr/local/lib/ollama/llama-server",
+    "usedMemoryMiBApprox": 14522,
+    "freeMemoryMiBObserved": [861, 907, 1031],
+    "processTerminated": false
+  },
+  "existingCudaArchitecture": {
+    "backend": "ai.enr.compute.cuda.CudaBackend",
+    "driver": "ai.enr.compute.cuda.CudaDriver (FFM bindings to libcuda.so.1)",
+    "interfaces": [
+      "ai.enr.compute.ComputeBackend",
+      "ai.enr.compute.HybridKernels",
+      "ai.enr.compute.MlaKernels"
+    ],
+    "runtimeExecutor": "ai.enr.runtime.GpuTransformer extends ai.enr.inference.Transformer",
+    "executorSelection": "ai.enr.runtime.ArchitectureExecutors (adapter executorKind driven)",
+    "backendDiscovery": "ai.enr.compute.Backends (ServiceLoader)",
+    "registeredKernelFunctionHandles": 143,
+    "cudaGraphs": true,
+    "kernelProfiler": true,
+    "sharedContext": true,
+    "quantizedWeightCache": true,
+    "scratchPool": true,
+    "residentHybridState": true
+  },
+  "ptxResources": [
+    {"path": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_kernels.ptx", "version": "8.8", "target": "sm_90", "role": "base matmul/rmsnorm/elementwise"},
+    {"path": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_quant_kernels.ptx", "version": "8.8", "target": "sm_120", "role": "basic Q4_K/Q6_K GEMV"},
+    {"path": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/fused_kernels.ptx", "version": "8.8", "target": "sm_120", "role": "fused rope/kv/attention-decode/embedding/dequant"},
+    {"path": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_hybrid_kernels.ptx", "version": "8.8", "target": "sm_120", "role": "hybrid/MiMo/Qwen35/Mamba2 kernels"},
+    {"path": "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx", "version": "8.8", "target": "sm_120", "role": "prefill/decode quantized/attention/embedding/MLA kernels"}
+  ],
+  "adapterInventory": [
+    "AbstractDenseTransformerAdapter", "AbstractStandardTransformerAdapter", "ArchitectureAdapter",
+    "ArchitectureDescriptor", "ArchitectureRegistry", "DeepSeekAdapter", "DeepSeekV1Adapter",
+    "DenseMoeSpec", "DenseTransformerLayout", "DenseTransformerSpec", "ExecutionPlan",
+    "ExecutionPlanner", "Gemma2Adapter", "Gemma3Adapter", "GemmaAdapter", "GgufModelView",
+    "Llama3Adapter", "LlamaLayoutAdapter", "Mimo2Adapter", "ModelIntrospector",
+    "NemotronAdapter", "NemotronHAdapter", "Phi2Adapter", "Phi3Adapter", "PhiMoeAdapter",
+    "Qwen2Adapter", "Qwen35Adapter", "Qwen3Adapter", "Qwen4ExpAdapter", "QwenHybrid",
+    "RuntimeCapabilities"
+  ],
+  "supportedQuantizedProjectionTypes": ["Q4_K", "Q6_K", "Q8_0", "Q5_K", "Q2_K", "Q3_K"],
+  "existingFallbackBehavior": {
+    "gpuTransformer": "explicit fallbackReason; inherited per-op Transformer path when incompatible",
+    "modelManager": "CPU fallback when cuda requested and allowCudaFallback=true; otherwise throws",
+    "cudaBackendMatmulQuantized": "legacy CPU reference fallback for unavailable/unsupported/unaligned cases",
+    "selectionRegistry": "did not exist at baseline"
+  },
+  "baselineVerification": {
+    "compile": "PASS",
+    "computeCudaFinalTests": {"tests": 48, "failures": 0, "errors": 0, "skipped": 2},
+    "inferenceAndRuntimeTests": {
+      "enr-inference": {"tests": 70, "skipped": 8, "failures": 0, "errors": 0},
+      "enr-runtime": {"tests": 15, "skipped": 0, "failures": 0, "errors": 0}
+    },
+    "targetedAdapterAndCudaSuites": {"suites": 8, "tests": 44, "failures": 0, "errors": 0, "skipped": 13},
+    "realModelFusedCuda": "BLOCKED by external VRAM contention",
+    "fullReactor": "NOT VERIFIED in this wave; prior stabilization baseline 608 tests PASS"
+  },
+  "knownBaselineDefects": [
+    {
+      "id": "GPU-BASE-DEFECT-1",
+      "description": "Uncached Q8_0 weight upload path returned raw 34-byte block layout without split repack when cache budget collapsed under low free VRAM, while Q8_0 consumers expect aligned split layout",
+      "status": "FIXED during implementation"
+    }
+  ],
+  "limitations": [
+    "Four core PTX modules target sm_120; only base module targets sm_90",
+    "No GPU capability model, kernel registry or architecture-tier selection existed",
+    "No isolated SM120 specialization module existed",
+    "External GPU process prevented real-model end-to-end and full-vocab benchmark"
+  ]
+}

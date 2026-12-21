@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+PREFILL tokens=5 ms=21765.2 vram=5031441408 peak=5032498176 fallbacks={}
+DECODE step=0 tok=11751 ms=140.5 tokPerSec=7.12 vram=5333431296 peak=5334488064
+DECODE step=1 tok=13 ms=146.2 tokPerSec=6.84 vram=5745521664 peak=5746578432
+DECODE step=2 tok=561 ms=107.1 tokPerSec=9.33 vram=5962576896 peak=5963633664
+DECODE step=3 tok=6511 ms=101.2 tokPerSec=9.88 vram=6151320576 peak=6152377344
+NEXT 314 fallbacks={}
+VRAM_AFTER_CLOSE 0

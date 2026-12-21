@@ -118,7 +118,7 @@ class PrefillKernelsTest {
             long d = cuda.uploadRawFloats(orig);
             cuda.launchRaw(cuda.fnRopeLlamaBatch(), new long[]{d},
                     new int[]{heads * headDim, headDim, ropeDim,
-                            Float.floatToIntBits(theta), Float.floatToIntBits(1f), pos0, seq},
+                            Float.floatToIntBits(theta), Float.floatToIntBits(1f), pos0, seq, 0},
                     (seq * heads * (ropeDim / 2) + 255) / 256, 1, 256, 1, 0);
             cuda.syncDevice();
             float[] got = cuda.downloadFloats(d, orig.length);

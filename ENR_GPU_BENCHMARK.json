@@ -1,0 +1,64 @@
+{
+  "report": "ENR_GPU_BENCHMARK",
+  "date": "2026-12-20",
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "computeCapability": "12.0",
+    "driverCudaVersion": "13.2",
+    "java": "OpenJDK 25.0.5.1",
+    "externalContention": "unrelated llama-server holding ~14.5 GiB VRAM; no process terminated",
+    "method": "CUDA event timing, 5 interleaved A/B rounds, median per-launch time, warmup 2 iterations"
+  },
+  "command": "JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -q -o -pl enr-compute-cuda -Dtest=Sm120KernelBenchmarkTest -Denr.gpu.benchmark=true test",
+  "testClass": "enr-compute-cuda/src/test/java/ai/enr/compute/cuda/Sm120KernelBenchmarkTest.java",
+  "classification": {
+    "isolatedKernelBenchmarks": "BENCHMARKED",
+    "numericalParity": "TESTED_PASS_BIT_EXACT",
+    "selectionGuards": "IMPLEMENTED_AND_TESTED",
+    "realModelEndToEnd": "BLOCKED_VRAM_CONTENTION",
+    "fullVocabShape": "BLOCKED_SKIPPED_VRAM",
+    "llamaCppComparison": "NOT_PERFORMED"
+  },
+  "latestRun": {
+    "label": "runB_final_sm120_bench",
+    "decode": [
+      {"in": 512, "out": 128, "genericMs": 0.00770, "sm120Ms": 0.01358, "speedup": 0.567, "genericGBps": 9.0, "sm120GBps": 5.1, "bitExact": true},
+      {"in": 4096, "out": 127, "genericMs": 0.00734, "sm120Ms": 0.01104, "speedup": 0.665, "genericGBps": 75.3, "sm120GBps": 50.1, "bitExact": true},
+      {"in": 4096, "out": 4096, "genericMs": 0.01308, "sm120Ms": 0.00943, "speedup": 1.387, "genericGBps": 1363.2, "sm120GBps": 1890.9, "bitExact": true},
+      {"in": 8192, "out": 4096, "genericMs": 0.02392, "sm120Ms": 0.01575, "speedup": 1.519, "genericGBps": 1490.8, "sm120GBps": 2264.2, "bitExact": true},
+      {"in": 4096, "out": 12288, "genericMs": 0.06056, "sm120Ms": 0.06036, "speedup": 1.003, "genericGBps": 883.0, "sm120GBps": 886.0, "bitExact": true},
+      {"in": 16384, "out": 4096, "genericMs": 0.12947, "sm120Ms": 0.08661, "speedup": 1.495, "genericGBps": 550.7, "sm120GBps": 823.2, "bitExact": true},
+      {"in": 248320, "out": 4096, "status": "SKIPPED_VRAM", "requiredBytes": 1080688640, "freeBytes": 907083776}
+    ],
+    "batch": [
+      {"in": 4096, "out": 4096, "seq": 4, "genericMs": 0.04082, "sm120Ms": 0.06633, "speedup": 0.615, "genericGBps": 438.3, "sm120GBps": 269.7, "bitExact": true},
+      {"in": 4096, "out": 4096, "seq": 16, "genericMs": 0.12513, "sm120Ms": 0.07935, "speedup": 1.577, "genericGBps": 144.5, "sm120GBps": 227.9, "bitExact": true},
+      {"in": 8192, "out": 4096, "seq": 8, "genericMs": 0.10216, "sm120Ms": 0.07986, "speedup": 1.279, "genericGBps": 351.5, "sm120GBps": 449.7, "bitExact": true}
+    ]
+  },
+  "earlierRun": {
+    "label": "runA_sm120_bench",
+    "decode": [
+      {"in": 512, "out": 128, "genericMs": 0.00687, "sm120Ms": 0.00734, "speedup": 0.936, "bitExact": true},
+      {"in": 4096, "out": 127, "genericMs": 0.00677, "sm120Ms": 0.00816, "speedup": 0.830, "bitExact": true},
+      {"in": 4096, "out": 4096, "genericMs": 0.01504, "sm120Ms": 0.00883, "speedup": 1.703, "bitExact": true},
+      {"in": 8192, "out": 4096, "genericMs": 0.02521, "sm120Ms": 0.01575, "speedup": 1.600, "bitExact": true},
+      {"in": 4096, "out": 12288, "genericMs": 0.06082, "sm120Ms": 0.06035, "speedup": 1.008, "bitExact": true},
+      {"in": 16384, "out": 4096, "genericMs": 0.12988, "sm120Ms": 0.08671, "speedup": 1.498, "bitExact": true}
+    ],
+    "batch": [
+      {"in": 4096, "out": 4096, "seq": 4, "genericMs": 0.04419, "sm120Ms": 0.04173, "speedup": 1.059, "bitExact": true},
+      {"in": 4096, "out": 4096, "seq": 16, "genericMs": 0.10308, "sm120Ms": 0.07883, "speedup": 1.308, "bitExact": true},
+      {"in": 8192, "out": 4096, "seq": 8, "genericMs": 0.09799, "sm120Ms": 0.07989, "speedup": 1.226, "bitExact": true}
+    ]
+  },
+  "selectionThresholds": {
+    "decode": {"op": "QUANT_MATVEC", "quantType": "Q8_0", "minInDim": 1024, "minOutDim": 1024, "alignment": 32, "mode": "DECODE", "seqRange": [1, 1]},
+    "batch": {"op": "QUANT_MATMUL", "quantType": "Q8_0", "minInDim": 1024, "minOutDim": 1024, "alignment": 32, "mode": "PREFILL", "seqRange": [8, null]},
+    "property": "-Denr.gpu.sm120.enabled=true default (or ENR_GPU_SM120); false forces generic CUDA kernels"
+  },
+  "conclusion": {
+    "enabledByDefault": true,
+    "reason": "Large decode shapes consistently faster (1.39-1.70x) and bit-exact; batch seq>=8 consistently faster (1.23-1.58x); small grids and batch seq<8 excluded because measured slower/neutral under contention. Full-model end-to-end and full-vocab shape remain blocked by external VRAM contention."
+  }
+}

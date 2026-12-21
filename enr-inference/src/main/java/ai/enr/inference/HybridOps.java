@@ -41,6 +41,93 @@ public final class HybridOps {
     }
 
     /**
+     * LayerNorm over one row with optional affine weight/bias:
+     * {@code ((x - mean) / sqrt(var + eps)) * w + b}.
+     * The stored GGUF weights already include any converter-side 1+w fold.
+     */
+    public static void layerNorm(float[] x, int off, int dim, float[] w, int wOff,
+                                 float[] b, int bOff, float eps) {
+        double mean = 0.0;
+        for (int i = 0; i < dim; i++) {
+            mean += x[off + i];
+        }
+        mean /= dim;
+        double var = 0.0;
+        for (int i = 0; i < dim; i++) {
+            double d = x[off + i] - mean;
+            var += d * d;
+        }
+        double inv = 1.0 / Math.sqrt(var / dim + eps);
+        for (int i = 0; i < dim; i++) {
+            double v = (x[off + i] - mean) * inv;
+            if (w != null) {
+                v *= w[wOff + i];
+            }
+            if (b != null) {
+                v += b[bOff + i];
+            }
+            x[off + i] = (float) v;
+        }
+    }
+
+    /** Numerically stable logistic sigmoid in double precision. */
+    public static double sigmoid(double x) {
+        return 1.0 / (1.0 + Math.exp(-x));
+    }
+
+    /** Numerically stable softplus {@code log(1 + exp(x))}, matching llama.cpp. */
+    public static double softplus(double x) {
+        if (x > 20.0) {
+            return x;
+        }
+        if (x < -20.0) {
+            return Math.exp(x);
+        }
+        return Math.log1p(Math.exp(x));
+    }
+
+    /** SiLU / swish: {@code x * sigmoid(x)} with the reference float cast. */
+    public static float silu(double x) {
+        return (float) (x / (1.0 + Math.exp(-x)));
+    }
+
+    /** llama.cpp {@code ggml_gelu_f32}: tanh-approximated GELU. */
+    public static float gelu(float x) {
+        return (float) (0.5 * x * (1.0 + Math.tanh(
+                0.7978845608028654 * (x + 0.044715 * x * x * x))));
+    }
+
+    /** GeGLU elementwise: {@code gelu[gOff+i] * up[uOff+i]}. */
+    public static void geGlu(float[] gate, int gOff, float[] up, int uOff,
+                             float[] out, int oOff, int n) {
+        for (int i = 0; i < n; i++) {
+            out[oOff + i] = gelu(gate[gOff + i]) * up[uOff + i];
+        }
+    }
+
+    /** ReLU-squared activation: {@code max(0, x)^2}. */
+    public static void reluSquared(float[] x, int off, int n) {
+        for (int i = 0; i < n; i++) {
+            float v = x[off + i];
+            x[off + i] = v > 0f ? v * v : 0f;
+        }
+    }
+
+    /** Applies GELU in place. */
+    public static void geluInPlace(float[] x, int off, int n) {
+        for (int i = 0; i < n; i++) {
+            x[off + i] = gelu(x[off + i]);
+        }
+    }
+
+    /** Applies SiLU in place. */
+    public static void siluInPlace(float[] x, int off, int n) {
+        for (int i = 0; i < n; i++) {
+            x[off + i] = silu(x[off + i]);
+        }
+    }
+
+    /**
      * Partial split-half RoPE ("GPT-NeoX" rotate_half) over {@code [seq][nHeads][headDim]},
      * applied to the first {@code rotDim} dims of each head. This is the reference
      * {@code apply_rotary_pos_emb} used by Qwen3.5 text (partial rotary, text-only
@@ -83,9 +170,7 @@ public final class HybridOps {
     /** SwiGLU: {@code out[i] = silu(gate[i]) · up[i]}. */
     public static void swiGlu(float[] gate, int gOff, float[] up, int uOff, float[] out, int oOff, int n) {
         for (int i = 0; i < n; i++) {
-            float g = gate[gOff + i];
-            float s = (float) (g / (1.0 + Math.exp(-g)));
-            out[oOff + i] = s * up[uOff + i];
+            out[oOff + i] = silu(gate[gOff + i]) * up[uOff + i];
         }
     }
 

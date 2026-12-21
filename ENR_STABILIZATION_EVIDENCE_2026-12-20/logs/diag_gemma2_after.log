@@ -1,0 +1,47 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+DIAG model=gemma-2-2b-it-Q4_K_M.gguf family=gemma2 shortTokens=6 longLen=96
+DIAG layer=0 relRms=0.000000e+00 maxAbsDiff=0.000000e+00 token0RelRms=0.000000e+00
+DIAG layer=1 relRms=9.539680e-05 maxAbsDiff=1.063919e-02 token0RelRms=3.298483e-05
+DIAG layer=2 relRms=8.250446e-05 maxAbsDiff=1.514053e-02 token0RelRms=2.825149e-05
+DIAG layer=3 relRms=8.438726e-05 maxAbsDiff=1.623917e-02 token0RelRms=2.517833e-05
+DIAG layer=4 relRms=1.071752e-04 maxAbsDiff=5.187988e-02 token0RelRms=7.368900e-05
+DIAG layer=5 relRms=7.953647e-05 maxAbsDiff=1.983643e-02 token0RelRms=3.739787e-05
+DIAG layer=6 relRms=9.555744e-05 maxAbsDiff=5.865479e-02 token0RelRms=5.935184e-05
+DIAG layer=7 relRms=8.677472e-05 maxAbsDiff=6.713867e-02 token0RelRms=5.619132e-05
+DIAG layer=8 relRms=8.150562e-05 maxAbsDiff=7.946777e-02 token0RelRms=5.675946e-05
+DIAG layer=9 relRms=7.309951e-05 maxAbsDiff=6.140137e-02 token0RelRms=4.370671e-05
+DIAG layer=10 relRms=7.776134e-05 maxAbsDiff=6.665039e-02 token0RelRms=3.853916e-05
+DIAG layer=11 relRms=7.313691e-05 maxAbsDiff=5.346680e-02 token0RelRms=4.065374e-05
+DIAG layer=12 relRms=7.246114e-05 maxAbsDiff=6.555176e-02 token0RelRms=3.909571e-05
+DIAG layer=13 relRms=6.523080e-05 maxAbsDiff=3.939819e-02 token0RelRms=2.748888e-05
+DIAG layer=14 relRms=6.584516e-05 maxAbsDiff=4.333496e-02 token0RelRms=2.866408e-05
+DIAG layer=15 relRms=6.737889e-05 maxAbsDiff=5.355835e-02 token0RelRms=2.926543e-05
+DIAG layer=16 relRms=6.456739e-05 maxAbsDiff=5.657959e-02 token0RelRms=2.761162e-05
+DIAG layer=17 relRms=6.613257e-05 maxAbsDiff=5.300903e-02 token0RelRms=2.797267e-05
+DIAG layer=18 relRms=6.639502e-05 maxAbsDiff=6.640625e-02 token0RelRms=3.202175e-05
+DIAG layer=19 relRms=7.853040e-05 maxAbsDiff=1.518555e-01 token0RelRms=5.119275e-05
+DIAG layer=20 relRms=7.777010e-05 maxAbsDiff=1.257324e-01 token0RelRms=4.455419e-05
+DIAG layer=21 relRms=7.991037e-05 maxAbsDiff=1.081543e-01 token0RelRms=4.151875e-05
+DIAG layer=22 relRms=8.637458e-05 maxAbsDiff=1.066895e-01 token0RelRms=4.128514e-05
+DIAG layer=23 relRms=8.995956e-05 maxAbsDiff=7.690430e-02 token0RelRms=3.775101e-05
+DIAG layer=24 relRms=9.787037e-05 maxAbsDiff=4.663086e-02 token0RelRms=3.582665e-05
+DIAG layer=25 relRms=1.104401e-04 maxAbsDiff=4.953003e-02 token0RelRms=3.895999e-05
+DIAG layer=26 relRms=1.367817e-04 maxAbsDiff=1.304321e-01 token0RelRms=5.822834e-05
+DIAG firstDivergence rel>1e-6=1.0 rel>1e-4=4.0 rel>1e-3=-1.0
+DIAG SHORT batched-vs-seq relRms=1.852805e-04 maxAbsDiff=5.776405e-03 maxAbs=19.9096 top1=235292/235292 top5Overlap=5/5 topA=[235292, 7127, 5231, 955, 235336] topB=[235292, 7127, 5231, 955, 235336]
+DIAG SHORT batched-vs-cpu relRms=1.852638e-04 maxAbsDiff=5.779266e-03 maxAbs=19.9096 top1=235292/235292 top5Overlap=5/5 topA=[235292, 7127, 5231, 955, 235336] topB=[235292, 7127, 5231, 955, 235336]
+DIAG SHORT seq-vs-cpu relRms=5.995037e-07 maxAbsDiff=1.937151e-05 maxAbs=19.9096 top1=235292/235292 top5Overlap=5/5 topA=[235292, 7127, 5231, 955, 235336] topB=[235292, 7127, 5231, 955, 235336]
+DIAG greedy batched=[235292, 109, 235250, 235275, 7127, 108, 235268, 235275] sequential=[235292, 109, 235250, 235275, 7127, 108, 235268, 235275] equal=true
+DIAG LONG len=96 batchedMs=39.35 sequentialMs=395.51
+DIAG LONG batched-vs-seq relRms=2.897314e-04 maxAbsDiff=9.858131e-03 maxAbs=21.0925 top1=573/573 top5Overlap=5/5 topA=[573, 476, 235265, 578, 1277] topB=[573, 476, 235265, 578, 1277]
+DIAG LONG greedy batched=[573, 27894, 5929, 2183] sequential=[573, 27894, 5929, 2183] equal=true

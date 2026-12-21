@@ -1,0 +1,5468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENR — Post-Remediation Real Model Validation: Complete Test Results</title>
+<style>
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #59636e;
+  --border: #d1d9e0;
+  --header-bg: #eef2f6;
+  --accent: #0969da;
+  --code-bg: #f0f2f5;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding: 32px 20px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  font-size: 15px;
+}
+main {
+  max-width: 1500px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 36px 48px;
+  box-shadow: 0 2px 10px rgba(31,35,40,0.06);
+}
+h1 { font-size: 1.9rem; margin: 0 0 18px; border-bottom: 2px solid var(--border); padding-bottom: 12px; }
+h2 { font-size: 1.45rem; margin: 36px 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 7px; color: #1a3a5c; }
+h3 { font-size: 1.18rem; margin: 28px 0 10px; color: #20364d; }
+h4 { font-size: 1.02rem; margin: 22px 0 8px; color: #2c4257; }
+p { margin: 10px 0; }
+strong { color: #102a43; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  background: var(--code-bg);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88em;
+  word-break: break-word;
+}
+pre {
+  background: #0d1117;
+  color: #e6edf3;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.88em;
+  line-height: 1.45;
+}
+pre code { background: transparent; color: inherit; padding: 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--border); border-radius: 8px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  background: #fff;
+  margin: 0;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--header-bg);
+  color: #102a43;
+  font-weight: 600;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e6ebf0;
+  vertical-align: top;
+  word-break: break-word;
+}
+tbody tr:nth-child(even) { background: #f9fbfd; }
+tbody tr:hover { background: #eef6ff; }
+tbody tr:last-child td { border-bottom: none; }
+td code { font-size: 0.84em; white-space: normal; }
+hr { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+ul, ol { margin: 8px 0 14px 22px; }
+li { margin: 4px 0; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 4px solid var(--accent); background: #f0f7ff; }
+@media (max-width: 760px) {
+  body { padding: 10px 6px 24px; font-size: 14px; }
+  main { padding: 18px 12px 28px; border-radius: 6px; }
+  h1 { font-size: 1.45rem; }
+  h2 { font-size: 1.2rem; }
+  table { font-size: 0.78rem; }
+  thead th, tbody td { padding: 6px 7px; }
+}
+@media print {
+  body { background: #fff; padding: 0; }
+  main { box-shadow: none; border: none; padding: 0; max-width: none; }
+  .table-wrap { overflow: visible; }
+  thead th { position: static; }
+  table { font-size: 8.5pt; }
+  h2, h3 { page-break-after: avoid; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>ENR — Post-Remediation Real Model Validation: Complete Test Results</h1>
+<p><strong>Date:</strong> 2026-12-21<br>
+<strong>Repository:</strong> <code>/home/petr/git/enr-221126</code><br>
+<strong>HEAD:</strong> <code>00eb1fd543c882a1e4ba65e28c24098b73df2b95</code><br>
+<strong>Hardware:</strong> NVIDIA GeForce RTX 5070 Ti, 16 GB, Blackwell SM 12.0, driver 595.112.07, CUDA 13.2, Java 25.0.5.1<br>
+<strong>Companion report:</strong> <code>ENR_POST_REMEDIATION_REAL_MODEL_VALIDATION.md</code><br>
+<strong>Purpose:</strong> Complete tabular record of every test and measurement executed during post-remediation validation. Statuses use only PASS / FAIL / BLOCKED / NOT VERIFIED.</p>
+<h2>0. Environment and Occupancy</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation start</td>
+<td>2026-12-21 05:16:00 +01:00</td>
+</tr>
+<tr>
+<td>Validation end</td>
+<td>2026-12-21 05:55:35 +01:00</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>NVIDIA GeForce RTX 5070 Ti, SM 12.0 (BLACKWELL_SM120)</td>
+</tr>
+<tr>
+<td>nvidia-smi total memory</td>
+<td>16,303 MiB</td>
+</tr>
+<tr>
+<td>cuMemGetInfo total memory</td>
+<td>16,611,278,848 B (15,841 MiB)</td>
+</tr>
+<tr>
+<td>Driver / CUDA driver</td>
+<td>595.112.07 / 13200 (13.2)</td>
+</tr>
+<tr>
+<td>Java / Maven</td>
+<td>OpenJDK 25.0.5.1 / Maven 3.8.7 (offline)</td>
+</tr>
+<tr>
+<td>GPU occupancy start/end</td>
+<td>285 MiB used, 15,558 MiB free, 0% utilization</td>
+</tr>
+<tr>
+<td>External GPU processes</td>
+<td>None observed; none terminated by validation</td>
+</tr>
+<tr>
+<td>Lifecycle internal free memory before/after every cycle</td>
+<td>16,070,868,992 B</td>
+</tr>
+</tbody>
+</table></div>
+<h2>1. Maven Reactor Test Results</h2>
+<p>Command:</p>
+<pre><code class="language-bash">JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -o test \
+  -Denr.sm120.model.path=/home/petr/.enr/models/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf \
+  -Denr.lifecycle.model.path=/home/petr/.enr/models/cuda-verify/gemma-3-270m-it-Q8_0.gguf \
+  -Denr.gpu.benchmark=true
+</code></pre>
+<p><strong>Reactor result: BUILD SUCCESS</strong> — 649 tests run, 0 failures, 0 errors, 102 skipped.</p>
+<h3>1.1 Module summary</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Test classes</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Executed</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enr-model-loader</td>
+<td>7</td>
+<td>40</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>40</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-tokenizer</td>
+<td>5</td>
+<td>16</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>16</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-compute-cpu</td>
+<td>3</td>
+<td>19</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>19</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-compute-cuda</td>
+<td>7</td>
+<td>48</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>48</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>21</td>
+<td>70</td>
+<td>0</td>
+<td>0</td>
+<td>8</td>
+<td>62</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-runtime</td>
+<td>4</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>15</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>117</td>
+<td>441</td>
+<td>0</td>
+<td>0</td>
+<td>94</td>
+<td>347</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<p>Modules with no tests (<code>enr-core</code>, <code>enr-compute</code>, <code>enr-manager</code>, <code>enr-server</code>, <code>enr-java-api</code>, <code>enr-cli</code>) built successfully. Total: <strong>649 run, 0 failures, 0 errors, 102 skipped</strong>.</p>
+<h3>1.2 All test classes (per module)</h3>
+<h4>enr-model-loader</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ModelSourcesTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RealModelLoadTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GgufQuantInputValidationTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GgufQuantTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GgufQuantizedModelTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GgufReaderValidationTest</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GgufRowMappingPolicyTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-tokenizer</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BpeDecoderDebugTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>BpeScalingTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ByteLevelBpeTokenizerTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>EvoBpeTokenizerTest</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>LlamaBpePretokenizerTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-compute-cpu</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CpuBackendOpsTest</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CpuBackendParallelTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>QuantizedSliceMatmulTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-compute-cuda</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CudaBackendTest</td>
+<td>16</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaContextLifecycleTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaHybridKernelTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GpuCapabilityDetectionTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>KernelRegistrySelectionTest</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Sm120KernelBenchmarkTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Sm120KernelValidationTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-inference</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DecodeProfileTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GemvProfileTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GenerationErrorPropagationTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GenerationGreedyFastPathTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GenerationStopTokenTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GqaTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>KVCacheTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Mamba2Test</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>QsaIndexerTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>QuantizedInferenceTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>QuantizedMatmulTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3TemplateTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4SparseAttentionTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RealModelAcceptanceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>RealModelInferenceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>TokenizerDebugTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>TransformerOracleTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>TransformerTiedEmbeddingTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>AdapterReuseTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DenseTransformerLayoutTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>SamplerSemanticsTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-runtime</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EnrRuntimeTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GpuGrowthCapacityTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>InferenceSessionConcurrencyTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RuntimeObservabilityTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h4>enr-tests</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test class</th>
+<th>Tests</th>
+<th>Failures</th>
+<th>Errors</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdapterIsolationTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ApiIntegrationTest</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ArchitectureFrameworkTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ArgmaxKernelTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ChatMLTokenizationTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>ChatTemplatesTest</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CliLoggingEndToEndTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ConfigDumpTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CpuThroughputTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CriticalRemediationHeavyGpuTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CriticalRemediationRealGpuTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>5</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CudaConcurrencyLifecycleStressTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaDriverPrimitiveCostTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaForwardTimingTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CudaInferenceIntegrationTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaMutableUploadTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaOpsCorrectnessTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>CudaProfileTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CudaQuantizedLogitsTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>CudaStabilizationBenchmarkTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DecodeBandwidthTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DecodeGraphMmvqTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DecodeGreedyArgmaxTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DeepSeekCudaMlaTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeekRuntimeIntegrationTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeekTransformerTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeekV1RealModelCudaTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DeepSeekV1ReferenceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DenseExtensionKernelsTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DenseExtensionsReferenceTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DenseFamilyCudaTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>7</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DenseFamilyRealModelTest</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DeqBlockDiagTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DualBackendTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>FamilyApiIntegrationTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ForceRemoveHttpTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>FusedFallbackTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>FusedOpDiagTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GatedDeltaNetTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GemvBandwidthTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GpuAcceptanceTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuAllocationLifecycleTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>GpuConcurrentTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuLongContextTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuPrefillAndLifecycleTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuTransformerBenchmarkTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuTransformerCorrectnessTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GpuUnloadDuringInferenceTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>GqaDecodeSplitAttentionTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>HuggingFaceCatalogTest</td>
+<td>17</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>HuggingFacePullApiTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>HybridOpsTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>HyperConnectionTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>LlamaQualityRegressionTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>LoggingConfigTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>LongContextAttentionTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>LongContextSplitParityTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Mamba2CudaTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ManagerTest</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MiMoCudaOracleTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>MiMoCudaPathTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>MiMoHybridOracleTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>MiMoMemoryAndConcurrencyTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>MiMoMultiPromptOracleTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Mimo2ReferenceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MimoDecodeProfileTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>MlaAttentionTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MmqMmaNumericalTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MmvqNumericalTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ModelIdentityTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ModelManagementHttpTest</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ModelManagementServiceTest</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ModelStoreForceRemoveTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>ModelTestActionTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MoeBlockQuantizedTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MoeBlockTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MoeRoutingTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MultiWarpAttentionTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>NativeIndependenceAcceptanceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>NemotronHRealModelCudaTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>NemotronHRealModelTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>NemotronHReferenceTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>NewArchitectureRuntimeTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>NumericalConsistencyDiagnosticsTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>OllamaCompatibilityTest</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>OllamaModelDiscoveryTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>OllamaModelProviderTest</td>
+<td>12</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>OllamaToolCallingTest</td>
+<td>21</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>OpenAiCompatibilityTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>PrefillKernelsTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>6</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>PrefillPerformanceTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>ProviderErrorPropagationTest</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Q6KBlockDiagTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>QuantizedCudaKernelTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen4CudaGenerationTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4DeltaLayerTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4ForwardTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4GenerationTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4IndexerRealModelTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4LoadTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4RealModelLifecycleTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4RuntimeTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>Qwen4TokenizerParityTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>QwenKernelNumericalTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>QwenRealModelCudaTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>QwenTransformerReferenceTest</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RealHuggingFaceRepoTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>RealModelTokenizerParityTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>RealQuantizedCudaTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>ReasoningContentTest</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RemainingArchitectureSupportTest</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RemediationUnitTest</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>RopeFrequenciesTest</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>StreamingFallbackGuardTest</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>SystemdSupportTest</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>TwoModeRoutingTest</td>
+<td>27</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>WebControlCenterCorsTest</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.3 Skipped classes (property/model-path gated; not counted as PASS)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Test class</th>
+<th>Total tests</th>
+<th>Skipped</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enr-inference</td>
+<td>DecodeProfileTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>GemvProfileTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>Qwen3TemplateTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>RealModelAcceptanceTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>RealModelInferenceTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-inference</td>
+<td>TokenizerDebugTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>ChatMLTokenizationTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>ConfigDumpTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CpuThroughputTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CriticalRemediationHeavyGpuTest</td>
+<td>4</td>
+<td>4</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CriticalRemediationRealGpuTest</td>
+<td>5</td>
+<td>5</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CudaConcurrencyLifecycleStressTest</td>
+<td>3</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CudaForwardTimingTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CudaProfileTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CudaQuantizedLogitsTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>CudaStabilizationBenchmarkTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DecodeBandwidthTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DecodeGraphMmvqTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DecodeGreedyArgmaxTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DeepSeekV1RealModelCudaTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DenseFamilyCudaTest</td>
+<td>7</td>
+<td>7</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DenseFamilyRealModelTest</td>
+<td>10</td>
+<td>10</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>DeqBlockDiagTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>FusedFallbackTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>FusedOpDiagTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuAcceptanceTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuConcurrentTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuLongContextTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuPrefillAndLifecycleTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuTransformerBenchmarkTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuTransformerCorrectnessTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GpuUnloadDuringInferenceTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>GqaDecodeSplitAttentionTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>LlamaQualityRegressionTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>LongContextAttentionTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>LongContextSplitParityTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MiMoCudaOracleTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MiMoCudaPathTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MiMoHybridOracleTest</td>
+<td>3</td>
+<td>3</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MiMoMemoryAndConcurrencyTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MiMoMultiPromptOracleTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>MimoDecodeProfileTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>NativeIndependenceAcceptanceTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>NemotronHRealModelCudaTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>NemotronHRealModelTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>NewArchitectureRuntimeTest</td>
+<td>3</td>
+<td>3</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>NumericalConsistencyDiagnosticsTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>PrefillKernelsTest</td>
+<td>6</td>
+<td>6</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>PrefillPerformanceTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Q6KBlockDiagTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4CudaGenerationTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4DeltaLayerTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4ForwardTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4GenerationTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4IndexerRealModelTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4LoadTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4RealModelLifecycleTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4RuntimeTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>Qwen4TokenizerParityTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>QwenRealModelCudaTest</td>
+<td>2</td>
+<td>2</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>RealHuggingFaceRepoTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>RealModelTokenizerParityTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+<tr>
+<td>enr-tests</td>
+<td>RealQuantizedCudaTest</td>
+<td>1</td>
+<td>1</td>
+<td>NOT VERIFIED</td>
+</tr>
+</tbody>
+</table></div>
+<h2>2. Allocation Lifecycle Regression Tests (GpuAllocationLifecycleTest)</h2>
+<p>Direct free-window evidence: <code>direct_alloc_tests.log</code>, <code>direct_testE.log</code>, <code>post_remediation_full_test_final.log</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+<th>Evidence / counters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A — uncachedQ8UploadDoesNotLeak</td>
+<td>PASS</td>
+<td>8 repeated uncached Q8_0 ops; blocker=baseAllocated=endAllocated=15,800,336,384 B; active 30→30; cache 0; allocFailures=0; cleanup=0</td>
+</tr>
+<tr>
+<td>B — failedQ8RepackRollsBackRawAllocation</td>
+<td>PASS</td>
+<td>baseAllocated=endAllocated=16,052,636,877 B; active 31→31; cacheEntries=1/cacheBytes=1,114,112 unchanged; allocFailures=1; cleanup=0; cached output identical</td>
+</tr>
+<tr>
+<td>C — cacheInsertionFailureRollsBackNewAllocation</td>
+<td>PASS</td>
+<td>injected map put failure; baseAllocated=endAllocated=1,114,112 B; active 1→1; cacheEntries=1 unchanged; original failure preserved; cleanup=0</td>
+</tr>
+<tr>
+<td>D — cacheEvictionReleasesDeviceAllocations</td>
+<td>PASS</td>
+<td>blocker=15,015,755,776 B; rawWeightBytes=4,456,448; entriesAfterW3=2/entriesAfterW1=2; allocated=15,024,668,672 B; cacheBytes=8,912,896 B; cleanup=0; outputs identical</td>
+</tr>
+<tr>
+<td>E — repeatedOomRecoveryKeepsBackendUsable</td>
+<td>PASS</td>
+<td>2 rounds; 24 controlled allocation failures + launch failure; base/end allocated=1,114,112 B; active 1→1; cache entries 1; cleanup=0; RMSNorm output identical after failures</td>
+</tr>
+<tr>
+<td>F — concurrentAllocationAndEvictionHaveNoRaces</td>
+<td>PASS</td>
+<td>3 threads × 40 requests; failures=0; allocated=15,028,600,832 B; active=29; cacheEntries=1/cacheBytes=2,228,224; cleanup=0; post-stress outputs matched CPU reference</td>
+</tr>
+<tr>
+<td>G — modelLoadUnloadReloadReclaimsAllDeviceMemory</td>
+<td>PASS</td>
+<td>Gemma3-270m 3 cycles; each cycle allocated=0 active=0 cleanup=0 closed=true; free before=free after</td>
+</tr>
+<tr>
+<td>H — sm120RealModelExecutionSelectionAndLeakRegression</td>
+<td>PASS</td>
+<td>Real MiMo Q8_0: generic and specialized tokens both [11751, 13, 271, 22365]; steadyVram=8,441,724,928 B; closed=true; SM120 module/symbol/selection verified in enabled profile</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>GpuAllocationLifecycleTest suite result:</strong> 8 tests, 0 failures, 0 errors, 0 skipped — <strong>PASS</strong>.</p>
+<h2>3. Real Model Lifecycle Stress Tests (3 cycles per model)</h2>
+<p>Common result for every loaded model/cycle: controlled allocation failure <code>cuMemAlloc failed: 2</code> increments <code>allocationFailureCount</code> 0→1; recovery inference succeeded and matched baseline tokens; 2-thread concurrent inference matched sequential tokens; after unload <code>allocated=0</code>, <code>active=0</code>, <code>cacheEntries=0</code>, <code>cacheBytes=0</code>, <code>cleanupFailures=0</code>, <code>closed=true</code>, <code>deviceAllocs==deviceFrees</code>, <code>freeBefore=freeAfter=16,070,868,992 B</code>.</p>
+<h3>3.1 Model load / inference / residency per cycle</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Cycle</th>
+<th>Executor</th>
+<th>Fallback</th>
+<th>Load ms</th>
+<th>Cold infer ms</th>
+<th>Allocated after infer (B)</th>
+<th>Peak (B)</th>
+<th>Active</th>
+<th>Cache entries</th>
+<th>Cache bytes</th>
+<th>Unload ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>0</td>
+<td>HybridTransformer</td>
+<td>HybridTransformer</td>
+<td>623.07</td>
+<td>12770.37</td>
+<td>8441724928</td>
+<td>9572728832</td>
+<td>393</td>
+<td>249</td>
+<td>8431599616</td>
+<td>610.06</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>1</td>
+<td>HybridTransformer</td>
+<td>HybridTransformer</td>
+<td>494.36</td>
+<td>12120.58</td>
+<td>8441724928</td>
+<td>9572728832</td>
+<td>393</td>
+<td>249</td>
+<td>8431599616</td>
+<td>582.76</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>2</td>
+<td>HybridTransformer</td>
+<td>HybridTransformer</td>
+<td>308.26</td>
+<td>12337.01</td>
+<td>8441724928</td>
+<td>9572728832</td>
+<td>393</td>
+<td>249</td>
+<td>8431599616</td>
+<td>586.79</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>1205.12</td>
+<td>38.96</td>
+<td>412859392</td>
+<td>479468544</td>
+<td>310</td>
+<td>197</td>
+<td>390491136</td>
+<td>212.70</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>981.85</td>
+<td>9.98</td>
+<td>412859392</td>
+<td>479468544</td>
+<td>310</td>
+<td>197</td>
+<td>390491136</td>
+<td>250.52</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>845.64</td>
+<td>9.69</td>
+<td>412859392</td>
+<td>479468544</td>
+<td>310</td>
+<td>197</td>
+<td>390491136</td>
+<td>266.38</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>6078.20</td>
+<td>118.91</td>
+<td>3276034048</td>
+<td>3455389452</td>
+<td>399</td>
+<td>254</td>
+<td>3274543104</td>
+<td>322.59</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>3872.15</td>
+<td>95.12</td>
+<td>3276034048</td>
+<td>3455389452</td>
+<td>399</td>
+<td>254</td>
+<td>3274543104</td>
+<td>343.07</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>3803.57</td>
+<td>95.63</td>
+<td>3276034048</td>
+<td>3455389452</td>
+<td>399</td>
+<td>254</td>
+<td>3274543104</td>
+<td>303.69</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2667.75</td>
+<td>46.26</td>
+<td>1116260864</td>
+<td>1130240512</td>
+<td>339</td>
+<td>198</td>
+<td>1110790656</td>
+<td>234.05</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>1746.42</td>
+<td>15.30</td>
+<td>1116260864</td>
+<td>1130240512</td>
+<td>339</td>
+<td>198</td>
+<td>1110790656</td>
+<td>213.75</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>1842.03</td>
+<td>14.43</td>
+<td>1116260864</td>
+<td>1130240512</td>
+<td>339</td>
+<td>198</td>
+<td>1110790656</td>
+<td>257.31</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (token_embd.weight)</td>
+<td>849.19</td>
+<td>1687.26</td>
+<td>218533888</td>
+<td>363209728</td>
+<td>37</td>
+<td>37</td>
+<td>218423296</td>
+<td>206.35</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (token_embd.weight)</td>
+<td>474.08</td>
+<td>1131.81</td>
+<td>218533888</td>
+<td>363209728</td>
+<td>37</td>
+<td>37</td>
+<td>218423296</td>
+<td>228.98</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (token_embd.weight)</td>
+<td>586.75</td>
+<td>921.05</td>
+<td>218533888</td>
+<td>363209728</td>
+<td>37</td>
+<td>37</td>
+<td>218423296</td>
+<td>244.65</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>MoE dense execution is not implemented in the fused CUDA path</td>
+<td>361.83</td>
+<td>9805.12</td>
+<td>3015245824</td>
+<td>3015778304</td>
+<td>2204</td>
+<td>2177</td>
+<td>2865922048</td>
+<td>418.49</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>MoE dense execution is not implemented in the fused CUDA path</td>
+<td>506.54</td>
+<td>8279.20</td>
+<td>3015245824</td>
+<td>3015778304</td>
+<td>2204</td>
+<td>2177</td>
+<td>2865922048</td>
+<td>379.95</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>MoE dense execution is not implemented in the fused CUDA path</td>
+<td>221.79</td>
+<td>7532.03</td>
+<td>3015245824</td>
+<td>3015778304</td>
+<td>2204</td>
+<td>2177</td>
+<td>2865922048</td>
+<td>350.72</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>4246.78</td>
+<td>76.81</td>
+<td>2314549248</td>
+<td>2426075724</td>
+<td>254</td>
+<td>197</td>
+<td>2313615360</td>
+<td>289.99</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2928.88</td>
+<td>51.59</td>
+<td>2314549248</td>
+<td>2426075724</td>
+<td>254</td>
+<td>197</td>
+<td>2313615360</td>
+<td>346.27</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2793.23</td>
+<td>51.86</td>
+<td>2314549248</td>
+<td>2426075724</td>
+<td>254</td>
+<td>197</td>
+<td>2313615360</td>
+<td>243.63</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (blk.3.ffn_down.weight)</td>
+<td>496.91</td>
+<td>2467.95</td>
+<td>853401600</td>
+<td>854515712</td>
+<td>157</td>
+<td>157</td>
+<td>853401600</td>
+<td>154.03</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (blk.3.ffn_down.weight)</td>
+<td>259.87</td>
+<td>1323.82</td>
+<td>853401600</td>
+<td>854515712</td>
+<td>157</td>
+<td>157</td>
+<td>853401600</td>
+<td>96.17</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>unsupported quantized weights (blk.3.ffn_down.weight)</td>
+<td>262.43</td>
+<td>1287.16</td>
+<td>853401600</td>
+<td>854515712</td>
+<td>157</td>
+<td>157</td>
+<td>853401600</td>
+<td>100.95</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>0</td>
+<td>NemotronHTransformer</td>
+<td>n/a</td>
+<td>477.45</td>
+<td>5916.16</td>
+<td>2968846336</td>
+<td>3075407872</td>
+<td>113</td>
+<td>113</td>
+<td>2968846336</td>
+<td>386.26</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>1</td>
+<td>NemotronHTransformer</td>
+<td>n/a</td>
+<td>655.09</td>
+<td>5139.59</td>
+<td>2968846336</td>
+<td>3075407872</td>
+<td>113</td>
+<td>113</td>
+<td>2968846336</td>
+<td>344.05</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>2</td>
+<td>NemotronHTransformer</td>
+<td>n/a</td>
+<td>335.20</td>
+<td>4528.81</td>
+<td>2968846336</td>
+<td>3075407872</td>
+<td>113</td>
+<td>113</td>
+<td>2968846336</td>
+<td>330.50</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>6313.87</td>
+<td>114.02</td>
+<td>2691579904</td>
+<td>2818313932</td>
+<td>324</td>
+<td>194</td>
+<td>2689449984</td>
+<td>479.79</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>4023.19</td>
+<td>61.57</td>
+<td>2691579904</td>
+<td>2818313932</td>
+<td>324</td>
+<td>194</td>
+<td>2689449984</td>
+<td>436.79</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>3719.95</td>
+<td>61.50</td>
+<td>2691579904</td>
+<td>2818313932</td>
+<td>324</td>
+<td>194</td>
+<td>2689449984</td>
+<td>450.95</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>3813.85</td>
+<td>47.57</td>
+<td>2011772928</td>
+<td>2048055884</td>
+<td>254</td>
+<td>197</td>
+<td>2010839040</td>
+<td>289.99</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2377.46</td>
+<td>19.36</td>
+<td>2011772928</td>
+<td>2048055884</td>
+<td>254</td>
+<td>197</td>
+<td>2010839040</td>
+<td>287.57</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>3171.52</td>
+<td>19.10</td>
+<td>2011772928</td>
+<td>2048055884</td>
+<td>254</td>
+<td>197</td>
+<td>2010839040</td>
+<td>310.05</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>1235.30</td>
+<td>73.59</td>
+<td>301092864</td>
+<td>356515840</td>
+<td>236</td>
+<td>127</td>
+<td>284794880</td>
+<td>288.15</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>889.51</td>
+<td>26.48</td>
+<td>301092864</td>
+<td>356515840</td>
+<td>236</td>
+<td>127</td>
+<td>284794880</td>
+<td>245.47</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>726.43</td>
+<td>26.04</td>
+<td>301092864</td>
+<td>356515840</td>
+<td>236</td>
+<td>127</td>
+<td>284794880</td>
+<td>270.07</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>4142.84</td>
+<td>75.20</td>
+<td>2392759808</td>
+<td>2646855168</td>
+<td>195</td>
+<td>130</td>
+<td>2391694848</td>
+<td>160.79</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2946.15</td>
+<td>46.05</td>
+<td>2392759808</td>
+<td>2646855168</td>
+<td>195</td>
+<td>130</td>
+<td>2391694848</td>
+<td>107.18</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>GpuTransformer</td>
+<td>—</td>
+<td>2869.17</td>
+<td>46.15</td>
+<td>2392759808</td>
+<td>2646855168</td>
+<td>195</td>
+<td>130</td>
+<td>2391694848</td>
+<td>99.03</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 Failure recovery and unload reclamation per cycle</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Cycle</th>
+<th>Controlled failure</th>
+<th>Failures</th>
+<th>Recovery match</th>
+<th>Concurrent ok</th>
+<th>Tokens A</th>
+<th>Tokens B</th>
+<th>Alloc before unload</th>
+<th>Active before unload</th>
+<th>Alloc after unload</th>
+<th>Active after unload</th>
+<th>Cache entries after</th>
+<th>Cache bytes after</th>
+<th>Cleanup failures</th>
+<th>Dev allocs=frees</th>
+<th>Closed</th>
+<th>Free before=after</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[11751, 13]</td>
+<td>[279, 15217]</td>
+<td>8441724928</td>
+<td>393</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>849=849</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[11751, 13]</td>
+<td>[279, 15217]</td>
+<td>8441724928</td>
+<td>393</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>849=849</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[11751, 13]</td>
+<td>[279, 15217]</td>
+<td>8441724928</td>
+<td>393</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>849=849</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>412859392</td>
+<td>310</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>348=348</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>412859392</td>
+<td>310</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>348=348</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B-Q4_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>412859392</td>
+<td>310</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>348=348</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>3276034048</td>
+<td>399</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>442=442</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>3276034048</td>
+<td>399</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>442=442</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-8B.Q2_K.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>3276034048</td>
+<td>399</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>442=442</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>1116260864</td>
+<td>339</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>374=374</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>1116260864</td>
+<td>339</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>374=374</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[279, 15678]</td>
+<td>1116260864</td>
+<td>339</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>374=374</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[264, 15678]</td>
+<td>218533888</td>
+<td>37</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>65=65</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[264, 15678]</td>
+<td>218533888</td>
+<td>37</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>61=61</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>qwen2.5-0.5b-instruct-q4_k_m.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12095, 13]</td>
+<td>[264, 15678]</td>
+<td>218533888</td>
+<td>37</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>61=61</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8913, 13]</td>
+<td>[254, 24547]</td>
+<td>4272324608</td>
+<td>3218</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3251=3251</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8913, 13]</td>
+<td>[254, 24547]</td>
+<td>4272324608</td>
+<td>3218</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3249=3249</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-moe-16b-base-q2_k.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8913, 13]</td>
+<td>[254, 24547]</td>
+<td>4272324608</td>
+<td>3218</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3253=3253</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 382]</td>
+<td>[279, 16053]</td>
+<td>2314549248</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>297=297</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 382]</td>
+<td>[279, 16053]</td>
+<td>2314549248</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>297=297</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B.Q5_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 382]</td>
+<td>[279, 16053]</td>
+<td>2314549248</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>297=297</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8873, 13]</td>
+<td>[254, 24656]</td>
+<td>853401600</td>
+<td>157</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>191=191</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8873, 13]</td>
+<td>[254, 24656]</td>
+<td>853401600</td>
+<td>157</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>192=192</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3b-instruct.Q5_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8873, 13]</td>
+<td>[254, 24656]</td>
+<td>853401600</td>
+<td>157</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>190=190</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[6993, 1046]</td>
+<td>[1278, 42757]</td>
+<td>2968846336</td>
+<td>113</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>329=329</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[6993, 1046]</td>
+<td>[1278, 42757]</td>
+<td>2968846336</td>
+<td>113</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>329=329</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[6993, 1046]</td>
+<td>[1278, 42757]</td>
+<td>2968846336</td>
+<td>113</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>329=329</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8045, 252327]</td>
+<td>[1276, 29944]</td>
+<td>2691579904</td>
+<td>324</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>367=367</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8045, 252327]</td>
+<td>[1276, 29944]</td>
+<td>2691579904</td>
+<td>324</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>367=367</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Minitron-4B-Base-Q4_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[8045, 252327]</td>
+<td>[1276, 29944]</td>
+<td>2691579904</td>
+<td>324</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>367=367</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 627]</td>
+<td>[279, 16053]</td>
+<td>2011772928</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>293=293</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 627]</td>
+<td>[279, 16053]</td>
+<td>2011772928</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>293=293</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Llama-3.2-3B-Instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[12366, 627]</td>
+<td>[279, 16053]</td>
+<td>2011772928</td>
+<td>254</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>293=293</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[992, 506]</td>
+<td>[236761, 107]</td>
+<td>301092864</td>
+<td>236</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>331=331</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[992, 506]</td>
+<td>[236761, 107]</td>
+<td>301092864</td>
+<td>236</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>331=331</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>gemma-3-270m-it-Q8_0.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[992, 506]</td>
+<td>[236761, 107]</td>
+<td>301092864</td>
+<td>236</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>331=331</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>0</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[3681, 29889]</td>
+<td>[278, 17366]</td>
+<td>2392759808</td>
+<td>195</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>236=236</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>1</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[3681, 29889]</td>
+<td>[278, 17366]</td>
+<td>2392759808</td>
+<td>195</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>237=237</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Phi-3-mini-4k-instruct-Q4_K_M.gguf</td>
+<td>2</td>
+<td>true</td>
+<td>0→1</td>
+<td>true</td>
+<td>true</td>
+<td>[3681, 29889]</td>
+<td>[278, 17366]</td>
+<td>2392759808</td>
+<td>195</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>236=236</td>
+<td>true</td>
+<td>16070868992=16070868992</td>
+<td>PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.3 Blocked lifecycle models</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lifecycle log line</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LIFE_BLOCKED model=qwen4.gguf reason=insufficient-vram fileBytes=36078191648 freeBytes=16070868992</td>
+<td>BLOCKED</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen4 35B metadata/adapter recognition is verified; load/inference is <strong>BLOCKED</strong> because file size 36,078,191,648 B exceeds available GPU memory 16,070,868,992 B. DeepSeek2 real-model lifecycle is <strong>BLOCKED / NOT VERIFIED</strong> because no local DeepSeek2 GGUF artifact exists.</p>
+<h2>4. ENR Benchmarks (Generic vs SM120)</h2>
+<h3>4.1 ENR benchmark runs (median + dispersion)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Prompt tokens</th>
+<th>Prefill reps</th>
+<th>Decode sessions</th>
+<th>Decode tokens/session</th>
+<th>Warm TTFT median ms</th>
+<th>Warm TTFT var</th>
+<th>Min ms</th>
+<th>Max ms</th>
+<th>Prefill tok/s median</th>
+<th>Prefill var</th>
+<th>TPOT median ms</th>
+<th>TPOT var</th>
+<th>TPOT min</th>
+<th>TPOT max</th>
+<th>Decode tok/s median</th>
+<th>Decode var</th>
+<th>Peak internal B</th>
+<th>Alloc fail</th>
+<th>Cleanup fail</th>
+<th>Tokens identical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo short r1 disabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>253.325</td>
+<td>424.1218</td>
+<td>250.531</td>
+<td>295.316</td>
+<td>63.16</td>
+<td>20.20</td>
+<td>19.790</td>
+<td>0.89800</td>
+<td>18.844</td>
+<td>26.813</td>
+<td>50.58</td>
+<td>4.03</td>
+<td>9674440704</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>MiMo short r1 enabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>247.222</td>
+<td>1926.3272</td>
+<td>170.012</td>
+<td>271.409</td>
+<td>64.72</td>
+<td>233.95</td>
+<td>18.042</td>
+<td>2.67897</td>
+<td>17.036</td>
+<td>25.678</td>
+<td>55.47</td>
+<td>14.28</td>
+<td>9674440704</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>MiMo short r2 disabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>253.472</td>
+<td>106.4099</td>
+<td>248.475</td>
+<td>274.809</td>
+<td>63.12</td>
+<td>5.74</td>
+<td>19.833</td>
+<td>4.44515</td>
+<td>19.265</td>
+<td>31.815</td>
+<td>50.46</td>
+<td>14.94</td>
+<td>9674440704</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>MiMo short r2 enabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>235.499</td>
+<td>4891.4971</td>
+<td>145.258</td>
+<td>313.618</td>
+<td>67.94</td>
+<td>676.33</td>
+<td>17.486</td>
+<td>0.63996</td>
+<td>16.512</td>
+<td>23.522</td>
+<td>57.19</td>
+<td>4.70</td>
+<td>9674440704</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>MiMo 8K disabled</td>
+<td>8182</td>
+<td>5</td>
+<td>1</td>
+<td>16</td>
+<td>52612.186</td>
+<td>13328808.7126</td>
+<td>48253.189</td>
+<td>57709.595</td>
+<td>155.52</td>
+<td>114.79</td>
+<td>97.171</td>
+<td>12485.93017</td>
+<td>96.463</td>
+<td>545.054</td>
+<td>10.31</td>
+<td>4.45</td>
+<td>10897080320</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>MiMo 8K enabled</td>
+<td>8182</td>
+<td>5</td>
+<td>1</td>
+<td>16</td>
+<td>47173.167</td>
+<td>2010418.9786</td>
+<td>44403.298</td>
+<td>47815.913</td>
+<td>173.45</td>
+<td>29.87</td>
+<td>94.292</td>
+<td>13043.20716</td>
+<td>94.057</td>
+<td>551.478</td>
+<td>10.61</td>
+<td>4.81</td>
+<td>10846748672</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>deepseek-coder short disabled</td>
+<td>20</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>411.533</td>
+<td>1139.0732</td>
+<td>377.085</td>
+<td>457.215</td>
+<td>48.60</td>
+<td>15.07</td>
+<td>64.184</td>
+<td>115.53834</td>
+<td>54.832</td>
+<td>109.782</td>
+<td>15.60</td>
+<td>3.90</td>
+<td>856244224</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>deepseek-coder short enabled</td>
+<td>20</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>478.468</td>
+<td>607.3611</td>
+<td>443.677</td>
+<td>511.399</td>
+<td>41.80</td>
+<td>4.72</td>
+<td>62.367</td>
+<td>155.02751</td>
+<td>51.657</td>
+<td>131.394</td>
+<td>16.09</td>
+<td>4.69</td>
+<td>856244224</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short disabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>11.112</td>
+<td>0.2354</td>
+<td>11.060</td>
+<td>12.196</td>
+<td>1439.91</td>
+<td>3289.79</td>
+<td>2.368</td>
+<td>0.00146</td>
+<td>2.326</td>
+<td>2.510</td>
+<td>422.39</td>
+<td>43.78</td>
+<td>1133206016</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short enabled</td>
+<td>16</td>
+<td>5</td>
+<td>5</td>
+<td>16</td>
+<td>11.218</td>
+<td>0.1601</td>
+<td>11.144</td>
+<td>12.089</td>
+<td>1426.30</td>
+<td>2260.38</td>
+<td>2.435</td>
+<td>0.00398</td>
+<td>2.384</td>
+<td>2.734</td>
+<td>410.78</td>
+<td>99.97</td>
+<td>1133206016</td>
+<td>0</td>
+<td>0</td>
+<td>true</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.2 ENR residency, counters and GPU utilization</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Cold steady VRAM B</th>
+<th>Warm steady VRAM B</th>
+<th>Active before</th>
+<th>Active after</th>
+<th>Cache entries</th>
+<th>Cache bytes</th>
+<th>Dev allocs after decode</th>
+<th>Dev frees after</th>
+<th>Free bytes</th>
+<th>GPU sampler</th>
+<th>Sample tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo short r1 disabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>1801</td>
+<td>1407</td>
+<td>7325745152</td>
+<td>samples=38 gpuUtilMedian=74.0 gpuUtilMean=56.8 gpuUtilMax=80.0 nvidiaPeakUsedMiB=8906</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332, 16]</td>
+</tr>
+<tr>
+<td>MiMo short r1 enabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>1801</td>
+<td>1407</td>
+<td>7325745152</td>
+<td>samples=37 gpuUtilMedian=67.0 gpuUtilMean=55.9 gpuUtilMax=74.0 nvidiaPeakUsedMiB=8906</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332, 16]</td>
+</tr>
+<tr>
+<td>MiMo short r2 disabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>1801</td>
+<td>1407</td>
+<td>7325745152</td>
+<td>samples=39 gpuUtilMedian=63.0 gpuUtilMean=54.5 gpuUtilMax=74.0 nvidiaPeakUsedMiB=8906</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332, 16]</td>
+</tr>
+<tr>
+<td>MiMo short r2 enabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>1801</td>
+<td>1407</td>
+<td>7325745152</td>
+<td>samples=35 gpuUtilMedian=62.0 gpuUtilMean=61.0 gpuUtilMax=74.0 nvidiaPeakUsedMiB=8906</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332, 16]</td>
+</tr>
+<tr>
+<td>MiMo 8K disabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>115143</td>
+<td>114749</td>
+<td>7329939456</td>
+<td>samples=3249 gpuUtilMedian=26.0 gpuUtilMean=28.1 gpuUtilMax=96.0 nvidiaPeakUsedMiB=10532</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120, 9616]</td>
+</tr>
+<tr>
+<td>MiMo 8K enabled</td>
+<td>8538161152</td>
+<td>8542388224</td>
+<td>394</td>
+<td>394</td>
+<td>249</td>
+<td>8431599616</td>
+<td>115143</td>
+<td>114749</td>
+<td>7329939456</td>
+<td>samples=2788 gpuUtilMedian=29.0 gpuUtilMean=30.9 gpuUtilMax=96.0 nvidiaPeakUsedMiB=10532</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120, 9616]</td>
+</tr>
+<tr>
+<td>deepseek-coder short disabled</td>
+<td>853401600</td>
+<td>853401600</td>
+<td>157</td>
+<td>157</td>
+<td>157</td>
+<td>853401600</td>
+<td>197</td>
+<td>26</td>
+<td>15055847424</td>
+<td>samples=98 gpuUtilMedian=10.0 gpuUtilMean=11.7 gpuUtilMax=28.0 nvidiaPeakUsedMiB=1488</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8, 17896]</td>
+</tr>
+<tr>
+<td>deepseek-coder short enabled</td>
+<td>853401600</td>
+<td>853401600</td>
+<td>157</td>
+<td>157</td>
+<td>157</td>
+<td>853401600</td>
+<td>197</td>
+<td>26</td>
+<td>15055847424</td>
+<td>samples=98 gpuUtilMedian=10.0 gpuUtilMean=11.5 gpuUtilMax=21.0 nvidiaPeakUsedMiB=1484</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8, 17896]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short disabled</td>
+<td>1116260864</td>
+<td>1116260864</td>
+<td>339</td>
+<td>339</td>
+<td>198</td>
+<td>1110790656</td>
+<td>393</td>
+<td>42</td>
+<td>14860812288</td>
+<td>samples=3 gpuUtilMedian=9.0 gpuUtilMean=9.0 gpuUtilMax=9.0 nvidiaPeakUsedMiB=1684</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349, 44378]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short enabled</td>
+<td>1116260864</td>
+<td>1116260864</td>
+<td>339</td>
+<td>339</td>
+<td>198</td>
+<td>1110790656</td>
+<td>393</td>
+<td>42</td>
+<td>14860812288</td>
+<td>samples=3 gpuUtilMedian=0.0 gpuUtilMean=0.0 gpuUtilMax=0.0 nvidiaPeakUsedMiB=1684</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349, 44378]</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.3 llama.cpp reference summary</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Status</th>
+<th>Runs</th>
+<th>Prompt tokens</th>
+<th>Predicted tokens</th>
+<th>Prompt ms median ± stdev</th>
+<th>Prefill tok/s median</th>
+<th>Predicted ms median</th>
+<th>Decode tok/s median</th>
+<th>TPOT ms median ± stdev</th>
+<th>Load/ready ms</th>
+<th>GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>16</td>
+<td>16</td>
+<td>67.453 ± 0.567</td>
+<td>237.20</td>
+<td>181.626</td>
+<td>82.59</td>
+<td>12.108 ± 0.107</td>
+<td>4458.6</td>
+<td>samples=9, utilMedian=51, utilMean=51.2, utilMax=53, peakMiB=8710</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>8182</td>
+<td>16</td>
+<td>1518.661 ± 0.813</td>
+<td>5387.64</td>
+<td>208.414</td>
+<td>71.97</td>
+<td>13.894 ± 0.244</td>
+<td>3813.0</td>
+<td>samples=63, utilMedian=99, utilMean=94.7, utilMax=100, peakMiB=9600</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>16390</td>
+<td>16</td>
+<td>3383.417 ± 6.557</td>
+<td>4844.22</td>
+<td>229.943</td>
+<td>65.23</td>
+<td>15.330 ± 0.093</td>
+<td>3814.5</td>
+<td>samples=130, utilMedian=99, utilMean=94.0, utilMax=100, peakMiB=10384</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>32779</td>
+<td>16</td>
+<td>8090.501 ± 11.425</td>
+<td>4051.54</td>
+<td>281.767</td>
+<td>53.24</td>
+<td>18.784 ± 0.114</td>
+<td>3682.4</td>
+<td>samples=298, utilMedian=99, utilMean=94.9, utilMax=100, peakMiB=11952</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>20</td>
+<td>16</td>
+<td>4.775 ± 0.421</td>
+<td>4188.48</td>
+<td>33.163</td>
+<td>452.31</td>
+<td>2.211 ± 0.299</td>
+<td>779.0</td>
+<td>samples=2, utilMedian=0, utilMean=0.0, utilMax=0, peakMiB=1678</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>OK</td>
+<td>5</td>
+<td>16</td>
+<td>16</td>
+<td>5.691 ± 0.123</td>
+<td>2811.46</td>
+<td>39.769</td>
+<td>377.18</td>
+<td>2.651 ± 0.033</td>
+<td>1281.8</td>
+<td>samples=2, utilMedian=3, utilMean=3.0, utilMax=3, peakMiB=1526</td>
+</tr>
+</tbody>
+</table></div>
+<h3>4.4 llama.cpp per-run measurements</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Run</th>
+<th>Wall ms</th>
+<th>Prompt tokens</th>
+<th>Pred tokens</th>
+<th>Prompt ms</th>
+<th>Prefill tok/s</th>
+<th>Predicted ms</th>
+<th>Decode tok/s</th>
+<th>TPOT ms</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>0</td>
+<td>254.7</td>
+<td>16</td>
+<td>16</td>
+<td>68.069</td>
+<td>235.06</td>
+<td>184.068</td>
+<td>81.49</td>
+<td>12.271</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332]</td>
+</tr>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>1</td>
+<td>254.0</td>
+<td>16</td>
+<td>16</td>
+<td>67.745</td>
+<td>236.18</td>
+<td>181.027</td>
+<td>82.86</td>
+<td>12.068</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332]</td>
+</tr>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>2</td>
+<td>253.2</td>
+<td>16</td>
+<td>16</td>
+<td>66.829</td>
+<td>239.42</td>
+<td>181.149</td>
+<td>82.80</td>
+<td>12.077</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332]</td>
+</tr>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>3</td>
+<td>256.8</td>
+<td>16</td>
+<td>16</td>
+<td>66.771</td>
+<td>239.62</td>
+<td>184.289</td>
+<td>81.39</td>
+<td>12.286</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332]</td>
+</tr>
+<tr>
+<td>MiMo short (16 tok)</td>
+<td>4</td>
+<td>254.1</td>
+<td>16</td>
+<td>16</td>
+<td>67.453</td>
+<td>237.20</td>
+<td>181.626</td>
+<td>82.59</td>
+<td>12.108</td>
+<td>[11, 321, 4779, 41453, 3808, 264, 220, 16, 17, 23, 18295, 21966, 6937, 13, 271, 332]</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>0</td>
+<td>1789.7</td>
+<td>8182</td>
+<td>16</td>
+<td>1517.397</td>
+<td>5392.13</td>
+<td>208.221</td>
+<td>72.04</td>
+<td>13.881</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120]</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>1</td>
+<td>1789.5</td>
+<td>8182</td>
+<td>16</td>
+<td>1518.642</td>
+<td>5387.71</td>
+<td>208.414</td>
+<td>71.97</td>
+<td>13.894</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120]</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>2</td>
+<td>1791.1</td>
+<td>8182</td>
+<td>16</td>
+<td>1518.661</td>
+<td>5387.64</td>
+<td>208.815</td>
+<td>71.83</td>
+<td>13.921</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120]</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>3</td>
+<td>1762.2</td>
+<td>8182</td>
+<td>16</td>
+<td>1518.804</td>
+<td>5387.13</td>
+<td>207.715</td>
+<td>72.21</td>
+<td>13.848</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120]</td>
+</tr>
+<tr>
+<td>MiMo 8K (8182 tok)</td>
+<td>4</td>
+<td>1797.5</td>
+<td>8182</td>
+<td>16</td>
+<td>1519.676</td>
+<td>5384.04</td>
+<td>216.420</td>
+<td>69.31</td>
+<td>14.428</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 141267, 332, 99958, 108695, 95726, 97252, 96022, 109120]</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>0</td>
+<td>3702.3</td>
+<td>16390</td>
+<td>16</td>
+<td>3374.151</td>
+<td>4857.52</td>
+<td>229.754</td>
+<td>65.29</td>
+<td>15.317</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 95726, 332, 96356, 95912, 96621, 332, 95761, 4960]</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>1</td>
+<td>3719.2</td>
+<td>16390</td>
+<td>16</td>
+<td>3383.417</td>
+<td>4844.22</td>
+<td>232.039</td>
+<td>64.64</td>
+<td>15.469</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 95726, 332, 96356, 95912, 96621, 332, 95761, 4960]</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>2</td>
+<td>3677.5</td>
+<td>16390</td>
+<td>16</td>
+<td>3378.395</td>
+<td>4851.42</td>
+<td>229.408</td>
+<td>65.39</td>
+<td>15.294</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 95726, 332, 96356, 95912, 96621, 332, 95761, 4960]</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>3</td>
+<td>3705.1</td>
+<td>16390</td>
+<td>16</td>
+<td>3391.171</td>
+<td>4833.14</td>
+<td>229.943</td>
+<td>65.23</td>
+<td>15.330</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 95726, 332, 96356, 95912, 96621, 332, 95761, 4960]</td>
+</tr>
+<tr>
+<td>MiMo 16K (16390 tok)</td>
+<td>4</td>
+<td>3715.2</td>
+<td>16390</td>
+<td>16</td>
+<td>3385.569</td>
+<td>4841.14</td>
+<td>232.371</td>
+<td>64.55</td>
+<td>15.491</td>
+<td>[96220, 112523, 96847, 104980, 109120, 271, 104980, 109120, 95726, 332, 96356, 95912, 96621, 332, 95761, 4960]</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>0</td>
+<td>8542.5</td>
+<td>32779</td>
+<td>16</td>
+<td>8090.994</td>
+<td>4051.29</td>
+<td>282.624</td>
+<td>53.07</td>
+<td>18.842</td>
+<td>[96220, 112523, 96620, 96125, 100778, 7693, 220, 113728, 97792, 9616, 39, 4716, 7313, 95726, 108777, 97406]</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>1</td>
+<td>8534.0</td>
+<td>32779</td>
+<td>16</td>
+<td>8090.501</td>
+<td>4051.54</td>
+<td>282.249</td>
+<td>53.14</td>
+<td>18.817</td>
+<td>[96220, 112523, 96620, 96125, 100778, 7693, 220, 113728, 97792, 9616, 39, 4716, 7313, 95726, 108777, 97406]</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>2</td>
+<td>8531.9</td>
+<td>32779</td>
+<td>16</td>
+<td>8086.701</td>
+<td>4053.45</td>
+<td>281.767</td>
+<td>53.24</td>
+<td>18.784</td>
+<td>[96220, 112523, 96620, 96125, 100778, 7693, 220, 113728, 97792, 9616, 39, 4716, 7313, 95726, 108777, 97406]</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>3</td>
+<td>8527.8</td>
+<td>32779</td>
+<td>16</td>
+<td>8080.230</td>
+<td>4056.69</td>
+<td>279.936</td>
+<td>53.58</td>
+<td>18.662</td>
+<td>[96220, 112523, 96620, 96125, 100778, 7693, 220, 113728, 97792, 9616, 39, 4716, 7313, 95726, 108777, 97406]</td>
+</tr>
+<tr>
+<td>MiMo 32K (32779 tok)</td>
+<td>4</td>
+<td>8554.4</td>
+<td>32779</td>
+<td>16</td>
+<td>8110.771</td>
+<td>4041.42</td>
+<td>278.592</td>
+<td>53.84</td>
+<td>18.573</td>
+<td>[96220, 112523, 96620, 96125, 100778, 7693, 220, 113728, 97792, 9616, 39, 4716, 7313, 95726, 108777, 97406]</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>0</td>
+<td>44.3</td>
+<td>20</td>
+<td>16</td>
+<td>5.044</td>
+<td>3965.11</td>
+<td>33.163</td>
+<td>452.31</td>
+<td>2.211</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8]</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>1</td>
+<td>39.8</td>
+<td>20</td>
+<td>16</td>
+<td>4.514</td>
+<td>4430.66</td>
+<td>32.239</td>
+<td>465.27</td>
+<td>2.149</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8]</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>2</td>
+<td>43.1</td>
+<td>20</td>
+<td>16</td>
+<td>4.775</td>
+<td>4188.48</td>
+<td>32.563</td>
+<td>460.65</td>
+<td>2.171</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8]</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>3</td>
+<td>50.1</td>
+<td>20</td>
+<td>16</td>
+<td>4.667</td>
+<td>4285.41</td>
+<td>42.944</td>
+<td>349.29</td>
+<td>2.863</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8]</td>
+</tr>
+<tr>
+<td>deepseek-coder short (20 tok)</td>
+<td>4</td>
+<td>45.3</td>
+<td>20</td>
+<td>16</td>
+<td>5.587</td>
+<td>3579.74</td>
+<td>34.409</td>
+<td>435.93</td>
+<td>2.294</td>
+<td>[11, 285, 1182, 915, 13, 3398, 185, 185, 15466, 14054, 10105, 334, 4740, 11, 3082, 8]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>0</td>
+<td>49.8</td>
+<td>16</td>
+<td>16</td>
+<td>5.728</td>
+<td>2793.30</td>
+<td>40.752</td>
+<td>368.08</td>
+<td>2.717</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>1</td>
+<td>48.3</td>
+<td>16</td>
+<td>16</td>
+<td>5.935</td>
+<td>2695.87</td>
+<td>39.513</td>
+<td>379.62</td>
+<td>2.634</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>2</td>
+<td>50.9</td>
+<td>16</td>
+<td>16</td>
+<td>5.648</td>
+<td>2832.86</td>
+<td>39.849</td>
+<td>376.42</td>
+<td>2.657</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>3</td>
+<td>50.5</td>
+<td>16</td>
+<td>16</td>
+<td>5.691</td>
+<td>2811.46</td>
+<td>39.618</td>
+<td>378.62</td>
+<td>2.641</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349]</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B short (16 tok)</td>
+<td>4</td>
+<td>51.1</td>
+<td>16</td>
+<td>16</td>
+<td>5.627</td>
+<td>2843.43</td>
+<td>39.769</td>
+<td>377.18</td>
+<td>2.651</td>
+<td>[11, 323, 13403, 13, 576, 3974, 13876, 38835, 34208, 916, 279, 15678, 5562, 1393, 28990, 72349]</td>
+</tr>
+</tbody>
+</table></div>
+<h2>5. SM120 Kernel A/B Microbenchmark (Real Device)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Op</th>
+<th>In</th>
+<th>Out</th>
+<th>Seq</th>
+<th>Generic ms</th>
+<th>SM120 ms</th>
+<th>Speedup</th>
+<th>Generic GB/s</th>
+<th>SM120 GB/s</th>
+<th>Bit exact</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BATCH</td>
+<td>4096</td>
+<td>4096</td>
+<td>4</td>
+<td>0.04273</td>
+<td>0.04535</td>
+<td>0.942×</td>
+<td>418.7</td>
+<td>394.5</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>BATCH</td>
+<td>4096</td>
+<td>4096</td>
+<td>16</td>
+<td>0.10080</td>
+<td>0.07876</td>
+<td>1.280×</td>
+<td>179.4</td>
+<td>229.7</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>BATCH</td>
+<td>8192</td>
+<td>4096</td>
+<td>8</td>
+<td>0.09796</td>
+<td>0.07988</td>
+<td>1.226×</td>
+<td>366.6</td>
+<td>449.6</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>512</td>
+<td>128</td>
+<td>1</td>
+<td>0.00877</td>
+<td>0.00956</td>
+<td>0.917×</td>
+<td>7.9</td>
+<td>7.3</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>4096</td>
+<td>127</td>
+<td>1</td>
+<td>0.00827</td>
+<td>0.00992</td>
+<td>0.833×</td>
+<td>66.8</td>
+<td>55.7</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>4096</td>
+<td>4096</td>
+<td>1</td>
+<td>0.01300</td>
+<td>0.00868</td>
+<td>1.497×</td>
+<td>1370.9</td>
+<td>2052.5</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>8192</td>
+<td>4096</td>
+<td>1</td>
+<td>0.02395</td>
+<td>0.01584</td>
+<td>1.512×</td>
+<td>1488.5</td>
+<td>2250.7</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>4096</td>
+<td>12288</td>
+<td>1</td>
+<td>0.05670</td>
+<td>0.05205</td>
+<td>1.089×</td>
+<td>943.1</td>
+<td>1027.4</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>16384</td>
+<td>4096</td>
+<td>1</td>
+<td>0.12102</td>
+<td>0.08647</td>
+<td>1.399×</td>
+<td>589.2</td>
+<td>824.6</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+<tr>
+<td>DECODE</td>
+<td>248320</td>
+<td>4096</td>
+<td>1</td>
+<td>1.77910</td>
+<td>1.30583</td>
+<td>1.362×</td>
+<td>607.4</td>
+<td>827.6</td>
+<td>True</td>
+<td>OK</td>
+</tr>
+</tbody>
+</table></div>
+<h2>6. Runtime Kernel Profile Evidence</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kernel</th>
+<th>MiMo short disabled</th>
+<th>MiMo short enabled</th>
+<th>MiMo 8K disabled</th>
+<th>MiMo 8K enabled</th>
+<th>deepseek-coder enabled</th>
+<th>Qwen2.5 enabled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>add</td>
+<td>48 calls / 0.165 ms / host 0.199 ms</td>
+<td>48 calls / 0.159 ms / host 0.223 ms</td>
+<td>48 calls / 0.157 ms / host 0.181 ms</td>
+<td>48 calls / 0.162 ms / host 0.174 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>add_qkv_bias_batch</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.115 ms / host 0.197 ms</td>
+</tr>
+<tr>
+<td>attention_decode_warps_f16</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.330 ms / host 0.203 ms</td>
+</tr>
+<tr>
+<td>attention_prefill_mma_mw16_f16</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.348 ms / host 0.206 ms</td>
+</tr>
+<tr>
+<td>conv1d_batch_causal_silu</td>
+<td>48 calls / 0.494 ms / host 0.338 ms</td>
+<td>48 calls / 0.592 ms / host 0.402 ms</td>
+<td>48 calls / 0.425 ms / host 0.231 ms</td>
+<td>48 calls / 0.398 ms / host 0.229 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>delta_rule_batch</td>
+<td>48 calls / 5.346 ms / host 0.463 ms</td>
+<td>48 calls / 5.487 ms / host 0.529 ms</td>
+<td>48 calls / 5.243 ms / host 0.304 ms</td>
+<td>48 calls / 5.227 ms / host 0.292 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>dequant_q8_0_split_to_f16</td>
+<td>96 calls / 17.790 ms / host 0.615 ms</td>
+<td>96 calls / 17.863 ms / host 0.692 ms</td>
+<td>96 calls / 17.673 ms / host 0.396 ms</td>
+<td>96 calls / 17.608 ms / host 0.389 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>embedding</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1 calls / 0.017 ms / host 0.010 ms</td>
+</tr>
+<tr>
+<td>embedding_batch_q4_k</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1 calls / 0.044 ms / host 0.013 ms</td>
+</tr>
+<tr>
+<td>gate_up_silu_q4_k</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.885 ms / host 0.163 ms</td>
+</tr>
+<tr>
+<td>gemm_f16_mma</td>
+<td>96 calls / 37.948 ms / host 0.548 ms</td>
+<td>96 calls / 38.111 ms / host 0.593 ms</td>
+<td>96 calls / 38.214 ms / host 0.334 ms</td>
+<td>96 calls / 37.910 ms / host 0.328 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gemm_q4_k_mmq_mma</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>126 calls / 3.818 ms / host 0.772 ms</td>
+</tr>
+<tr>
+<td>gemm_q4_k_mmq_mma_add</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>42 calls / 2.624 ms / host 0.256 ms</td>
+</tr>
+<tr>
+<td>gemm_q6_k_mmq_mma</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>14 calls / 0.610 ms / host 0.085 ms</td>
+</tr>
+<tr>
+<td>gemm_q6_k_mmq_mma_add</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>14 calls / 3.476 ms / host 0.094 ms</td>
+</tr>
+<tr>
+<td>gemv_q4_k_add</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.319 ms / host 0.165 ms</td>
+</tr>
+<tr>
+<td>gemv_q5_k_batch</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>132 calls / 49.646 ms / host 1.213 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gemv_q5_k_warp</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>132 calls / 4.410 ms / host 1.029 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gemv_q6_k_fast</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>13 calls / 5.574 ms / host 0.128 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gemv_q6_k_warp</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>13 calls / 0.256 ms / host 0.104 ms</td>
+<td>1 calls / 0.231 ms / host 0.005 ms</td>
+</tr>
+<tr>
+<td>gemv_q8_0_batch_exact_split</td>
+<td>152 calls / 18.975 ms / host 1.309 ms</td>
+<td>48 calls / 2.363 ms / host 0.418 ms</td>
+<td>152 calls / 18.432 ms / host 0.820 ms</td>
+<td>48 calls / 2.211 ms / host 0.254 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>gemv_q8_0_split_exact</td>
+<td>250 calls / 15.360 ms / host 1.279 ms</td>
+<td>48 calls / 0.628 ms / host 0.248 ms</td>
+<td>250 calls / 15.253 ms / host 0.954 ms</td>
+<td>48 calls / 0.628 ms / host 0.174 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>hybrid_attention</td>
+<td>16 calls / 0.483 ms / host 0.146 ms</td>
+<td>16 calls / 0.484 ms / host 0.151 ms</td>
+<td>16 calls / 0.432 ms / host 0.094 ms</td>
+<td>16 calls / 0.426 ms / host 0.089 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>kernel_129888542690944</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>48 calls / 0.615 ms / host 0.343 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>kernel_129888562884944</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>48 calls / 0.713 ms / host 0.421 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>kv_append_batch_f16</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.151 ms / host 0.211 ms</td>
+</tr>
+<tr>
+<td>matmul</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>48 calls / 1.583 ms / host 0.385 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>matmulT</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>48 calls / 1.092 ms / host 0.460 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>mmvq_q4_k_add</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>14 calls / 0.195 ms / host 0.075 ms</td>
+</tr>
+<tr>
+<td>mmvq_q6_k</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1 calls / 0.242 ms / host 0.006 ms</td>
+</tr>
+<tr>
+<td>mmvq_q6_k_add</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>14 calls / 0.290 ms / host 0.078 ms</td>
+</tr>
+<tr>
+<td>qkv_gather</td>
+<td>24 calls / 0.058 ms / host 0.108 ms</td>
+<td>24 calls / 0.100 ms / host 0.133 ms</td>
+<td>24 calls / 0.068 ms / host 0.090 ms</td>
+<td>24 calls / 0.075 ms / host 0.093 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>qkv_rope_fused</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.482 ms / host 0.256 ms</td>
+</tr>
+<tr>
+<td>quantize_q8_1_decode</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>29 calls / 0.087 ms / host 0.148 ms</td>
+</tr>
+<tr>
+<td>quantize_x_mmq_q8_1</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>112 calls / 0.843 ms / host 0.661 ms</td>
+</tr>
+<tr>
+<td>rmsnorm</td>
+<td>130 calls / 1.520 ms / host 0.930 ms</td>
+<td>130 calls / 1.699 ms / host 1.019 ms</td>
+<td>130 calls / 1.366 ms / host 0.654 ms</td>
+<td>130 calls / 1.394 ms / host 0.695 ms</td>
+<td>98 calls / 1.778 ms / host 1.113 ms</td>
+<td>114 calls / 0.821 ms / host 0.698 ms</td>
+</tr>
+<tr>
+<td>rmsnorm_gated_silu</td>
+<td>48 calls / 0.425 ms / host 0.319 ms</td>
+<td>48 calls / 0.447 ms / host 0.352 ms</td>
+<td>48 calls / 0.484 ms / host 0.219 ms</td>
+<td>48 calls / 0.329 ms / host 0.226 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>rope_half_batch</td>
+<td>32 calls / 0.416 ms / host 0.242 ms</td>
+<td>32 calls / 0.428 ms / host 0.240 ms</td>
+<td>32 calls / 0.388 ms / host 0.214 ms</td>
+<td>32 calls / 0.445 ms / host 0.214 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>rope_llama_batch</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>56 calls / 0.278 ms / host 0.355 ms</td>
+</tr>
+<tr>
+<td>rope_llama_dual</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.404 ms / host 0.175 ms</td>
+</tr>
+<tr>
+<td>sigmoid_mul</td>
+<td>16 calls / 0.201 ms / host 0.105 ms</td>
+<td>16 calls / 0.238 ms / host 0.106 ms</td>
+<td>16 calls / 0.193 ms / host 0.078 ms</td>
+<td>16 calls / 0.173 ms / host 0.078 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>silu_mul</td>
+<td>64 calls / 0.242 ms / host 0.293 ms</td>
+<td>64 calls / 0.236 ms / host 0.354 ms</td>
+<td>64 calls / 0.240 ms / host 0.232 ms</td>
+<td>64 calls / 0.245 ms / host 0.243 ms</td>
+<td>48 calls / 0.701 ms / host 0.400 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>silu_mul_quantize_mmq</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>28 calls / 0.116 ms / host 0.169 ms</td>
+</tr>
+<tr>
+<td>sm120_gemv_q8_0_batch_exact_split</td>
+<td>—</td>
+<td>104 calls / 12.236 ms / host 1.015 ms</td>
+<td>—</td>
+<td>104 calls / 11.788 ms / host 0.552 ms</td>
+<td>12 calls / 1.030 ms / host 0.128 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>sm120_gemv_q8_0_split_exact</td>
+<td>—</td>
+<td>202 calls / 12.302 ms / host 1.142 ms</td>
+<td>—</td>
+<td>202 calls / 12.157 ms / host 0.835 ms</td>
+<td>12 calls / 0.311 ms / host 0.100 ms</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ssm_gate_activation</td>
+<td>24 calls / 0.124 ms / host 0.111 ms</td>
+<td>24 calls / 0.120 ms / host 0.144 ms</td>
+<td>24 calls / 0.118 ms / host 0.088 ms</td>
+<td>24 calls / 0.117 ms / host 0.091 ms</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Profiles show <code>sm120_gemv_q8_0_split_exact</code> and <code>sm120_gemv_q8_0_batch_exact_split</code> execute only in SM120-enabled runs for MiMo/deepseek-coder; Qwen2.5 enabled has zero <code>sm120_*</code> kernels because it has no Q8_0 weights. MiMo prefill for sequence length ≥32 uses <code>dequant_q8_0_split_to_f16</code> + <code>gemm_f16_mma</code> (generic) rather than SM120 batch.</p>
+<h2>7. Adapter and Model Compatibility Results</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Family / adapter</th>
+<th>Quantization</th>
+<th>Executor / fused</th>
+<th>Inference result</th>
+<th>Compatibility status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0</td>
+<td>qwen35 / Qwen35Adapter VERIFIED</td>
+<td>Q8_0 250, F32 177</td>
+<td>HybridTransformer; SM120 decode+batch selected</td>
+<td>PASS; tokens identical generic/SM120/llama.cpp</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen3-8B Q2_K</td>
+<td>qwen3 / Qwen3Adapter VERIFIED</td>
+<td>Q2_K/Q3_K/Q4_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Q4_K_M</td>
+<td>qwen2 / Qwen2Adapter VERIFIED</td>
+<td>Q4_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Q5_0 mixed</td>
+<td>qwen2 / Qwen2Adapter VERIFIED</td>
+<td>Q5_0 133, Q8_0 13, Q6_K 12, Q4_K 12</td>
+<td>GpuTransformer fused=false; token_embd.weight rejected</td>
+<td>PASS via CPU fallback (Q5_0 matmul: 0 CUDA kernels, 224 ms)</td>
+<td>FAIL for GPU compatibility; unsupported Q5_0, not VRAM</td>
+</tr>
+<tr>
+<td>Qwen3-0.6B Q4_K_M</td>
+<td>qwen3 / Qwen3Adapter VERIFIED</td>
+<td>Q4_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Qwen4 35B A3B</td>
+<td>qwen4exp / Qwen4ExpAdapter VERIFIED</td>
+<td>Q4_K/Q6_K/BF16/Q5_0/F16</td>
+<td>Not instantiated</td>
+<td>Not executed</td>
+<td>BLOCKED — insufficient VRAM (33.6 GiB &gt; 16 GB)</td>
+</tr>
+<tr>
+<td>DeepSeek-MoE-16B Q2_K</td>
+<td>deepseek V1 / DeepSeekV1Adapter VERIFIED</td>
+<td>Q2_K/Q3_K/IQ4_NL/Q6_K</td>
+<td>GpuTransformer fused=false; fused MoE not implemented; per-op CUDA works</td>
+<td>PASS (slow: 7.5–9.8 s cold 2-token infer)</td>
+<td>PASS per-op / fused MoE NOT VERIFIED</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Llama-3B Q5_K_M</td>
+<td>llama / Llama3Adapter VERIFIED</td>
+<td>Q5_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3B Q5_K_M</td>
+<td>llama / Llama3Adapter VERIFIED</td>
+<td>Q5_K 133, Q5_1 12, Q8_0 12, Q6_K 13</td>
+<td>GpuTransformer fused=false; blk.3.ffn_down rejected; SM120 executes 12 Q8_0 tensors</td>
+<td>PASS via CPU fallback for Q5_1; tokens match llama.cpp</td>
+<td>FAIL for GPU compatibility; unsupported Q5_1, not VRAM</td>
+</tr>
+<tr>
+<td>Nemotron-H-8B Q2_K</td>
+<td>nemotron_h / NemotronHAdapter VERIFIED</td>
+<td>Q2_K/Q3_K/Q6_K</td>
+<td>NemotronHTransformer</td>
+<td>PASS; cold 2-token infer 4.5–5.9 s</td>
+<td>PASS (slow)</td>
+</tr>
+<tr>
+<td>Minitron-4B Q4_K_M</td>
+<td>nemotron / NemotronAdapter VERIFIED</td>
+<td>Q4_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Gemma3-270m Q8_0</td>
+<td>gemma3 / Gemma3Adapter VERIFIED</td>
+<td>Q8_0 127, F32 109</td>
+<td>GpuTransformer fused=true; dModel 640 below SM120 threshold</td>
+<td>PASS</td>
+<td>PASS (generic kernel by guard)</td>
+</tr>
+<tr>
+<td>Llama3.2-3B Q4_K_M</td>
+<td>llama / Llama3Adapter VERIFIED</td>
+<td>Q4_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Phi-3-mini Q4_K_M</td>
+<td>phi3 / Phi3Adapter VERIFIED</td>
+<td>Q4_K/Q5_K/Q6_K</td>
+<td>GpuTransformer fused=true</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>DeepSeek2</td>
+<td>no local artifact</td>
+<td>—</td>
+<td>Not executed</td>
+<td>Not executed</td>
+<td>BLOCKED / NOT VERIFIED — no local GGUF</td>
+</tr>
+</tbody>
+</table></div>
+<h2>8. Java Coding Workload Results</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Prompt task</th>
+<th>MiMo Q8_0 (SM120 enabled)</th>
+<th>Qwen2.5-1.5B Q4_K_M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Java 25 code analysis</td>
+<td>FAIL — unrelated code, incorrect reasoning, repetition, no complete fix</td>
+<td>FAIL — partial defect spotting, incomplete code, dialogue drift</td>
+</tr>
+<tr>
+<td>2. OOP architecture design</td>
+<td>FAIL — degenerate repeated text, no coherent design</td>
+<td>FAIL — generic responsibilities, invented interfaces</td>
+</tr>
+<tr>
+<td>3. Existing method reuse</td>
+<td>FAIL — hallucinated helper signatures; corrected code frees result before returning</td>
+<td>FAIL — repeats draft as corrected code</td>
+</tr>
+<tr>
+<td>4. Refactoring recommendation</td>
+<td>FAIL — meta-loop, incomplete</td>
+<td>FAIL — invents cache.getOrPut, repeats text</td>
+</tr>
+<tr>
+<td>5. JUnit test generation</td>
+<td>FAIL — disallowed dependencies, nonexistent APIs, incomplete</td>
+<td>FAIL — repeated imports, no valid tests</td>
+</tr>
+<tr>
+<td>6. Debugging concurrent defect</td>
+<td>FAIL — corrupted/fragmented output, hallucinated overflow, no usable fix/test</td>
+<td>FAIL — repeats original code unchanged</td>
+</tr>
+<tr>
+<td>7. Eclipse/OSGi/Tycho review</td>
+<td>FAIL — fabricated enumeration/loops, partial points, no concrete fix</td>
+<td>FAIL — generic boilerplate, no concrete fix</td>
+</tr>
+</tbody>
+</table></div>
+<p>Raw outputs: <code>/tmp/opencode/enr_sm120_validation/post/java_out/</code> and <code>java_out_qwen25/</code>. MiMo task-1 first 40 generated tokens match llama.cpp reference <code>llama_mimo_java_p1.json</code> exactly, confirming model-output quality rather than ENR decode corruption. Greedy raw completion without chat template was used.</p>
+<h2>9. Failures and Blockers Register</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Category</th>
+<th>Status</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Q5_0 token embedding</td>
+<td>Unsupported quant format + silent CPU fallback</td>
+<td>FAIL</td>
+<td>Q5_0 token_embd.weight unsupported by fused path and CudaBackend.matmulQuantized; 0 CUDA kernels for Q5_0 matmul; CPU output correct; not VRAM</td>
+</tr>
+<tr>
+<td>deepseek-coder-1.3B Q5_1 ffn_down</td>
+<td>Unsupported quant format + silent CPU fallback</td>
+<td>FAIL</td>
+<td>12 Q5_1 blk.*.ffn_down tensors unsupported; CPU fallback; 15.6–16.1 tok/s vs llama 452 tok/s</td>
+</tr>
+<tr>
+<td>Qwen4 35B A3B</td>
+<td>Insufficient VRAM</td>
+<td>BLOCKED</td>
+<td>36,078,191,648 B file &gt; 16,070,868,992 B free; adapter metadata verified only</td>
+</tr>
+<tr>
+<td>DeepSeek2 real model</td>
+<td>Missing local artifact</td>
+<td>BLOCKED / NOT VERIFIED</td>
+<td>No local DeepSeek2 GGUF; unit/reference tests pass</td>
+</tr>
+<tr>
+<td>MiMo ENR 16K and 32K context</td>
+<td>Not executed</td>
+<td>NOT VERIFIED</td>
+<td>llama.cpp reference measured; ENR limited to short + 8K</td>
+</tr>
+<tr>
+<td>ENR vs llama.cpp performance parity</td>
+<td>Performance gap</td>
+<td>FAIL</td>
+<td>MiMo 8K: ENR prefill 155–173 vs 5,388 tok/s; decode 10.3–10.6 vs 72 tok/s; short decode 50–57 vs 82.6 tok/s</td>
+</tr>
+<tr>
+<td>MiMo SM120 prefill acceleration</td>
+<td>Design limitation</td>
+<td>FAIL</td>
+<td>Prefill seq≥32 uses generic dequant+GEMM; SM120 batch only 2–31 tokens and decode only seq=1</td>
+</tr>
+<tr>
+<td>DeepSeek-MoE fused path</td>
+<td>Fused executor unavailable</td>
+<td>NOT VERIFIED</td>
+<td>fallbackReason: MoE dense execution is not implemented in fused CUDA path; per-op CUDA runs correctly</td>
+</tr>
+<tr>
+<td>Nemotron-H / DeepSeek-MoE speed</td>
+<td>Performance</td>
+<td>FAIL</td>
+<td>NemotronH cold 2-token 4.5–5.9 s; DeepSeek-MoE 7.5–9.8 s; correct but slow</td>
+</tr>
+<tr>
+<td>Cache hit rate metric</td>
+<td>Instrumentation missing</td>
+<td>NOT VERIFIED</td>
+<td>No backend hit/miss counter; cache entries/bytes constant across repeats</td>
+</tr>
+<tr>
+<td>Qwen2.5 tiny-run GPU utilization</td>
+<td>Insufficient samples</td>
+<td>NOT VERIFIED</td>
+<td>2–3 sampler samples due ~0.1 s run</td>
+</tr>
+<tr>
+<td>Java coding quality</td>
+<td>Model quality / prompt format</td>
+<td>FAIL</td>
+<td>Both tested models failed all 7 tasks for production quality</td>
+</tr>
+<tr>
+<td>Test H initial assertion order</td>
+<td>Validation test harness only</td>
+<td>PASS after fix</td>
+<td>Added cuda.ensureFusedReady() before assertion in test; production unchanged; Test H now PASS</td>
+</tr>
+</tbody>
+</table></div>
+<h2>10. Build &amp; Final Verdict</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Validation area</th>
+<th>Status</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. CUDA allocation lifecycle</td>
+<td>PASS</td>
+<td>Leaks fixed, transactional ownership, leases/eviction, OOM recovery, exact cleanup and counters; A–H and 13 models × 3 cycles PASS</td>
+</tr>
+<tr>
+<td>B. SM120 kernel correctness</td>
+<td>PASS</td>
+<td>Module/symbol/selection verified, bit-exact microbenchmark, runtime SM120 calls in real models, identical tokens</td>
+</tr>
+<tr>
+<td>C. SM120 real-model performance</td>
+<td>PASS for decode gain; FAIL for llama.cpp parity; NOT VERIFIED for ENR 16K/32K</td>
+<td>MiMo short decode +11.5% tok/s / −10.3% TPOT; 8K +2.9% / −3.0%; prefill unaffected by SM120; ENR far below llama.cpp</td>
+</tr>
+<tr>
+<td>D. Adapter compatibility</td>
+<td>FAIL overall; architecture adapters PASS</td>
+<td>Supported formats/families pass; Q5_0/Q5_1 unsupported format CPU fallbacks; Qwen4 blocked by VRAM; DeepSeek2 no model</td>
+</tr>
+<tr>
+<td>E. Java coding workload quality</td>
+<td>FAIL</td>
+<td>7 tasks × 2 models failed correctness/completeness/architecture adherence</td>
+</tr>
+<tr>
+<td>F. Production readiness</td>
+<td>FAIL</td>
+<td>Allocation infrastructure verified, but performance parity, silent CPU fallback for unsupported formats, blocked model/context coverage and coding quality prevent production readiness</td>
+</tr>
+</tbody>
+</table></div>
+<p>All raw logs and artifacts are under <code>/tmp/opencode/enr_sm120_validation/post/</code>. No Git mutations, destructive operations, downloads, quantization changes, SM120 threshold changes, or external process terminations were performed. Only test-harness ordering was adjusted in <code>enr-tests/src/test/java/ai/enr/tests/GpuAllocationLifecycleTest.java</code>; no application source was modified.</p>
+</main>
+</body>
+</html>

@@ -512,3 +512,126 @@ extern "C" __global__ void hybrid_attention(
         }
     }
 }
+
+// ---------------------------------------------------------------- Mamba-2 (Nemotron-H)
+// Causal depthwise conv over the projected xBC stream with persistent carry
+// state, bias and SiLU, matching Mamba2.forward / HybridOps.causalDepthwiseConv1d.
+extern "C" __global__ void mamba2_conv_batch(
+        const float* __restrict__ proj,
+        float* __restrict__ convOut,
+        float* __restrict__ convState,
+        const float* __restrict__ convKernel,
+        const float* __restrict__ convBias,
+        int seq, int dInner, int convDim, int dProj, int dConv) {
+    const int c = blockIdx.x * blockDim.x + threadIdx.x;
+    if (c >= convDim) return;
+    for (int s = 0; s < seq; s++) {
+        double acc = 0.0;
+        for (int k = 0; k < dConv; k++) {
+            int t = s - (dConv - 1 - k);
+            float xv;
+            if (t >= 0) xv = proj[(long long) t * dProj + dInner + c];
+            else xv = convState[(dConv - 1 + t) * convDim + c];
+            acc += (double) convKernel[k * convDim + c] * (double) xv;
+        }
+        if (convBias) acc += (double) convBias[c];
+        float v = (float) acc;
+        convOut[(long long) s * convDim + c] = v / (1.0f + expf(-v));
+    }
+    const int keep = dConv - 1;
+    if (keep > 0) {
+        if (seq >= keep) {
+            for (int r = 0; r < keep; r++) {
+                int src = seq - keep + r;
+                convState[r * convDim + c] = proj[(long long) src * dProj + dInner + c];
+            }
+        } else {
+            int move = keep - seq;
+            for (int r = 0; r < move; r++) {
+                convState[r * convDim + c] = convState[(r + seq) * convDim + c];
+            }
+            for (int r = 0; r < seq; r++) {
+                convState[(move + r) * convDim + c] = proj[(long long) r * dProj + dInner + c];
+            }
+        }
+    }
+}
+
+// Selective scan + skip + SiLU output gate over one Mamba-2 layer. One thread
+// per dInner channel; persistent state is [dInner][dState] in device memory.
+extern "C" __global__ void mamba2_scan_batch(
+        const float* __restrict__ proj,
+        const float* __restrict__ convOut,
+        float* __restrict__ ssmState,
+        const float* __restrict__ dtBias,
+        const float* __restrict__ a,
+        const float* __restrict__ dSkip,
+        float* __restrict__ out,
+        int seq, int dInner, int dState, int nHead, int nGroup,
+        int convDim, int dProj) {
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= dInner) return;
+    const int headDim = dInner / nHead;
+    const int headsPerGroup = nHead / nGroup;
+    const int h = idx / headDim;
+    const int g = h / headsPerGroup;
+    for (int t = 0; t < seq; t++) {
+        const int pRow = t * dProj;
+        const int cRow = t * convDim;
+        const float xv = convOut[cRow + idx];
+        double dt = (double) proj[pRow + dInner + convDim + h] + (double) dtBias[h];
+        double dtSp;
+        if (dt > 20.0) dtSp = dt;
+        else if (dt < -20.0) dtSp = exp(dt);
+        else dtSp = log1p(exp(dt));
+        const double decay = exp(dtSp * (double) a[h]);
+        const double xDt = (double) xv * dtSp;
+        const int bBase = cRow + dInner + g * dState;
+        const int cBase = cRow + dInner + nGroup * dState + g * dState;
+        const int stBase = idx * dState;
+        double sum = 0.0;
+        for (int k = 0; k < dState; k++) {
+            double st = (double) ssmState[stBase + k] * decay
+                    + (double) convOut[bBase + k] * xDt;
+            ssmState[stBase + k] = (float) st;
+            sum += st * (double) convOut[cBase + k];
+        }
+        float y = (float) (sum + (double) xv * (double) dSkip[h]);
+        float z = proj[pRow + idx];
+        out[(long long) t * dInner + idx] = (float) (z / (1.0 + exp(-(double) z))) * y;
+    }
+}
+
+// Grouped RMSNorm over Mamba-2 groups with canonical GGUF weight layout
+// normWeight[j * nGroup + g]. One block per (token, group).
+extern "C" __global__ void mamba2_group_norm(
+        const float* __restrict__ in,
+        const float* __restrict__ normWeight,
+        float* __restrict__ out,
+        int seq, int dInner, int nGroup, float eps) {
+    const int row = blockIdx.x / nGroup;
+    const int g = blockIdx.x - row * nGroup;
+    if (row >= seq) return;
+    const int groupSize = dInner / nGroup;
+    const int start = g * groupSize;
+    const int tid = threadIdx.x;
+    const float* src = in + (long long) row * dInner;
+    double ss = 0.0;
+    for (int j = tid; j < groupSize; j += blockDim.x) {
+        double v = (double) src[start + j];
+        ss += v * v;
+    }
+    __shared__ double red[256];
+    red[tid] = ss;
+    __syncthreads();
+    for (int s = blockDim.x / 2; s > 0; s >>= 1) {
+        if (tid < s) red[tid] += red[tid + s];
+        __syncthreads();
+    }
+    const double inv = 1.0 / sqrt(red[0] / (double) groupSize + (double) eps);
+    float* dst = out + (long long) row * dInner;
+    for (int j = tid; j < groupSize; j += blockDim.x) {
+        dst[start + j] = (float) ((double) src[start + j] * inv
+                * (double) normWeight[j * nGroup + g]);
+    }
+}

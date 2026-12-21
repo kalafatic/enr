@@ -75,10 +75,41 @@ public final class EvoBpeTokenizer {
      * tiktoken cl100k split (contractions, optional-space letters, max-3 digit
      * groups, punctuation, whitespace) before merges, matching llama.cpp.
      */
-    private final String preTokenizer;
+    private final PreTokenizerMode preTokenizerMode;
+
+    /** Architecture-specific BPE pre-tokenization strategy selected from GGUF metadata. */
+    private enum PreTokenizerMode {
+        RAW,
+        LLAMA_BPE,
+        QWEN35,
+        QWEN4;
+
+        static PreTokenizerMode from(String name) {
+            if (name == null) {
+                return RAW;
+            }
+            return switch (name) {
+                case "llama-bpe", "llama3" -> LLAMA_BPE;
+                case "qwen35" -> QWEN35;
+                case "qwen4" -> QWEN4;
+                default -> RAW;
+            };
+        }
+    }
+    /** SentencePiece-style greedy encoding for GGUF tokenizers without merge rules. */
+    private final boolean sentencePiece;
+    private final boolean addSpacePrefix;
     private static final Pattern LLAMA_BPE_PATTERN = Pattern.compile(
             "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}{1,3}"
                     + "| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+");
+    /**
+     * Qwen3.5 / Qwen4 pre-tokenizer split (llama.cpp {@code unicode_split_qwen35}):
+     * contractions, optional prefix plus letters/combining marks, single digits,
+     * optional-space punctuation, newline runs and whitespace runs.
+     */
+    private static final Pattern QWEN35_BPE_PATTERN = Pattern.compile(
+            "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?[\\p{L}\\p{M}]+|\\p{N}"
+                    + "| ?[^\\s\\p{L}\\p{M}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+");
     /** Special-token string forms (e.g. {@code <|im_start|>}), longest first. */
     private final List<String> specialTokenStrings = new ArrayList<>();
     /** Special-token candidates indexed by first character, longest first. */
@@ -109,7 +140,19 @@ public final class EvoBpeTokenizer {
     public EvoBpeTokenizer(Map<String, Integer> vocabulary, int bosTokenId, int eosTokenId,
                            int unkTokenId, int padTokenId, List<String> merges, byte[] tokenTypes,
                            String preTokenizer) {
-        this.preTokenizer = preTokenizer == null ? "" : preTokenizer;
+        this(vocabulary, bosTokenId, eosTokenId, unkTokenId, padTokenId, merges, tokenTypes,
+                preTokenizer, true);
+    }
+
+    /**
+     * Full constructor adding the GGUF {@code add_space_prefix} flag used by
+     * SentencePiece tokenizers (Gemma/Phi-3/Minitron/Nemotron).
+     */
+    public EvoBpeTokenizer(Map<String, Integer> vocabulary, int bosTokenId, int eosTokenId,
+                           int unkTokenId, int padTokenId, List<String> merges, byte[] tokenTypes,
+                           String preTokenizer, boolean addSpacePrefix) {
+        this.preTokenizerMode = PreTokenizerMode.from(preTokenizer);
+        this.addSpacePrefix = addSpacePrefix;
         this.vocab.putAll(vocabulary);
         for (Map.Entry<String, Integer> entry : this.vocab.entrySet()) {
             idToToken.putIfAbsent(entry.getValue(), entry.getKey());
@@ -119,6 +162,16 @@ public final class EvoBpeTokenizer {
         this.unkTokenId = unkTokenId;
         this.padTokenId = padTokenId;
         this.byteLevelBpe = merges != null && !merges.isEmpty();
+        boolean spmMarker = false;
+        if (!byteLevelBpe) {
+            for (String key : this.vocab.keySet()) {
+                if (key != null && key.indexOf('\u2581') >= 0) {
+                    spmMarker = true;
+                    break;
+                }
+            }
+        }
+        this.sentencePiece = spmMarker;
         if (byteLevelBpe) {
             int rank = 0;
             for (String merge : merges) {
@@ -194,7 +247,7 @@ public final class EvoBpeTokenizer {
             return new ArrayList<>();
         }
         if (specialTokenStrings.isEmpty()) {
-            return byteLevelBpe ? bpeEncode(text) : greedyEncode(text);
+            return byteLevelBpe ? bpeEncode(text) : encodeNonBpe(text);
         }
         // Match recognised control tokens (e.g. <|im_start|>, <|eot_id|>) as their
         // single special-token ids, and BPE/greedy-encode the text between them.
@@ -238,7 +291,24 @@ public final class EvoBpeTokenizer {
         }
         // Avoid copying the whole prompt when no special token was found.
         String segment = (from == 0 && to == text.length()) ? text : text.substring(from, to);
-        out.addAll(byteLevelBpe ? bpeEncode(segment) : greedyEncode(segment));
+        out.addAll(byteLevelBpe ? bpeEncode(segment) : encodeNonBpe(segment));
+    }
+
+    private List<Integer> encodeNonBpe(String text) {
+        return sentencePiece ? sentencePieceEncode(text) : greedyEncode(text);
+    }
+
+    /**
+     * SentencePiece-style greedy tokenization: normalize ASCII spaces to the
+     * U+2581 marker (and prepend it when the model enables add_space_prefix),
+     * then apply longest-prefix vocabulary matching with byte fallback.
+     */
+    private List<Integer> sentencePieceEncode(String text) {
+        String normalized = text.replace(' ', '\u2581');
+        if (addSpacePrefix && !normalized.startsWith("\u2581")) {
+            normalized = "\u2581" + normalized;
+        }
+        return greedyEncode(normalized);
     }
 
     /** EVO greedy longest-prefix encode with {@code <0xXX>} byte fallback. */
@@ -295,10 +365,53 @@ public final class EvoBpeTokenizer {
      * leftmost pair) of the reference scan.</p>
      */
     private List<Integer> bpeEncode(String text) {
-        if ("llama-bpe".equals(preTokenizer) || "llama3".equals(preTokenizer)) {
-            return bpeEncodeLlama(text);
+        return switch (preTokenizerMode) {
+            case LLAMA_BPE -> bpeEncodeLlama(text);
+            case QWEN35, QWEN4 -> bpeEncodeQwen35(text);
+            case RAW -> bpeEncodeRaw(text);
+        };
+    }
+
+    /**
+     * Qwen3.5 / Qwen4 byte-level BPE: the qwen35 pre-tokenizer split, followed by
+     * BPE per word. Qwen4 also sets {@code ignore_merges}: a pre-token word that
+     * is already an exact byte-encoded vocabulary entry is emitted directly.
+     */
+    private List<Integer> bpeEncodeQwen35(String text) {
+        Matcher matcher = QWEN35_BPE_PATTERN.matcher(text);
+        List<Integer> out = new ArrayList<>(Math.max(8, text.length() / 3));
+        boolean ignoreMerges = preTokenizerMode == PreTokenizerMode.QWEN4;
+        int last = 0;
+        while (matcher.find()) {
+            int start = matcher.start();
+            if (start > last) {
+                encodeQwen35Word(text.substring(last, start), ignoreMerges, out);
+            }
+            if (matcher.end() > start) {
+                encodeQwen35Word(text.substring(start, matcher.end()), ignoreMerges, out);
+            }
+            last = matcher.end();
         }
-        return bpeEncodeRaw(text);
+        if (last < text.length()) {
+            encodeQwen35Word(text.substring(last), ignoreMerges, out);
+        }
+        return out;
+    }
+
+    private void encodeQwen35Word(String word, boolean ignoreMerges, List<Integer> out) {
+        if (ignoreMerges) {
+            byte[] bytes = word.getBytes(StandardCharsets.UTF_8);
+            StringBuilder encoded = new StringBuilder(bytes.length);
+            for (byte b : bytes) {
+                encoded.append(BYTE_TO_CHAR[b & 0xFF]);
+            }
+            Integer exact = vocab.get(encoded.toString());
+            if (exact != null) {
+                out.add(exact);
+                return;
+            }
+        }
+        out.addAll(bpeEncodeRaw(word));
     }
 
     /**
@@ -529,9 +642,10 @@ public final class EvoBpeTokenizer {
                 return newlyDecoded;
             }
             String flushed = decodePendingBytes(true);
+            String rendered = sentencePiece ? token.replace('\u2581', ' ') : token;
             cumulative.append(flushed);
-            cumulative.append(token);
-            return flushed + token;
+            cumulative.append(rendered);
+            return flushed + rendered;
         }
 
         public String flush() {

@@ -4,12 +4,14 @@ import ai.enr.inference.arch.ArchitectureDescriptor.Capability;
 import java.util.Set;
 
 /**
- * Dedicated adapter for the {@code qwen3} GGUF family. Qwen3 currently shares the
+ * Dedicated adapter for the {@code qwen3} GGUF family. Qwen3 uses the shared
  * standard dense-decoder topology (inherited from
- * {@link AbstractStandardTransformerAdapter}) with Llama/Qwen2, but a future
- * change (attention bias, positional semantics, normalization, tensor layout, or
- * a distinct attention variant) belongs here and must not modify
- * {@link Qwen2Adapter} or {@link Llama3Adapter}.
+ * {@link AbstractStandardTransformerAdapter}) with its genuine architectural
+ * differences declared here: per-head RMSNorm on projected Q/K
+ * ({@code attn_q_norm}/{@code attn_k_norm}) before NEOX half-split RoPE, no
+ * attention or output biases, and an explicit untied {@code output.weight}
+ * projection. Keeping these differences in this adapter prevents changes from
+ * leaking into {@link Qwen2Adapter} or {@link Llama3Adapter}.
  */
 public final class Qwen3Adapter extends AbstractStandardTransformerAdapter {
 
@@ -21,6 +23,11 @@ public final class Qwen3Adapter extends AbstractStandardTransformerAdapter {
     @Override
     public boolean recognizes(String family) {
         return "qwen3".equals(family);
+    }
+
+    @Override
+    public SupportStatus supportStatus() {
+        return SupportStatus.VERIFIED;
     }
 
     @Override

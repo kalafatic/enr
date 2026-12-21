@@ -1,0 +1,424 @@
+{
+  "report": "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.md",
+  "date": "2026-12-19",
+  "scope": "Align Qwen2Adapter and Qwen3Adapter with the verified shared Llama3/standard dense ENR runtime while preserving genuine architecture differences.",
+  "repository": {
+    "path": "/home/petr/git/enr-221126",
+    "head": "00eb1fd543c882a1e4ba65e28c24098b73df2b95",
+    "git_mutations_performed": false,
+    "pre_existing_changes_preserved": true
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mib": 16303,
+    "driver": "595.112.07",
+    "compute_capability": "12.0",
+    "java": "OpenJDK 25.0.5.1",
+    "maven": "3.8.7",
+    "nvrtc_arch": "sm_120",
+    "llama_cpp_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "llama_cpp_working_tree_clean": true
+  },
+  "verdicts": {
+    "qwen2": {
+      "verdict": "PASS",
+      "summary": "Shared dense executor aligned; Qwen2 attention Q/K/V biases, optional output bias, NEOX RoPE, untied output projection verified numerically and on real Qwen2.5-1.5B Q4_K_M CUDA."
+    },
+    "qwen3": {
+      "verdict": "PASS",
+      "summary": "Shared dense executor aligned; Qwen3 per-head Q/K RMSNorm before NEOX RoPE, no biases, untied output projection verified numerically and on real Qwen3-14B Q4_K_M CUDA."
+    },
+    "llama3_regression": {
+      "verdict": "PASS",
+      "caveat": "Default-MMVQ GpuTransformerCorrectnessTest fails its fixed 5e-2 CPU-reference tolerance (maxDiff 0.141313, argmax match); pre-existing MMVQ Q8_1 behavior unrelated to this change. With -Denr.decode.mmvq=false the test passes all 24 decode steps (prefill 2.384186e-5, max step 6.378174e-3).",
+      "summary": "16/16 curated Llama3 regression tests pass; full reactor passes."
+    },
+    "full_reactor": {
+      "verdict": "PASS",
+      "command": "mvn -q test",
+      "exit_code": 0
+    }
+  },
+  "architecture_comparison": {
+    "llama3_reference": {
+      "family": "llama",
+      "blocks": 28,
+      "d_model": 3072,
+      "dff": 8192,
+      "heads": 24,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "rope": "NORMAL consecutive-pair",
+      "rope_theta": 500000.0,
+      "norm_eps": 1e-05,
+      "qk_norm": false,
+      "attention_bias": false,
+      "output_bias": false,
+      "output_weight": null,
+      "tied_output": true,
+      "ffn": "dense SwiGLU"
+    },
+    "qwen2": {
+      "family": "qwen2",
+      "blocks": 28,
+      "d_model": 1536,
+      "dff": 8960,
+      "heads": 12,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "rope": "NEOX half-split",
+      "rope_theta": 1000000.0,
+      "norm_eps": 1e-06,
+      "qk_norm": false,
+      "attention_bias": true,
+      "output_bias": false,
+      "output_weight": "output.weight",
+      "output_weight_quant": "Q6_K",
+      "tied_output": false,
+      "ffn": "dense SwiGLU",
+      "context_length": 32768
+    },
+    "qwen3": {
+      "family": "qwen3",
+      "blocks": 40,
+      "d_model": 5120,
+      "dff": 17408,
+      "heads": 40,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "rope": "NEOX half-split",
+      "rope_theta": 1000000.0,
+      "norm_eps": 1e-06,
+      "qk_norm": true,
+      "attention_bias": false,
+      "output_bias": false,
+      "output_weight": "output.weight",
+      "output_weight_quant": "Q6_K",
+      "tied_output": false,
+      "ffn": "dense SwiGLU",
+      "context_length": 40960
+    }
+  },
+  "real_models": [
+    {
+      "name": "Qwen2.5-1.5B-Instruct Q4_K_M",
+      "path": "/tmp/opencode/enr_qwen_models/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "size_bytes": 1117320736,
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "architecture": "qwen2",
+      "tensor_types": {
+        "Q4_K": 169,
+        "Q6_K": 29,
+        "F32": 141
+      },
+      "uses_fused_cuda": true,
+      "fused_fallback_reason": null,
+      "llama_cpp_greedy_prefix": [
+        12095,
+        13,
+        576,
+        6722,
+        315
+      ],
+      "enr_greedy_prefix": [
+        12095,
+        13,
+        576,
+        6722,
+        315
+      ],
+      "enr_vs_llama_cpp_step0_top1": {
+        "enr_token": 12095,
+        "enr_logit": 20.588,
+        "llama_cpp_logit": 20.771896,
+        "abs_diff": 0.183896
+      },
+      "prefill_decode_parity": {
+        "prefill": {
+          "maxDiff": 0.53262,
+          "maxAbs": 20.6555,
+          "relRms": 0.034,
+          "argmax": 12095
+        },
+        "decode_step_0": {
+          "token": 12095,
+          "maxDiff": 0.47919,
+          "maxAbs": 23.0012,
+          "relRms": 0.027849,
+          "argmax": 13
+        },
+        "decode_step_1": {
+          "token": 13,
+          "maxDiff": 0.434072,
+          "maxAbs": 18.4163,
+          "relRms": 0.030721,
+          "argmax": 576
+        },
+        "decode_step_2": {
+          "token": 576,
+          "maxDiff": 0.453525,
+          "maxAbs": 20.9626,
+          "relRms": 0.03004,
+          "argmax": 6722
+        },
+        "decode_step_3": {
+          "token": 6722,
+          "maxDiff": 0.420381,
+          "maxAbs": 25.694,
+          "relRms": 0.024778,
+          "argmax": 315
+        },
+        "kv_growth_265_tokens": {
+          "maxDiff": 0.697377,
+          "maxAbs": 27.4565,
+          "relRms": 0.036233,
+          "argmax": 1597
+        }
+      },
+      "lifecycle": {
+        "concurrent_sessions": "PASS",
+        "cancellation": "PASS",
+        "unload_reload": "PASS",
+        "vram_reclaimed": true
+      }
+    },
+    {
+      "name": "Qwen3-14B Q4_K_M",
+      "path": "/usr/share/ollama/.ollama/models/blobs/sha256-500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
+      "size_bytes": 9001752960,
+      "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
+      "architecture": "qwen3",
+      "tensor_types": {
+        "Q4_K": 241,
+        "Q6_K": 41,
+        "F32": 161
+      },
+      "uses_fused_cuda": true,
+      "fused_fallback_reason": null,
+      "llama_cpp_greedy_prefix": [
+        12095,
+        13,
+        3555,
+        374,
+        279
+      ],
+      "enr_greedy_prefix": [
+        12095,
+        13,
+        3555,
+        374,
+        279
+      ],
+      "enr_vs_llama_cpp_step0_top1": {
+        "enr_token": 12095,
+        "enr_logit": 14.2754,
+        "llama_cpp_logit": 14.409001,
+        "abs_diff": 0.133601
+      },
+      "prefill_decode_parity": {
+        "prefill": {
+          "maxDiff": 0.346811,
+          "maxAbs": 16.8216,
+          "relRms": 0.016165,
+          "argmax": 12095
+        },
+        "decode_step_0": {
+          "token": 12095,
+          "maxDiff": 0.302484,
+          "maxAbs": 22.9636,
+          "relRms": 0.02031,
+          "argmax": 13
+        },
+        "decode_step_1": {
+          "token": 13,
+          "maxDiff": 0.463741,
+          "maxAbs": 19.1193,
+          "relRms": 0.050212,
+          "argmax": 3555
+        },
+        "decode_step_2": {
+          "token": 3555,
+          "maxDiff": 0.309029,
+          "maxAbs": 27.0545,
+          "relRms": 0.017203,
+          "argmax": 374
+        },
+        "decode_step_3": {
+          "token": 374,
+          "maxDiff": 0.251189,
+          "maxAbs": 27.8571,
+          "relRms": 0.015522,
+          "argmax": 279
+        },
+        "kv_growth_265_tokens": {
+          "maxDiff": 0.444335,
+          "maxAbs": 36.9337,
+          "relRms": 0.018609,
+          "argmax": 1083
+        }
+      },
+      "lifecycle": {
+        "concurrent_sessions": "PASS",
+        "cancellation": "PASS",
+        "unload_reload": "PASS",
+        "vram_reclaimed": true
+      }
+    },
+    {
+      "name": "Qwen2.5-0.5B-Instruct Q4_K_M (non-fused probe)",
+      "path": "/tmp/opencode/enr_qwen_models/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "size_bytes": 491400032,
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "architecture": "qwen2",
+      "tensor_types": {
+        "Q8_0": 13,
+        "Q5_0": 133,
+        "F32": 121,
+        "Q6_K": 12,
+        "Q4_K": 12
+      },
+      "uses_fused_cuda": false,
+      "fused_fallback_reason": "dModel/dff not a multiple of 256",
+      "note": "Explicit fallback reason; no silent CPU/Ollama claim; not used as fused CUDA evidence."
+    }
+  ],
+  "changed_files": {
+    "production": [
+      "enr-inference/src/main/java/ai/enr/inference/arch/Qwen2Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Qwen3Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerLayout.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/AbstractStandardTransformerAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureDescriptor.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/RuntimeCapabilities.java",
+      "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+      "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+      "enr-compute-cuda/src/main/cuda/prefill_kernels.cu",
+      "enr-compute-cuda/src/main/resources/ai/enr/compute/cuda/enr_prefill_kernels.ptx"
+    ],
+    "tests": [
+      "enr-inference/src/test/java/ai/enr/inference/arch/DenseTransformerLayoutTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/AdapterIsolationTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/PrefillKernelsTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/QwenRealModelCudaTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/QwenKernelNumericalTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/QwenTransformerReferenceTest.java"
+    ],
+    "reports": [
+      "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.md",
+      "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.json"
+    ],
+    "evidence_dir": "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs",
+    "database_migrations": []
+  },
+  "tests": {
+    "qwen_unit_metadata_numerical_real": {
+      "command": "mvn -q -pl enr-inference,enr-tests -am -Dtest=DenseTransformerLayoutTest,AdapterIsolationTest,ArchitectureFrameworkTest,QwenTransformerReferenceTest,QwenKernelNumericalTest,QwenRealModelCudaTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen2.model.path=... -Denr.qwen3.model.path=... test",
+      "exit_code": 0,
+      "classes": {
+        "DenseTransformerLayoutTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0
+        },
+        "AdapterIsolationTest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0
+        },
+        "ArchitectureFrameworkTest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0
+        },
+        "QwenTransformerReferenceTest": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0
+        },
+        "QwenKernelNumericalTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0
+        },
+        "QwenRealModelCudaTest": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0
+        }
+      }
+    },
+    "llama3_regressions": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=PrefillKernelsTest,FusedFallbackTest,GpuPrefillAndLifecycleTest,GpuConcurrentTest,GpuUnloadDuringInferenceTest,DecodeGraphMmvqTest,DecodeGreedyArgmaxTest,LlamaQualityRegressionTest,GqaDecodeSplitAttentionTest,LongContextSplitParityTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.model.path=...Llama-3.2-3B-Instruct-Q4_K_M.gguf test",
+      "exit_code": 0,
+      "tests_passed": 16,
+      "failures": 0,
+      "errors": 0
+    },
+    "llama3_cpu_reference_fp32_path": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=GpuTransformerCorrectnessTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.model.path=...Llama-3.2-3B-Instruct-Q4_K_M.gguf -Denr.decode.mmvq=false test",
+      "exit_code": 0,
+      "prefill_max_diff": 2.384186e-05,
+      "max_decode_step_diff": 0.006378174,
+      "all_argmax_match": true
+    },
+    "full_reactor": {
+      "command": "mvn -q test",
+      "exit_code": 0
+    }
+  },
+  "performance": [
+    {
+      "model": "Llama3.2-3B Q4_K_M",
+      "prompt_tokens": 64,
+      "prefill_avg_ms": 10.798,
+      "prefill_tokens_per_sec": 5927.0,
+      "decode_steps": 128,
+      "decode_ms": 472.134,
+      "decode_tokens_per_sec": 271.11,
+      "vram_bytes": 2011772928
+    },
+    {
+      "model": "Qwen2.5-1.5B Q4_K_M",
+      "prompt_tokens": 64,
+      "prefill_avg_ms": 7.04,
+      "prefill_tokens_per_sec": 9090.98,
+      "decode_steps": 128,
+      "decode_ms": 294.294,
+      "decode_tokens_per_sec": 434.94,
+      "vram_bytes": 1116260864
+    },
+    {
+      "model": "Qwen3-14B Q4_K_M",
+      "prompt_tokens": 64,
+      "prefill_avg_ms": 29.138,
+      "prefill_tokens_per_sec": 2196.43,
+      "decode_steps": 128,
+      "decode_ms": 1648.405,
+      "decode_tokens_per_sec": 77.65,
+      "vram_bytes": 8997075968
+    }
+  ],
+  "limitations": [
+    "Qwen2.5-0.5B Q4_K_M is not fused-eligible: explicit fallback reason 'dModel/dff not a multiple of 256' (dModel 896, dff 4864; mixed Q5_0/Q8_0/Q6_K/Q4_K).",
+    "Qwen2 output.bias is supported and unit-tested but absent in tested real Qwen2 weights.",
+    "Pre-existing default-MMVQ GpuTransformerCorrectnessTest strict 5e-2 tolerance failure (maxDiff 0.141313, argmax match); passes with enr.decode.mmvq=false.",
+    "GPU real-model tests must run sequentially; overlapping another CUDA Maven reactor caused a transient cuCtxSynchronize error 700 during reload, while sequential verification passed.",
+    "Ollama service/API was not modified or started; Ollama stored GGUF bytes were read directly and compared with llama.cpp.",
+    "Other Qwen variants/quantizations not fused-verified in this task."
+  ],
+  "evidence_logs": [
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/final_qwen_tests.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/llama3_regressions_pass.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/gpu_correctness_nommvq.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/gpu_correctness_alone.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/full_reactor_test_final.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/enr_probe_qwen2_1.5b.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/enr_probe_qwen3_14b.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/enr_probe_qwen2_0.5b.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/llama_cpp_ref_qwen2_cpu.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/llama_cpp_ref_qwen3_cpu.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/perf_llama3_3b.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/perf_qwen2_1.5b.log",
+    "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/logs/perf_qwen3_14b.log"
+  ]
+}

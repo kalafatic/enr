@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=gemma2_len16_fp16 kind=STANDARD/gemma2 model=gemma-2-2b-it-Q4_K_M.gguf arch=gemma2 warmMs=3043.32 steadyVramMB=1624.38
+BENCH PREFILL label=gemma2_len16_fp16 tokens=16 medianMs=36.162 p95Ms=36.795 medianTokensPerSec=442.45 ttftMs=36.162
+BENCH DECODE label=gemma2_len16_fp16 tokens=2 meanMs=9.446 medianMs=5.872 p95Ms=13.020 maxMs=13.020 meanTokensPerSec=105.87 greedy=[235269, 87373]
+BENCH BATCH_SEQ label=gemma2_len16_fp16 batchedMs=36.162 sequentialMs=68.110 batchedTokensPerSec=442.45 sequentialTokensPerSec=234.91
+BENCH CONCURRENCY label=gemma2_len16_fp16 sessions=1 tokensPerSession=2 singleTaskMs=41.00 singleDecodeTokensPerSec=48.78 concurrentWallMs=42.39 concurrentDecodeTokensPerSec=47.18 latencyP50Ms=41.94 latencyP95Ms=41.94
+BENCH OVERHEAD label=gemma2_len16_fp16 kernelLaunches=1076 kernelMs=51.017 launchHostMs=4.407 nonKernelWallMs=9.489 totalWallMs=60.505 nonKernelPercent=15.7
+BENCH DONE label=gemma2_len16_fp16 fallbacks={} steadyVramMB=1624.38 endVramMB=1624.38 peakVramMB=1722.99

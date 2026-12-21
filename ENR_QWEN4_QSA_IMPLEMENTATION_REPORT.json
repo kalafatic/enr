@@ -1,0 +1,301 @@
+{
+  "report": "ENR_QWEN4_QSA_IMPLEMENTATION_REPORT.md",
+  "date": "2026-12-19",
+  "repository": "/home/petr/git/enr-221126",
+  "java_version": 25,
+  "upstream": {
+    "llama_cpp_master_commit": "ca6e2e460e78f6f2ae2771ceb532136a3b4f1db2",
+    "local_checkout_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "local_checkout_contains_qwen4exp": false,
+    "source_files_analyzed": [
+      "src/models/qwen4exp.cpp",
+      "src/llama-memory-hybrid-idx.cpp",
+      "src/llama-vocab.cpp",
+      "src/unicode.cpp",
+      "ggml/src/ggml-cpu/ops.cpp"
+    ],
+    "llama_cpp_modified": false,
+    "ollama_modified": false
+  },
+  "real_model": {
+    "path": "/home/petr/.enr/models/qwen4/qwen4.gguf",
+    "bytes": 36078191648,
+    "sha256_manifest_digest": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+    "architecture": "qwen4exp",
+    "blocks": 41,
+    "trunk_layers": 40,
+    "mtp_layers": 1,
+    "d_model": 2048,
+    "heads": 16,
+    "kv_heads": 2,
+    "head_dim": 256,
+    "rope_dim": 64,
+    "rope_sections": [11, 11, 10, 0],
+    "rope_theta": 10000000.0,
+    "norm_eps": 1e-6,
+    "compress_ratios_length": 41,
+    "qsa_kpool": 4,
+    "indexer_heads": 4,
+    "indexer_key_length": 128,
+    "indexer_top_k": 2048,
+    "indexer_budget_blocks": 512,
+    "hyper_connections": 4,
+    "hc_low_rank": 256,
+    "experts": 256,
+    "experts_per_token": 8,
+    "expert_ffn_length": 512,
+    "expert_shared_ffn_length": 512,
+    "ple_layers": [1],
+    "ple_ngram_size": 3,
+    "ple_heads_per_ngram": 8,
+    "ple_head_dim": 128,
+    "ple_conv_kernel": 4,
+    "ple_eos_token_id": 248044,
+    "ple_image_token_id": 248056
+  },
+  "implementation": {
+    "status": "IMPLEMENTED",
+    "new_components": [
+      "enr-inference/src/main/java/ai/enr/inference/QsaIndexer.java"
+    ],
+    "modified_production_files": [
+      "enr-inference/src/main/java/ai/enr/inference/Qwen4Transformer.java",
+      "enr-model-loader/src/main/java/ai/enr/loader/api/Architecture.java",
+      "enr-model-loader/src/main/java/ai/enr/loader/gguf/GgufReader.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/GgufModelView.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/QwenHybrid.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/RuntimeCapabilities.java",
+      "enr-tokenizer/src/main/java/ai/enr/tokenizer/EvoBpeTokenizer.java",
+      "enr-compute/src/main/java/ai/enr/compute/ComputeBackend.java",
+      "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java",
+      "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+      "enr-inference/src/main/java/ai/enr/inference/HybridTransformer.java",
+      "enr-inference/src/main/java/ai/enr/inference/DeepSeekTransformer.java"
+    ],
+    "new_test_files": [
+      "enr-inference/src/test/java/ai/enr/inference/QsaIndexerTest.java",
+      "enr-inference/src/test/java/ai/enr/inference/Qwen4SparseAttentionTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/CudaMutableUploadTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/Qwen4IndexerRealModelTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/Qwen4RealModelLifecycleTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/Qwen4TokenizerParityTest.java"
+    ],
+    "modified_test_files": [
+      "enr-tests/src/test/java/ai/enr/tests/Qwen4LoadTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/Qwen4GenerationTest.java"
+    ],
+    "reused_components": [
+      "Transformer",
+      "KVCache",
+      "ComputeBackend",
+      "HybridKernels",
+      "HybridOps",
+      "HyperConnection",
+      "GatedDeltaNet",
+      "MoeRouting",
+      "MoeBlock.routedExpertsQuantized(backend,...)",
+      "ModelWeights",
+      "ArchitectureRegistry",
+      "ExecutionPlanner",
+      "GenerationEngine",
+      "EnrRuntime"
+    ],
+    "qsa_semantics": {
+      "raw_key_cache": "per-token raw indexer key buffered until kpool tokens complete a block",
+      "pooling": "mean of kpool raw keys -> RMSNorm(indexer.k_norm) -> partial split-half RoPE at block first-member position",
+      "query": "per-head RMSNorm(indexer.q_norm) -> partial split-half RoPE at token position",
+      "score": "sum_h max(dot(q_h, pooled_k), 0) / sqrt(128)",
+      "selection": "top (top_k / kpool = 512) visible complete blocks, deterministic tie-break lower block index, ascending cells, plus incomplete tail cells",
+      "long_context_rejection": "removed; >2048 tokens handled by k-pool sparse selection"
+    },
+    "metadata_changes": {
+      "recurrent_layers_parsed": true,
+      "descriptor_mixers_use_recurrent_layers": true,
+      "ple_image_token_parsed": false,
+      "validation": [
+        "hyper_connection.count > 1",
+        "attention dimensions and divisibility",
+        "last trunk layer must be full attention",
+        "single non-zero compress ratio shared across QSA layers",
+        "compress ratio > 1 and divides indexer top_k",
+        "indexer metadata and tensors required for QSA layers"
+      ]
+    }
+  },
+  "cuda_bugfix": {
+    "finding": "CudaBackend.upload(float[]) auto-cached device buffers by float[] identity after two uploads; MoeBlock routedExpertsQuantized reuses one mutable h float[] across experts, causing stale device data on CUDA",
+    "pre_fix_cuda_tokens": [264, 3177, 303, 279],
+    "pre_fix_cpu_tokens": [11751, 13, 561, 6511],
+    "pre_fix_rel_rms": 0.6284,
+    "pre_fix_max_diff": 8.5518,
+    "fix": "removed identity auto-cache from upload(); added explicit ComputeBackend.matmulStableWeight / CudaBackend.matmulStableWeight using uploadStableFloats for immutable weights; updated inference callers for stable F32 weights",
+    "post_fix_cpu_cuda_prefill_max_diff": 0.000019,
+    "post_fix_cpu_cuda_decode0_max_diff": 0.000015,
+    "post_fix_cpu_cuda_decode1_max_diff": 0.000015,
+    "post_fix_cuda_tokens": [11751, 13, 561, 6511],
+    "regression_test": "CudaMutableUploadTest"
+  },
+  "test_results": {
+    "full_reactor": {
+      "command": "mvn test",
+      "result": "PASS",
+      "tests_run": 380,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 66,
+      "build_success": true,
+      "duration": "01:03 min",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/full_reactor_test.log"
+    },
+    "qwen4_unit_tests": {
+      "command": "mvn -q -pl enr-inference -am -Dtest=QsaIndexerTest,Qwen4SparseAttentionTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "result": "PASS",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_unit_tests.log"
+    },
+    "cuda_mutable_upload_test": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=CudaMutableUploadTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "result": "PASS",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/cuda_mutable_upload_test.log"
+    },
+    "qwen4_focused_real_tests": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4LoadTest,Qwen4TokenizerParityTest,Qwen4IndexerRealModelTest,Qwen4DeltaLayerTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_focused_real_tests.log"
+    },
+    "qwen4_cpu_generation": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4GenerationTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "prompt_tokens": 5,
+      "generated_tokens": [11751, 13, 561, 6511],
+      "text": " Paris. The capital",
+      "elapsed_ms": 39309,
+      "upstream_match": true,
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_cpu_generation.log"
+    },
+    "qwen4_cuda_generation": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4CudaGenerationTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "generated_tokens": [11751, 13, 561, 6511],
+      "text": " Paris. The capital",
+      "cpu_fallback_counts": {},
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_cuda_generation.log"
+    },
+    "qwen4_forward_cpu": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4ForwardTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "tokens": 2,
+      "layers": 40,
+      "elapsed_ms": 24538,
+      "argmax": 4199,
+      "vocab": 248320,
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_forward_cpu.log"
+    },
+    "qwen4_runtime_cpu": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4RuntimeTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "text": " Paris. The Eiff",
+      "token_ids": [11751, 13, 561, 242476],
+      "reason": "MAX_TOKENS_REACHED",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_runtime_cpu.log"
+    },
+    "qwen4_real_model_lifecycle": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=Qwen4RealModelLifecycleTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.qwen4.path=/home/petr/.enr/models/qwen4/qwen4.gguf test",
+      "result": "PASS",
+      "observations": {
+        "cpu_prefill_ms": 31305.1,
+        "cuda_warm_prefill_ms": 2746.6,
+        "prefill_speedup": 11.4,
+        "prefill_max_diff_cpu_vs_cuda": 0.000019,
+        "decode0_max_diff_cpu_vs_cuda": 0.000015,
+        "decode1_max_diff_cpu_vs_cuda": 0.000015,
+        "prefill_argmax": 11751,
+        "decode_argmax_seq": [13, 561],
+        "concurrent_cuda_sessions_identical": true,
+        "concurrent_argmax": 11751,
+        "cancellation_reason": "CANCELLED",
+        "cancellation_generated_tokens": 2,
+        "seeded_sampling_deterministic": true,
+        "seeded_sampling_tokens": [11751, 11],
+        "runtime_cycles": 2,
+        "backend_closed_on_unload": true,
+        "vram_after_unload_bytes": 0,
+        "vram_after_close_bytes": 0
+      },
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_real_model_lifecycle.log"
+    },
+    "qwen4_cuda_performance": {
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/qwen4_cuda_perf.log",
+      "cold_prefill_5_tokens_ms": 21765.2,
+      "warm_prefill_5_tokens_ms": 2746.6,
+      "decode_ms": [140.5, 146.2, 107.1, 101.2],
+      "decode_tokens_per_second": [7.12, 6.84, 9.33, 9.88],
+      "vram_after_prefill_bytes": 5031441408,
+      "vram_peak_bytes": 6152377344,
+      "vram_after_close_bytes": 0,
+      "cpu_fallback_counts": {}
+    },
+    "llama3_regressions": {
+      "command": "mvn -q -pl enr-tests -am -Dtest=LlamaQualityRegressionTest,GpuTransformerCorrectnessTest,GpuPrefillAndLifecycleTest -Dsurefire.failIfNoSpecifiedTests=false -Denr.model.path=/home/petr/.enr/models/llama3.2-3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf -Denr.decode.mmvq=false test",
+      "result": "PASS",
+      "quality_answer": "COBALT-2749",
+      "fused_prefill_max_diff": 0.00002384186,
+      "fused_decode_steps_all_argmax_match": true,
+      "fused_decode_max_step_diff": 0.006378174,
+      "prefill_300_tokens_max_diff": 0.24457961320877075,
+      "prefill_300_argmax_match": true,
+      "vram_stable_across_sessions": true,
+      "pre_existing_default_mmvq_caveat": "GpuTransformerCorrectnessTest with default MMVQ fails strict 5e-2 prefill tolerance (maxDiff 0.141313, argmax matches); identical to prior Qwen2/Qwen3 report, caused by existing MMVQ Q8_1 activation quantization, not this task",
+      "log": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/llama3_cuda_regressions.log"
+    },
+    "prior_qwen2_qwen3_deliverables": {
+      "preserved": true,
+      "files": [
+        "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.md",
+        "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.json",
+        "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_EVIDENCE_2026-12-19/"
+      ],
+      "real_model_artifacts_absent_for_rerun": true,
+      "reference_and_kernel_tests_pass_in_full_reactor": true
+    }
+  },
+  "verdicts": {
+    "qsa_indexer_sparse_selection": "IMPLEMENTED_VERIFIED",
+    "metadata_descriptor_loading_tensor_mapping": "VERIFIED",
+    "real_model_cpu_short_context": "VERIFIED",
+    "real_model_cuda_execution_gpu_allocation": "VERIFIED",
+    "prefill_decode": "VERIFIED",
+    "kv_growth_qwen4_executor": "VERIFIED_SYNTHETIC_AND_SHARED_INFRA",
+    "greedy_and_seeded_sampling": "VERIFIED",
+    "cancellation": "VERIFIED",
+    "concurrency": "VERIFIED",
+    "unload_reload_vram_reclamation": "VERIFIED",
+    "tokenizer_parity_real_qwen4": "VERIFIED_SELECTED_PROMPTS",
+    "real_model_long_context_gt_2048_full_forward": "NOT_VERIFIED",
+    "mtp_nextn": "UNSUPPORTED",
+    "forward_hidden": "UNSUPPORTED_EXPLICIT_ERROR",
+    "multimodal_ple_image_tokens": "UNSUPPORTED",
+    "shared_cuda_mutable_upload_defect": "FIXED_AND_REGRESSION_TESTED",
+    "full_maven_reactor": "PASS"
+  },
+  "limitations": [
+    "MTP/NextN draft block (layer 40 / nextn tensors) is not executed; primary 40-layer trunk only.",
+    "forwardHidden throws explicit UnsupportedOperationException.",
+    "Multimodal/image PLE behavior is not implemented; text-token only; ple.image_token_id not parsed.",
+    "Full real-model >2048-token sparse forward was not executed; covered by synthetic end-to-end sparse attention and real-tensor real-geometry indexer budget tests. CPU sequential prefill ~6 s/token and CUDA cold/warm sequential cost make a full 2049-token real run impractical in this session.",
+    "No batched prefill for Qwen4; sequential token processing; cold CUDA prefill dominated by lazy host GGUF materialization.",
+    "Hyper-connection mixing, PLE math and indexer pooling/scoring/selection execute on Java host path even under CUDA; cpuFallbackCounts only tracks explicit fallback wrappers and is empty.",
+    "Quantized GGUF tensors are lazily materialized into Java heap on first touch; multiple full Qwen4 model tests in one JVM can require tens of GB heap unless releaseHostCaches/system unload is used.",
+    "Tokenizer parity verified on seven representative prompts, not exhaustive fuzzing.",
+    "Pre-existing default-MMVQ GpuTransformerCorrectnessTest strict-tolerance caveat remains; disabling MMVQ restores 2.38e-5 prefill agreement.",
+    "Real Qwen2/Qwen3 model artifacts were not available for rerunning their real-model CUDA tests; prior deliverables preserved and unit/reference tests pass."
+  ],
+  "unverified": [
+    "Full real Qwen4 model forward with >2048 tokens exercising real sparse attention selection end-to-end across all 40 layers.",
+    "MTP draft decoding and forwardHidden/hidden-state extraction.",
+    "Multimodal/image-token PLE batches.",
+    "Exhaustive tokenizer fuzzing/BPE edge cases beyond the seven evaluated prompts.",
+    "Real Qwen2/Qwen3 model CUDA regression reruns in this session (artifacts absent)."
+  ],
+  "git_mutations_performed": false,
+  "evidence_directory": "ENR_QWEN4_QSA_EVIDENCE_2026-12-19/logs/"
+}

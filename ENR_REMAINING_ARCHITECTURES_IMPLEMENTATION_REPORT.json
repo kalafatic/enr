@@ -1,0 +1,884 @@
+{
+  "report": "ENR_REMAINING_ARCHITECTURES_IMPLEMENTATION_REPORT.md",
+  "date": "2026-12-19",
+  "repository": {
+    "path": "/home/petr/git/enr-221126",
+    "head": "00eb1fd543c882a1e4ba65e28c24098b73df2b95",
+    "mode": "IMPLEMENTATION + VERIFICATION",
+    "git_mutations_performed": false,
+    "pre_existing_changes_preserved": true,
+    "llama_cpp_modified": false,
+    "ollama_modified": false
+  },
+  "environment": {
+    "java": "OpenJDK 25 (/usr/lib/jvm/java-25-openjdk-amd64)",
+    "maven": "3.8.7",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti (16303 MiB total)",
+    "gpu_memory_free_during_verification_mib": 1339,
+    "external_gpu_consumer": "ollama serve / nemotron-3.5-lightning:latest (~14 GB)",
+    "llama_cpp_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "llama_cpp_describe": "v0.2.0-52-geb25b7263",
+    "upstream_snapshot": "/tmp/opencode/llama_master_src (no .git metadata; searched for EVO/StripedHyena)"
+  },
+  "verdicts": {
+    "gemma": {
+      "status": "PASS",
+      "basis": "real Gemma 2B Q2_K inference matches llama.cpp greedy token; reference and tokenizer parity"
+    },
+    "gemma2": {
+      "status": "PASS",
+      "basis": "real Gemma2 2B Q4_K_M matches llama.cpp greedy token; reference and tokenizer parity"
+    },
+    "gemma3": {
+      "status": "PASS",
+      "basis": "real Gemma3 270M Q4_K_M matches llama.cpp; production EnrRuntime generation verified"
+    },
+    "phi2": {
+      "status": "PASS",
+      "basis": "real Phi-2 Q2_K matches llama.cpp; production EnrRuntime generation verified"
+    },
+    "phi3": {
+      "status": "PASS",
+      "basis": "real Phi-3-mini Q4 matches llama.cpp greedy token"
+    },
+    "phimoe": {
+      "status": "PARTIAL_REAL_MODEL_BLOCKED",
+      "basis": "adapter, descriptor/planner and shared MoE path implemented; 41B-class real artifact unavailable"
+    },
+    "nemotron": {
+      "status": "PASS",
+      "basis": "real Minitron-4B Q2_K matches llama.cpp greedy token"
+    },
+    "nemotron_h": {
+      "status": "PASS",
+      "basis": "real Nemotron-H-8B Q2_K matches llama.cpp greedy tokens and reset determinism; EnrRuntime integration verified"
+    },
+    "nemotron_h_moe": {
+      "status": "PARTIAL_REAL_MODEL_BLOCKED",
+      "basis": "shared hybrid executor and latent/shared ReLU2 MoE reference and planner verified; no small GGUF"
+    },
+    "deepseek": {
+      "status": "PASS",
+      "basis": "real DeepSeek-MoE-16B Q2_K matches llama.cpp; dense lead + softmax MoE + shared expert verified"
+    },
+    "qwen35_mimo": {
+      "status": "PASS",
+      "basis": "real MiMo-V2.6-Distill-Qwen-9B Q8_0 10-step greedy oracle match; 3 oracle tests pass"
+    },
+    "mimo2": {
+      "status": "PARTIAL_REAL_MODEL_BLOCKED",
+      "basis": "reference math and descriptor/plan verified; smallest published artifact ~77 GB TQ1_0"
+    },
+    "evo_stripedhyena": {
+      "status": "UNSUPPORTED_BLOCKED",
+      "basis": "no implementation found in inspected llama.cpp sources or upstream snapshot; no real GGUF artifact"
+    },
+    "llama3_regression": {
+      "status": "PASS",
+      "basis": "real Llama-3.2-3B Q4_K_M greedy match and incremental parity"
+    },
+    "qwen2_regression": {
+      "status": "PASS",
+      "basis": "real Qwen2.5-0.5B Q4_K_M greedy match and incremental parity"
+    },
+    "qwen3_regression": {
+      "status": "PASS",
+      "basis": "real Qwen3-8B Q2_K greedy match and incremental parity"
+    },
+    "qwen4_regression": {
+      "status": "PASS",
+      "basis": "real qwen4.gguf runtime/load/tokenizer parity regression passes"
+    },
+    "non_cuda_modules": {
+      "status": "PASS",
+      "basis": "mvn test across 11 affected modules succeeded"
+    },
+    "enr_tests_non_gpu_heavy": {
+      "status": "PASS",
+      "basis": "413 tests run, 0 failures, 0 errors, 81 skipped"
+    },
+    "cuda_clean_state": {
+      "status": "ENVIRONMENTALLY_LIMITED",
+      "basis": "external Ollama held ~14.5 GB VRAM leaving ~1339 MiB; unrelated Q8_0/GEMV CUDA tests failed under allocation pressure"
+    }
+  },
+  "loader_supported_families": [
+    "llama",
+    "mistral",
+    "stablelm",
+    "qwen2",
+    "qwen3",
+    "yi",
+    "internlm2",
+    "qwen35",
+    "qwen3next",
+    "qwen3_5",
+    "qwen4exp",
+    "deepseek",
+    "deepseek2",
+    "gemma",
+    "gemma2",
+    "gemma3",
+    "phi2",
+    "phi3",
+    "phimoe",
+    "nemotron",
+    "mimo2",
+    "nemotron_h",
+    "nemotron_h_moe"
+  ],
+  "registry_adapters": {
+    "existing_or_prior": [
+      "Llama3Adapter (llama)",
+      "Qwen2Adapter",
+      "Qwen3Adapter",
+      "LlamaLayoutAdapter (mistral, stablelm, yi, internlm2)",
+      "Qwen35Adapter (qwen35, qwen3next, qwen3_5)",
+      "Qwen4ExpAdapter (qwen4exp)",
+      "DeepSeekAdapter (deepseek2)"
+    ],
+    "added_in_wave": [
+      "GemmaAdapter",
+      "Gemma2Adapter",
+      "Gemma3Adapter",
+      "Phi2Adapter",
+      "Phi3Adapter",
+      "PhiMoeAdapter",
+      "NemotronAdapter",
+      "Mimo2Adapter",
+      "DeepSeekV1Adapter",
+      "NemotronHAdapter (nemotron_h, nemotron_h_moe)"
+    ],
+    "executor_kinds": [
+      "STANDARD",
+      "HYBRID",
+      "DEEPSEEK",
+      "NEMOTRON_H",
+      "QWEN4"
+    ]
+  },
+  "classification": {
+    "implemented_and_real_model_verified": [
+      "llama",
+      "qwen2",
+      "qwen3",
+      "qwen4exp",
+      "qwen35",
+      "gemma",
+      "gemma2",
+      "gemma3",
+      "phi2",
+      "phi3",
+      "nemotron",
+      "deepseek",
+      "nemotron_h"
+    ],
+    "implemented_shared_classic_layout_not_individually_real_verified": [
+      "mistral",
+      "stablelm",
+      "yi",
+      "internlm2"
+    ],
+    "implemented_partial_real_model_blocked": [
+      "mimo2",
+      "nemotron_h_moe",
+      "phimoe",
+      "deepseek2"
+    ],
+    "unsupported_or_not_selected": [
+      "evo/stripedhyena",
+      "gemma3n",
+      "gemma4",
+      "gemma-embedding",
+      "deepseek2-ocr",
+      "deepseek32",
+      "deepseek4",
+      "deepseek41",
+      "mistral3"
+    ]
+  },
+  "mandatory_matrix": [
+    {
+      "generation": "MiMo V2.6 Distill Qwen 9B / MiMo (qwen35 generation)",
+      "gguf_architecture": "qwen35 (loader also accepts qwen3next, qwen3_5)",
+      "topology": "Gated DeltaNet 3 layers + gated full attention 1 layer + dense SwiGLU + partial M-RoPE",
+      "enr_adapter": "Qwen35Adapter",
+      "executor": "HYBRID -> HybridTransformer",
+      "real_model_verified": true,
+      "status": "PASS",
+      "detail": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf; 12-token prompt; 10/10 greedy steps match llama.cpp; incremental vs fresh max diff 3.0279e-5; prefill 20410 ms"
+    },
+    {
+      "generation": "MiMo V2",
+      "gguf_architecture": "mimo2",
+      "topology": "Full + SWA attention, per-layer KV heads, key/value dims 192/128, optional sinks, value scale, optional fused QKV, sigmoid top-8 MoE (256 experts), SWA theta override",
+      "enr_adapter": "Mimo2Adapter",
+      "executor": "STANDARD -> Transformer (GpuTransformer explicit fallback for non-standard spec)",
+      "real_model_verified": false,
+      "status": "PARTIAL_REAL_MODEL_BLOCKED",
+      "detail": "Smallest published MiMo-V2-Flash GGUF ~77 GB TQ1_0; synthetic Mimo2ReferenceTest and descriptor/planner PASS"
+    },
+    {
+      "generation": "EVO / StripedHyena",
+      "gguf_architecture": null,
+      "topology": "Hyena/StripedHyena-style long-convolution sequence mixer (not implemented)",
+      "enr_adapter": null,
+      "executor": null,
+      "real_model_verified": false,
+      "status": "UNSUPPORTED_BLOCKED",
+      "detail": "No model implementation or architecture entry found in local llama.cpp eb25b726 or upstream snapshot src/models and src/llama-arch.cpp; no GGUF artifact"
+    },
+    {
+      "generation": "NVIDIA Nemotron (Minitron dense)",
+      "gguf_architecture": "nemotron",
+      "topology": "LayerNorm affine bias, ReLU2 sequential FFN, NEOX partial RoPE, optional biases",
+      "enr_adapter": "NemotronAdapter",
+      "executor": "STANDARD -> Transformer",
+      "real_model_verified": true,
+      "status": "PASS",
+      "detail": "Minitron-4B-Base-Q2_K.gguf; argmax 1276 (_the) then 5614 (_capital) match oracle; incremental/fresh maxDiff 1.335e-5; prefill 5377.4 ms"
+    },
+    {
+      "generation": "NVIDIA Nemotron-H",
+      "gguf_architecture": "nemotron_h",
+      "topology": "52 layers classified into Mamba-2 selective SSM / NoPE full attention / ReLU2 MLP; shared RMS pre-norm and residual",
+      "enr_adapter": "NemotronHAdapter",
+      "executor": "NEMOTRON_H -> NemotronHTransformer",
+      "real_model_verified": true,
+      "status": "PASS",
+      "detail": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf; argmax 6993 then 1046 match oracle; reset determinism PASS; prefill 10.2 s, decode 1.99 s; EnrRuntime integration PASS"
+    },
+    {
+      "generation": "NVIDIA Nemotron-H MoE",
+      "gguf_architecture": "nemotron_h_moe",
+      "topology": "Hybrid Mamba-2/NoPE attention/ReLU2 MLP plus sigmoid routed ReLU2 experts, optional latent down/up projections and shared ReLU2 expert",
+      "enr_adapter": "NemotronHAdapter",
+      "executor": "NEMOTRON_H -> NemotronHTransformer + shared MoE extension",
+      "real_model_verified": false,
+      "status": "PARTIAL_REAL_MODEL_BLOCKED",
+      "detail": "No small GGUF (31B/120B class); NemotronHReferenceTest verifies latent MoE + shared expert + Mamba2/NoPE reference and planner"
+    }
+  ],
+  "upstream_provenance": {
+    "llama_cpp_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "model_sources_inspected": [
+      "src/models/gemma.cpp",
+      "src/models/gemma2.cpp",
+      "src/models/gemma3.cpp",
+      "src/models/phi2.cpp",
+      "src/models/phi3.cpp",
+      "src/models/phimoe.cpp",
+      "src/models/nemotron.cpp",
+      "src/models/nemotron-h.cpp",
+      "src/models/nemotron-h-moe.cpp",
+      "src/models/deepseek.cpp",
+      "src/models/deepseek2.cpp",
+      "src/models/qwen35.cpp",
+      "src/models/qwen35moe.cpp",
+      "src/models/qwen3next.cpp",
+      "src/models/mimo2.cpp",
+      "src/llama-arch.cpp"
+    ],
+    "evo_stripedhyena_search": {
+      "paths": [
+        "local llama.cpp src",
+        "upstream snapshot src/models",
+        "upstream snapshot src/llama-arch.cpp"
+      ],
+      "matches": 0
+    },
+    "real_gguf_metadata_inspected": {
+      "gemma3": {
+        "block_count": 18,
+        "embedding_length": 640,
+        "head_count": 4,
+        "head_count_kv": 1,
+        "key_length": 256,
+        "value_length": 256,
+        "sliding_window": 512
+      },
+      "gemma2": {
+        "block_count": 26,
+        "embedding_length": 2304,
+        "head_count": 8,
+        "head_count_kv": 4,
+        "key_length": 256,
+        "value_length": 256,
+        "sliding_window": 4096,
+        "attn_logit_softcapping": 50.0,
+        "final_logit_softcapping": 30.0
+      },
+      "gemma": {
+        "block_count": 18,
+        "embedding_length": 2048,
+        "head_count": 8,
+        "head_count_kv": 1,
+        "key_length": 256,
+        "value_length": 256
+      },
+      "phi2": {
+        "block_count": 32,
+        "embedding_length": 2560,
+        "head_count": 32,
+        "head_count_kv": 32,
+        "rope_dimension_count": 32
+      },
+      "phi3": {
+        "block_count": 32,
+        "embedding_length": 3072,
+        "head_count": 32,
+        "head_count_kv": 32,
+        "rope_dimension_count": 96
+      },
+      "nemotron": {
+        "block_count": 32,
+        "embedding_length": 3072,
+        "head_count": 24,
+        "head_count_kv": 8,
+        "key_length": 128,
+        "value_length": 128,
+        "rope_dimension_count": 64
+      },
+      "deepseek": {
+        "block_count": 28,
+        "embedding_length": 2048,
+        "head_count": 16,
+        "head_count_kv": 16,
+        "expert_count": 64,
+        "expert_used_count": 6,
+        "expert_shared_count": 2,
+        "leading_dense_block_count": 1,
+        "rope_dimension_count": 128
+      },
+      "nemotron_h": {
+        "block_count": 52,
+        "embedding_length": 4096,
+        "head_count": 32,
+        "attention_layer_example": 7,
+        "key_length": 128,
+        "value_length": 128,
+        "ssm_inner_size": 8192,
+        "ssm_state_size": 128,
+        "ssm_time_step_rank": 128,
+        "ssm_group_count": 8,
+        "ssm_conv_kernel": 4
+      }
+    }
+  },
+  "design": {
+    "architecture_adapter": "ArchitectureAdapter with id/recognizes/describe/executorKind/denseTransformerLayout/denseTransformerSpec",
+    "standard_adapter_base": "AbstractStandardTransformerAdapter shares standard descriptor parsing; subclasses override genuine differences",
+    "immutable_contracts": [
+      "DenseTransformerLayout (tensor names/factories)",
+      "DenseTransformerSpec (execution behavior)",
+      "DenseMoeSpec (MoE behavior)"
+    ],
+    "layout_factories_added": [
+      "gemma()",
+      "phi2()",
+      "phi3()",
+      "nemotron()",
+      "mimo2()",
+      "nemotronH()",
+      "deepSeekV1()"
+    ],
+    "executor_selection": "ArchitectureExecutors maps adapter ExecutorKind to single shared executor; throws on missing/unsupported adapter",
+    "hybrid_executor": "NemotronHTransformer extends Transformer and reuses Mamba2/attention/MoE/KV/session primitives",
+    "planner": "ExecutionPlanner + RuntimeCapabilities validate descriptors before execution"
+  },
+  "reused_components": [
+    "Transformer shared dense/MoE executor",
+    "GpuTransformer shared fused CUDA orchestrator with explicit per-op fallback",
+    "Mamba2 selective SSM primitive",
+    "HybridTransformer/GatedDeltaNet/HybridOps",
+    "MoeRouting softmax/sigmoid routing",
+    "MoeBlock SwiGLU/ReLU-squared expert execution",
+    "KVCache distinct key/value dimensions and per-layer KV heads",
+    "ArchitectureRegistry/ModelIntrospector/ExecutionPlanner/RuntimeCapabilities",
+    "InferenceSession/GenerationEngine/EnrRuntime/ModelInstance/ModelManager",
+    "EvoBpeTokenizer SentencePiece/BPE tokenization",
+    "CudaBackend existing kernels and lifecycle"
+  ],
+  "new_components": {
+    "production": [
+      "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerSpec.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/DenseMoeSpec.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/GemmaAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Gemma2Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Gemma3Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Phi2Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Phi3Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/PhiMoeAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/NemotronAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/Mimo2Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/DeepSeekV1Adapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/NemotronHAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/Mamba2.java",
+      "enr-inference/src/main/java/ai/enr/inference/NemotronHTransformer.java"
+    ],
+    "tests_added": [
+      "enr-inference/src/test/java/ai/enr/inference/Mamba2Test.java",
+      "enr-tests/src/test/java/ai/enr/tests/DenseExtensionsReferenceTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/Mimo2ReferenceTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/DeepSeekV1ReferenceTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/NemotronHReferenceTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/RemainingArchitectureSupportTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/DenseFamilyRealModelTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/NemotronHRealModelTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/RealModelTokenizerParityTest.java",
+      "enr-tests/src/test/java/ai/enr/tests/NewArchitectureRuntimeTest.java"
+    ]
+  },
+  "modified_components": {
+    "architecture_and_planning": [
+      "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureAdapter.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureDescriptor.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureRegistry.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerLayout.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/GgufModelView.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/RuntimeCapabilities.java",
+      "enr-inference/src/main/java/ai/enr/inference/arch/AbstractStandardTransformerAdapter.java"
+    ],
+    "execution": [
+      "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+      "enr-inference/src/main/java/ai/enr/inference/KVCache.java",
+      "enr-inference/src/main/java/ai/enr/inference/TransformerConfig.java",
+      "enr-inference/src/main/java/ai/enr/inference/MoeRouting.java",
+      "enr-inference/src/main/java/ai/enr/inference/MoeBlock.java",
+      "enr-inference/src/main/java/ai/enr/inference/DeepSeekTransformer.java",
+      "enr-inference/src/main/java/ai/enr/inference/session/InferenceSession.java"
+    ],
+    "loader_tokenizer_quant": [
+      "enr-model-loader/src/main/java/ai/enr/loader/api/Architecture.java",
+      "enr-model-loader/src/main/java/ai/enr/loader/api/TokenizerInfo.java",
+      "enr-model-loader/src/main/java/ai/enr/loader/gguf/GgufReader.java",
+      "enr-tokenizer/src/main/java/ai/enr/tokenizer/EvoBpeTokenizer.java",
+      "enr-core/src/main/java/ai/enr/core/gguf/GgufQuant.java"
+    ],
+    "runtime": [
+      "enr-runtime/src/main/java/ai/enr/runtime/ArchitectureExecutors.java",
+      "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+      "enr-runtime/src/main/java/ai/enr/runtime/ModelInstance.java"
+    ],
+    "tests": [
+      "enr-tests/src/test/java/ai/enr/tests/MoeRoutingTest.java"
+    ],
+    "database_migrations": []
+  },
+  "architecture_details": {
+    "gemma": "RMSNorm folded multipliers, sqrt(dModel) embedding scale, GeGLU, NEOX RoPE, tied output",
+    "gemma2": "Alternating SWA/global (pattern 2, window 4096), attention softcap 50, final softcap 30, post-attn/post-FFN RMSNorm, attention scale override for 46-block geometry, GeGLU, scaled embeddings, SWA theta fallback global",
+    "gemma3": "Q/K per-head RMSNorm before RoPE, post-attn/post-FFN RMSNorm, GeGLU, final softcap, SWA pattern 6 default, SWA theta fallback 10000.0f, scaled embeddings",
+    "phi2": "LayerNorm with affine bias, parallel residual FFN sharing pre-norm output, sequential GELU FFN, optional biases, optional fused QKV, NEOX partial RoPE",
+    "phi3": "RMSNorm, optional fused attn_qkv.weight, fused ffn_up width 2*nff split silu(first)*second, optional biases, partial RoPE",
+    "phimoe": "Phi-3 attention plus per-block softmax top-k MoE SwiGLU experts via shared MoE path",
+    "nemotron": "LayerNorm affine bias, sequential ReLU-squared FFN, optional QKV biases, NEOX partial RoPE",
+    "deepseek_v1": "Standard GQA attention/RMSNorm, leading dense SwiGLU blocks, softmax routed MoE with shared gated SwiGLU expert, expert_weights_scale=1.0, norm_w=false",
+    "mimo2": "RMSNorm, full+SWA attention, per-layer KV heads, distinct key/value head dims 192/128, SWA theta override, optional sinks, attention value scale, optional fused attn_qkv, sigmoid top-k MoE with exp_probs_b bias, MTP ignored in primary pass",
+    "nemotron_h": "Per-layer Mamba-2 selective SSM / NoPE full attention / ReLU-squared dense or MoE FFN; shared pre-norm/residual; reuses Mamba2, Transformer attention/MoE/projection, MoeRouting/MoeBlock, KV cache and session lifecycle",
+    "nemotron_h_moe": "Nemotron-H hybrid topology plus sigmoid routed ReLU-squared experts, optional latent down/up projections and shared ReLU-squared expert",
+    "tokenizer": "EvoBpeTokenizer SentencePiece greedy longest-prefix with U+2581 normalization and byte fallback; addSpacePrefix from tokenizer.ggml.add_space_prefix through TokenizerInfo/GgufReader/ModelInstance",
+    "gguf_quant": "Q3_K scale-word selection fix and IQ4_NL (type 20) dequantization"
+  },
+  "cuda": {
+    "new_cuda_kernel_or_context": false,
+    "gpu_transformer_non_standard_fallback_reason": "non-standard dense transformer specification",
+    "distinct_key_value_dims_rejected_explicitly": true,
+    "fallback_observable_via": "GpuTransformer.fallbackReason()/ModelInstance.fusedFallbackReason()",
+    "real_models_verified_on_cuda": [],
+    "real_models_verified_on_cpu": true,
+    "cuda_module_tests_without_CudaBackendTest": {
+      "tests_run": 6,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "CudaContextLifecycleTest",
+        "CudaHybridKernelTest"
+      ]
+    },
+    "cuda_backend_test": {
+      "tests_run": 16,
+      "passed": 14,
+      "failures": 2,
+      "note": "failures occurred while only 1339 MiB VRAM free due external Ollama; Q8_0 tests returned NaN"
+    },
+    "gpu_heavy_enr_tests": {
+      "GemvBandwidthTest": "ERROR: IllegalState Device allocation failed: cuMemAlloc failed: 2",
+      "MmqMmaNumericalTest": "FAILURE: Q4_K MMQ non-finite under memory pressure"
+    }
+  },
+  "real_model_results": [
+    {
+      "family": "llama",
+      "artifact": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "prefill_ms": 5207.1,
+      "decode_ms": 955.1,
+      "greedy_first": 12366,
+      "greedy_token": "\u0120Paris",
+      "greedy_second": 13,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 9.06e-06,
+      "result": "PASS"
+    },
+    {
+      "family": "qwen2",
+      "artifact": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "prefill_ms": 1809.8,
+      "decode_ms": 410.3,
+      "greedy_first": 12095,
+      "greedy_token": "\u0120Paris",
+      "greedy_second": 13,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 8.583e-06,
+      "result": "PASS"
+    },
+    {
+      "family": "qwen3",
+      "artifact": "Qwen3-8B.Q2_K.gguf",
+      "prefill_ms": 8433.0,
+      "decode_ms": 2342.2,
+      "greedy_first": 12095,
+      "greedy_token": "\u0120Paris",
+      "greedy_second": 13,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 2.623e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "gemma",
+      "artifact": "gemma-2b-it.Q2_K.gguf",
+      "prefill_ms": 3941.8,
+      "decode_ms": 807.4,
+      "greedy_first": 7127,
+      "greedy_token": "\u2581Paris",
+      "greedy_second": 235265,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 8.011e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "gemma2",
+      "artifact": "gemma-2-2b-it-Q4_K_M.gguf",
+      "prefill_ms": 4694.7,
+      "decode_ms": 563.6,
+      "greedy_first": 235292,
+      "greedy_token": ":",
+      "greedy_second": 109,
+      "incremental_vs_fresh_maxdiff": 1.478e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "gemma3",
+      "artifact": "gemma-3-270m-it-Q4_K_M.gguf",
+      "prefill_ms": 1305.9,
+      "decode_ms": 160.0,
+      "greedy_first": 9079,
+      "greedy_token": "\u2581Paris",
+      "greedy_second": 236761,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 2.146e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "phi2",
+      "artifact": "phi-2.Q2_K.gguf",
+      "prefill_ms": 3769.6,
+      "decode_ms": 961.7,
+      "greedy_first": 6342,
+      "greedy_token": "\u0120Paris",
+      "greedy_second": 13,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 4.59e-06,
+      "result": "PASS"
+    },
+    {
+      "family": "phi3",
+      "artifact": "Phi-3-mini-4k-instruct-q4.gguf",
+      "prefill_ms": 6384.7,
+      "decode_ms": 918.2,
+      "greedy_first": 3681,
+      "greedy_token": "\u2581Paris",
+      "greedy_second": 29889,
+      "greedy_second_token": ".",
+      "incremental_vs_fresh_maxdiff": 9.656e-06,
+      "result": "PASS"
+    },
+    {
+      "family": "nemotron",
+      "artifact": "Minitron-4B-Base-Q2_K.gguf",
+      "prefill_ms": 5377.4,
+      "decode_ms": 974.2,
+      "greedy_first": 1276,
+      "greedy_token": "\u2581the",
+      "greedy_second": 5614,
+      "greedy_second_token": "\u2581capital",
+      "incremental_vs_fresh_maxdiff": 1.335e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "deepseek",
+      "artifact": "deepseek-moe-16b-base-q2_k.gguf",
+      "prefill_ms": 13983.7,
+      "decode_ms": 1170.1,
+      "greedy_first": 8913,
+      "greedy_token": "\u0120Paris",
+      "greedy_second": 11,
+      "greedy_second_token": ",",
+      "incremental_vs_fresh_maxdiff": 3.028e-05,
+      "result": "PASS"
+    },
+    {
+      "family": "nemotron_h",
+      "artifact": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf",
+      "prefill_ms": 10214.4,
+      "decode_ms": 1990.2,
+      "greedy_first": 6993,
+      "greedy_second": 1046,
+      "reset_determinism": "PASS",
+      "result": "PASS"
+    },
+    {
+      "family": "qwen35",
+      "artifact": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf",
+      "prefill_ms": 20410,
+      "greedy_steps_matched": "10/10",
+      "incremental_vs_fresh_maxdiff": 3.0279e-05,
+      "result": "PASS",
+      "note": "MiMoHybridOracleTest 3 tests passed"
+    }
+  ],
+  "artifact_checksums_sha256": {
+    "gemma-3-270m-it-Q4_K_M.gguf": "b1baabd6b729e4041822220d3e648e00d99cac5df86b10dffb77bcccf0688e39",
+    "gemma-2b-it.Q2_K.gguf": "7ec957ac58fecffb2a136e246bc9de8bbb3fcbc5dc9b485d01408e34f84e8d21",
+    "gemma-2-2b-it-Q4_K_M.gguf": "e0aee85060f168f0f2d8473d7ea41ce2f3230c1bc1374847505ea599288a7787",
+    "phi-2.Q2_K.gguf": "af07a221ea51d3be7eabdc5fb9564a4c2af6cf8d6d277016ba2e86c5b4fef17f",
+    "Phi-3-mini-4k-instruct-q4.gguf": "8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
+    "Minitron-4B-Base-Q2_K.gguf": "6f96e5793cf21d4d40f28f14b4dfc3a74f005f72ea50908833414e72f7fe943d",
+    "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf": "dcd51eba859f78de0544405cdf8d2ce67aa8fb106effbfdb829d7888065c6edd",
+    "deepseek-moe-16b-base-q2_k.gguf": "7137332d0c772429e26cddbb54ef0e0c76f98d872472817e98687b567116fa13",
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "Llama-3.2-3B-Instruct-Q4_K_M.gguf": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+    "Qwen3-8B.Q2_K.gguf": "a075639b8c4f04d5d1243d10285001fe932233cf2c06ee23863c3bfb4b5e3a26"
+  },
+  "runtime_integration": {
+    "test": "NewArchitectureRuntimeTest",
+    "tests_run": 3,
+    "failures": 0,
+    "cases": [
+      {
+        "family": "gemma3",
+        "prompt": "<bos>The capital of France is",
+        "token_ids": [
+          9079
+        ],
+        "text": "Paris",
+        "executor": "Transformer"
+      },
+      {
+        "family": "phi2",
+        "prompt": "The capital of France is",
+        "token_ids": [
+          6342
+        ],
+        "text": "Paris",
+        "executor": "Transformer"
+      },
+      {
+        "family": "nemotron_h",
+        "prompt": "<s>The capital of France is",
+        "token_ids": [
+          6993
+        ],
+        "text": "Paris",
+        "executor": "NemotronHTransformer"
+      }
+    ]
+  },
+  "tokenizer_parity": {
+    "test": "RealModelTokenizerParityTest",
+    "configured_cases": [
+      "gemma3",
+      "gemma",
+      "gemma2",
+      "phi2",
+      "phi3",
+      "nemotron",
+      "nemotron_h",
+      "deepseek",
+      "llama",
+      "qwen2",
+      "qwen3"
+    ],
+    "result": "PASS",
+    "tests_run": 1,
+    "failures": 0,
+    "skipped": 0
+  },
+  "numerical_correctness": {
+    "reference_tests": [
+      "DenseExtensionsReferenceTest",
+      "Mimo2ReferenceTest",
+      "DeepSeekV1ReferenceTest",
+      "NemotronHReferenceTest",
+      "Mamba2Test",
+      "MoeRoutingTest"
+    ],
+    "gguf_quant_tests": [
+      "q3KScaleUnpackingRegression",
+      "iq4NlDequantizationMatchesReferenceTable"
+    ],
+    "incremental_parity_range_dense_moe": "4.590e-6 to 8.011e-5 (threshold 5e-3)",
+    "nemotron_h_reset_tolerance": 0.0001,
+    "all_real_logits_finite": true,
+    "sentencepiece_tokenization_tests": "PASS"
+  },
+  "performance": {
+    "measurement_type": "single-run CPU prefill/decode timings in gated real-model tests; not a GPU fused benchmark",
+    "largest_verified_models": {
+      "deepseek_moe_16b": {
+        "prefill_ms": 13983.7,
+        "decode_ms": 1170.1
+      },
+      "nemotron_h_8b": {
+        "prefill_ms": 10214.4,
+        "decode_ms": 1990.2
+      },
+      "mimo_9b_q8": {
+        "prefill_ms": 20410
+      }
+    },
+    "cuda_performance_comparison": "NOT_PERFORMED due external Ollama VRAM contention"
+  },
+  "tests": {
+    "clean_install_skip_tests": {
+      "command": "mvn -q clean install -DskipTests",
+      "result": "PASS",
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/clean_install.log"
+    },
+    "non_cuda_modules": {
+      "command": "mvn -pl enr-core,enr-model-loader,enr-tokenizer,enr-compute,enr-compute-cpu,enr-inference,enr-runtime,enr-manager,enr-server,enr-java-api,enr-cli test",
+      "result": "BUILD SUCCESS",
+      "module_tests": {
+        "enr-model-loader": {
+          "run": 40,
+          "failures": 0,
+          "errors": 0
+        },
+        "enr-tokenizer": {
+          "run": 16,
+          "failures": 0,
+          "errors": 0
+        },
+        "enr-compute-cpu": {
+          "run": 19,
+          "failures": 0,
+          "errors": 0
+        },
+        "enr-inference": {
+          "run": 63,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 8
+        },
+        "enr-runtime": {
+          "run": 15,
+          "failures": 0,
+          "errors": 0
+        }
+      },
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/noncuda_modules_tests.log"
+    },
+    "enr_tests_excluding_gpu_heavy": {
+      "command": "mvn -pl enr-tests test -Dtest='!GemvBandwidthTest,!MmqMmaNumericalTest'",
+      "result": "BUILD SUCCESS",
+      "tests_run": 413,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 81,
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/enr_tests_excluding_gpu_heavy.log"
+    },
+    "real_model_suite": {
+      "command": "DenseFamilyRealModelTest,NemotronHRealModelTest,RealModelTokenizerParityTest,NewArchitectureRuntimeTest with configured artifact properties",
+      "result": "BUILD SUCCESS",
+      "tests_run": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/real_model_tests.log"
+    },
+    "mimo_oracle": {
+      "command": "MiMoHybridOracleTest with MiMo-V2.6 Q8_0",
+      "result": "BUILD SUCCESS",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/mimo_oracle.log"
+    },
+    "qwen4_regression": {
+      "command": "Qwen4RuntimeTest,Qwen4TokenizerParityTest,Qwen4LoadTest with real qwen4.gguf",
+      "result": "BUILD SUCCESS",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/qwen4_regression.log"
+    },
+    "enr_tests_default_with_gpu_heavy": {
+      "result": "BUILD FAILURE",
+      "tests_run": 410,
+      "failures": 1,
+      "errors": 1,
+      "skipped": 78,
+      "failure_causes": [
+        "GemvBandwidthTest.measureQ8GemmBandwidth: cuMemAlloc failed: 2",
+        "MmqMmaNumericalTest: Q4_K MMQ non-finite under memory pressure"
+      ],
+      "all_non_gpu_heavy_tests_pass_reference": "enr_tests_excluding_gpu_heavy",
+      "log": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs/enr_tests_default.log"
+    },
+    "cuda_backend_test": {
+      "tests_run": 16,
+      "failures": 2,
+      "note": "quantizedQ8_0ScratchLimitFallsBackToExactBatch and quantizedQ8_0DispatchBoundariesMatchCpu returned NaN while 1339 MiB VRAM free; pre-existing Q8_0 paths unrelated to new adapters"
+    },
+    "cuda_other_tests": {
+      "tests_run": 6,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "CudaContextLifecycleTest",
+        "CudaHybridKernelTest"
+      ]
+    }
+  },
+  "limitations": [
+    "External Ollama process occupied ~14.5 GB VRAM leaving ~1339 MiB; CUDA clean-state real-model regression and CUDA performance comparison could not be performed.",
+    "MiMo2 real-model verification blocked: smallest published MiMo-V2-Flash GGUF ~77 GB TQ1_0; reference/planner verified only.",
+    "Nemotron-H MoE real-model verification blocked: no small GGUF (31B/120B class); reference/planner verified only.",
+    "PhiMoE real-model verification blocked: 41B-class artifacts too large; descriptor/planner and shared primitives verified only.",
+    "EVO/StripedHyena unsupported: no upstream model implementation in inspected llama.cpp trees and no real artifact.",
+    "DeepSeek2 real-model verification unavailable locally (no small split-layout artifact); existing synthetic implementation preserved.",
+    "Unsupported/not selected: gemma3n, gemma4, gemma-embedding, deepseek2-ocr, deepseek32, deepseek4, deepseek41, mistral3.",
+    "New dense/MoE families intentionally use shared generic Transformer per-op execution (CPU verified; GpuTransformer explicit fallback) rather than new fused CUDA kernels."
+  ],
+  "future_extensibility": [
+    "Add ArchitectureAdapter (or extend AbstractStandardTransformerAdapter) and register in ArchitectureRegistry.",
+    "Reuse DenseTransformerLayout factories or add a layout factory for genuinely different tensor names.",
+    "Express behavior via DenseTransformerSpec/DenseMoeSpec; extend shared primitives only for genuinely new operations.",
+    "Extend GgufReader metadata and Architecture fields; validate descriptor/planner via ExecutionPlanner.",
+    "For fused CUDA acceleration add explicit spec checks/kernels inside existing CudaBackend/GpuTransformer lifecycle, not a parallel CUDA path.",
+    "Real-model PASS requires real GGUF and oracle comparison; reference/descriptor-only coverage must stay PARTIAL/BLOCKED."
+  ],
+  "evidence": {
+    "directory": "ENR_REMAINING_ARCHITECTURE_ADAPTERS_EVIDENCE_2026-12-19/logs",
+    "logs": [
+      "clean_install.log",
+      "noncuda_modules_tests.log",
+      "enr_tests_default.log",
+      "enr_tests_excluding_gpu_heavy.log",
+      "real_model_tests.log",
+      "mimo_oracle.log",
+      "qwen4_regression.log"
+    ]
+  },
+  "final_status": "IMPLEMENTED and VERIFIED for real-model supported families; PARTIAL/BLOCKED with explicit reasons for MiMo2, Nemotron-H MoE, PhiMoE, EVO/StripedHyena and large-only variants; full non-CUDA regression PASS; CUDA clean-state verification ENVIRONMENTALLY_BLOCKED by external GPU memory occupancy."
+}

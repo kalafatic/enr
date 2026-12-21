@@ -1,0 +1,54 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+nemotronh prefill=11224.3ms argmax=6993
+nemotronh decode=2365.1ms argmax=1046
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Dec 19, 2026 10:34:27 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model phi-2.Q2_K from /home/petr/.enr/models/verify-arch/phi-2.Q2_K.gguf on backend cpu (2779683840 params, 10603 MB)
+runtime phi2 token=[6342] text= Paris reason=MAX_TOKENS_REACHED
+Dec 19, 2026 10:34:32 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K from /home/petr/.enr/models/verify-arch/nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf on backend cpu (8100852736 params, 30902 MB)
+runtime nemotron_h token=[6993] text= Paris reason=MAX_TOKENS_REACHED
+Dec 19, 2026 10:34:40 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model gemma-3-270m-it-Q4_K_M from /home/petr/.enr/models/verify-arch/gemma-3-270m-it-Q4_K_M.gguf on backend cpu (268098176 params, 1022 MB)
+runtime gemma3 token=[9079] text= Paris reason=MAX_TOKENS_REACHED
+phi2 prefill=2969.0ms argmax=6342 token=ĠParis
+phi2 decode=788.0ms argmax=13 token=.
+phi2 incremental-vs-fresh maxDiff=4.590e-06
+qwen3 prefill=8469.7ms argmax=12095 token=ĠParis
+qwen3 decode=1916.2ms argmax=13 token=.
+qwen3 incremental-vs-fresh maxDiff=2.623e-05
+llama prefill=5256.7ms argmax=12366 token=ĠParis
+llama decode=502.0ms argmax=13 token=.
+llama incremental-vs-fresh maxDiff=9.060e-06
+qwen2 prefill=1945.6ms argmax=12095 token=ĠParis
+qwen2 decode=336.1ms argmax=13 token=.
+qwen2 incremental-vs-fresh maxDiff=8.583e-06
+deepseek prefill=14071.3ms argmax=8913 token=ĠParis
+deepseek decode=710.3ms argmax=11 token=,
+deepseek incremental-vs-fresh maxDiff=2.372e-05
+nemotron prefill=5235.8ms argmax=1276 token=_the
+nemotron decode=654.7ms argmax=5614 token=_capital
+nemotron incremental-vs-fresh maxDiff=1.335e-05
+gemma3 prefill=730.8ms argmax=9079 token=_Paris
+gemma3 decode=102.1ms argmax=236761 token=.
+gemma3 incremental-vs-fresh maxDiff=2.098e-05
+gemma prefill=4052.1ms argmax=7127 token=_Paris
+gemma decode=592.5ms argmax=235265 token=.
+gemma incremental-vs-fresh maxDiff=8.011e-05
+phi3 prefill=4989.0ms argmax=3681 token=_Paris
+phi3 decode=453.8ms argmax=29889 token=.
+phi3 incremental-vs-fresh maxDiff=9.656e-06
+gemma2 prefill=3498.0ms argmax=235292 token=:
+gemma2 decode=436.0ms argmax=109 token=
+
+
+gemma2 incremental-vs-fresh maxDiff=1.717e-05

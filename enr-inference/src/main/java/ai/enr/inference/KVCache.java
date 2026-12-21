@@ -18,7 +18,8 @@ public final class KVCache {
 
     private final int numLayers;
     private final int numKvHeads;
-    private final int headDim;
+    private final int keyHeadDim;
+    private final int valueHeadDim;
     private final int maxCapacity;
     private final int initialCapacity;
     private final float growthFactor;
@@ -28,22 +29,36 @@ public final class KVCache {
     private int capacity;
 
     public KVCache(int numLayers, int numKvHeads, int headDim, int maxCapacity) {
-        this(numLayers, numKvHeads, headDim, maxCapacity,
+        this(numLayers, numKvHeads, headDim, headDim, maxCapacity,
                 Math.min(maxCapacity, DEFAULT_INITIAL_CAPACITY), DEFAULT_GROWTH_FACTOR);
     }
 
     public KVCache(int numLayers, int numKvHeads, int headDim, int maxCapacity, int initialCapacity) {
-        this(numLayers, numKvHeads, headDim, maxCapacity, initialCapacity, DEFAULT_GROWTH_FACTOR);
+        this(numLayers, numKvHeads, headDim, headDim, maxCapacity, initialCapacity, DEFAULT_GROWTH_FACTOR);
     }
 
     public KVCache(int numLayers, int numKvHeads, int headDim, int maxCapacity,
                    int initialCapacity, float growthFactor) {
-        if (numLayers <= 0 || numKvHeads <= 0 || headDim <= 0 || maxCapacity <= 0) {
+        this(numLayers, numKvHeads, headDim, headDim, maxCapacity, initialCapacity, growthFactor);
+    }
+
+    /** KV cache with distinct key and value head dimensions (e.g. MiMo2). */
+    public static KVCache withHeadDims(int numLayers, int numKvHeads,
+                                       int keyHeadDim, int valueHeadDim, int maxCapacity) {
+        return new KVCache(numLayers, numKvHeads, keyHeadDim, valueHeadDim, maxCapacity,
+                Math.min(maxCapacity, DEFAULT_INITIAL_CAPACITY), DEFAULT_GROWTH_FACTOR);
+    }
+
+    public KVCache(int numLayers, int numKvHeads, int keyHeadDim, int valueHeadDim,
+                   int maxCapacity, int initialCapacity, float growthFactor) {
+        if (numLayers <= 0 || numKvHeads <= 0 || keyHeadDim <= 0 || valueHeadDim <= 0
+                || maxCapacity <= 0) {
             throw new IllegalArgumentException("Invalid KV cache dimensions");
         }
         this.numLayers = numLayers;
         this.numKvHeads = numKvHeads;
-        this.headDim = headDim;
+        this.keyHeadDim = keyHeadDim;
+        this.valueHeadDim = valueHeadDim;
         this.maxCapacity = maxCapacity;
         this.initialCapacity = Math.max(1, Math.min(initialCapacity, maxCapacity));
         this.growthFactor = growthFactor <= 1.0f ? DEFAULT_GROWTH_FACTOR : growthFactor;
@@ -51,6 +66,18 @@ public final class KVCache {
         this.valueCaches = new float[numLayers][];
         this.size = 0;
         this.capacity = 0;
+    }
+
+    public int numKvHeads() {
+        return numKvHeads;
+    }
+
+    public int keyHeadDim() {
+        return keyHeadDim;
+    }
+
+    public int valueHeadDim() {
+        return valueHeadDim;
     }
 
     /** Number of tokens currently stored. */
@@ -87,12 +114,19 @@ public final class KVCache {
         }
         float[] keyCache = keyCaches[layer];
         if (keyCache == null) {
-            keyCache = new float[numKvHeads * capacity * headDim];
+            keyCache = new float[numKvHeads * capacity * keyHeadDim];
             keyCaches[layer] = keyCache;
-            valueCaches[layer] = new float[numKvHeads * capacity * headDim];
+            valueCaches[layer] = new float[numKvHeads * capacity * valueHeadDim];
         }
-        System.arraycopy(keys, 0, keyCache, size * numKvHeads * headDim, keys.length);
-        System.arraycopy(values, 0, valueCaches[layer], size * numKvHeads * headDim, values.length);
+        int keyElements = numKvHeads * keyHeadDim;
+        int valueElements = numKvHeads * valueHeadDim;
+        if (keys.length != tokenCount * keyElements || values.length != tokenCount * valueElements) {
+            throw new IllegalArgumentException("KV append size mismatch: tokens=" + tokenCount
+                    + ", keys=" + keys.length + " (expected " + tokenCount * keyElements
+                    + "), values=" + values.length + " (expected " + tokenCount * valueElements + ")");
+        }
+        System.arraycopy(keys, 0, keyCache, size * keyElements, keys.length);
+        System.arraycopy(values, 0, valueCaches[layer], size * valueElements, values.length);
         if (layer == numLayers - 1) {
             size += tokenCount;
         }
@@ -105,8 +139,10 @@ public final class KVCache {
      */
     private void grow(int required) {
         int newCapacity = computeNewCapacity(required);
-        int oldElements = numKvHeads * capacity * headDim;
-        int newElements = numKvHeads * newCapacity * headDim;
+        int oldKeyElements = numKvHeads * capacity * keyHeadDim;
+        int oldValueElements = numKvHeads * capacity * valueHeadDim;
+        int newKeyElements = numKvHeads * newCapacity * keyHeadDim;
+        int newValueElements = numKvHeads * newCapacity * valueHeadDim;
         try {
             for (int layer = 0; layer < numLayers; layer++) {
                 float[] oldK = keyCaches[layer];
@@ -114,10 +150,10 @@ public final class KVCache {
                     continue;
                 }
                 float[] oldV = valueCaches[layer];
-                float[] newK = new float[newElements];
-                float[] newV = new float[newElements];
-                System.arraycopy(oldK, 0, newK, 0, oldElements);
-                System.arraycopy(oldV, 0, newV, 0, oldElements);
+                float[] newK = new float[newKeyElements];
+                float[] newV = new float[newValueElements];
+                System.arraycopy(oldK, 0, newK, 0, oldKeyElements);
+                System.arraycopy(oldV, 0, newV, 0, oldValueElements);
                 keyCaches[layer] = newK;
                 valueCaches[layer] = newV;
             }
@@ -160,12 +196,14 @@ public final class KVCache {
 
     /** Bytes currently allocated for key and value storage. */
     public long allocatedBytes() {
-        return (long) numLayers * 2L * numKvHeads * capacity * headDim * 4L;
+        return (long) numLayers * numKvHeads * capacity
+                * (keyHeadDim + valueHeadDim) * 4L;
     }
 
     /** Bytes that would be allocated at the configured maximum context window. */
     public long maxBytes() {
-        return (long) numLayers * 2L * numKvHeads * maxCapacity * headDim * 4L;
+        return (long) numLayers * numKvHeads * maxCapacity
+                * (keyHeadDim + valueHeadDim) * 4L;
     }
 
     /** @deprecated use {@link #allocatedBytes()} for the live footprint. */

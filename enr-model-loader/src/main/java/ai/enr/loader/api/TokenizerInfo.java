@@ -20,6 +20,7 @@ public final class TokenizerInfo {
     private byte[] tokenTypes;
     private String chatTemplate = "";
     private String preTokenizer = "";
+    private boolean addSpacePrefix = true;
 
     public String type() {
         return type;
@@ -128,6 +129,16 @@ public final class TokenizerInfo {
 
     public TokenizerInfo preTokenizer(String preTokenizer) {
         this.preTokenizer = preTokenizer == null ? "" : preTokenizer;
+        return this;
+    }
+
+    /** GGUF {@code tokenizer.ggml.add_space_prefix}; true by default (SentencePiece). */
+    public boolean addSpacePrefix() {
+        return addSpacePrefix;
+    }
+
+    public TokenizerInfo addSpacePrefix(boolean addSpacePrefix) {
+        this.addSpacePrefix = addSpacePrefix;
         return this;
     }
 

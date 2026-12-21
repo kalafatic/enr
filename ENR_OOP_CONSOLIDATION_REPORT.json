@@ -1,0 +1,870 @@
+{
+  "report": "ENR OOP Architecture Consolidation Report",
+  "date": "2026-12-20",
+  "baseline": {
+    "repository": "/home/petr/git/enr-221126",
+    "head": "00eb1fd543c882a1e4ba65e28c24098b73df2b95",
+    "preserved_baseline": "13 real-model CUDA-verified families; 608 Maven tests 0 failures/errors (stabilization wave); uncommitted working tree preserved; no Git add/commit/push/reset/checkout/restore"
+  },
+  "oop_diagram": "ArchitectureAdapter (interface: id, recognizes, describe, executorKind, denseTransformerLayout, denseTransformerSpec(), denseTransformerSpec(Architecture), supportStatus)\n├── AbstractDenseTransformerAdapter (implements denseTransformerSpec()/arch via template buildSpec(Architecture))\n│   ├── AbstractStandardTransformerAdapter (template describe(GgufModelView) + hooks tokenMixerKind, mlpKind, normVariant, moeSpec, ropeSpec, addRequiredCapabilities)\n│   │   ├── Llama3Adapter, LlamaLayoutAdapter, Qwen2Adapter, Qwen3Adapter\n│   │   ├── GemmaAdapter, Gemma2Adapter, Gemma3Adapter\n│   │   ├── Phi2Adapter\n│   │   │   └── (no subclass)\n│   │   ├── Phi3Adapter\n│   │   │   └── PhiMoeAdapter\n│   │   ├── NemotronAdapter\n│   │   └── DeepSeekV1Adapter\n│   ├── Mimo2Adapter (custom describe, shared spec template)\n│   └── NemotronHAdapter (custom describe, shared spec template)\n├── Qwen35Adapter (HYBRID executor; composition QwenHybrid.parse/mlps/describe)\n├── Qwen4ExpAdapter (QWEN4 executor; composition QwenHybrid.parse/mlps/describe)\n└── DeepSeekAdapter (DEEPSEEK executor; MLA split/legacy custom describe)\n\nShared execution layer (stable)\nTransformer (base executor; shared norms/activations/matmulWeight/embedTokenRow/projectLogits/MoE/shared expert/fallback counters)\n├── GpuTransformer (shared legacy fused + spec-extended dense CUDA path)\n├── HybridTransformer (HYBRID; HybridOps/GatedDeltaNet/KVCache state)\n├── NemotronHTransformer (NEMOTRON_H; Mamba2/HybridKernels/KVCache state)\n├── Qwen4Transformer (QWEN4; HybridOps/GatedDeltaNet/QsaIndexer/HyperConnection)\n└── DeepSeekTransformer (DEEPSEEK; MLA kernels/MlaAttention)\n\nReusable components\nDenseTransformerLayout.Builder/factories, DenseTransformerSpec.Builder/equals, DenseMoeSpec.fromArchitecture,\nArchitectureDescriptor.moeSpec/hybridMixers, GgufModelView metadata helpers,\nHybridOps (norm/activations/RoPE/conv), GatedDeltaNet, Mamba2, MoeRouting, MoeBlock (expertSlices/routed),\nArchitectureRegistry/ExecutionPlanner/ExecutionPlan (supportStatus), GgufReader family prefix table,\nEvoBpeTokenizer.PreTokenizerMode, TransformerConfig.from(Architecture)",
+  "class_inventory": [
+    {
+      "adapter": "Llama3Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "supportStatus",
+        "denseTransformerLayout"
+      ],
+      "inherited": [
+        "describe (template)",
+        "denseTransformerSpec()/arch via buildSpec",
+        "default tokenMixerKind/mlpKind/normVariant/moeSpec/ropeSpec/addRequiredCapabilities"
+      ],
+      "shared": [
+        "DenseTransformerLayout.llama",
+        "GgufModelView metadata helpers",
+        "DenseTransformerSpec.standard/buildSpec"
+      ],
+      "llama_cpp": "src/models/llama.cpp; src/llama-graph.cpp"
+    },
+    {
+      "adapter": "LlamaLayoutAdapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "supportStatus"
+      ],
+      "inherited": [
+        "denseTransformerLayout via ArchitectureAdapter default (standard/llama)",
+        "describe template",
+        "spec template/default"
+      ],
+      "shared": [
+        "DenseTransformerLayout.llama/standard"
+      ],
+      "llama_cpp": "src/models/llama.cpp/mistral/stablelm/etc via standard dense topology"
+    },
+    {
+      "adapter": "Qwen2Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "supportStatus",
+        "denseTransformerLayout",
+        "addRequiredCapabilities(ATTENTION_BIAS)"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template/standard",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.qwen2"
+      ],
+      "llama_cpp": "src/models/qwen2.cpp"
+    },
+    {
+      "adapter": "Qwen3Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "supportStatus",
+        "denseTransformerLayout",
+        "addRequiredCapabilities(QK_NORM)"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template/standard",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.qwen3"
+      ],
+      "llama_cpp": "src/models/qwen3.cpp"
+    },
+    {
+      "adapter": "GemmaAdapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "mlpKind(DENSE_GEGLU)",
+        "addRequiredCapabilities"
+      ],
+      "inherited": [
+        "describe template",
+        "denseTransformerSpec()/arch template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.gemma",
+        "DenseTransformerSpec.builder"
+      ],
+      "llama_cpp": "src/models/gemma.cpp"
+    },
+    {
+      "adapter": "Gemma2Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "mlpKind",
+        "addRequiredCapabilities",
+        "static spec/static gemmaAttentionScale"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.gemma",
+        "DenseTransformerSpec.builder",
+        "gemmaAttentionScale shared with Gemma3"
+      ],
+      "llama_cpp": "src/models/gemma2.cpp"
+    },
+    {
+      "adapter": "Gemma3Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "mlpKind",
+        "addRequiredCapabilities"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.gemma",
+        "DenseTransformerSpec.builder",
+        "Gemma2Adapter.gemmaAttentionScale"
+      ],
+      "llama_cpp": "src/models/gemma3.cpp"
+    },
+    {
+      "adapter": "Phi2Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "normVariant(LAYER_NORM)",
+        "mlpKind(DENSE_GELU)",
+        "addRequiredCapabilities"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.phi2",
+        "DenseTransformerSpec.builder",
+        "layout-derived bias/fused tensor names"
+      ],
+      "llama_cpp": "src/models/phi2.cpp"
+    },
+    {
+      "adapter": "Phi3Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "mlpKind(DENSE_SWIGLU_FUSED)",
+        "addRequiredCapabilities(FUSED_QKV)"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.phi3",
+        "DenseTransformerSpec.builder"
+      ],
+      "llama_cpp": "src/models/phi3.cpp"
+    },
+    {
+      "adapter": "PhiMoeAdapter",
+      "base": "Phi3Adapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "buildSpec",
+        "supportStatus(PARTIAL)",
+        "mlpKind(MOE_TOPK)",
+        "moeSpec"
+      ],
+      "inherited": [
+        "denseTransformerLayout (Phi3)",
+        "addRequiredCapabilities/FUSED_QKV (Phi3)",
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.phi3",
+        "DenseTransformerSpec.builder",
+        "DenseMoeSpec.fromArchitecture",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "src/models/phimoe.cpp; src/llama-graph.cpp build_moe_ffn"
+    },
+    {
+      "adapter": "NemotronAdapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "normVariant(LAYER_NORM)",
+        "mlpKind(DENSE_RELU_SQUARED)"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.nemotron",
+        "DenseTransformerSpec.builder"
+      ],
+      "llama_cpp": "src/models/nemotron.cpp"
+    },
+    {
+      "adapter": "DeepSeekV1Adapter",
+      "base": "AbstractStandardTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "mlpKind(per-layer dense/MoE)",
+        "moeSpec",
+        "addRequiredCapabilities(MOE_TOPK)"
+      ],
+      "inherited": [
+        "describe template",
+        "spec template",
+        "GgufModelView helpers"
+      ],
+      "shared": [
+        "DenseTransformerLayout.deepSeekV1(alias llama)",
+        "DenseMoeSpec.fromArchitecture",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "src/models/deepseek.cpp; src/llama-graph.cpp build_moe_ffn"
+    },
+    {
+      "adapter": "Mimo2Adapter",
+      "base": "AbstractDenseTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus(PARTIAL)",
+        "describe"
+      ],
+      "inherited": [
+        "denseTransformerSpec()/arch template",
+        "ArchitectureAdapter defaults (executorKind STANDARD, support default)"
+      ],
+      "shared": [
+        "GgufModelView metadata helpers/maxPositive",
+        "DenseTransformerLayout.mimo2",
+        "DenseTransformerSpec.builder",
+        "DenseMoeSpec.fromArchitecture",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "src/models/mimo2.cpp"
+    },
+    {
+      "adapter": "NemotronHAdapter",
+      "base": "AbstractDenseTransformerAdapter",
+      "direct": [
+        "id",
+        "recognizes",
+        "executorKind(NEMOTRON_H)",
+        "denseTransformerLayout",
+        "buildSpec",
+        "supportStatus",
+        "describe"
+      ],
+      "inherited": [
+        "denseTransformerSpec()/arch template"
+      ],
+      "shared": [
+        "GgufModelView metadata helpers/maxPositive/layerValue",
+        "DenseTransformerLayout.nemotronH",
+        "DenseTransformerSpec.builder",
+        "DenseMoeSpec.fromArchitecture",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "src/models/nemotron-h.cpp, nemotron-h-moe.cpp; src/models/mamba-base.cpp"
+    },
+    {
+      "adapter": "Qwen35Adapter",
+      "base": "ArchitectureAdapter (implements) + QwenHybrid composition",
+      "direct": [
+        "id",
+        "recognizes",
+        "executorKind(HYBRID)",
+        "describe",
+        "supportStatus(VERIFIED)"
+      ],
+      "inherited": [
+        "ArchitectureAdapter defaults"
+      ],
+      "shared": [
+        "QwenHybrid.parse/mlps/describe",
+        "ArchitectureDescriptor.hybridMixers",
+        "GgufModelView helpers"
+      ],
+      "llama_cpp": "src/models/qwen35.cpp, qwen3next.cpp"
+    },
+    {
+      "adapter": "Qwen4ExpAdapter",
+      "base": "ArchitectureAdapter (implements) + QwenHybrid composition",
+      "direct": [
+        "id",
+        "recognizes",
+        "executorKind(QWEN4)",
+        "describe",
+        "supportStatus(VERIFIED)"
+      ],
+      "inherited": [
+        "ArchitectureAdapter defaults"
+      ],
+      "shared": [
+        "QwenHybrid.parse/mlps/describe",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "pinned local checkout lacks qwen4exp; nearest src/models/qwen35.cpp, qwen3next.cpp; upstream Qwen4 evidence in ENR_QWEN4_QSA_IMPLEMENTATION_REPORT.md"
+    },
+    {
+      "adapter": "DeepSeekAdapter",
+      "base": "ArchitectureAdapter (implements)",
+      "direct": [
+        "id",
+        "recognizes",
+        "executorKind(DEEPSEEK)",
+        "describe",
+        "supportStatus(PARTIAL)"
+      ],
+      "inherited": [
+        "ArchitectureAdapter defaults"
+      ],
+      "shared": [
+        "GgufModelView metadata helpers",
+        "ArchitectureDescriptor.moeSpec"
+      ],
+      "llama_cpp": "src/models/deepseek2.cpp"
+    }
+  ],
+  "shared_method_reuse": {
+    "adapter_base_methods": [
+      "ArchitectureAdapter.denseTransformerSpec()/denseTransformerSpec(Architecture) default contract + supportStatus default EXPERIMENTAL"
+    ],
+    "dense_template": [
+      "AbstractDenseTransformerAdapter.denseTransformerSpec()/denseTransformerSpec(Architecture) delegate to buildSpec(Architecture)"
+    ],
+    "standard_template": [
+      "AbstractStandardTransformerAdapter.describe(GgufModelView) shared metadata/topology/capability assembly; hooks tokenMixerKind, mlpKind, normVariant, moeSpec, ropeSpec, addRequiredCapabilities"
+    ],
+    "metadata_helpers": [
+      "GgufModelView: fieldInt/fieldLong/fieldDouble/fieldFloat, intArrayOrScalarField, intListField/boolListField, tokenizerVocabSize, embeddingLength, headCount, blockCount, feedForwardLength, contextLength, normEps, ropeTheta, keyLength, valueLength, ropeDimensionCount, nextnPredictLayers, ropeFreqScale, maxPositive, layerValue"
+    ],
+    "layout_builder": [
+      "DenseTransformerLayout.builder(): layerPrefix/tokenEmbedding/outputNorm/norms/attentionProjections/ffnProjections/biases/qkNorm/outputWeight/neoxRope/postNorms/fusedAttentionQkv/build"
+    ],
+    "dense_spec_builder": [
+      "DenseTransformerSpec.builder() with standard defaults; standard(); value equals/hashCode for array fields"
+    ],
+    "moe_spec_factory": [
+      "DenseMoeSpec.fromArchitecture(arch,gating,routedActivation,sharedActivation,weightsNorm,sharedGated,hasSharedExpert,leadingDenseLayers)"
+    ],
+    "descriptor_moe_factory": [
+      "ArchitectureDescriptor.moeSpec(GgufModelView, boolean includeShared) and moeSpec(view, int sharedFfn)"
+    ],
+    "hybrid_qwen_composition": [
+      "QwenHybrid.parse",
+      "QwenHybrid.mlps",
+      "QwenHybrid.describe"
+    ],
+    "executor_helpers": [
+      "Transformer.matmulWeight",
+      "Transformer.embedTokens/embedTokenRow",
+      "Transformer.addInPlace",
+      "Transformer.projectLogits",
+      "Transformer.cpuFallback/cpuFallbackCounts (protected/instance)",
+      "HybridOps.silu/sigmoid/softplus",
+      "MoeBlock.expertSlices",
+      "ArchitectureRegistry.supportStatus/supportsExecutor"
+    ],
+    "tokenizer": [
+      "EvoBpeTokenizer.PreTokenizerMode enum strategy (RAW, LLAMA_BPE, QWEN35, QWEN4)"
+    ],
+    "loader": [
+      "GgufReader.FAMILY_METADATA_PREFIX single map drives metadataPrefix and supportedFamilies"
+    ]
+  },
+  "duplicate_code_analysis": [
+    {
+      "category": "A",
+      "finding": "intArrayOrScalar/maxPositive/layerValue duplicated in Mimo2Adapter and NemotronHAdapter (and similar loader strict parser)",
+      "action": "Moved to GgufModelView.intArrayOrScalarField and static maxPositive/layerValue; adapters use shared helpers. Loader strict kvIntScalarOrArray kept (strict validation vs lenient planning view)."
+    },
+    {
+      "category": "A",
+      "finding": "denseTransformerSpec()/denseTransformerSpec(Architecture) pairs repeated in 9 adapters",
+      "action": "Added AbstractDenseTransformerAdapter.buildSpec template; removed duplicate pairs, adapters override buildSpec only."
+    },
+    {
+      "category": "A",
+      "finding": "Repetitive DenseTransformerSpec constructor positions",
+      "action": "Added DenseTransformerSpec.Builder initialized from standard defaults; refactored all dense adapters; added value equals/hashCode."
+    },
+    {
+      "category": "A",
+      "finding": "Repetitive DenseTransformerLayout constructor positions in 9 factories",
+      "action": "Added DenseTransformerLayout.Builder; reduced factories to overrides; preserved exact field contract."
+    },
+    {
+      "category": "A",
+      "finding": "DenseMoeSpec construction repeated in PhiMoe/DeepSeekV1/NemotronH/Mimo2",
+      "action": "Added DenseMoeSpec.fromArchitecture factory with shared shared-FFN computation."
+    },
+    {
+      "category": "A",
+      "finding": "ArchitectureDescriptor MoeSpec construction repeated in 5 adapters",
+      "action": "Added ArchitectureDescriptor.moeSpec(view, includeShared) and (view, sharedFfn); adapters use fields from GgufModelView."
+    },
+    {
+      "category": "A",
+      "finding": "Raw metadata key/default extraction repeated across adapters",
+      "action": "Centralized typed accessors in GgufModelView; all adapters now use field helpers (grep shows no raw v.lng/v.dbl/f+\".\" parsing in adapters)."
+    },
+    {
+      "category": "A",
+      "finding": "Quantized/F32 matmul dispatch duplicated in Transformer, HybridTransformer, Qwen4Transformer, DeepSeekTransformer",
+      "action": "Subclasses call Transformer.matmulWeight; Hybrid embed/matmul and Qwen4/DeepSeek embed/linear reuse Transformer embedTokens/embedTokenRow."
+    },
+    {
+      "category": "A",
+      "finding": "Embedding row lookup duplicated across Transformer/Hybrid/Qwen4/DeepSeek",
+      "action": "Added Transformer.embedTokenRow; embedTokens loops it."
+    },
+    {
+      "category": "A",
+      "finding": "cpuFallback map/counter methods duplicated in HybridTransformer, Qwen4Transformer, DeepSeekTransformer",
+      "action": "Made Transformer.cpuFallback protected; removed subclass maps/counters/overrides; subclasses inherit shared counters."
+    },
+    {
+      "category": "A",
+      "finding": "In-place residual add duplicated in HybridTransformer/Transformer",
+      "action": "Moved to protected static Transformer.addInPlace."
+    },
+    {
+      "category": "A",
+      "finding": "Inline SiLU/sigmoid/softplus formulas repeated in Hybrid/Qwen4/Mamba2/MoeBlock/Transformer/HybridOps",
+      "action": "Added HybridOps.silu/sigmoid/softplus and reused in these paths (preserving cast/accumulation order)."
+    },
+    {
+      "category": "A",
+      "finding": "Packed expert-slice extraction loop repeated in Transformer.moeFfn, Qwen4.moe, DeepSeekTransformer.moeFfn",
+      "action": "Added MoeBlock.expertSlices(weights,tensorName,experts,rows,cols)."
+    },
+    {
+      "category": "A",
+      "finding": "Executor-kind registry lookup duplicated in HybridTransformer.supports/NemotronHTransformer.supports",
+      "action": "Added ArchitectureRegistry.supportsExecutor and reused."
+    },
+    {
+      "category": "B",
+      "finding": "PhiMoeAdapter repeated Phi3 layout and fused-QKV capability check",
+      "action": "PhiMoeAdapter now extends Phi3Adapter; inherited layout/addRequiredCapabilities; overrides only id/recognizes/buildSpec/mlpKind/moeSpec/supportStatus."
+    },
+    {
+      "category": "B",
+      "finding": "Qwen35/Qwen4 common QwenHybrid metadata/descriptor/mixer/MLP construction",
+      "action": "Extended QwenHybrid with mlps()/describe(); both adapters only configure MoE/executor/capabilities."
+    },
+    {
+      "category": "B",
+      "finding": "Supported GGUF family list and metadata namespace switch in GgufReader were parallel duplicate lists",
+      "action": "Single FAMILY_METADATA_PREFIX map drives lookup and supportedFamilies()."
+    },
+    {
+      "category": "B",
+      "finding": "Tokenizer pre-tokenizer string branching per encode",
+      "action": "Resolved once into PreTokenizerMode enum strategy in constructor; encode switches enum."
+    },
+    {
+      "category": "C",
+      "finding": "MLA (DeepSeek2) attention/projection math differs from dense GQA",
+      "action": "Kept DeepSeekAdapter/DeepSeekTransformer and MlaKernels/MlaAttention specialized; shared only metadata helpers/descriptor MoE mapping."
+    },
+    {
+      "category": "C",
+      "finding": "Mamba2 scan/conv vs Gated DeltaNet recurrence vs full attention vs QSA indexer are genuinely different math",
+      "action": "Kept Mamba2, GatedDeltaNet, HybridTransformer attention, Qwen4Transformer/QsaIndexer, HyperConnection specialized; shared low-level norm/activation/conv/RoPE/MoE primitives."
+    },
+    {
+      "category": "C",
+      "finding": "Standard fused Llama/Qwen dense CUDA path vs spec-extended GpuTransformer vs generic per-op Transformer path contain same topology with different execution strategies/precision",
+      "action": "Preserved as separate execution strategies behind shared adapter contracts; did not merge kernels or force generic path into fused math."
+    },
+    {
+      "category": "D",
+      "finding": "HyperConnection float-precision sigmoid/combine arithmetic vs HybridOps double sigmoid",
+      "action": "Preserved HyperConnection float-specific expressions; only identical silu expression was centralized. Avoided changing Qwen4 numerical behavior."
+    },
+    {
+      "category": "D",
+      "finding": "MoeRouting numerically stable sigmoid/softmax vs activation sigmoid",
+      "action": "Kept stable routing implementation separate; routing selection precision is semantically significant."
+    },
+    {
+      "category": "D",
+      "finding": "GgufReader.kvIntScalarOrArray strict LoadException validation vs GgufModelView.intArrayOrScalarField lenient planning values",
+      "action": "Preserved both; loader validates full model load, planner view is read-only best-effort introspection."
+    },
+    {
+      "category": "D",
+      "finding": "HybridOps.causalDepthwiseConv1d internal double-precision SiLU accumulation vs float-transforming silu helper",
+      "action": "Preserved double-precision inline accumulation; not replaced with float-cast helper."
+    }
+  ],
+  "implemented_refactoring": [
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureAdapter.java",
+      "change": "Added SupportStatus enum (EXPERIMENTAL/PARTIAL/VERIFIED/UNSUPPORTED) and default supportStatus()."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/AbstractDenseTransformerAdapter.java",
+      "change": "New shared template base for dense specs (denseTransformerSpec()/arch -> buildSpec)."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/AbstractStandardTransformerAdapter.java",
+      "change": "Extends AbstractDenseTransformerAdapter; uses GgufModelView typed helpers; centralized metadata extraction."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/GgufModelView.java",
+      "change": "Added typed field/array/real/knowledge helpers and static array helpers."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerLayout.java",
+      "change": "Added fluent Builder and rewrote 9 factories using it; preserved record constructors/accessors."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerSpec.java",
+      "change": "Added Builder and array-aware value equals/hashCode."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/DenseMoeSpec.java",
+      "change": "Added fromArchitecture shared factory."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureDescriptor.java",
+      "change": "Added shared moeSpec helpers."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ArchitectureRegistry.java",
+      "change": "Added supportStatus() and supportsExecutor()."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ExecutionPlan.java",
+      "change": "Added SupportStatus field + backward-compatible constructor."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ExecutionPlanner.java",
+      "change": "Added supportStatus overload; default plan path remains."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/ModelIntrospector.java",
+      "change": "Uses adapter supportStatus in ExecutionPlan."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/arch/QwenHybrid.java",
+      "change": "Added mlps/describe shared helpers; uses GgufModelView helpers/ropeFreqScale."
+    },
+    {
+      "file": "enr-inference adapters (Gemma*, Phi2/Phi3/PhiMoe, Nemotron, DeepSeekV1, Mimo2, NemotronH, Qwen35, Qwen4Exp, DeepSeek, Qwen2/Qwen3, Llama*, DeepSeekV1)",
+      "change": "Migrated to buildSpec, builders, metadata helpers, shared MoE factories, supportStatus; PhiMoe extends Phi3; all built-in statuses explicit."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+      "change": "Added embedTokenRow shared embedding, protected cpuFallback, addInPlace; reuse by subclasses."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/HybridTransformer.java",
+      "change": "Uses Transformer.embedTokens/matmulWeight/addInPlace/cpuFallback, HybridOps sigmoid/softplus/silu; removed duplicated helpers."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/Qwen4Transformer.java",
+      "change": "Uses matmulWeight/embedTokenRow/HybridOps/fallback base/MoeBlock.expertSlices; removed duplicate matmulQ2/maps/softplus."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/DeepSeekTransformer.java",
+      "change": "Uses matmulWeight/embedTokenRow/HybridOps fallback base/MoeBlock.expertSlices."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/HybridOps.java",
+      "change": "Added shared sigmoid, softplus, silu; swiGlu/siluInPlace reuse."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/MoeBlock.java",
+      "change": "Added expertSlices helper; shared activation/softplus helpers."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/Mamba2.java",
+      "change": "softplus delegates to HybridOps.softplus; SiLU uses HybridOps.silu."
+    },
+    {
+      "file": "enr-inference/src/main/java/ai/enr/inference/HyperConnection.java",
+      "change": "Silu delegates to HybridOps.silu; float-specific sigmoid/combine retained as justified precision exception."
+    },
+    {
+      "file": "enr-tokenizer/src/main/java/ai/enr/tokenizer/EvoBpeTokenizer.java",
+      "change": "PreTokenizerMode enum strategy replaces per-encode string branches."
+    },
+    {
+      "file": "enr-model-loader/src/main/java/ai/enr/loader/gguf/GgufReader.java",
+      "change": "Single FAMILY_METADATA_PREFIX map drives metadata prefix lookup and supported-family list."
+    },
+    {
+      "file": "docs/ENR-NEW-ADAPTER-GUIDE.md",
+      "change": "Added practical new-adapter development guide with worked example and isolation rules."
+    },
+    {
+      "file": "enr-inference/src/test/java/ai/enr/inference/arch/AdapterReuseTest.java",
+      "change": "Added 7 tests for support status, spec template, adapter differences, MoE factory, metadata helpers, layout builder, minimal new adapter."
+    }
+  ],
+  "provenance_matrix": [
+    {
+      "operation": "GGUF model interpretation",
+      "llama_cpp": "src/llama-arch.cpp, gguf-py/gguf/constants.py/gguf_reader.py",
+      "enr": "GgufReader + Architecture + GgufModelView + ArchitectureAdapter.describe",
+      "decision": "Reuse existing ENR mapping; consolidated family prefix table and metadata accessors; no upstream C++ copied mechanically"
+    },
+    {
+      "operation": "GGUF metadata field parsing",
+      "llama_cpp": "src/llama-model.cpp hparams parsing",
+      "enr": "GgufReader.parseArchitecture + GgufModelView",
+      "decision": "Shared typed accessors in ENR view; loader strict validation preserved"
+    },
+    {
+      "operation": "Attention/GQA/core",
+      "llama_cpp": "ggml/src/ggml-cuda/fattn.cu, fattn-common.cuh, fattn-mma-f16.cuh; src/llama-graph.cpp attention",
+      "enr": "Transformer.attentionBlock/customAttention; GpuTransformer fused kernels; HybridTransformer fullAttention; Qwen4Transformer attention; DeepSeekTransformer MLA",
+      "decision": "Retained specialized math components; shared backend attention/norm/RoPE where equivalent"
+    },
+    {
+      "operation": "RoPE/RopeFrequencies",
+      "llama_cpp": "src/llama-graph.cpp rope; ggml/src/ggml-cuda/rope.cu (local tree)",
+      "enr": "Architecture.ropeDim/keyLength, RopeFrequencies, Transformer.applyRope, HybridOps.partialRopeHalf, GpuTransformer rope kernels",
+      "decision": "Shared RoPE metadata helper (GgufModelView.ropeFreqScale/ropeTheta/ropeDimensionCount); math retained per precision/schedule"
+    },
+    {
+      "operation": "RMSNorm/LayerNorm",
+      "llama_cpp": "ggml/src/ggml-cuda/norm.cu ggml_cuda_op_rms_norm",
+      "enr": "Transformer.applyNorm/applyNormArray; HybridOps.rmsNorm/layerNorm; GpuTransformer row_norm/rmsnorm",
+      "decision": "Shared activation/norm helper reuse; GPU kernels existing"
+    },
+    {
+      "operation": "Dense FFN/activations",
+      "llama_cpp": "src/llama-graph.cpp build_ffn; ggml/src/ggml-cuda/unary.cu gelu/silu",
+      "enr": "Transformer.ffn; DenseTransformerSpec; HybridOps.gelu/silu/swiGlu/geGlu/reluSquared",
+      "decision": "Normalized activation helpers; preserved double-precision conv accumulation"
+    },
+    {
+      "operation": "Quantized matrix ops/MMQ/MMVQ",
+      "llama_cpp": "ggml/src/ggml-cuda/mmvq.cu, mmq.cu, mmq.cuh; ggml/src/ggml-cuda/convert.cu",
+      "enr": "CudaBackend.matmulQuantized/gemv kernels; GpuTransformer legacy/extended paths",
+      "decision": "Reused existing kernels; no new kernels in consolidation wave; standard vs extended strategies preserved"
+    },
+    {
+      "operation": "MoE routing/execution",
+      "llama_cpp": "src/llama-graph.cpp build_moe_ffn; ggml/src/ggml-cuda/ggml-cuda.cu dispatch (mul_mat_id/ggml_cuda_mul_mat_id)",
+      "enr": "MoeRouting, MoeBlock (expertSlices/routedExpertsQuantized), Transformer.moeFfn/sharedExpertFfn, Qwen4Transformer.moe, DeepSeekTransformer.moeFfn",
+      "decision": "Consolidated expert slice lookup and shared expert dispatch helpers; distinct gating/shared semantics kept"
+    },
+    {
+      "operation": "Mamba2/hybrid operations",
+      "llama_cpp": "src/models/nemotron-h.cpp, mamba-base.cpp; ggml/src/ggml-cuda/ssm-conv.cu, ssm-scan.cu",
+      "enr": "Mamba2, NemotronHTransformer, hybrid_kernels.cu, HybridKernels/CudaBackend.mamba2Forward",
+      "decision": "Shared HybridOps conv/RoPE/softplus/silu reused; Mamba2 scan/conv physics preserved specialized"
+    },
+    {
+      "operation": "Gated DeltaNet/hybrid Qwen",
+      "llama_cpp": "src/models/qwen35.cpp, qwen3next.cpp; transformers modeling_qwen3_next.py reference",
+      "enr": "GatedDeltaNet, HybridTransformer, Qwen4Transformer, HybridOps",
+      "decision": "Composition via QwenHybrid and HybridOps; math kept specialized; no dense forced fit"
+    },
+    {
+      "operation": "KV cache/session lifecycle",
+      "llama_cpp": "src/llama-kv-cache.cpp / llama-context.cpp",
+      "enr": "KVCache + Transformer/Hybrid/NemotronH/Qwen4/DeepSeek sessions + runtime SessionManager",
+      "decision": "No duplicate lifecycle; shared base diagnostics/helpers reused"
+    },
+    {
+      "operation": "Sampling/argmax",
+      "llama_cpp": "ggml/src/ggml-cuda/argmax.cu; src/llama-sampler.cpp",
+      "enr": "GenerationEngine, Sampler, GpuTransformer.greedyToken/CudaBackend.argmax_f32",
+      "decision": "Existing shared sampling/argmax preserved"
+    }
+  ],
+  "experimental_isolation": {
+    "stable_runtime": [
+      "EnrRuntime/ModelInstance/ModelManager/SessionManager",
+      "CudaBackend context/lifecycle/memory/cache/graphs",
+      "KVCache/session/recurrent state release",
+      "scheduling/locking/fallback diagnostics"
+    ],
+    "shared_architecture_infrastructure": [
+      "ArchitectureAdapter/Registry/ExecutionPlanner/ExecutionPlan",
+      "AbstractDenseTransformerAdapter/AbstractStandardTransformerAdapter",
+      "DenseTransformerLayout/Spec/DenseMoeSpec",
+      "Transformer base execution helpers",
+      "HybridOps/GatedDeltaNet/Mamba2/MoeRouting/MoeBlock",
+      "GgufModelView/GgufReader"
+    ],
+    "experimental_implementations": [
+      "new/family-specific adapter subclasses",
+      "adapter-specific buildSpec/describe overrides",
+      "Qwen4/MiMo/etc executor mathematical components",
+      "experimental optimization toggles in GpuTransformer/CudaBackend"
+    ],
+    "status_model": "SupportStatus enum on adapter (default EXPERIMENTAL); registry.supportStatus(family) and ExecutionPlan.supportStatus separate from registration; unsupported families report UNSUPPORTED; registration never implies VERIFIED.",
+    "isolation_rules": [
+      "no family-name branches in shared Transformer/GpuTransformer/CudaBackend added",
+      "new architecture behavior belongs in adapter/spec/layout or specialized shared component",
+      "existing adapters/runtime unchanged by experimental adapter registration",
+      "fallback diagnostics and numerical tolerances preserved"
+    ]
+  },
+  "tests": {
+    "adapter_reuse_test": "PASS 7/7 (AdapterReuseTest; includes supportsExecutor assertions)",
+    "targeted_arch_suite": "PASS 42/42 across 10 classes (AdapterIsolationTest, RemainingArchitectureSupportTest, ArchitectureFrameworkTest, DenseExtensionsReferenceTest, DeepSeekV1ReferenceTest, NemotronHReferenceTest, Mimo2ReferenceTest, MoeBlockTest, MoeBlockQuantizedTest, MoeRoutingTest)",
+    "real_model_cpu_suite": "PASS (logs/real_model_cpu_tests.log): 15 gated CPU tests with 11 artifacts; outputs/maxDiff match baseline (phi2 6342/13 4.590e-6; qwen3 12095/13 2.623e-5; llama 12366/13 9.060e-6; qwen2 12095/13 8.583e-6; deepseek 8913/11 2.372e-5; nemotron 1276/5614 1.335e-5; gemma3 9079/236761 2.098e-5; gemma 7127/235265 8.011e-5; phi3 3681/29889 9.656e-6; gemma2 235292/109 1.717e-5; runtime gemma3/phi2/nemotron_h Paris; tokenizer parity PASS)",
+    "mimo_cpu_oracle": "PASS (logs/mimo_cpu_oracle.log): 10/10 tokens exact, decode vs fresh maxDiff 3.0279e-5",
+    "full_reactor": "PASS: 615 tests, 0 failures, 0 errors, 107 skipped (clean reactor 2026-12-20 06:45:23-06:46:35 CET, 15558 MiB free VRAM before/after; log logs/full_reactor_test.log, summary logs/full_reactor_summary.txt)",
+    "non_cuda_clean_modules": "PASS: enr-model-loader 40, enr-tokenizer 16, enr-compute-cpu 19, enr-inference 70 (8 skipped), enr-runtime 15; 0 failures/errors",
+    "full_reactor_per_module": {
+      "enr-compute-cpu": "19 tests, 0 failures/errors, 0 skipped",
+      "enr-compute-cuda": "22 tests, 0 failures/errors, 0 skipped",
+      "enr-inference": "70 tests, 0 failures/errors, 8 skipped",
+      "enr-model-loader": "40 tests, 0 failures/errors, 0 skipped",
+      "enr-runtime": "15 tests, 0 failures/errors, 0 skipped",
+      "enr-tests": "433 tests, 0 failures/errors, 99 skipped",
+      "enr-tokenizer": "16 tests, 0 failures/errors, 0 skipped",
+      "TOTAL": "615 tests, 0 failures/errors, 107 skipped"
+    },
+    "representative_cuda_real_model_regression": {
+      "DenseFamilyCudaTest": "PASS 7/7 (gemma, gemma2, gemma3, phi2, phi3, nemotron, qwen3-small); logs/dense_family_cuda_tests.log",
+      "QwenRealModelCudaTest": "PASS 2/2 (Qwen2.5-1.5B, Qwen3-8B); all argmax match; logs/qwen_real_model_cuda_tests.log",
+      "LlamaQualityRegressionTest": "PASS 2/2 (answer COBALT-2749); logs/llama_quality_cuda.log",
+      "DeepSeekV1RealModelCudaTest": "PASS 1/1 (8913 -> 11; cuda-vs-cpu maxAbs 2.0027e-5 relRms 5.3732e-7); logs/deepseek_nemotronh_cuda.log",
+      "NemotronHRealModelCudaTest": "PASS 1/1 (6993 -> 1046; cuda-vs-cpu maxAbs 2.5749e-5 relRms 1.7190e-6); logs/deepseek_nemotronh_cuda.log",
+      "MiMoCudaPathTest": "PASS 1/1 (first token 248068; cuda-vs-cpu max diff 2.193e-5); logs/mimo_cuda_tests.log",
+      "MiMoCudaOracleTest": "PASS 1/1 (10/10 reference tokens, fallbacks={}); logs/mimo_cuda_tests.log",
+      "Qwen4CudaGenerationTest": "PASS 1/1 (tokens [11751,13,561,6511] text \" Paris. The capital\", fallbacks={}); logs/qwen4_cuda_generation.log",
+      "coverage": "All 13 baseline CUDA-verified families re-verified after OOP consolidation"
+    },
+    "contended_attempts": "Discarded transient GPU-allocation failures while external run_dcode_session.py/Ollama benchmark held ~14.8 GiB VRAM; retained as logs/enr_tests_full_contended_attempt.log and logs/reactor_contended_attempt_scope.log."
+  },
+  "remaining_debt": [
+    "Adapter descriptors and loader Architecture parsing still both interpret some overlapping GGUF metadata at different layers (load-time execution config vs read-only planning descriptor); shared GgufModelView accessors reduce adapter duplication, but full convergence would require a broader descriptor-from-Architecture API migration.",
+    "Gemma2Adapter/Gemma3Adapter share attention-scale helper but retain separate spec builders because softcap/SWA defaults genuinely differ; Qwen35/Qwen4 already share QwenHybrid composition.",
+    "HyperConnection float-precision sigmoid/combine and MoeRouting stable sigmoid intentionally remain precision-specific exceptions to activation helper sharing to preserve Qwen4/MoE numerical behavior.",
+    "HybridTransformer full-attention layer still has architecture-specific M-RoPE/gating/sinks/partial-rope behavior distinct from standard Transformer.attentionBlock; full graph fusion remains future work.",
+    "DeepSeek MLA split vs legacy tensor handling remains in DeepSeekTransformer; real DeepSeek2 artifact absent, synthetic coverage only.",
+    "Experimental/future architectures still require explicit GgufReader family metadata-prefix entry and ArchitectureRegistry registration; supportStatus defaults EXPERIMENTAL and must be promoted through real-model/reference evidence.",
+    "Qwen4 per-token execution and bounded caches; MiMo/Nemotron-H host orchestration remain from stabilization baseline and are not changed by this OOP consolidation."
+  ],
+  "final_status": "IMPLEMENTED, STRUCTURALLY CONSOLIDATED, AND VERIFIED: shared adapter/base/helper reuse consolidated; duplicate metadata/layout/spec/MoE/executor helper code reduced; support status separated from registration; new-adapter guide added; clean full Maven reactor PASS (615 tests, 0 failures/errors, 107 skipped); 11-artifact CPU real-model suite + MiMo CPU oracle PASS; representative real-model CUDA re-verification of all 13 baseline families with fallbacks={}.",
+  "inspected_components": {
+    "adapters": "All 17 built-in ArchitectureAdapter implementations and shared adapter bases/helpers",
+    "architecture_infrastructure": [
+      "ArchitectureAdapter",
+      "AbstractDenseTransformerAdapter",
+      "AbstractStandardTransformerAdapter",
+      "ArchitectureDescriptor",
+      "ArchitectureRegistry",
+      "ExecutionPlan",
+      "ExecutionPlanner",
+      "ModelIntrospector",
+      "RuntimeCapabilities",
+      "DenseTransformerLayout",
+      "DenseTransformerSpec",
+      "DenseMoeSpec",
+      "GgufModelView",
+      "QwenHybrid"
+    ],
+    "executors_and_math": [
+      "Transformer",
+      "GpuTransformer",
+      "HybridTransformer",
+      "NemotronHTransformer",
+      "Qwen4Transformer",
+      "DeepSeekTransformer",
+      "HybridOps",
+      "Mamba2",
+      "GatedDeltaNet",
+      "HyperConnection",
+      "QsaIndexer",
+      "MoeBlock",
+      "MoeRouting",
+      "RopeFrequencies",
+      "KVCache",
+      "TransformerConfig"
+    ],
+    "loader_tokenizer": [
+      "GgufReader",
+      "Architecture",
+      "TokenizerInfo",
+      "EvoBpeTokenizer"
+    ],
+    "runtime_lifecycle": [
+      "EnrRuntime",
+      "ModelInstance",
+      "ModelManager",
+      "SessionManager",
+      "ArchitectureExecutors"
+    ],
+    "cuda": [
+      "CudaBackend",
+      "prefill_kernels.cu",
+      "hybrid_kernels.cu"
+    ],
+    "upstream_read_only": "/home/petr/git/llama.cpp @ eb25b7263e1604b4382295563f5a924002d6f87c"
+  }
+}

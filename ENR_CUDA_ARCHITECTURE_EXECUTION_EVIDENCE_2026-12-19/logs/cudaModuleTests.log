@@ -1,0 +1,17 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+CUDA device: DeviceInfo[CUDA:0 'NVIDIA GeForce RTX 5070 Ti' available=true memory=15841MB free=4365MB]
+Q8_0 MMA seq=64 maxAbs=98.02166 maxDiff=0.02876091
+Q8 scratch-limit fallback: seq=32 out=65537 took 356 ms (exact batch path)
+Q8 dispatch seq=1 in=512 out=127 mma=false maxDiff=7.6293945E-6 tol=0.001
+Q8 dispatch seq=2 in=512 out=64 mma=false maxDiff=7.6293945E-6 tol=0.001
+Q8 dispatch seq=31 in=512 out=96 mma=false maxDiff=1.5258789E-5 tol=0.001
+Q8 dispatch seq=32 in=512 out=64 mma=true maxDiff=0.02094078 tol=0.41522902
+Q8 dispatch seq=33 in=512 out=65 mma=true maxDiff=0.023936272 tol=0.37368277
+Q8 dispatch seq=33 in=288 out=64 mma=false maxDiff=9.536743E-6 tol=0.001
+Q8 dispatch seq=64 in=288 out=129 mma=false maxDiff=1.1444092E-5 tol=0.001
+Q8 dispatch seq=129 in=512 out=64 mma=true maxDiff=0.029130936 tol=0.46153077

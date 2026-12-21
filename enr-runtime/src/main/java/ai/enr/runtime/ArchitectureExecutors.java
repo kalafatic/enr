@@ -5,12 +5,14 @@ import ai.enr.compute.cuda.CudaBackend;
 import ai.enr.inference.DeepSeekTransformer;
 import ai.enr.inference.HybridTransformer;
 import ai.enr.inference.ModelWeights;
+import ai.enr.inference.NemotronHTransformer;
 import ai.enr.inference.Qwen4Transformer;
 import ai.enr.inference.Transformer;
 import ai.enr.inference.TransformerConfig;
 import ai.enr.inference.arch.ArchitectureAdapter;
 import ai.enr.inference.arch.ArchitectureRegistry;
 import ai.enr.inference.arch.DenseTransformerLayout;
+import ai.enr.inference.arch.DenseTransformerSpec;
 import ai.enr.loader.api.Architecture;
 
 /**
@@ -32,6 +34,7 @@ final class ArchitectureExecutors {
         return switch (adapter.executorKind()) {
             case QWEN4 -> new Qwen4Transformer(arch, config, weights, backend);
             case DEEPSEEK -> new DeepSeekTransformer(arch, config, weights, backend);
+            case NEMOTRON_H -> new NemotronHTransformer(arch, config, weights, backend);
             case HYBRID -> {
                 if (!HybridTransformer.supports(arch)) {
                     throw new IllegalStateException("Architecture '" + arch.family()
@@ -42,9 +45,10 @@ final class ArchitectureExecutors {
             }
             case STANDARD -> {
                 DenseTransformerLayout layout = adapter.denseTransformerLayout();
+                DenseTransformerSpec spec = adapter.denseTransformerSpec(arch);
                 yield backend instanceof CudaBackend
-                        ? new GpuTransformer(config, weights, backend, layout)
-                        : new Transformer(config, weights, backend, layout);
+                        ? new GpuTransformer(config, weights, backend, layout, spec)
+                        : new Transformer(config, weights, backend, layout, spec);
             }
         };
     }

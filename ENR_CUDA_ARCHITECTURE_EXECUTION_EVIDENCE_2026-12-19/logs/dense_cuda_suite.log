@@ -1,0 +1,71 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+phi2 cuda load=1581.0ms vram=1706.3MB
+phi2 cuda prefill=32.2ms (155.39 tok/s) first=6342
+phi2 cuda decode=7.1ms (140.54 tok/s) second=13
+phi2 cuda batch-vs-seq maxDiff=1.870e-01 relRms=1.658e-02 argmax 6342 vs 6342
+phi2 cuda-vs-cpu maxAbsDiff=1.8152e-01 relRms=1.5694e-02 seq-vs-cpu maxAbsDiff=5.7575e-02 relRms=4.8575e-03
+phi2 cpuReferenceFallbacks={}
+phi3 cuda load=1089.9ms vram=2281.9MB
+phi3 cuda prefill=29.4ms (204.07 tok/s) first=3681
+phi3 cuda decode=7.3ms (136.83 tok/s) second=29889
+phi3 cuda batch-vs-seq maxDiff=4.996e-01 relRms=2.781e-02 argmax 3681 vs 3681
+phi3 cuda-vs-cpu maxAbsDiff=4.9246e-01 relRms=2.7724e-02 seq-vs-cpu maxAbsDiff=4.6172e-02 relRms=2.7576e-03
+phi3 cpuReferenceFallbacks={}
+nemotron cuda load=3384.9ms vram=2566.9MB
+nemotron cuda prefill=19.8ms (303.68 tok/s) first=8045
+gemma cuda load=1516.7ms vram=1555.7MB
+gemma cuda prefill=14.4ms (415.86 tok/s) first=7127
+gemma cuda decode=4.5ms (220.30 tok/s) second=235265
+gemma cuda batch-vs-seq maxDiff=7.985e-01 relRms=5.506e-03 argmax 7127 vs 7127
+gemma cuda-vs-cpu maxAbsDiff=6.5255e-01 relRms=3.4278e-03 seq-vs-cpu maxAbsDiff=3.9786e-01 relRms=3.9389e-03
+gemma cpuReferenceFallbacks={}
+gemma2 cuda load=2196.8ms vram=1624.4MB
+gemma2 cuda prefill=15.6ms (384.84 tok/s) first=235292
+gemma2 cuda decode=4.8ms (209.42 tok/s) second=109
+gemma2 cuda batch-vs-seq maxDiff=4.735e-01 relRms=1.700e-02 argmax 235292 vs 235292
+gemma2 cuda-vs-cpu maxAbsDiff=4.0207e-01 relRms=1.7112e-02 seq-vs-cpu maxAbsDiff=3.0520e-01 relRms=8.2345e-03
+gemma2 cpuReferenceFallbacks={dense_custom_attention=26}
+gemma3 cuda load=660.3ms vram=287.1MB
+gemma3 cuda prefill=7.3ms (820.22 tok/s) first=9079
+gemma3 cuda decode=10.5ms (95.56 tok/s) second=236761
+gemma3 cuda batch-vs-seq maxDiff=2.480e-05 relRms=9.662e-07 argmax 9079 vs 9079
+gemma3 cuda-vs-cpu maxAbsDiff=3.2425e-05 relRms=9.5605e-07 seq-vs-cpu maxAbsDiff=4.5776e-05 relRms=1.5078e-06
+gemma3 cpuReferenceFallbacks={dense_custom_attention=15}
+[[1;31mERROR[m] [1;31mTests [0;1mrun: [0;1m6[m, [1;31mFailures: [0;1;31m1[m, Errors: 0, Skipped: 0, Time elapsed: 109.2 s[1;31m <<< FAILURE![m -- in ai.enr.tests.[1mDenseFamilyCudaTest[m
+[[1;31mERROR[m] ai.enr.tests.DenseFamilyCudaTest.nemotronCuda -- Time elapsed: 10.28 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: nemotron first greedy token ==> expected: <1276> but was: <8045>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:563)
+	at ai.enr.tests.DenseFamilyCudaTest.verify(DenseFamilyCudaTest.java:102)
+	at ai.enr.tests.DenseFamilyCudaTest.nemotronCuda(DenseFamilyCudaTest.java:65)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[[1;31mERROR[m] [1;31mFailures: [m
+[[1;31mERROR[m] [1;31m  DenseFamilyCudaTest.nemotronCuda:65->verify:102 nemotron first greedy token ==> expected: <1276> but was: <8045>[m
+[[1;31mERROR[m] [1;31mTests run: 6, Failures: 1, Errors: 0, Skipped: 0[m
+[[1;31mERROR[m] Failed to execute goal [32morg.apache.maven.plugins:maven-surefire-plugin:3.2.5:test[m [1m(default-test)[m on project [36menr-tests[m: [1;31mThere are test failures.[m
+[[1;31mERROR[m] [1;31m[m
+[[1;31mERROR[m] [1;31mPlease refer to /home/petr/git/enr-221126/enr-tests/target/surefire-reports for the individual test results.[m
+[[1;31mERROR[m] [1;31mPlease refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.[m
+[[1;31mERROR[m] -> [1m[Help 1][m
+[[1;31mERROR[m] 
+[[1;31mERROR[m] To see the full stack trace of the errors, re-run Maven with the [1m-e[m switch.
+[[1;31mERROR[m] Re-run Maven using the [1m-X[m switch to enable full debug logging.
+[[1;31mERROR[m] 
+[[1;31mERROR[m] For more information about the errors and possible solutions, please read the following articles:
+[[1;31mERROR[m] [1m[Help 1][m http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

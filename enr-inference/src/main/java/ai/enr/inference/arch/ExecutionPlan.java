@@ -10,7 +10,14 @@ import java.util.List;
  * never silently approximated — they surface here as explicit gaps.
  */
 public record ExecutionPlan(ArchitectureDescriptor descriptor, boolean executable,
-                            List<MissingCapability> missing) {
+                            List<MissingCapability> missing,
+                            ArchitectureAdapter.SupportStatus supportStatus) {
+
+    /** Backward-compatible constructor for callers planning a raw descriptor. */
+    public ExecutionPlan(ArchitectureDescriptor descriptor, boolean executable,
+                         List<MissingCapability> missing) {
+        this(descriptor, executable, missing, ArchitectureAdapter.SupportStatus.EXPERIMENTAL);
+    }
 
     public record MissingCapability(Capability capability, String reason) {
     }

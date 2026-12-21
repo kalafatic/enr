@@ -39,6 +39,8 @@ public final class ModelInstance implements AutoCloseable {
     private final AtomicLong totalRequests = new AtomicLong();
     private final AtomicBoolean closed = new AtomicBoolean();
     private final AtomicBoolean closeRequested = new AtomicBoolean();
+    /** Serializes generation leases against forced close/closeNow deferral. */
+    private final Object lifecycleLock = new Object();
     private final long loadedAt = System.currentTimeMillis();
     private volatile long loadDurationMs;
 
@@ -73,7 +75,8 @@ public final class ModelInstance implements AutoCloseable {
                 loadedModel.tokenizer().padTokenId(),
                 loadedModel.tokenizer().merges(),
                 loadedModel.tokenizer().tokenTypes(),
-                loadedModel.tokenizer().preTokenizer());
+                loadedModel.tokenizer().preTokenizer(),
+                loadedModel.tokenizer().addSpacePrefix());
     }
 
     public String id() {
@@ -179,13 +182,22 @@ public final class ModelInstance implements AutoCloseable {
 
     /** Marks the start of an in-flight generation (used for safe unload draining). */
     public void beginGeneration() {
-        activeGenerations.incrementAndGet();
+        synchronized (lifecycleLock) {
+            if (closed.get() || closeRequested.get()) {
+                throw new IllegalStateException("Model " + id + " is closing or unloaded");
+            }
+            activeGenerations.incrementAndGet();
+        }
     }
 
     /** Marks the end of an in-flight generation. */
     public void endGeneration() {
-        long remaining = activeGenerations.decrementAndGet();
-        if (remaining <= 0 && closeRequested.get()) {
+        boolean shouldClose;
+        synchronized (lifecycleLock) {
+            long remaining = activeGenerations.decrementAndGet();
+            shouldClose = remaining <= 0 && closeRequested.get();
+        }
+        if (shouldClose) {
             closeNow();
         }
     }
@@ -225,10 +237,18 @@ public final class ModelInstance implements AutoCloseable {
     }
 
     public GenerationEngine newGenerationEngine() {
-        if (closed.get() || state == State.UNLOADING || state == State.UNLOADED) {
-            throw new IllegalStateException("Model " + id + " is closing or unloaded");
+        synchronized (lifecycleLock) {
+            // A call that already owns a beginGeneration() lease remains valid even
+            // when a forced unload has marked the model UNLOADING: closeNow() is
+            // deferred until activeGenerations reaches zero, so the backend is
+            // still live for that request. Calls without any active lease are
+            // rejected once close has been requested.
+            if (closed.get() || (state == State.UNLOADED)
+                    || (closeRequested.get() && activeGenerations.get() <= 0)) {
+                throw new IllegalStateException("Model " + id + " is closing or unloaded");
+            }
+            return new GenerationEngine(transformer);
         }
-        return new GenerationEngine(transformer);
     }
 
     /**
@@ -238,9 +258,13 @@ public final class ModelInstance implements AutoCloseable {
      */
     @Override
     public void close() {
-        closeRequested.set(true);
-        state(State.UNLOADING);
-        if (activeGenerations.get() <= 0) {
+        boolean shouldClose;
+        synchronized (lifecycleLock) {
+            closeRequested.set(true);
+            state(State.UNLOADING);
+            shouldClose = activeGenerations.get() <= 0;
+        }
+        if (shouldClose) {
             closeNow();
         }
     }

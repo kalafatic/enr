@@ -69,8 +69,6 @@ public final class DeepSeekTransformer extends Transformer {
     /** MLA per-head projections are model constants; materialize once per layer/name. */
     private final Map<String, float[]> headProjectionCache = new java.util.concurrent.ConcurrentHashMap<>();
     private final MlaKernels mlaKernels;
-    private final java.util.Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
-            new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Per-session latent MLA cache, weakly keyed so released sessions are reclaimed. */
     private final Map<KVCache, State> sessions =
@@ -264,14 +262,20 @@ public final class DeepSeekTransformer extends Transformer {
                 x = layer(il, x, pos, st);
             }
             // Advance the shared session position (one sentinel token per layer count).
-            kv.append(trunkLayers - 1, new float[sentinelSize()], new float[sentinelSize()], 1);
+            kv.append(trunkLayers - 1,
+                    new float[kv.numKvHeads() * kv.keyHeadDim()],
+                    new float[kv.numKvHeads() * kv.valueHeadDim()], 1);
             logits = outputHead(x);
         }
         return logits;
     }
 
-    private int sentinelSize() {
+    private int sentinelKeySize() {
         return config().numKvHeads() * config().headDim();
+    }
+
+    private int sentinelValueSize() {
+        return config().numKvHeads() * config().valueHeadDim();
     }
 
     private float[] layer(int il, float[] x, int pos, State st) {
@@ -360,8 +364,7 @@ public final class DeepSeekTransformer extends Transformer {
             core = mlaKernels.mlaDecode(qNope, qPe, kvCSeq, kPeSeq, wkB, wvB,
                     nHead, nopeDim, ropeDim, kvLora, vHeadDim, seq, scale);
         } else {
-            cpuFallbacks.computeIfAbsent("mla_decode",
-                    k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+            cpuFallback("mla_decode");
             core = MlaAttention.decode(qNope, qPe, kvCSeq, kPeSeq, wkB, wvB,
                     nHead, nopeDim, ropeDim, kvLora, vHeadDim, seq, scale);
         }
@@ -390,18 +393,12 @@ public final class DeepSeekTransformer extends Transformer {
 
         float[] routed;
         if (quantizedExperts) {
-            int k = sel.indices().length;
-            QuantizedWeight[] gate = new QuantizedWeight[k];
-            QuantizedWeight[] up = new QuantizedWeight[k];
-            QuantizedWeight[] down = new QuantizedWeight[k];
-            for (int s = 0; s < k; s++) {
-                int e = sel.indices()[s];
-                int guOff = e * nExpertFfn * nEmb;
-                gate[s] = weights.expertQuantized(p + "ffn_gate_exps.weight", guOff, nExpertFfn, nEmb);
-                up[s] = weights.expertQuantized(p + "ffn_up_exps.weight", guOff, nExpertFfn, nEmb);
-                down[s] = weights.expertQuantized(p + "ffn_down_exps.weight",
-                        e * nEmb * nExpertFfn, nEmb, nExpertFfn);
-            }
+            QuantizedWeight[] gate = MoeBlock.expertSlices(weights, p + "ffn_gate_exps.weight",
+                    sel.indices(), nExpertFfn, nEmb);
+            QuantizedWeight[] up = MoeBlock.expertSlices(weights, p + "ffn_up_exps.weight",
+                    sel.indices(), nExpertFfn, nEmb);
+            QuantizedWeight[] down = MoeBlock.expertSlices(weights, p + "ffn_down_exps.weight",
+                    sel.indices(), nEmb, nExpertFfn);
             routed = MoeBlock.routedExpertsQuantized(backend, x, nEmb, nExpertFfn, gate, up, down,
                     sel.indices(), sel.weights());
         } else {
@@ -454,27 +451,12 @@ public final class DeepSeekTransformer extends Transformer {
     }
 
     private void embedRow(int tok, float[] dst) {
-        QuantizedWeight emb = weights.quantizedWeight("token_embd.weight");
-        if (emb != null) {
-            int id = tok >= 0 && tok < emb.rows() ? tok : 1;
-            emb.getRow(id, dst);
-            return;
-        }
-        FloatTensor t = weights.get("token_embd.weight"); // [vocab][nEmb]
-        int vocab = (int) t.shape()[0];
-        int id = tok >= 0 && tok < vocab ? tok : 1;
-        System.arraycopy(t.data(), id * nEmb, dst, 0, nEmb);
+        embedTokenRow(tok, dst);
     }
 
     /** {@code y = W x} for a 2-D weight, dispatching to the quantized path when packed. */
     private float[] linear(String name, float[] x, int inDim) {
-        QuantizedWeight qw = weights.quantizedWeight(name);
-        FloatTensor xt = FloatTensor.of(x, 1, inDim);
-        if (qw != null) {
-            return backend.matmulQuantized(xt, qw).data();
-        }
-        FloatTensor w = weights.get(name);
-        return backend.matmul(xt, FloatTensor.of(w.data(), w.shape()[0], w.shape()[1])).data();
+        return matmulWeight(FloatTensor.of(x, 1, inDim), name).data();
     }
 
     /**
@@ -578,15 +560,6 @@ public final class DeepSeekTransformer extends Transformer {
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
         throw new UnsupportedOperationException(
                 "DeepSeek hidden-state extraction is not implemented");
-    }
-
-    /** Diagnostics: CPU-fallback operation counters (e.g. mla_decode on non-CUDA). */
-    public Map<String, Long> cpuFallbackCounts() {
-        Map<String, Long> out = new java.util.TreeMap<>();
-        for (Map.Entry<String, java.util.concurrent.atomic.AtomicLong> e : cpuFallbacks.entrySet()) {
-            out.put(e.getKey(), e.getValue().get());
-        }
-        return out;
     }
 
     @Override

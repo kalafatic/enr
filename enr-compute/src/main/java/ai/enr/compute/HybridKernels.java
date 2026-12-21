@@ -53,6 +53,20 @@ public interface HybridKernels {
     }
 
     /**
+     * Mamba-2 selective-SSM layer over the projected xBC|z|dt stream. Updates
+     * persistent convolution and SSM state and returns the normalized/gated
+     * mixer output [seq][dInner] before the ssm_out projection. Returns null
+     * when this backend does not implement Mamba-2 acceleration.
+     */
+    default float[] mamba2Forward(float[] projection, int seq, int dInner, int dState,
+                                  int nHead, int nGroup, int dConv,
+                                  float[] convKernel, float[] convBias, float[] dtBias,
+                                  float[] a, float[] d, float[] normWeight,
+                                  float[] convState, float[] ssmState, float eps) {
+        return null;
+    }
+
+    /**
      * Fused Q8_0 SwiGLU MLP (gate/up/down) keeping intermediate activations on
      * the device. Returns null when the weights/shapes are not eligible.
      */

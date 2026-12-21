@@ -142,6 +142,7 @@ public final class GgufReader {
                         + "'" + unsupportedFamilyHint(archFamily)
                         + " (supported: " + supportedFamilies() + ")");
             }
+            prefix = resolveMetadataPrefix(kv, prefix, archFamily);
 
             Architecture architecture = parseArchitecture(kv, prefix, archFamily);
             TokenizerInfo tokenizer = parseTokenizer(kv, prefix);
@@ -379,29 +380,62 @@ public final class GgufReader {
     }
 
     /**
-     * Metadata key prefix for "llama-layout" families — RMSNorm + SwiGLU FFN +
-     * interleaved RoPE with the canonical {@code token_embd / blk.N.attn_* /
-     * blk.N.ffn_* / output_norm} tensor names. These families share the same
-     * transformer executor and differ only in their metadata namespace and
-     * per-model hyperparameters. Returns {@code null} for unsupported families.
+     * Supported GGUF family to metadata namespace map. Llama-layout legacy
+     * exports share the {@code llama.*} namespace; remaining families keep their
+     * own namespace. One table drives both lookup and the supported-family
+     * error list so they cannot drift apart.
      */
+    private static final Map<String, String> FAMILY_METADATA_PREFIX = familyMetadataPrefixes();
+
+    private static Map<String, String> familyMetadataPrefixes() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("llama", "llama");
+        m.put("mistral", "llama"); // legacy llama.* key namespace
+        m.put("stablelm", "llama");
+        for (String family : List.of("qwen2", "qwen3", "yi", "internlm2")) {
+            m.put(family, family);
+        }
+        // Hybrid Qwen3.5 / Qwen3-Next and Qwen4 experimental hybrids.
+        for (String family : List.of("qwen35", "qwen3next", "qwen3_5", "qwen4exp")) {
+            m.put(family, family);
+        }
+        // DeepSeek native and standard dense/hybrid families.
+        for (String family : List.of("deepseek", "deepseek2",
+                "gemma", "gemma2", "gemma3", "phi2", "phi3", "phimoe", "nemotron",
+                "mimo2", "nemotron_h", "nemotron_h_moe")) {
+            m.put(family, family);
+        }
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** Metadata key prefix for supported GGUF families. */
     private static String metadataPrefix(String family) {
-        return switch (family) {
-            case "llama", "mistral", "stablelm" -> "llama"; // reuse llama.* keys
-            case "qwen2", "qwen3", "yi", "internlm2" -> family;
-            // Hybrid Qwen3.5 / Qwen3-Next: Gated DeltaNet + gated full attention.
-            // Executed by the shared HybridTransformer.
-            case "qwen35", "qwen3next", "qwen3_5" -> family;
-            // Qwen4 experimental hybrid (DeltaNet + QSA attention + MoE + hyper-connections).
-            case "qwen4exp" -> family;
-            // DeepSeek V2/V2-Lite/V3/V3.1/R1 native MLA + MoE architecture.
-            case "deepseek2" -> family;
-            default -> null;
-        };
+        return FAMILY_METADATA_PREFIX.get(family);
+    }
+
+    private static String resolveMetadataPrefix(Map<String, Object> kv, String configured, String family) {
+        if (kv.containsKey(configured + ".embedding_length")
+                || kv.containsKey(configured + ".block_count")) {
+            return configured;
+        }
+        if (kv.containsKey(family + ".embedding_length")
+                || kv.containsKey(family + ".block_count")) {
+            return family;
+        }
+        for (String key : kv.keySet()) {
+            if (!key.endsWith(".embedding_length")) {
+                continue;
+            }
+            String candidate = key.substring(0, key.length() - ".embedding_length".length());
+            if (kv.containsKey(candidate + ".block_count")) {
+                return candidate;
+            }
+        }
+        return configured;
     }
 
     private static String supportedFamilies() {
-        return "llama, mistral, stablelm, qwen2, qwen3, yi, internlm2, qwen35, qwen3next, qwen3_5, qwen4exp, deepseek2";
+        return String.join(", ", FAMILY_METADATA_PREFIX.keySet());
     }
 
     /**
@@ -410,15 +444,10 @@ public final class GgufReader {
      */
     private static String unsupportedFamilyHint(String family) {
         return switch (family) {
-            case "qwen4exp" ->
-                    " (Qwen4 experimental hybrid SSM+MoE is not implemented; "
-                            + "use a standard qwen3 GGUF or the Ollama provider)";
-            case "nemotronh", "mamba", "mamba2" ->
-                    " (hybrid SSM/Mamba architectures are not implemented; use the Ollama provider)";
-            case "deepseek" ->
-                    " (DeepSeek V1 uses standard MHA, not the native MLA executor)";
             case "deepseek2-ocr", "deepseek32", "deepseek4", "deepseek41" ->
                     " (this DeepSeek variant has architecture semantics not yet implemented)";
+            case "gemma3n", "gemma4", "gemma-embedding" ->
+                    " (this Gemma variant has topology not yet implemented)";
             default -> "";
         };
     }
@@ -435,12 +464,22 @@ public final class GgufReader {
             }
         }
         int dModel = kvInt(kv, prefix + ".embedding_length", 0);
-        int dff = kvInt(kv, prefix + ".feed_forward_length", 0);
+        int[] headArr = kvIntScalarOrArray(kv, prefix + ".attention.head_count");
+        int numHeads = headArr.length == 0 ? 0 : (headArr.length == 1 ? headArr[0] : maxPositive(headArr));
+        int[] ffArr = kvIntScalarOrArray(kv, prefix + ".feed_forward_length");
+        int dff = ffArr.length == 0 ? 0 : (ffArr.length == 1 ? ffArr[0] : maxPositive(ffArr));
         int numBlocks = kvInt(kv, prefix + ".block_count", 0);
-        int numHeads = kvInt(kv, prefix + ".attention.head_count", 0);
-        int numKvHeads = kvInt(kv, prefix + ".attention.head_count_kv", numHeads);
+        int[] kvHeadArr = kvIntScalarOrArray(kv, prefix + ".attention.head_count_kv");
+        int numKvHeads = kvHeadArr.length == 0 ? numHeads
+                : (kvHeadArr.length == 1 ? kvHeadArr[0] : maxPositive(kvHeadArr));
         int context = kvInt(kv, prefix + ".context_length", 0);
-        float normEps = (float) kvDouble(kv, prefix + ".attention.layer_norm_rms_epsilon", 1e-5);
+        boolean hasRmsEps = kv.containsKey(prefix + ".attention.layer_norm_rms_epsilon");
+        boolean hasLnEps = kv.containsKey(prefix + ".attention.layer_norm_epsilon");
+        float normEps = hasRmsEps
+                ? (float) kvDouble(kv, prefix + ".attention.layer_norm_rms_epsilon", 1e-5)
+                : hasLnEps
+                        ? (float) kvDouble(kv, prefix + ".attention.layer_norm_epsilon", 1e-5)
+                        : 1e-5f;
         float ropeTheta = (float) kvDouble(kv, prefix + ".rope.freq_base", 10000.0);
         long ropeDim = kvLong(kv, prefix + ".rope.dimension_count", 0);
 
@@ -460,13 +499,22 @@ public final class GgufReader {
                 .numBlocks(numBlocks)
                 .dff(dff)
                 .maxSeqLen(context > 0 ? context : 2048)
-                .normType("rms_norm")
+                .normType(hasRmsEps || !hasLnEps ? "rms_norm" : "layer_norm")
                 .normEps(normEps)
                 .activationType("swiglu")
                 .positionalEncoding("rope")
                 .ropeTheta(ropeTheta);
         if (ropeDim > 0) {
             arch.ropeDim((int) ropeDim);
+        }
+        if (headArr.length > 1) {
+            arch.headCountLayers(headArr);
+        }
+        if (kvHeadArr.length > 1) {
+            arch.headCountKvLayers(kvHeadArr);
+        }
+        if (ffArr.length > 1) {
+            arch.feedForwardLayers(ffArr);
         }
         // Linear RoPE scaling (legacy key + the newer scaling.factor form).
         // freq_scale = 1/factor; e.g. deepseek-coder scale_linear=4 => 0.25.
@@ -491,15 +539,27 @@ public final class GgufReader {
         int fullAttentionInterval = (int) kvLong(kv, prefix + ".full_attention_interval", 0);
         if (fullAttentionInterval > 0) {
             arch.fullAttentionInterval(fullAttentionInterval);
-            arch.ssmConvKernel((int) kvLong(kv, prefix + ".ssm.conv_kernel", 0));
-            arch.ssmStateSize((int) kvLong(kv, prefix + ".ssm.state_size", 0));
-            arch.ssmGroupCount((int) kvLong(kv, prefix + ".ssm.group_count", 0));
-            arch.ssmInnerSize((int) kvLong(kv, prefix + ".ssm.inner_size", 0));
-            arch.ssmTimeStepRank((int) kvLong(kv, prefix + ".ssm.time_step_rank", 0));
-            arch.ropeSections(kvIntArray(kv, prefix + ".rope.dimension_sections"));
+        }
+        int ssmConv = (int) kvLong(kv, prefix + ".ssm.conv_kernel", 0);
+        int ssmState = (int) kvLong(kv, prefix + ".ssm.state_size", 0);
+        int ssmGroups = (int) kvLong(kv, prefix + ".ssm.group_count", 0);
+        int ssmInner = (int) kvLong(kv, prefix + ".ssm.inner_size", 0);
+        int ssmDtRank = (int) kvLong(kv, prefix + ".ssm.time_step_rank", 0);
+        if (ssmConv > 0) arch.ssmConvKernel(ssmConv);
+        if (ssmState > 0) arch.ssmStateSize(ssmState);
+        if (ssmGroups > 0) arch.ssmGroupCount(ssmGroups);
+        if (ssmInner > 0) arch.ssmInnerSize(ssmInner);
+        if (ssmDtRank > 0) arch.ssmTimeStepRank(ssmDtRank);
+        arch.ropeSections(kvIntArray(kv, prefix + ".rope.dimension_sections"));
+        if ("nemotron_h".equals(family) || "nemotron_h_moe".equals(family)) {
+            arch.positionalEncoding("none");
+        }
+        boolean[] recurrentLayers = kvBoolArray(kv, prefix + ".attention.recurrent_layers");
+        if (recurrentLayers.length > 0) {
+            arch.recurrentLayers(recurrentLayers);
         }
 
-        // Qwen4 (qwen4exp): MoE, hyper-connections, QSA indexer, PLE, MTP metadata.
+        // Shared MoE metadata (Qwen4, MiMo2, DeepSeek V1/V2, Nemotron-H).
         int experts = (int) kvLong(kv, prefix + ".expert_count", 0);
         if (experts > 0) {
             arch.expertCount(experts);
@@ -507,6 +567,16 @@ public final class GgufReader {
             arch.expertFfnLength((int) kvLong(kv, prefix + ".expert_feed_forward_length", 0));
             arch.expertSharedFfnLength((int) kvLong(kv, prefix + ".expert_shared_feed_forward_length", 0));
         }
+        arch.expertSharedCount((int) kvLong(kv, prefix + ".expert_shared_count", 0));
+        arch.expertGroupCount((int) kvLong(kv, prefix + ".expert_group_count", 0));
+        arch.expertGroupUsedCount((int) kvLong(kv, prefix + ".expert_group_used_count", 0));
+        arch.expertWeightsScale((float) kvDouble(kv, prefix + ".expert_weights_scale", 0.0));
+        arch.expertWeightsNorm(kvLong(kv, prefix + ".expert_weights_norm", 0) != 0);
+        arch.expertGatingFunc((int) kvLong(kv, prefix + ".expert_gating_func", -1));
+        arch.leadingDenseBlockCount((int) kvLong(kv, prefix + ".leading_dense_block_count", 0));
+        arch.moeLatentSize((int) kvLong(kv, prefix + ".moe_latent_size", 0));
+
+        // Qwen4 (qwen4exp): hyper-connections, QSA indexer, PLE, MTP metadata.
         int hc = (int) kvLong(kv, prefix + ".hyper_connection.count", 0);
         if (hc > 0) {
             arch.hcCount(hc);
@@ -533,8 +603,7 @@ public final class GgufReader {
         arch.pleEosTokenId((int) kvLong(kv, prefix + ".ple.eos_token_id", -1));
         arch.compressRatios(kvIntArray(kv, prefix + ".attention.compress_ratios"));
 
-        // DeepSeek V2/V3/R1 (deepseek2): MLA low-rank ranks, MLA head dims, dense lead,
-        // shared/grouped experts, routing weights, YaRN RoPE and attention temperature.
+        // DeepSeek MLA metadata (deepseek2) and shared DeepSeek rope/temperature keys.
         int keyMla = (int) kvLong(kv, prefix + ".attention.key_length_mla", 0);
         int valueMla = (int) kvLong(kv, prefix + ".attention.value_length_mla", 0);
         int kvLora = (int) kvLong(kv, prefix + ".attention.kv_lora_rank", 0);
@@ -550,21 +619,79 @@ public final class GgufReader {
             } else if (arch.valueLength() > 0) {
                 arch.vHeadDim(arch.valueLength());
             }
-            arch.leadingDenseBlockCount((int) kvLong(kv, prefix + ".leading_dense_block_count", 0));
-            arch.expertSharedCount((int) kvLong(kv, prefix + ".expert_shared_count", 0));
-            arch.expertGroupCount((int) kvLong(kv, prefix + ".expert_group_count", 0));
-            arch.expertGroupUsedCount((int) kvLong(kv, prefix + ".expert_group_used_count", 0));
-            arch.expertWeightsScale((float) kvDouble(kv, prefix + ".expert_weights_scale", 0.0));
-            arch.expertWeightsNorm(kvLong(kv, prefix + ".expert_weights_norm", 0) != 0);
-            arch.ropeScalingType(kvString(kv, prefix + ".rope.scaling.type", ""));
-            arch.ropeYarnLogMul((float) kvDouble(kv, prefix + ".rope.scaling.yarn_log_multiplier", 0.0));
-            arch.ropeYarnExtFactor((float) kvDouble(kv, prefix + ".rope.scaling.yarn_ext_factor", 0.0));
-            arch.ropeYarnBetaFast((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_fast", 0.0));
-            arch.ropeYarnBetaSlow((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_slow", 0.0));
-            arch.attentionTempScale((float) kvDouble(kv, prefix + ".attention.temperature_scale", 0.0));
-            arch.attentionTempLength((int) kvLong(kv, prefix + ".attention.temperature_length", 0));
+        }
+        arch.ropeScalingType(kvString(kv, prefix + ".rope.scaling.type", ""));
+        arch.ropeYarnLogMul((float) kvDouble(kv, prefix + ".rope.scaling.yarn_log_multiplier", 0.0));
+        arch.ropeYarnExtFactor((float) kvDouble(kv, prefix + ".rope.scaling.yarn_ext_factor", 0.0));
+        arch.ropeYarnBetaFast((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_fast", 0.0));
+        arch.ropeYarnBetaSlow((float) kvDouble(kv, prefix + ".rope.scaling.yarn_beta_slow", 0.0));
+        arch.attentionTempScale((float) kvDouble(kv, prefix + ".attention.temperature_scale", 0.0));
+        arch.attentionTempLength((int) kvLong(kv, prefix + ".attention.temperature_length", 0));
+
+        // Dense attention/FFN extensions (Gemma2/3, MiMo2, etc.).
+        arch.attentionValueScale((float) kvDouble(kv, prefix + ".attention.value_scale", 1.0));
+        arch.attentionLogitSoftcap((float) kvDouble(kv, prefix + ".attn_logit_softcapping", 0.0));
+        arch.finalLogitSoftcap((float) kvDouble(kv, prefix + ".final_logit_softcapping", 0.0));
+        int sw = (int) kvLong(kv, prefix + ".attention.sliding_window", 0);
+        if (sw > 0) {
+            arch.slidingWindow(sw);
+        }
+        Object swPattern = kv.get(prefix + ".attention.sliding_window_pattern");
+        if (swPattern instanceof Number n && n.longValue() > 0) {
+            arch.slidingWindowPattern((int) n.longValue());
+        } else if (swPattern instanceof List<?> list) {
+            boolean[] pattern = new boolean[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                Object o = list.get(i);
+                pattern[i] = o instanceof Boolean b ? b : o instanceof Number n && n.longValue() != 0;
+            }
+            if (pattern.length > 0) {
+                arch.slidingWindowLayers(pattern);
+            }
+        }
+        float swTheta = (float) kvDouble(kv, prefix + ".rope.freq_base_swa", 0.0);
+        if (swTheta > 0f) {
+            arch.slidingWindowRopeTheta(swTheta);
         }
         return arch;
+    }
+
+    /** Reads a metadata value that may be a scalar or an array as an int array. */
+    private int[] kvIntScalarOrArray(Map<String, Object> kv, String key) throws LoadException {
+        Object v = kv.get(key);
+        if (v instanceof Number n) {
+            long value = n.longValue();
+            if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
+                throw new LoadException("GGUF metadata " + key + " is out of range: " + value);
+            }
+            return new int[]{(int) value};
+        }
+        if (!(v instanceof List<?> list)) {
+            return new int[0];
+        }
+        int[] out = new int[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            Object o = list.get(i);
+            if (!(o instanceof Number n)) {
+                throw new LoadException("GGUF metadata array " + key + " contains a non-number");
+            }
+            long value = n.longValue();
+            if (value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
+                throw new LoadException("GGUF metadata " + key + " element is out of range: " + value);
+            }
+            out[i] = (int) value;
+        }
+        return out;
+    }
+
+    private static int maxPositive(int[] values) {
+        int max = 0;
+        for (int v : values) {
+            if (v > max) {
+                max = v;
+            }
+        }
+        return max;
     }
 
     /** Copies a 64-bit metadata list (e.g. PLE layer multipliers) into a long array. */
@@ -595,6 +722,20 @@ public final class GgufReader {
         return out;
     }
 
+    /** Copies a boolean metadata list (e.g. attention.recurrent_layers) into a boolean array. */
+    private boolean[] kvBoolArray(Map<String, Object> kv, String key) {
+        Object v = kv.get(key);
+        if (!(v instanceof List<?> list)) {
+            return new boolean[0];
+        }
+        boolean[] out = new boolean[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            Object o = list.get(i);
+            out[i] = o instanceof Boolean b ? b : o instanceof Number n && n.longValue() != 0;
+        }
+        return out;
+    }
+
     private TokenizerInfo parseTokenizer(Map<String, Object> kv, String prefix) {
         TokenizerInfo tok = new TokenizerInfo().type("BPE");
         int vocabSize = (int) kvLong(kv, prefix + ".vocab_size", 0);
@@ -609,6 +750,12 @@ public final class GgufReader {
         tok.padTokenId((int) kvLong(kv, "tokenizer.ggml.padding_token_id", 0));
         tok.preTokenizer(kvString(kv, "tokenizer.ggml.pre", ""));
         tok.chatTemplate(kvString(kv, "tokenizer.chat_template", ""));
+        Object addSpace = kv.get("tokenizer.ggml.add_space_prefix");
+        if (addSpace instanceof Boolean b) {
+            tok.addSpacePrefix(b);
+        } else if (addSpace instanceof Number n) {
+            tok.addSpacePrefix(n.longValue() != 0);
+        }
 
         Object tokensObj = kv.get("tokenizer.ggml.tokens");
         if (tokensObj instanceof List<?> tokens) {

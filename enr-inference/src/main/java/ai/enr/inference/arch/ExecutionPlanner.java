@@ -14,6 +14,11 @@ import java.util.List;
 public final class ExecutionPlanner {
 
     public ExecutionPlan plan(ArchitectureDescriptor descriptor, RuntimeCapabilities runtime) {
+        return plan(descriptor, runtime, ArchitectureAdapter.SupportStatus.EXPERIMENTAL);
+    }
+
+    public ExecutionPlan plan(ArchitectureDescriptor descriptor, RuntimeCapabilities runtime,
+                              ArchitectureAdapter.SupportStatus supportStatus) {
         List<MissingCapability> missing = new ArrayList<>();
         for (Capability capability : descriptor.requiredCapabilities()) {
             if (runtime.executable().contains(capability)) {
@@ -24,6 +29,7 @@ public final class ExecutionPlanner {
                     : "not implemented in the shared execution engine";
             missing.add(new MissingCapability(capability, reason));
         }
-        return new ExecutionPlan(descriptor, missing.isEmpty(), List.copyOf(missing));
+        return new ExecutionPlan(descriptor, missing.isEmpty(), List.copyOf(missing),
+                supportStatus == null ? ArchitectureAdapter.SupportStatus.EXPERIMENTAL : supportStatus);
     }
 }

@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+BENCH BEGIN label=phi2 kind=STANDARD/phi2 model=phi-2.Q4_K_M.gguf arch=phi2 warmMs=3590.64 steadyVramMB=1706.26
+BENCH PREFILL label=phi2 tokens=32 medianMs=85.661 p95Ms=85.790 medianTokensPerSec=373.56 ttftMs=85.661
+BENCH DECODE label=phi2 tokens=8 meanMs=6.473 medianMs=5.454 p95Ms=13.675 maxMs=13.675 meanTokensPerSec=154.48 greedy=[2206, 49228, 32278, 24812, 11, 41997, 290, 29052]
+BENCH BATCH_SEQ label=phi2 batchedMs=85.661 sequentialMs=171.307 batchedTokensPerSec=373.56 sequentialTokensPerSec=186.80
+BENCH CONCURRENCY label=phi2 sessions=4 tokensPerSession=4 singleTaskMs=104.82 singleDecodeTokensPerSec=38.16 concurrentWallMs=434.32 concurrentDecodeTokensPerSec=36.84 latencyP50Ms=215.53 latencyP95Ms=434.05
+BENCH OVERHEAD label=phi2 kernelLaunches=1192 kernelMs=92.771 launchHostMs=6.080 nonKernelWallMs=5.123 totalWallMs=97.894 nonKernelPercent=5.2
+BENCH DONE label=phi2 fallbacks={} steadyVramMB=1706.26 endVramMB=1706.26 peakVramMB=1925.57

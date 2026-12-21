@@ -1,0 +1,53 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+phi2 cuda load=1446.3ms vram=1706.3MB
+phi2 cuda prefill=34.6ms (144.34 tok/s) first=6342
+phi2 cuda decode=5.9ms (169.30 tok/s) second=13
+phi2 cuda batch-vs-seq maxDiff=4.059e-04 relRms=3.373e-05 argmax 6342 vs 6342
+phi2 cuda-vs-cpu maxAbsDiff=7.4100e-04 relRms=6.5010e-05 seq-vs-cpu maxAbsDiff=6.9094e-04 relRms=6.5830e-05
+phi2 cpuReferenceFallbacks={}
+phi3 cuda load=866.2ms vram=2281.9MB
+phi3 cuda prefill=39.5ms (151.88 tok/s) first=3681
+phi3 cuda decode=7.2ms (139.26 tok/s) second=29889
+phi3 cuda batch-vs-seq maxDiff=1.526e-05 relRms=1.216e-06 argmax 3681 vs 3681
+phi3 cuda-vs-cpu maxAbsDiff=1.2112e-04 relRms=1.3597e-05 seq-vs-cpu maxAbsDiff=1.3065e-04 relRms=1.4593e-05
+phi3 cpuReferenceFallbacks={}
+nemotron cuda load=1974.8ms vram=2566.9MB
+nemotron cuda prefill=29.2ms (205.47 tok/s) first=8045
+nemotron cuda decode=5.0ms (200.88 tok/s) second=252327
+nemotron cuda batch-vs-seq maxDiff=7.629e-06 relRms=6.901e-07 argmax 8045 vs 8045
+nemotron cuda-vs-cpu maxAbsDiff=1.6212e-05 relRms=1.4191e-06 seq-vs-cpu maxAbsDiff=1.5140e-05 relRms=1.4922e-06
+nemotron cpuReferenceFallbacks={}
+gemma cuda load=855.2ms vram=1555.7MB
+gemma cuda prefill=20.7ms (289.30 tok/s) first=7127
+gemma cuda decode=3.3ms (305.98 tok/s) second=235265
+gemma cuda batch-vs-seq maxDiff=2.289e-05 relRms=1.299e-07 argmax 7127 vs 7127
+gemma cuda-vs-cpu maxAbsDiff=9.9182e-05 relRms=6.7585e-07 seq-vs-cpu maxAbsDiff=8.3923e-05 relRms=6.8609e-07
+gemma cpuReferenceFallbacks={}
+gemma2 cuda load=860.2ms vram=1624.4MB
+gemma2 cuda prefill=21.0ms (285.16 tok/s) first=235292
+gemma2 cuda decode=4.2ms (240.00 tok/s) second=109
+gemma2 cuda batch-vs-seq maxDiff=8.583e-06 relRms=1.923e-07 argmax 235292 vs 235292
+gemma2 cuda-vs-cpu maxAbsDiff=1.8418e-05 relRms=6.0785e-07 seq-vs-cpu maxAbsDiff=1.9372e-05 relRms=5.9950e-07
+gemma2 cpuReferenceFallbacks={dense_custom_attention=26}
+gemma3 cuda load=266.0ms vram=287.1MB
+gemma3 cuda prefill=2.7ms (2189.45 tok/s) first=9079
+gemma3 cuda decode=1.6ms (620.76 tok/s) second=236761
+gemma3 cuda batch-vs-seq maxDiff=2.480e-05 relRms=9.662e-07 argmax 9079 vs 9079
+gemma3 cuda-vs-cpu maxAbsDiff=3.2425e-05 relRms=9.5605e-07 seq-vs-cpu maxAbsDiff=4.5776e-05 relRms=1.5078e-06
+gemma3 cpuReferenceFallbacks={dense_custom_attention=15}
+qwen3 cuda load=221.1ms vram=393.7MB
+qwen3 cuda prefill=6.6ms (759.39 tok/s) first=12095
+qwen3 cuda decode=2.1ms (475.57 tok/s) second=13
+qwen3 cuda batch-vs-seq maxDiff=1.478e-05 relRms=7.544e-07 argmax 12095 vs 12095
+qwen3 cuda-vs-cpu maxAbsDiff=6.5804e-05 relRms=3.5436e-06 seq-vs-cpu maxAbsDiff=7.5340e-05 relRms=3.9627e-06
+qwen3 cpuReferenceFallbacks={}

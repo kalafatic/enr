@@ -1,0 +1,28 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/git/enr-221126/enr-compute-cuda/target/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+qwen4 prefill CPU-vs-CUDA maxDiff=0.000019 argmax=11751
+qwen4 prefill CPU=31305.1ms CUDA=2746.6ms speedup=11.40x argmax=11751
+qwen4 decode 0 CPU-vs-CUDA maxDiff=0.000015 argmax=13
+qwen4 decode 1 CPU-vs-CUDA maxDiff=0.000015 argmax=561
+qwen4 CUDA concurrent sessions identical argmax=11751
+qwen4 cancellation reason=CANCELLED generated=2
+qwen4 seeded sampling deterministic tokens=[11751, 11]
+Dec 19, 2026 8:16:05 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model qwen4 from /home/petr/.enr/models/qwen4/qwen4.gguf on backend cuda (56376690560 params, 215060 MB)
+Dec 19, 2026 8:16:28 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model qwen4 (compute backend released)
+qwen4 runtime cycle=0 loaded/inferred/unloaded tokens=[11751] backendClosed=true vramAfterUnload=0
+Dec 19, 2026 8:16:29 PM ai.enr.runtime.ModelManager load
+INFO: Loaded model qwen4 from /home/petr/.enr/models/qwen4/qwen4.gguf on backend cuda (56376690560 params, 215060 MB)
+Dec 19, 2026 8:16:53 PM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model qwen4 (compute backend released)
+qwen4 runtime cycle=1 loaded/inferred/unloaded tokens=[11751] backendClosed=true vramAfterUnload=0

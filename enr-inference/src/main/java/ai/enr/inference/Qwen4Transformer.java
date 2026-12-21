@@ -2,23 +2,27 @@ package ai.enr.inference;
 
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.HybridKernels;
+import ai.enr.core.gguf.GgufQuant;
 import ai.enr.core.tensor.FloatTensor;
 import ai.enr.core.tensor.QuantizedWeight;
 import ai.enr.loader.api.Architecture;
 
 /**
- * Qwen4 ({@code qwen4exp}) execution components, reusing the shared engine
- * primitives ({@link GatedDeltaNet}, {@link HybridOps}, {@link HyperConnection},
- * {@link MoeRouting}, {@link MoeBlock}) and packed quantized weights.
+ * Qwen4 ({@code qwen4exp}) executor, reusing the shared engine primitives
+ * ({@link GatedDeltaNet}, {@link HybridOps}, {@link HyperConnection},
+ * {@link MoeRouting}, {@link MoeBlock}, {@link QsaIndexer}) and packed
+ * quantized weights.
  *
- * <p>Currently implements the real <b>trunk delta layer</b>: hyper-connection
- * attention mix → Gated DeltaNet (combined qkvz / beta-alpha, causal conv, tiled
- * value heads, <b>sigmoid</b> gated norm) → hyper-connection combine →
- * hyper-connection FFN mix → 256-expert top-8 MoE + gated shared expert →
- * hyper-connection combine, all with actual GGUF weights.</p>
+ * <p>Implements the full trunk: hyper-connection mixes, Gated DeltaNet linear
+ * layers (combined qkvz / beta-alpha, causal conv, tiled value heads, sigmoid
+ * gated norm), QSA full-attention layers (gated GQA with the k-pool lightning
+ * indexer selection), PLE n-gram embeddings, and the 256-expert top-8 MoE plus
+ * gated shared expert.</p>
  *
- * <p>Not yet implemented (and therefore reported as such, never approximated):
- * the QSA attention layer and the PLE n-gram embedding layer.</p>
+ * <p>The MTP block is an optional auxiliary draft head and is not executed by
+ * this primary next-token executor; {@link #forwardHidden(int[], KVCache)} is
+ * not implemented because Qwen4's final hyper-connection output state is not a
+ * single per-token residual stream.</p>
  */
 public final class Qwen4Transformer extends Transformer {
 
@@ -43,10 +47,11 @@ public final class Qwen4Transformer extends Transformer {
     private final int headVDim;
     private final int convKernel;
 
-    // MoE
+    // MoE / dense FFN
     private final int nExpert;
     private final int nExpertUsed;
     private final int nExpFfn;
+    private final int nShexpFfn;
 
     // attention
     private final int heads;
@@ -57,8 +62,15 @@ public final class Qwen4Transformer extends Transformer {
     private final float attentionScale;
     private final int trunkLayers;
     private final boolean[] attentionLayer;
-    /** Model's QSA indexer top-k; dense attention is exact only up to this length. */
+
+    // QSA attention indexer
+    private final int indexerHeads;
+    private final int indexerDim;
     private final int indexerTopK;
+    private final int[] compressRatio;
+    /** Non-zero => QSA k-pool indexer active for the model's full-attention layers. */
+    private final boolean qsaEnabled;
+    private final int qsaKpool;
 
     // PLE (layer 1 only)
     private final boolean[] isPle;
@@ -73,8 +85,6 @@ public final class Qwen4Transformer extends Transformer {
     private final int pleEos;
     private final int pleConvDim;
     private final HybridKernels hybridKernels;
-    private final java.util.Map<String, java.util.concurrent.atomic.AtomicLong> cpuFallbacks =
-            new java.util.concurrent.ConcurrentHashMap<>();
 
     public Qwen4Transformer(Architecture arch, ModelWeights weights, ComputeBackend backend) {
         this(arch, TransformerConfig.from(arch), weights, backend);
@@ -101,21 +111,85 @@ public final class Qwen4Transformer extends Transformer {
         this.convKernel = arch.ssmConvKernel();
         this.nExpert = arch.expertCount();
         this.nExpertUsed = arch.expertUsedCount();
-        this.nExpFfn = arch.expertFfnLength();
+        this.nExpFfn = arch.expertFfnLength() > 0
+                ? arch.expertFfnLength()
+                : Math.max(1, arch.dff() / Math.max(1, nExpertUsed));
+        this.nShexpFfn = arch.expertSharedFfnLength() > 0
+                ? arch.expertSharedFfnLength() : nExpFfn;
 
         this.heads = arch.numHeads();
         this.kvHeads = arch.numKvHeads();
         this.headDim = arch.keyLength();
-        this.ropeDim = arch.ropeDim();
+        this.ropeDim = Math.min(Math.max(0, arch.ropeDim()), headDim);
         this.ropeTheta = arch.ropeTheta();
         this.attentionScale = 1.0f / (float) Math.sqrt(headDim);
         this.trunkLayers = arch.numBlocks() - Math.max(0, arch.nextnPredictLayers());
+        this.indexerHeads = arch.indexerHeadCount();
+        this.indexerDim = arch.indexerKeyLength();
         this.indexerTopK = arch.indexerTopK();
+        this.compressRatio = arch.compressRatios();
         this.attentionLayer = new boolean[trunkLayers];
         int interval = arch.fullAttentionInterval() > 0 ? arch.fullAttentionInterval() : 4;
+        boolean[] recurrent = arch.recurrentLayers();
         for (int i = 0; i < trunkLayers; i++) {
-            attentionLayer[i] = (i + 1) % interval == 0;
+            attentionLayer[i] = recurrent.length > i ? !recurrent[i] : (i + 1) % interval == 0;
         }
+        if (hc <= 1) {
+            throw new IllegalStateException("Qwen4 hyper_connection.count must be greater than one, got " + hc);
+        }
+        if (heads <= 0 || kvHeads <= 0 || headDim <= 0 || heads % kvHeads != 0) {
+            throw new IllegalStateException("Invalid Qwen4 attention dimensions: heads=" + heads
+                    + " kvHeads=" + kvHeads + " headDim=" + headDim);
+        }
+        if (trunkLayers <= 0) {
+            throw new IllegalStateException("Qwen4 has no trunk layers");
+        }
+        if (!attentionLayer[trunkLayers - 1]) {
+            throw new IllegalStateException("Qwen4 executor requires the last trunk layer to be full "
+                    + "attention (full_attention_interval must divide the trunk block count)");
+        }
+        int kpool = 0;
+        for (int il = 0; il < compressRatio.length; il++) {
+            int r = compressRatio[il];
+            if (r == 0) {
+                continue;
+            }
+            if (r < 1) {
+                throw new IllegalStateException("Qwen4 compress_ratio must be >= 0, got " + r
+                        + " at layer " + il);
+            }
+            if (kpool != 0 && r != kpool) {
+                throw new IllegalStateException("Qwen4 QSA layers must share one compress ratio, got "
+                        + kpool + " and " + r);
+            }
+            kpool = r;
+        }
+        if (kpool > 0) {
+            if (indexerHeads <= 0 || indexerDim <= 0 || indexerTopK <= 0) {
+                throw new IllegalStateException("Qwen4 QSA compress ratios require indexer metadata: "
+                        + "head_count=" + indexerHeads + " key_length=" + indexerDim
+                        + " top_k=" + indexerTopK);
+            }
+            if (kpool == 1 || indexerTopK % kpool != 0) {
+                throw new IllegalStateException("Qwen4 QSA requires a compress ratio above 1 that "
+                        + "divides indexer top_k, got ratio=" + kpool + " top_k=" + indexerTopK);
+            }
+            for (int il = 0; il < Math.min(trunkLayers, compressRatio.length); il++) {
+                if (compressRatio[il] > 0 && attentionLayer[il]) {
+                    String p = "blk." + il + ".";
+                    String[] required = {p + "indexer.q_proj.weight", p + "indexer.k_proj.weight",
+                            p + "indexer.q_norm.weight", p + "indexer.k_norm.weight"};
+                    for (String name : required) {
+                        if (!weights.hasTensor(name)) {
+                            throw new IllegalStateException("Qwen4 QSA layer " + il
+                                    + " is missing indexer tensor " + name);
+                        }
+                    }
+                }
+            }
+        }
+        this.qsaEnabled = kpool > 0;
+        this.qsaKpool = kpool;
 
         this.isPle = new boolean[trunkLayers];
         for (int il : arch.pleLayers()) {
@@ -135,11 +209,12 @@ public final class Qwen4Transformer extends Transformer {
         this.pleConvDim = hcDim;
     }
 
-    /** Per-layer persistent state for recurrent DeltaNet and convolution. */
+    /** Per-layer persistent state for recurrent DeltaNet, convolution and QSA indexer caches. */
     public static final class State {
         final float[][] recurrent;
         final float[][] conv;
         final float[][] pleConv;
+        final QsaIndexer.Cache[] indexer;
         int prev1 = -1;
         int prev2 = -1;
         boolean hasPrev1;
@@ -154,6 +229,7 @@ public final class Qwen4Transformer extends Transformer {
             this.recurrent = new float[layers][];
             this.conv = new float[layers][];
             this.pleConv = new float[layers][];
+            this.indexer = new QsaIndexer.Cache[layers];
             for (int i = 0; i < layers; i++) {
                 this.conv[i] = new float[(convKernel - 1) * convDim];
                 if (pleHist > 0) {
@@ -179,6 +255,9 @@ public final class Qwen4Transformer extends Transformer {
                 }
                 if (pleConv[i] != null) {
                     java.util.Arrays.fill(pleConv[i], 0f);
+                }
+                if (indexer[i] != null) {
+                    indexer[i].reset();
                 }
             }
             prev1 = -1;
@@ -245,7 +324,7 @@ public final class Qwen4Transformer extends Transformer {
         float[] inject = new float[hc];
         for (int i = 0; i < hcLr; i++) {
             float v = loInject[i];
-            lo[i] = (float) (v / (1.0 + Math.exp(-v)));
+            lo[i] = HybridOps.silu(v);
         }
         System.arraycopy(loInject, hcLr, inject, 0, hc);
         float[] gate = matmulQ(upName, lo, hcLr); // [hcDim]
@@ -254,7 +333,7 @@ public final class Qwen4Transformer extends Transformer {
             double acc = 0.0;
             for (int s = 0; s < hc; s++) {
                 int idx = s * nEmb + n;
-                acc += xn[idx] * (1.0 / (1.0 + Math.exp(-gate[idx])));
+                acc += xn[idx] * HybridOps.sigmoid(gate[idx]);
             }
             mixed[n] = (float) (acc * inv);
         }
@@ -284,9 +363,9 @@ public final class Qwen4Transformer extends Transformer {
             // ssm_beta_alpha layout: beta rows then alpha rows
             float b = ba[h];
             float a = ba[numVHeads + h];
-            double sp = softplus(a + dtBias[h]);
+            double sp = HybridOps.softplus(a + dtBias[h]);
             g[h] = (float) (aLog[h] * sp);
-            beta[h] = (float) (1.0 / (1.0 + Math.exp(-b)));
+            beta[h] = (float) HybridOps.sigmoid(b);
         }
         // conv over qkv part (the first convDim of qkvz)
         float[] qkv = new float[convDim];
@@ -337,7 +416,7 @@ public final class Qwen4Transformer extends Transformer {
                 HybridOps.rmsNorm(core, rowOff, headVDim, ssmNorm, 0, eps);
                 for (int d = 0; d < headVDim; d++) {
                     // Qwen4 uses a sigmoid output gate (not silu)
-                    core[rowOff + d] *= (float) (1.0 / (1.0 + Math.exp(-z[hv * headVDim + d])));
+                    core[rowOff + d] *= (float) HybridOps.sigmoid(z[hv * headVDim + d]);
                 }
             }
         }
@@ -346,46 +425,40 @@ public final class Qwen4Transformer extends Transformer {
 
     /** 256-expert top-8 MoE + gated shared expert, using packed expert slices. */
     private float[] moe(String p, float[] x) {
+        if (nExpert <= 0) {
+            // Dense SwiGLU FFN path (qwen4exp supports n_expert == 0).
+            float[] sg = matmulQ(p + "ffn_gate.weight", x, nEmb);
+            float[] su = matmulQ(p + "ffn_up.weight", x, nEmb);
+            float[] h = new float[sg.length];
+            HybridOps.swiGlu(sg, 0, su, 0, h, 0, h.length);
+            return matmulQ(p + "ffn_down.weight", h, h.length);
+        }
         float[] router = matmulQ(p + "ffn_gate_inp.weight", x, nEmb); // [nExpert]
         MoeRouting.Selection sel = MoeRouting.topKSoftmax(router, nExpertUsed, 1.0f);
 
-        float[] routed = new float[nEmb];
-        float[] g = new float[nExpFfn];
-        float[] u = new float[nExpFfn];
-        float[] h = new float[nExpFfn];
-        for (int e = 0; e < sel.indices().length; e++) {
-            int exp = sel.indices()[e];
-            int elemOff = exp * nExpFfn * nEmb;
-            QuantizedWeight gateE = weights.expertQuantized(p + "ffn_gate_exps.weight", elemOff, nExpFfn, nEmb);
-            QuantizedWeight upE = weights.expertQuantized(p + "ffn_up_exps.weight", elemOff, nExpFfn, nEmb);
-            QuantizedWeight downE = weights.expertQuantized(p + "ffn_down_exps.weight", elemOff, nEmb, nExpFfn);
-            gemvRows(gateE, x, g);
-            gemvRows(upE, x, u);
-            for (int j = 0; j < nExpFfn; j++) {
-                h[j] = (float) (g[j] / (1.0 + Math.exp(-g[j]))) * u[j];
-            }
-            float w = sel.weights()[e];
-            float[] d = new float[nEmb];
-            gemvRows(downE, h, d);
-            for (int i = 0; i < nEmb; i++) {
-                routed[i] += w * d[i];
-            }
-        }
+        QuantizedWeight[] gates = MoeBlock.expertSlices(weights, p + "ffn_gate_exps.weight",
+                sel.indices(), nExpFfn, nEmb);
+        QuantizedWeight[] ups = MoeBlock.expertSlices(weights, p + "ffn_up_exps.weight",
+                sel.indices(), nExpFfn, nEmb);
+        QuantizedWeight[] downs = MoeBlock.expertSlices(weights, p + "ffn_down_exps.weight",
+                sel.indices(), nEmb, nExpFfn);
+        float[] routed = MoeBlock.routedExpertsQuantized(backend, x, nEmb, nExpFfn,
+                gates, ups, downs, sel.indices(), sel.weights());
         // shared expert (gated)
-        float[] sg = matmulQ2(p + "ffn_gate_shexp.weight", x, nEmb, nExpFfn);
-        float[] su = matmulQ2(p + "ffn_up_shexp.weight", x, nEmb, nExpFfn);
+        float[] sg = matmulQ(p + "ffn_gate_shexp.weight", x, nEmb);
+        float[] su = matmulQ(p + "ffn_up_shexp.weight", x, nEmb);
+        float[] h;
         if (hybridKernels != null) {
             h = hybridKernels.swiGlu(sg, su);
         } else {
+            h = new float[nShexpFfn];
             cpuFallback("moe_swiglu");
-            for (int j = 0; j < nExpFfn; j++) {
-                h[j] = (float) (sg[j] / (1.0 + Math.exp(-sg[j]))) * su[j];
-            }
+            HybridOps.swiGlu(sg, 0, su, 0, h, 0, h.length);
         }
         float[] shared = new float[nEmb];
         gemvRows(weights.quantizedWeight(p + "ffn_down_shexp.weight"), h, shared);
         float gateLogit = dot(weights.get(p + "ffn_gate_inp_shexp.weight").data(), x, nEmb);
-        float gate = (float) (1.0 / (1.0 + Math.exp(-gateLogit)));
+        float gate = (float) HybridOps.sigmoid(gateLogit);
         for (int i = 0; i < nEmb; i++) {
             routed[i] += shared[i] * gate;
         }
@@ -395,17 +468,24 @@ public final class Qwen4Transformer extends Transformer {
     // ---- helpers ----
 
     private float[] matmulQ(String name, float[] x, int inDim) {
-        FloatTensor xt = FloatTensor.of(x, 1, inDim);
-        QuantizedWeight qw = weights.quantizedWeight(name); // null for F32 weights
-        if (qw != null) {
-            return backend.matmulQuantized(xt, qw).data();
-        }
-        FloatTensor w = weights.get(name);
-        return backend.matmul(xt, FloatTensor.of(w.data(), w.shape()[0], w.shape()[1])).data();
+        return matmulWeight(FloatTensor.of(x, 1, inDim), name).data();
     }
 
-    private float[] matmulQ2(String name, float[] x, int inDim, int outDim) {
-        return matmulQ(name, x, inDim);
+    /**
+     * Indexer projections are F16/BF16 or F32 in released Qwen4 GGUFs. BF16/F16
+     * weights are dequantized once into the canonical F32 layout and executed
+     * through the shared GPU-capable {@code backend.matmul}, avoiding the silent
+     * CUDA-to-CPU fallback of {@code matmulQuantized} for non-Q4/Q6/Q8 types.
+     */
+    private float[] matmulIndexer(String name, float[] x, int inDim) {
+        QuantizedWeight qw = weights.quantizedWeight(name);
+        if (qw != null && qw.ggmlType() != GgufQuant.GGML_TYPE_F16
+                && qw.ggmlType() != GgufQuant.GGML_TYPE_BF16) {
+            return backend.matmulQuantized(FloatTensor.of(x, 1, inDim), qw).data();
+        }
+        FloatTensor w = weights.get(name);
+        return backend.matmulStableWeight(FloatTensor.of(x, 1, inDim),
+                FloatTensor.of(w.data(), w.shape()[0], w.shape()[1])).data();
     }
 
     private void gemvRows(QuantizedWeight w, float[] x, float[] out) {
@@ -419,16 +499,6 @@ public final class Qwen4Transformer extends Transformer {
             acc += a[i] * b[i];
         }
         return acc;
-    }
-
-    private static double softplus(double x) {
-        if (x > 20) {
-            return x;
-        }
-        if (x < -20) {
-            return Math.exp(x);
-        }
-        return Math.log1p(Math.exp(x));
     }
 
     // ---- full forward (prefill + decode) ----
@@ -453,7 +523,7 @@ public final class Qwen4Transformer extends Transformer {
             int tok = ids[idx];
             int pos = kv.size();
             float[] emb = new float[nEmb];
-            weights.quantizedWeight("token_embd.weight").getRow(tok, emb);
+            embedTokenRow(tok, emb);
             float[] res = initResidual(emb);
             for (int il = 0; il < trunkLayers; il++) {
                 if (isPle[il]) {
@@ -473,7 +543,7 @@ public final class Qwen4Transformer extends Transformer {
         HyperConnection.groupedRmsNorm(xn, nEmb, hc, 1, weights.get(p + "hc_attn_norm.weight").data(), eps);
         Mix attn = hcMix(xn, p + "hc_attn_down_inject.weight", p + "hc_attn_up.weight");
         float[] cur = attentionLayer[il]
-                ? attention(p, il, attn.mixed, pos, kv)
+                ? attention(p, il, attn.mixed, pos, kv, st)
                 : deltaNet(p, attn.mixed, st, il);
         hcCombine(res, cur, attn.inject);
         float[] xn2 = res.clone();
@@ -484,13 +554,33 @@ public final class Qwen4Transformer extends Transformer {
         return res;
     }
 
-    /** Dense gated GQA for one token (exact for sequences ≤ indexer top-k = 2048). */
-    private float[] attention(String p, int il, float[] x, int pos, KVCache kv) {
-        int kvLen = pos + 1;
-        if (indexerTopK > 0 && kvLen > indexerTopK) {
-            throw new UnsupportedOperationException("Qwen4 attention indexer selection beyond top_k="
-                    + indexerTopK + " is not implemented; the dense attention fallback is exact only "
-                    + "for sequences up to top_k (requested " + kvLen + " tokens)");
+    private boolean qsaActive(int il) {
+        return attentionLayer[il] && qsaEnabled && il < compressRatio.length
+                && compressRatio[il] > 0;
+    }
+
+    private QsaIndexer.Cache indexerCache(State st, int il) {
+        QsaIndexer.Cache cache = st.indexer[il];
+        if (cache == null) {
+            int ratio = il < compressRatio.length ? compressRatio[il] : qsaKpool;
+            cache = new QsaIndexer.Cache(indexerHeads, indexerDim, ratio, indexerTopK, eps,
+                    ropeDim, ropeTheta);
+            st.indexer[il] = cache;
+        }
+        return cache;
+    }
+
+    /** Gated GQA for one token; QSA sparse selection over k-pooled indexer blocks when configured. */
+    private float[] attention(String p, int il, float[] x, int pos, KVCache kv, State st) {
+        int[] selected = null;
+        if (qsaActive(il)) {
+            QsaIndexer.Cache cache = indexerCache(st, il);
+            float[] rawKey = matmulIndexer(p + "indexer.k_proj.weight", x, nEmb);
+            float[] rawQuery = matmulIndexer(p + "indexer.q_proj.weight", x, nEmb);
+            float[] ikNorm = weights.get(p + "indexer.k_norm.weight").data();
+            float[] iqNorm = weights.get(p + "indexer.q_norm.weight").data();
+            cache.appendKey(rawKey, pos, ikNorm);
+            selected = cache.selectCells(rawQuery, iqNorm, pos);
         }
         int qWidth = heads * headDim;
         float[] qg = matmulQ(p + "attn_q.weight", x, nEmb);   // [2*qWidth] per-head [q|gate]
@@ -518,6 +608,7 @@ public final class Qwen4Transformer extends Transformer {
                 HybridOps.partialRopeHalf(k, 1, kvHeads, headDim, ropeDim, ropeTheta, pos);
             }
         }
+        int kvLen = selected != null ? selected.length : pos + 1;
         int group = heads / kvHeads;
         float[] pastK = kv.keyCache(il);
         float[] pastV = kv.valueCache(il);
@@ -526,13 +617,21 @@ public final class Qwen4Transformer extends Transformer {
         for (int h = 0; h < heads; h++) {
             int kh = h / group;
             for (int c = 0; c < kvLen; c++) {
+                int cell = selected != null ? selected[c] : c;
                 int dst = (h * kvLen + c) * headDim;
-                if (c < pos) {
-                    System.arraycopy(pastK, (c * kvHeads + kh) * headDim, keys, dst, headDim);
-                    System.arraycopy(pastV, (c * kvHeads + kh) * headDim, values, dst, headDim);
-                } else {
+                if (cell < pos) {
+                    if (pastK == null) {
+                        throw new IllegalStateException("Qwen4 KV cache missing past cells at layer "
+                                + il + " position " + pos);
+                    }
+                    System.arraycopy(pastK, (cell * kvHeads + kh) * headDim, keys, dst, headDim);
+                    System.arraycopy(pastV, (cell * kvHeads + kh) * headDim, values, dst, headDim);
+                } else if (cell == pos) {
                     System.arraycopy(k, kh * headDim, keys, dst, headDim);
                     System.arraycopy(v, kh * headDim, values, dst, headDim);
+                } else {
+                    throw new IllegalStateException("Qwen4 attention selected future cell " + cell
+                            + " at position " + pos);
                 }
             }
         }
@@ -575,7 +674,7 @@ public final class Qwen4Transformer extends Transformer {
                 }
             }
             for (int i = 0; i < qWidth; i++) {
-                out[i] *= (float) (1.0 / (1.0 + Math.exp(-gate[i])));
+                out[i] *= (float) HybridOps.sigmoid(gate[i]);
             }
         }
         kv.append(il, k, v, 1);
@@ -622,8 +721,9 @@ public final class Qwen4Transformer extends Transformer {
                 acc += key[s * nEmb + n] * query[s * nEmb + n];
             }
             double v = acc * invSqrt;
-            double mag = Math.sqrt(Math.abs(v));
-            g[s] = (float) (1.0 / (1.0 + Math.exp(-Math.signum(v) * mag)));
+            double mag = Math.sqrt(Math.max(Math.abs(v), 1e-6));
+            double sign = v > 0.0 ? 1.0 : v < 0.0 ? -1.0 : 0.0;
+            g[s] = (float) HybridOps.sigmoid(sign * mag);
         }
         float[] gated = new float[hcDim];
         for (int s = 0; s < hc; s++) {
@@ -646,7 +746,7 @@ public final class Qwen4Transformer extends Transformer {
                 float xv = tOff == 0 ? normalized[c] : cs[(hist + tOff) * hcDim + c];
                 acc += w[kk * hcDim + c] * xv;
             }
-            convOut[c] = (float) (acc / (1.0 + Math.exp(-acc)));
+            convOut[c] = HybridOps.silu(acc);
         }
         System.arraycopy(cs, hcDim, cs, 0, (hist - 1) * hcDim);
         System.arraycopy(normalized, 0, cs, (hist - 1) * hcDim, hcDim);
@@ -666,7 +766,7 @@ public final class Qwen4Transformer extends Transformer {
         int hcLr = loInject.length;
         for (int i = 0; i < hcLr; i++) {
             float v = loInject[i] / hc;
-            loInject[i] = (float) (v / (1.0 + Math.exp(-v)));
+            loInject[i] = HybridOps.silu(v);
         }
         float[] gate = matmulQ("output_hc_up.weight", loInject, hcLr); // [hcDim]
         float[] mixed = new float[nEmb];
@@ -674,7 +774,7 @@ public final class Qwen4Transformer extends Transformer {
             double acc = 0.0;
             for (int s = 0; s < hc; s++) {
                 int id = s * nEmb + n;
-                acc += xn[id] * (1.0 / (1.0 + Math.exp(-gate[id])));
+                acc += xn[id] * HybridOps.sigmoid(gate[id]);
             }
             mixed[n] = (float) (acc / hc);
         }
@@ -709,39 +809,74 @@ public final class Qwen4Transformer extends Transformer {
         synchronized (sessions) {
             st = sessions.computeIfAbsent(kvCache, k -> newState());
         }
-        if (kvCache.size() == 0) {
-            st.reset();
+        executionLock.lock();
+        try {
+            if (kvCache.size() == 0) {
+                // Device-resident recurrent/conv buffers must be dropped before
+                // host arrays are zeroed; otherwise reuse of a cleared KV cache
+                // would resume from the previous sequence's GPU state.
+                releaseResidentState(st);
+                st.reset();
+            }
+            return forwardLocked(ids, kvCache, st);
+        } finally {
+            executionLock.unlock();
         }
-        return forward(ids, kvCache, st);
     }
 
     @Override
     public float[] forwardHidden(int[] ids, KVCache kvCache) {
-        throw new UnsupportedOperationException("Qwen4 hidden-state extraction is not implemented");
-    }
-
-    /** Diagnostics: portable CPU fallback counters for tracked Qwen4 ops. */
-    public java.util.Map<String, Long> cpuFallbackCounts() {
-        java.util.Map<String, Long> out = new java.util.TreeMap<>();
-        for (var e : cpuFallbacks.entrySet()) out.put(e.getKey(), e.getValue().get());
-        return out;
-    }
-
-    private void cpuFallback(String op) {
-        cpuFallbacks.computeIfAbsent(op, k -> new java.util.concurrent.atomic.AtomicLong())
-                .incrementAndGet();
+        throw new UnsupportedOperationException("Qwen4 hidden-state extraction is not implemented: "
+                + "the trunk carries hc parallel hyper-connection streams combined by the final "
+                + "output mix, and the optional MTP draft block is not executed by this executor");
     }
 
     @Override
     public void releaseSession(KVCache kvCache) {
-        if (kvCache != null) {
-            sessions.remove(kvCache);
+        if (kvCache == null) {
+            return;
+        }
+        executionLock.lock();
+        try {
+            State removed;
+            synchronized (sessions) {
+                removed = sessions.remove(kvCache);
+            }
+            releaseResidentState(removed);
+        } finally {
+            executionLock.unlock();
         }
     }
 
     @Override
     public void releaseAllSessions() {
-        sessions.clear();
+        executionLock.lock();
+        try {
+            java.util.List<State> removed;
+            synchronized (sessions) {
+                removed = new java.util.ArrayList<>(sessions.values());
+                sessions.clear();
+            }
+            for (State st : removed) {
+                releaseResidentState(st);
+            }
+        } finally {
+            executionLock.unlock();
+        }
+    }
+
+    private void releaseResidentState(State st) {
+        if (st == null || hybridKernels == null) {
+            return;
+        }
+        for (int i = 0; i < st.recurrent.length; i++) {
+            if (st.recurrent[i] != null) {
+                hybridKernels.releaseResidentBuffer(st.recurrent[i]);
+            }
+            if (st.conv[i] != null) {
+                hybridKernels.releaseResidentBuffer(st.conv[i]);
+            }
+        }
     }
 
     private State newState() {

@@ -2,6 +2,10 @@ package ai.enr.runtime;
 
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.cuda.CudaBackend;
+import ai.enr.compute.cuda.ExecutionMode;
+import ai.enr.compute.cuda.KernelOp;
+import ai.enr.compute.cuda.KernelQuery;
+import ai.enr.compute.cuda.KernelSelection;
 import ai.enr.core.gguf.GgufQuant;
 import ai.enr.core.tensor.QuantizedWeight;
 import ai.enr.inference.KVCache;
@@ -10,6 +14,7 @@ import ai.enr.inference.ModelWeights;
 import ai.enr.inference.Transformer;
 import ai.enr.inference.TransformerConfig;
 import ai.enr.inference.arch.DenseTransformerLayout;
+import ai.enr.inference.arch.DenseTransformerSpec;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,8 +33,12 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>This is an evolutionary acceleration of {@link Transformer}: it subclasses
  * it, reuses its configuration and weight registry, and delegates to the
  * inherited per-operation path whenever the model is incompatible with the
- * device kernels (F32 weights, non-RoPE positioning, untied embeddings, attention
- * biases, or non-Q4_K/Q6_K quantisation).</p>
+ * device kernels (non-RoPE positioning, invalid head/dimension geometry,
+ * incomplete Q/K norm tensors, non-Q4_K/Q6_K weights, or an unsupported output
+ * projection weight). The layout contract supplies optional attention/output
+ * biases, per-head Q/K RMSNorm, NEOX RoPE pairing, and the explicit output
+ * projection weight; those differences are consumed generically rather than
+ * branched by model family.</p>
  */
 public final class GpuTransformer extends Transformer {
 
@@ -39,20 +48,47 @@ public final class GpuTransformer extends Transformer {
 
     private final CudaBackend cuda;
     private final DenseTransformerLayout layout;
+    private final DenseTransformerSpec denseSpec;
+    private final boolean extended;
     private final boolean fused;
     private final String fallbackReason;
     /** Qwen3-style per-head Q/K RMSNorm before RoPE, declared by the layout. */
     private final boolean qkNorm;
+    /** Qwen2/Qwen3 NEOX half-split RoPE pairing, declared by the layout. */
+    private final boolean neoxRope;
     private final int numBlocks;
     private final int dModel;
     private final int heads;
     private final int kvHeads;
     private final int headDim;
     private final int kvDim;
+    private final int qWidth;
     private final int dff;
     private final int vocab;
     private final int ropeDim;
     private final float attentionScale;
+    private final long xOffsetFloats;
+    private final long xnOffsetFloats;
+    private final long qOffsetFloats;
+    private final long kOffsetFloats;
+    private final long vOffsetFloats;
+    private final long attnOffsetFloats;
+    private final long gateOffsetFloats;
+    private final long upOffsetFloats;
+    private final long hOffsetFloats;
+    private final long auxOffsetFloats;
+    // Extended dense-path device pointers (all 0 when a tensor is absent).
+    private volatile long[] normBiasPtr;
+    private volatile long[] attnPostNormPtr;
+    private volatile long[] attnPostNormBiasPtr;
+    private volatile long[] ffnPostNormPtr;
+    private volatile long[] ffnPostNormBiasPtr;
+    private volatile long[] attnOutBiasPtr;
+    private volatile long[] ffnGateBiasPtr;
+    private volatile long[] ffnUpBiasPtr;
+    private volatile long[] ffnDownBiasPtr;
+    private volatile boolean[] fusedQkvLayer;
+    private volatile boolean[] fusedGateUpLayer;
     /** Device KV precision; fp16 halves memory/bandwidth for the verified Llama fast path. */
     private final boolean kvHalf;
     private final int kvElementBytes;
@@ -104,6 +140,11 @@ public final class GpuTransformer extends Transformer {
             Collections.synchronizedMap(new WeakHashMap<>());
     /** Serializes all device work on this model's CUDA context. */
     private final ReentrantLock gpuLock = new ReentrantLock();
+    /** Diagnostic-only layer capture (guarded by gpuLock; null during production work). */
+    private boolean diagnosticCaptureEnabled;
+    private float[][] diagnosticBatchedLayers;
+    private float[][] diagnosticSequentialLayers;
+    private int diagnosticSequentialToken = -1;
     private final boolean useDp4aGate = Boolean.parseBoolean(
             System.getProperty("enr.dp4a.gate", System.getenv().getOrDefault("ENR_DP4A_GATE", "false")));
     private final boolean useDp4aAdd = Boolean.parseBoolean(
@@ -113,6 +154,17 @@ public final class GpuTransformer extends Transformer {
     private final boolean useMmvq = Boolean.parseBoolean(
             System.getProperty("enr.decode.mmvq",
                     System.getenv().getOrDefault("ENR_DECODE_MMVQ", "true")));
+    // Extended path uses exact quantized GEMV output projection by default so
+    // batched prefill and token-by-token decode share identical logits math.
+    // Opt-in legacy A/B switch: -Denr.extended.output.mmvq=true.
+    private final boolean useExtendedOutputMmvq = Boolean.parseBoolean(
+            System.getProperty("enr.extended.output.mmvq", "false"));
+    // Exact FP32 batch GEMV cut-in for small extended prefill steps (<=16 tokens):
+    // avoids full-matrix FP16 dequantization on typical short prompts and matches
+    // the exact token-by-token decode arithmetic. Reuses existing
+    // gemv_q4_k_batch/q6_k_batch kernels. Set -1 to force FP16-MMA for all steps.
+    private final int extendedExactBatchMaxSeq = Integer.getInteger(
+            "enr.prefill.extended.exact.maxseq", 16);
     // Flash Attention (MMA) for prefill; fallback to the previous tiled kernel for A/B.
     private final boolean useMmaAttention = Boolean.parseBoolean(
             System.getProperty("enr.prefill.attention.mma",
@@ -162,21 +214,46 @@ public final class GpuTransformer extends Transformer {
     private final boolean useMmqMma = Boolean.parseBoolean(
             System.getProperty("enr.prefill.mmq.mma",
                     System.getenv().getOrDefault("ENR_PREFILL_MMQ_MMA", "true")));
+    /**
+     * Effective MMQ-MMA prefill switch for this instance. The extended dense
+     * path defaults to the exact FP16-MMA prefill path to keep logits tightly
+     * aligned with the CPU reference across LayerNorm/GeGLU/ReLU²/SWA
+     * architectures; set {@code -Denr.prefill.mmq.mma.extended=true} to opt
+     * into the INT8-activation MMQ MMA approximation there as well. Standard
+     * dense models keep the existing verified MMQ-MMA behavior unchanged.
+     */
+    private final boolean useMmqMmaEffective;
     private final int prefillChunkMax = Integer.getInteger("enr.prefill.chunk", 16384);
 
     public GpuTransformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend) {
-        this(config, weights, backend, DenseTransformerLayout.llama());
+        this(config, weights, backend, DenseTransformerLayout.llama(), DenseTransformerSpec.standard());
     }
 
     public GpuTransformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend,
                           DenseTransformerLayout layout) {
-        super(config, weights, backend);
+        this(config, weights, backend, layout, DenseTransformerSpec.standard());
+    }
+
+    public GpuTransformer(TransformerConfig config, ModelWeights weights, ComputeBackend backend,
+                          DenseTransformerLayout layout, DenseTransformerSpec spec) {
+        super(config, weights, backend, layout, spec);
         this.layout = layout == null ? DenseTransformerLayout.standard() : layout;
-        String qNorm0 = this.layout.attentionQNorm(0);
-        String kNorm0 = this.layout.attentionKNorm(0);
-        this.qkNorm = qNorm0 != null && kNorm0 != null
-                && weights.hasTensor(qNorm0) && weights.hasTensor(kNorm0);
-        this.fallbackReason = computeFallbackReason(config, weights, backend, this.layout);
+        DenseTransformerSpec effectiveSpec = spec == null ? DenseTransformerSpec.standard() : spec;
+        this.denseSpec = effectiveSpec;
+        this.qkNorm = this.layout.attentionQNorm(0) != null
+                && this.layout.attentionKNorm(0) != null;
+        this.neoxRope = this.layout.neoxRope();
+        boolean extPath = needsExtendedPath(this.layout, effectiveSpec);
+        if (!extPath && config.numHeads() * config.headDim() != config.dModel()) {
+            extPath = true;
+        }
+        if (!extPath && hasExtendedQuantWeights(weights, this.layout, config)) {
+            extPath = true;
+        }
+        this.extended = extPath;
+        this.useMmqMmaEffective = useMmqMma
+                && (!extPath || Boolean.getBoolean("enr.prefill.mmq.mma.extended"));
+        this.fallbackReason = computeFallbackReason(config, weights, backend, this.layout, effectiveSpec);
         this.fused = fallbackReason == null;
         this.cuda = fused ? (CudaBackend) backend : null;
         this.numBlocks = config.numBlocks();
@@ -185,22 +262,33 @@ public final class GpuTransformer extends Transformer {
         this.kvHeads = config.numKvHeads();
         this.headDim = config.headDim();
         this.kvDim = kvHeads * headDim;
+        this.qWidth = heads * headDim;
         this.dff = config.dff();
         this.vocab = config.vocabSize();
-        this.ropeDim = config.ropeDim();
-        this.attentionScale = 1.0f / (float) Math.sqrt(config.headDim());
+        this.ropeDim = Math.min(config.ropeDim(), headDim);
+        this.attentionScale = effectiveSpec.effectiveAttentionScale(config.headDim());
+        this.xOffsetFloats = 0L;
+        this.xnOffsetFloats = dModel;
+        this.qOffsetFloats = 2L * dModel;
+        this.kOffsetFloats = qOffsetFloats + qWidth;
+        this.vOffsetFloats = kOffsetFloats + kvDim;
+        this.attnOffsetFloats = vOffsetFloats + kvDim;
+        this.gateOffsetFloats = attnOffsetFloats + qWidth;
+        this.upOffsetFloats = gateOffsetFloats + dff;
+        this.hOffsetFloats = upOffsetFloats + dff;
         KvCachePrecision requestedPrecision = KvCachePrecision.parse(
                 System.getProperty("enr.kv.precision",
                         System.getenv().getOrDefault("ENR_KV_PRECISION", "F16")));
         this.kvHalf = requestedPrecision.isHalf()
+                && !this.extended
                 && this.cuda != null
                 && this.headDim == 128
                 && this.useMmaAttention
                 && this.attentionWarps > 1
                 && this.cuda.supportsMultiWarpAttention(this.headDim, this.heads, this.kvHeads);
         this.kvElementBytes = this.kvHalf ? 2 : 4;
-        this.logitsOffsetFloats = 4L * dModel + 2L * kvDim + 3L * dff;
-        long maxDim = Math.max(dModel, dff);
+        this.logitsOffsetFloats = hOffsetFloats + dff;
+        long maxDim = Math.max(Math.max(dModel, dff), Math.max(qWidth, kvDim));
         long qxFloats = (maxDim + 3L) / 4L;
         long sxFloats = (maxDim + 3L) / 4L;
         this.qxOffsetFloats = logitsOffsetFloats + vocab;
@@ -212,7 +300,8 @@ public final class GpuTransformer extends Transformer {
         this.decodeParamsOffsetFloats = this.decodeMlOffsetFloats + (long) decodeMaxSplits * heads * 2L;
         this.mmvqOffsetFloats = this.decodeParamsOffsetFloats + 2L;
         this.decodeArgmaxOffsetFloats = this.mmvqOffsetFloats + (maxDim / 32L) * 9L;
-        this.scratchFloats = this.decodeArgmaxOffsetFloats + 1L;
+        this.auxOffsetFloats = this.decodeArgmaxOffsetFloats + 1L;
+        this.scratchFloats = this.auxOffsetFloats + dModel;
     }
 
     /** Whether this instance actually uses the fused GPU path. */
@@ -358,6 +447,10 @@ public final class GpuTransformer extends Transformer {
      * verified token-by-token decode loop.
      */
     private void prefill(FusedSession session, int[] ids) {
+        if (extended) {
+            prefillBatchedExtended(session, ids);
+            return;
+        }
         if (!supportsBatchedPrefill()) {
             prefillTokenByToken(session, ids);
             return;
@@ -408,7 +501,7 @@ public final class GpuTransformer extends Transformer {
             // weight-FP16 scratch and dp4a Q8 scratch are not needed. Allocate them
             // only when the MMA path is disabled by configuration.
             hBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
-            boolean legacyScratch = !useMmqMma;
+            boolean legacyScratch = !useMmqMmaEffective;
             long maxWeightElems = Math.max((long) dModel * dModel,
                     Math.max((long) dModel * kvDim, (long) dModel * dff));
             long weightF16Scratch = legacyScratch
@@ -423,7 +516,7 @@ public final class GpuTransformer extends Transformer {
             // Stream-K partial-tile accumulation: one J=64 x I=128 float slot per
             // resident MMQ block (nsm * occupancy 2 for the J=64 MMA kernel).
             int mmqBlocks = cuda.smCount() * 2;
-            long mmqFixup = (useMmqMma && mmqBlocks > 0)
+            long mmqFixup = (useMmqMmaEffective && mmqBlocks > 0)
                     ? allocTracked(allocs, allocatedCount++, (long) mmqBlocks * 64L * 128L * 4L) : 0L;
             tokensDev = cuda.uploadRawInts(ids);
             int pos0 = session.pos;
@@ -454,7 +547,7 @@ public final class GpuTransformer extends Transformer {
                     int dsQ = tQ == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
                     boolean shareQK = tQ == tK
                             && (tQ == GgufQuant.GGML_TYPE_Q4_K || tQ == GgufQuant.GGML_TYPE_Q6_K)
-                            && useMmqMma && cuda.supportsMmqMma(tQ, dModel, n);
+                            && useMmqMmaEffective && cuda.supportsMmqMma(tQ, dModel, n);
                     if (shareQK) {
                         quantizeMmqBatch(tmp, dModel, n, dsQ, xqMmq);
                     }
@@ -478,7 +571,7 @@ public final class GpuTransformer extends Transformer {
                     long kvVLayer = session.kvV + (long) layer * kvLayerBytes;
                     kvAppendBatch(kvKLayer, kvVLayer, kb, vb, session.capacity, absolutePos, n);
                     attentionPrefill(qb, kvKLayer, kvVLayer, att, n, session.capacity, absolutePos);
-                    if (useMmqMma && cuda.supportsMmqMma(tO, dModel, n)) {
+                    if (useMmqMmaEffective && cuda.supportsMmqMma(tO, dModel, n)) {
                         int dsO = tO == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
                         quantizeMmqBatch(att, dModel, n, dsO, xqMmq);
                         gemvBatchMmqAdd(xqMmq, qPtr[tq + 3], tO, x, dModel, dModel, n, mmqFixup);
@@ -491,7 +584,7 @@ public final class GpuTransformer extends Transformer {
                     int dsG = tG == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
                     boolean shareGU = tG == tU
                             && (tG == GgufQuant.GGML_TYPE_Q4_K || tG == GgufQuant.GGML_TYPE_Q6_K)
-                            && useMmqMma && cuda.supportsMmqMma(tG, dModel, n);
+                            && useMmqMmaEffective && cuda.supportsMmqMma(tG, dModel, n);
                     if (shareGU) {
                         quantizeMmqBatch(tmp, dModel, n, dsG, xqMmq);
                     }
@@ -499,7 +592,7 @@ public final class GpuTransformer extends Transformer {
                             weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1, mmqFixup);
                     gemvBatchPrepared(tmp, qPtr[tq + 5], tU, up, dModel, dff, n,
                             weightF16Scratch, xqQs, xqDs, xqMmq, shareGU ? dsG : -1, mmqFixup);
-                    if (useMmqMma && cuda.supportsMmqMma(tD, dff, n)) {
+                    if (useMmqMmaEffective && cuda.supportsMmqMma(tD, dff, n)) {
                         // Fuse SwiGLU with down-projection activation quantization.
                         int dsD = tD == GgufQuant.GGML_TYPE_Q4_K ? 1 : 0;
                         int qGridY = (dff / 4 + 127) / 128;
@@ -525,8 +618,8 @@ public final class GpuTransformer extends Transformer {
                     }
                 }
             }
-            session.pos = pos0 + ids.length;
             cuda.syncDevice();
+            session.pos = pos0 + ids.length;
         } finally {
             for (int i = 0; i < allocatedCount; i++) {
                 long ptr = allocs[2 * i];
@@ -645,7 +738,7 @@ public final class GpuTransformer extends Transformer {
                                    int in, int out, int seq, long weightF16Scratch,
                                    long xqQs, long xqDs, long xqMmq, int prequantDs4,
                                    long mmqFixup) {
-        if (prequantDs4 >= 0 && useMmqMma && cuda.supportsMmqMma(wType, in, seq)
+        if (prequantDs4 >= 0 && useMmqMmaEffective && cuda.supportsMmqMma(wType, in, seq)
                 && xqMmq != 0L) {
             gemvBatchMmq(xqMmq, wPtr, wType, yPtr, in, out, seq, mmqFixup);
             return;
@@ -660,7 +753,7 @@ public final class GpuTransformer extends Transformer {
             gemvWarp(xPtr, wPtr, wType, yPtr, in, out);
             return;
         }
-        if (useMmqMma && cuda.supportsMmqMma(wType, in, seq) && xqMmq != 0L) {
+        if (useMmqMmaEffective && cuda.supportsMmqMma(wType, in, seq) && xqMmq != 0L) {
             // llama.cpp sm_120 INT8 Tensor-Core MMQ: quantize the activation to
             // block_q8_1_mmq, then run the quantized GEMM using ldmatrix + s8 MMA
             // directly on the Q4_K/Q6_K weight blocks (no FP16 dequant buffer).
@@ -723,14 +816,98 @@ public final class GpuTransformer extends Transformer {
                 grid, 1, BLOCK, 1, 0);
     }
 
+    /** Single-token projection dispatch for the extended dense path. */
+    private void gemvWarpAny(long xPtr, long wPtr, int wType, long yPtr, int in, int out) {
+        if (wType == GgufQuant.GGML_TYPE_Q8_0) {
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.q8_0DecodeFunction(in, out),
+                    new long[]{xPtr, wPtr, wPtr + (long) out * in, yPtr},
+                    new int[]{in, out}, grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        if (wType == GgufQuant.GGML_TYPE_Q5_K) {
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.fnGemvQ5KWarp(),
+                    new long[]{xPtr, wPtr, yPtr}, new int[]{in, out},
+                    grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        if (wType == GgufQuant.GGML_TYPE_Q2_K || wType == GgufQuant.GGML_TYPE_Q3_K) {
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.fnGemvExtraWarp(),
+                    new long[]{xPtr, wPtr, yPtr}, new int[]{in, out, wType},
+                    grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        gemvWarp(xPtr, wPtr, wType, yPtr, in, out);
+    }
+
+    /** Batched projection dispatch for the extended dense path (Q4_K/Q6_K/Q8_0). */
+    private void gemvBatchExtended(long xPtr, long wPtr, int wType, long yPtr,
+                                   int in, int out, int seq, long weightF16Scratch,
+                                   long xqQs, long xqDs, long xqMmq, long mmqFixup) {
+        if (wType == GgufQuant.GGML_TYPE_Q8_0) {
+            if (seq == 1) {
+                gemvWarpAny(xPtr, wPtr, wType, yPtr, in, out);
+                return;
+            }
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.q8_0BatchFunction(in, out, seq),
+                    new long[]{xPtr, wPtr, wPtr + (long) out * in, yPtr},
+                    new int[]{in, out, seq}, grid, 1, BLOCK, 1, 0);
+            return;
+        }
+        if (wType == GgufQuant.GGML_TYPE_Q5_K) {
+            if (seq == 1) {
+                gemvWarpAny(xPtr, wPtr, wType, yPtr, in, out);
+                return;
+            }
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.fnGemvQ5KBatch(),
+                    new long[]{xPtr, wPtr, yPtr}, new int[]{in, out, seq},
+                    grid, seq, BLOCK, 1, 0);
+            return;
+        }
+        if (wType == GgufQuant.GGML_TYPE_Q2_K || wType == GgufQuant.GGML_TYPE_Q3_K) {
+            if (seq == 1) {
+                gemvWarpAny(xPtr, wPtr, wType, yPtr, in, out);
+                return;
+            }
+            int grid = (out + 7) / 8;
+            cuda.launchRaw(cuda.fnGemvExtraBatch(),
+                    new long[]{xPtr, wPtr, yPtr}, new int[]{in, out, seq, wType},
+                    grid, seq, BLOCK, 1, 0);
+            return;
+        }
+        if (extendedExactBatchMaxSeq > 0 && seq <= extendedExactBatchMaxSeq
+                && (in & 255) == 0
+                && (wType == GgufQuant.GGML_TYPE_Q4_K || wType == GgufQuant.GGML_TYPE_Q6_K)) {
+            long batch = wType == GgufQuant.GGML_TYPE_Q4_K
+                    ? cuda.fnGemvQ4KBatch() : cuda.fnGemvQ6KBatch();
+            int gridX = (out + 7) / 8;
+            int gridY = (seq + 15) / 16;
+            int shared = 16 * 256 * 4;
+            cuda.launchRaw(batch, new long[]{xPtr, wPtr, yPtr},
+                    new int[]{in, out, seq}, gridX, gridY, 256, 1, shared);
+            return;
+        }
+        gemvBatch(xPtr, wPtr, wType, yPtr, in, out, seq,
+                weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+    }
+
     private void ropeBatch(long bufPtr, int totalPerRow, int pos0, int seq) {
+        ropeBatch(bufPtr, totalPerRow, pos0, seq, config().ropeTheta());
+    }
+
+    private void ropeBatch(long bufPtr, int totalPerRow, int pos0, int seq, float theta) {
         if (ropeDim <= 0 || seq <= 0) {
             return;
         }
         cuda.launchRaw(cuda.fnRopeLlamaBatch(), new long[]{bufPtr},
                 new int[]{totalPerRow, headDim, ropeDim,
-                        Float.floatToIntBits(config().ropeTheta()),
-                        Float.floatToIntBits(config().ropeFreqScale()), pos0, seq},
+                        Float.floatToIntBits(theta),
+                        Float.floatToIntBits(config().ropeFreqScale()), pos0, seq,
+                        neoxRope ? 1 : 0},
                 (int) Math.min(Integer.MAX_VALUE,
                         ((long) seq * (totalPerRow / headDim) * (ropeDim / 2) + BLOCK - 1) / BLOCK),
                 1, BLOCK, 1, 0);
@@ -850,6 +1027,72 @@ public final class GpuTransformer extends Transformer {
         }
     }
 
+    /**
+     * Diagnostic/reference entry point for numerical-consistency investigation.
+     * Returns the extended-path residual stream after embedding and after every
+     * decoder layer, shaped {@code [numBlocks + 1][ids.length * dModel]}, using
+     * either the batched prefill schedule or token-by-token decode schedule.
+     * This is a diagnostic API only; production inference never calls it.
+     */
+    public float[][] forwardLayerSnapshots(int[] ids, KVCache kvCache, boolean batched) {
+        if (!fused || !extended) {
+            throw new UnsupportedOperationException(
+                    "Layer snapshots require the fused extended dense path");
+        }
+        if (ids == null || ids.length == 0) {
+            throw new IllegalArgumentException("Empty token sequence");
+        }
+        if (batched && ids.length > prefillChunkMax) {
+            throw new IllegalArgumentException("Batched snapshots require ids.length <= "
+                    + prefillChunkMax + ", got " + ids.length);
+        }
+        gpuLock.lock();
+        try {
+            cuda.ensureFusedReady();
+            prepare();
+            FusedSession session = sessions.computeIfAbsent(kvCache, k -> newSession());
+            int needed = session.pos + ids.length;
+            if (needed > session.capacity) {
+                grow(session, needed);
+            }
+            float[][] snapshots = new float[numBlocks + 1][ids.length * dModel];
+            if (batched) {
+                diagnosticBatchedLayers = snapshots;
+                diagnosticCaptureEnabled = true;
+                try {
+                    prefillBatchedExtended(session, ids);
+                } finally {
+                    diagnosticCaptureEnabled = false;
+                    diagnosticBatchedLayers = null;
+                }
+            } else {
+                diagnosticSequentialLayers = snapshots;
+                try {
+                    for (int t = 0; t < ids.length; t++) {
+                        diagnosticSequentialToken = t;
+                        decodeOneExtended(session, ids[t], session.pos++, false, false);
+                    }
+                    cuda.syncDevice();
+                } finally {
+                    diagnosticSequentialToken = -1;
+                    diagnosticSequentialLayers = null;
+                }
+            }
+            return snapshots;
+        } finally {
+            gpuLock.unlock();
+        }
+    }
+
+    private void captureSequentialLayerRow(int layer, long xPtr) {
+        if (diagnosticSequentialToken < 0 || diagnosticSequentialLayers == null) {
+            return;
+        }
+        float[] row = cuda.downloadFloats(xPtr, dModel);
+        System.arraycopy(row, 0, diagnosticSequentialLayers[layer],
+                diagnosticSequentialToken * dModel, dModel);
+    }
+
     // ---- per-token decode ----
 
     /**
@@ -862,6 +1105,19 @@ public final class GpuTransformer extends Transformer {
         if (!cuda.cudaGraphsAvailable() || cuda.isKernelProfileEnabled()) return false;
         if (useDp4aAdd || useDp4aGate) return false;
         if (qPtr == null || qType == null || normPtr == null) return false;
+        if (extended) {
+            if (!(headDim > 0 && headDim <= 256)) return false;
+            int t = qType[0];
+            boolean embSupported = t == GgufQuant.GGML_TYPE_Q4_K
+                    || t == GgufQuant.GGML_TYPE_Q6_K
+                    || t == GgufQuant.GGML_TYPE_Q8_0
+                    || t == GgufQuant.GGML_TYPE_Q5_K
+                    || t == GgufQuant.GGML_TYPE_Q2_K
+                    || t == GgufQuant.GGML_TYPE_Q3_K;
+            if (!embSupported) return false;
+            int group = heads / kvHeads;
+            return group >= 1 && heads % kvHeads == 0;
+        }
         if (!(headDim > 0 && headDim <= 128 && (headDim % 32) == 0)) return false;
         if ((dModel & 1) != 0 || (kvDim & 1) != 0 || (headDim & 1) != 0 || (ropeDim & 1) != 0) return false;
         if (qType[0] != GgufQuant.GGML_TYPE_Q4_K && qType[0] != GgufQuant.GGML_TYPE_Q6_K) return false;
@@ -951,17 +1207,444 @@ public final class GpuTransformer extends Transformer {
      * read [token, pos] from the fixed device params block so the captured graph
      * arguments remain immutable across replays.
      */
+
+    // ---- spec-extended dense CUDA path ----
+
+    private void rowNormBatch(long xPtr, long wPtr, long bPtr, long yPtr,
+                              int rows, int mode) {
+        cuda.launchRaw(cuda.fnRowNorm(), new long[]{xPtr, wPtr, bPtr, yPtr},
+                new int[]{rows, dModel, Float.floatToIntBits(config().normEps()), mode},
+                rows, 1, BLOCK, 1, 0);
+    }
+
+    private void gatedActivationBatch(long gPtr, long uPtr, long yPtr, int n, int mode) {
+        cuda.launchRaw(cuda.fnGatedActivation(),
+                new long[]{gPtr, uPtr, yPtr}, new int[]{n, mode},
+                (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+    }
+
+    private void inplaceActivationBatch(long xPtr, int n, int mode) {
+        cuda.launchRaw(cuda.fnInplaceActivation(), new long[]{xPtr}, new int[]{n, mode},
+                (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+    }
+
+    private void addBiasBatch(long yPtr, long biasPtr, int rows, int dim) {
+        cuda.launchRaw(cuda.fnAddBiasBatch(), new long[]{yPtr, biasPtr},
+                new int[]{rows, dim}, rows, 1, Math.min(256, Math.max(32, dim)), 1, 0);
+    }
+
+    private void logitSoftcap(long yPtr, int n, float cap) {
+        cuda.launchRaw(cuda.fnLogitSoftcap(), new long[]{yPtr},
+                new int[]{n, Float.floatToIntBits(cap)},
+                (n + BLOCK - 1) / BLOCK, 1, BLOCK, 1, 0);
+    }
+
+    private static int gatedActivationMode(DenseTransformerSpec.Activation act) {
+        return switch (act) {
+            case GEGLU -> 1;
+            case RELU_SQUARED -> 2;
+            default -> 0; // SWIGLU (and SILU with identity up)
+        };
+    }
+
+    private static int inplaceActivationMode(DenseTransformerSpec.Activation act) {
+        return switch (act) {
+            case GELU, GEGLU -> 1;
+            case RELU_SQUARED -> 2;
+            default -> 0; // SILU / SWIGLU
+        };
+    }
+
+    private void attentionDecodeExtended(long q, long k, long v, long kvKLayer, long kvVLayer,
+                                         long out, int pos, int capacity, int window,
+                                         float softcap, boolean dynamicParams, long paramsPtr) {
+        int nwarps = BLOCK / 32;
+        int shared = (nwarps * (headDim + 1) + 2 * nwarps) * 4;
+        long fn = kvHalf
+                ? (dynamicParams ? cuda.fnAttentionDecodeExtF16Dyn() : cuda.fnAttentionDecodeExtF16())
+                : (dynamicParams ? cuda.fnAttentionDecodeExtDyn() : cuda.fnAttentionDecodeExt());
+        if (dynamicParams) {
+            cuda.launchRaw(fn, new long[]{q, k, v, kvKLayer, kvVLayer, out, paramsPtr},
+                    new int[]{heads, kvHeads, headDim, capacity, window,
+                            Float.floatToIntBits(attentionScale),
+                            Float.floatToIntBits(softcap)},
+                    heads, 1, BLOCK, 1, shared);
+        } else {
+            cuda.launchRaw(fn, new long[]{q, k, v, kvKLayer, kvVLayer, out},
+                    new int[]{heads, kvHeads, headDim, pos + 1, capacity, window,
+                            Float.floatToIntBits(attentionScale),
+                            Float.floatToIntBits(softcap), pos},
+                    heads, 1, BLOCK, 1, shared);
+        }
+    }
+
+    private void attentionPrefillExtended(long q, long kvKLayer, long kvVLayer, long out,
+                                          int seq, int capacity, int pos0,
+                                          int window, float softcap) {
+        cuda.launchRaw(cuda.fnAttentionPrefillExt(),
+                new long[]{q, kvKLayer, kvVLayer, out},
+                new int[]{seq, heads, kvHeads, headDim, capacity, pos0, window,
+                        Float.floatToIntBits(attentionScale),
+                        Float.floatToIntBits(softcap)},
+                (seq + 7) / 8, heads, BLOCK, 1, 0);
+    }
+
+    private void decodeOneExtended(FusedSession s, int token, int pos,
+                                   boolean dynamicParams, boolean withArgmax) {
+        long x = s.scratch + xOffsetFloats * 4L;
+        long xn = s.scratch + xnOffsetFloats * 4L;
+        long q = s.scratch + qOffsetFloats * 4L;
+        long k = s.scratch + kOffsetFloats * 4L;
+        long v = s.scratch + vOffsetFloats * 4L;
+        long attn = s.scratch + attnOffsetFloats * 4L;
+        long gate = s.scratch + gateOffsetFloats * 4L;
+        long up = s.scratch + upOffsetFloats * 4L;
+        long h = s.scratch + hOffsetFloats * 4L;
+        long aux = s.scratch + auxOffsetFloats * 4L;
+        long qx = s.scratch + qxOffsetFloats * 4L;
+        long sx = s.scratch + sxOffsetFloats * 4L;
+        long off = s.scratch + offOffsetFloats * 4L;
+        long paramsPtr = s.scratch + decodeParamsOffsetFloats * 4L;
+        int normMode = denseSpec.normKind() == DenseTransformerSpec.NormKind.LAYER_NORM ? 1 : 0;
+        float eps = config().normEps();
+
+        int grid = (dModel + BLOCK - 1) / BLOCK;
+        if (qType[0] == GgufQuant.GGML_TYPE_Q8_0) {
+            if (dynamicParams) {
+                cuda.launchRaw(cuda.fnEmbeddingQ8_0SplitDyn(), new long[]{qPtr[0], x, paramsPtr},
+                        new int[]{dModel, vocab}, grid, 1, BLOCK, 1, 0);
+            } else {
+                cuda.launchRaw(cuda.fnEmbeddingQ8_0Split(), new long[]{qPtr[0], x},
+                        new int[]{token, dModel, vocab}, grid, 1, BLOCK, 1, 0);
+            }
+        } else if (qType[0] == GgufQuant.GGML_TYPE_Q5_K) {
+            if (dynamicParams) {
+                cuda.launchRaw(cuda.fnEmbeddingQ5KDyn(), new long[]{qPtr[0], x, paramsPtr},
+                        new int[]{dModel, vocab}, grid, 1, BLOCK, 1, 0);
+            } else {
+                cuda.launchRaw(cuda.fnEmbeddingQ5K(), new long[]{qPtr[0], x},
+                        new int[]{token, dModel, vocab}, grid, 1, BLOCK, 1, 0);
+            }
+        } else if (qType[0] == GgufQuant.GGML_TYPE_Q2_K || qType[0] == GgufQuant.GGML_TYPE_Q3_K) {
+            if (dynamicParams) {
+                cuda.launchRaw(cuda.fnEmbeddingExtraDyn(), new long[]{qPtr[0], x, paramsPtr},
+                        new int[]{dModel, qType[0]}, grid, 1, BLOCK, 1, 0);
+            } else {
+                cuda.launchRaw(cuda.fnEmbeddingExtra(), new long[]{qPtr[0], x},
+                        new int[]{token, dModel, qType[0]}, grid, 1, BLOCK, 1, 0);
+            }
+        } else if (dynamicParams) {
+            cuda.launchRaw(cuda.fnEmbeddingDyn(), new long[]{qPtr[0], x, paramsPtr},
+                    new int[]{dModel, qType[0]}, grid, 1, BLOCK, 1, 0);
+        } else {
+            cuda.launchRaw(cuda.fnEmbedding(), new long[]{qPtr[0], x},
+                    new int[]{token, dModel, qType[0]}, grid, 1, BLOCK, 1, 0);
+        }
+        if (denseSpec.embeddingScale() != 1.0f) {
+            cuda.scaleDeviceInPlace(x, denseSpec.embeddingScale(), dModel);
+        }
+        captureSequentialLayerRow(0, x);
+
+        for (int layer = 0; layer < numBlocks; layer++) {
+            int tq = 1 + layer * 7;
+            float theta = denseSpec.ropeThetaForLayer(layer, config().ropeTheta());
+            int window = denseSpec.isSlidingWindowLayer(layer) ? denseSpec.slidingWindow() : 0;
+            float softcap = denseSpec.attentionLogitSoftcap();
+
+            rowNormBatch(x, normPtr[2 * layer], normBiasPtr[2 * layer], xn, 1, normMode);
+            gemvWarpAny(xn, qPtr[tq], qType[tq], q, dModel, qWidth);
+            gemvWarpAny(xn, qPtr[tq + 1], qType[tq + 1], k, dModel, kvDim);
+            gemvWarpAny(xn, qPtr[tq + 2], qType[tq + 2], v, dModel, kvDim);
+            long qBias = biasPtr[3 * layer];
+            long kBias = biasPtr[3 * layer + 1];
+            long vBias = biasPtr[3 * layer + 2];
+            if (qBias != 0L || kBias != 0L || vBias != 0L) {
+                addQkvBias(q, k, v, qBias, kBias, vBias, 1);
+            }
+            maybeRmsnormHeads(q, k, layer, 1);
+            if (dynamicParams) {
+                ropeDualDyn(q, k, paramsPtr, theta);
+            } else {
+                ropeDual(q, k, pos, theta);
+            }
+
+            long kvLayerBytes = (long) kvHeads * s.capacity * headDim * kvElementBytes;
+            long kvKLayer = s.kvK + (long) layer * kvLayerBytes;
+            long kvVLayer = s.kvV + (long) layer * kvLayerBytes;
+            attentionDecodeExtended(q, k, v, kvKLayer, kvVLayer, attn, pos, s.capacity,
+                    window, softcap, dynamicParams, paramsPtr);
+
+            long outBias = attnOutBiasPtr[layer];
+            boolean postAttn = attnPostNormPtr[layer] != 0L;
+            gemvWarpAny(attn, qPtr[tq + 3], qType[tq + 3], aux, qWidth, dModel);
+            if (outBias != 0L) addBiasVec(aux, outBias, dModel);
+            if (postAttn) {
+                rowNormBatch(aux, attnPostNormPtr[layer], attnPostNormBiasPtr[layer],
+                        aux, 1, normMode);
+            }
+            addInplace(x, aux);
+
+            boolean parallel = denseSpec.residualMode()
+                    == DenseTransformerSpec.ResidualMode.PARALLEL_SHARED_NORM;
+            if (!parallel) {
+                rowNormBatch(x, normPtr[2 * layer + 1], normBiasPtr[2 * layer + 1],
+                        xn, 1, normMode);
+            }
+            long upBias = ffnUpBiasPtr[layer];
+            long downBias = ffnDownBiasPtr[layer];
+            boolean postFfn = ffnPostNormPtr[layer] != 0L;
+            long hPtr;
+            switch (denseSpec.ffnKind()) {
+                case PARALLEL_GATED, SEQUENTIAL_FUSED_GATE_UP -> {
+                    gemvWarpAny(xn, qPtr[tq + 4], qType[tq + 4], gate, dModel, dff);
+                    gemvWarpAny(xn, qPtr[tq + 5], qType[tq + 5], up, dModel, dff);
+                    if (ffnGateBiasPtr[layer] != 0L) {
+                        addBiasVec(gate, ffnGateBiasPtr[layer], dff);
+                    }
+                    if (upBias != 0L) addBiasVec(up, upBias, dff);
+                    gatedActivationBatch(gate, up, h, dff,
+                            gatedActivationMode(denseSpec.activation()));
+                    hPtr = h;
+                }
+                case SEQUENTIAL_UP_DOWN -> {
+                    gemvWarpAny(xn, qPtr[tq + 5], qType[tq + 5], up, dModel, dff);
+                    if (upBias != 0L) addBiasVec(up, upBias, dff);
+                    inplaceActivationBatch(up, dff, inplaceActivationMode(denseSpec.activation()));
+                    hPtr = up;
+                }
+                default -> throw new IllegalStateException("Unknown FFN kind: " + denseSpec.ffnKind());
+            }
+            gemvWarpAny(hPtr, qPtr[tq + 6], qType[tq + 6], aux, dff, dModel);
+            if (downBias != 0L) addBiasVec(aux, downBias, dModel);
+            if (postFfn) {
+                rowNormBatch(aux, ffnPostNormPtr[layer], ffnPostNormBiasPtr[layer],
+                        aux, 1, normMode);
+            }
+            addInplace(x, aux);
+            captureSequentialLayerRow(layer + 1, x);
+        }
+
+        rowNormBatch(x, normPtr[2 * numBlocks], normBiasPtr[2 * numBlocks], xn, 1, normMode);
+        long logitsPtr = s.scratch + logitsOffsetFloats * 4L;
+        // Extended decode uses exact quantized GEMV projections throughout its
+        // residual stream; keep the output projection exact as well instead of
+        // mixing the Q8_1-activation MMVQ approximation only at the logits,
+        // which otherwise made prefill and decode logits diverge (~1e-2 relRms)
+        // for Q4_K/Q6_K output weights.
+        if (useExtendedOutputMmvq && mmvqSupported(outputType, dModel)) {
+            long yqPtr = s.scratch + mmvqOffsetFloats * 4L;
+            quantizeMmvq(xn, dModel, yqPtr);
+            launchMmvqGemv(yqPtr, outputPtr, outputType, logitsPtr, dModel, vocab, false);
+        } else {
+            gemvWarpAny(xn, outputPtr, outputType, logitsPtr, dModel, vocab);
+        }
+        if (outputBiasPtr != 0L) addBiasVec(logitsPtr, outputBiasPtr, vocab);
+        if (denseSpec.finalLogitSoftcap() > 0f) {
+            logitSoftcap(logitsPtr, vocab, denseSpec.finalLogitSoftcap());
+        }
+        if (withArgmax) launchArgmax(s);
+    }
+
+    private void prefillBatchedExtended(FusedSession session, int[] ids) {
+        final int chunkCap = Math.min(Math.max(1, prefillChunkMax), ids.length);
+        long[] xBuf = new long[1], tmpBuf = new long[1], qBuf = new long[1],
+                attnBuf = new long[1], auxBuf = new long[1], kBuf = new long[1],
+                vBuf = new long[1], gateBuf = new long[1], upBuf = new long[1],
+                hBuf = new long[1];
+        long tokensDev = 0L;
+        int allocatedCount = 0;
+        long[] allocs = new long[40 * 2];
+        try {
+            xBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            tmpBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            qBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * qWidth * 4L);
+            attnBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * qWidth * 4L);
+            auxBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dModel * 4L);
+            kBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * kvDim * 4L);
+            vBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * kvDim * 4L);
+            gateBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            upBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            hBuf[0] = allocTracked(allocs, allocatedCount++, (long) chunkCap * dff * 4L);
+            boolean legacyScratch = !useMmqMmaEffective;
+            long maxWeightElems = Math.max((long) dModel * qWidth,
+                    Math.max((long) dModel * dff, (long) qWidth * dModel));
+            long weightF16Scratch = legacyScratch
+                    ? allocTracked(allocs, allocatedCount++, maxWeightElems * 2L) : 0L;
+            long maxIn = Math.max(Math.max(dModel, dff), qWidth);
+            long xqQs = legacyScratch
+                    ? allocTracked(allocs, allocatedCount++, (long) chunkCap * maxIn) : 0L;
+            long xqDs = legacyScratch
+                    ? allocTracked(allocs, allocatedCount++, (long) chunkCap * (maxIn / 32) * 4L) : 0L;
+            long xqMmq = allocTracked(allocs, allocatedCount++,
+                    (long) chunkCap * (maxIn / 128) * 144L);
+            int mmqBlocks = cuda.smCount() * 2;
+            long mmqFixup = (useMmqMmaEffective && mmqBlocks > 0)
+                    ? allocTracked(allocs, allocatedCount++, (long) mmqBlocks * 64L * 128L * 4L) : 0L;
+            tokensDev = cuda.uploadRawInts(ids);
+            int normMode = denseSpec.normKind() == DenseTransformerSpec.NormKind.LAYER_NORM ? 1 : 0;
+            int pos0 = session.pos;
+            for (int start = 0; start < ids.length; start += chunkCap) {
+                int n = Math.min(chunkCap, ids.length - start);
+                int absolutePos = pos0 + start;
+                long x = xBuf[0], tmp = tmpBuf[0], qb = qBuf[0], att = attnBuf[0],
+                        aux = auxBuf[0], kb = kBuf[0], vb = vBuf[0], gate = gateBuf[0],
+                        up = upBuf[0], h = hBuf[0];
+                long tokenChunkPtr = tokensDev + (long) start * 4L;
+                if (qType[0] == GgufQuant.GGML_TYPE_Q8_0) {
+                    cuda.launchRaw(cuda.fnEmbeddingBatchQ8_0Split(),
+                            new long[]{qPtr[0], tokenChunkPtr, x},
+                            new int[]{dModel, n, vocab}, n, 1, 256, 1, 0);
+                } else if (qType[0] == GgufQuant.GGML_TYPE_Q5_K) {
+                    cuda.launchRaw(cuda.fnEmbeddingBatchQ5K(),
+                            new long[]{qPtr[0], tokenChunkPtr, x},
+                            new int[]{dModel, n, vocab}, n, 1, 256, 1, 0);
+                } else if (qType[0] == GgufQuant.GGML_TYPE_Q2_K || qType[0] == GgufQuant.GGML_TYPE_Q3_K) {
+                    cuda.launchRaw(cuda.fnEmbeddingExtraBatch(),
+                            new long[]{qPtr[0], tokenChunkPtr, x},
+                            new int[]{dModel, n, qType[0]}, n, 1, 256, 1, 0);
+                } else {
+                    long embFn = qType[0] == GgufQuant.GGML_TYPE_Q4_K
+                            ? cuda.fnEmbeddingBatchQ4K() : cuda.fnEmbeddingBatchQ6K();
+                    cuda.launchRaw(embFn, new long[]{qPtr[0], qPtr[0], tokenChunkPtr, x},
+                            new int[]{dModel, n}, n, 1, 256, 1, 0);
+                }
+                if (denseSpec.embeddingScale() != 1.0f) {
+                    cuda.scaleDeviceInPlace(x, denseSpec.embeddingScale(), n * dModel);
+                }
+                if (diagnosticCaptureEnabled && diagnosticBatchedLayers != null) {
+                    diagnosticBatchedLayers[0] = cuda.downloadFloats(x, n * dModel);
+                }
+                for (int layer = 0; layer < numBlocks; layer++) {
+                    int tq = 1 + layer * 7;
+                    float theta = denseSpec.ropeThetaForLayer(layer, config().ropeTheta());
+                    int window = denseSpec.isSlidingWindowLayer(layer) ? denseSpec.slidingWindow() : 0;
+                    float softcap = denseSpec.attentionLogitSoftcap();
+                    rowNormBatch(x, normPtr[2 * layer], normBiasPtr[2 * layer], tmp, n, normMode);
+                    gemvBatchExtended(tmp, qPtr[tq], qType[tq], qb, dModel, qWidth, n,
+                            weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                    gemvBatchExtended(tmp, qPtr[tq + 1], qType[tq + 1], kb, dModel, kvDim, n,
+                            weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                    gemvBatchExtended(tmp, qPtr[tq + 2], qType[tq + 2], vb, dModel, kvDim, n,
+                            weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                    long qBias = biasPtr[3 * layer];
+                    long kBias = biasPtr[3 * layer + 1];
+                    long vBias = biasPtr[3 * layer + 2];
+                    if (qBias != 0L || kBias != 0L || vBias != 0L) {
+                        addQkvBias(qb, kb, vb, qBias, kBias, vBias, n);
+                    }
+                    maybeRmsnormHeads(qb, kb, layer, n);
+                    ropeBatch(qb, qWidth, absolutePos, n, theta);
+                    ropeBatch(kb, kvDim, absolutePos, n, theta);
+                    long kvLayerBytes = (long) kvHeads * session.capacity * headDim * kvElementBytes;
+                    long kvKLayer = session.kvK + (long) layer * kvLayerBytes;
+                    long kvVLayer = session.kvV + (long) layer * kvLayerBytes;
+                    kvAppendBatch(kvKLayer, kvVLayer, kb, vb, session.capacity, absolutePos, n);
+                    attentionPrefillExtended(qb, kvKLayer, kvVLayer, att, n, session.capacity,
+                            absolutePos, window, softcap);
+
+                    long outBias = attnOutBiasPtr[layer];
+                    boolean postAttn = attnPostNormPtr[layer] != 0L;
+                    gemvBatchExtended(att, qPtr[tq + 3], qType[tq + 3], aux, qWidth, dModel, n,
+                            weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                    if (outBias != 0L) addBiasBatch(aux, outBias, n, dModel);
+                    if (postAttn) {
+                        rowNormBatch(aux, attnPostNormPtr[layer], attnPostNormBiasPtr[layer],
+                                tmp, n, normMode);
+                        addInplaceBatch(x, tmp, n * dModel);
+                    } else {
+                        addInplaceBatch(x, aux, n * dModel);
+                    }
+
+                    boolean parallel = denseSpec.residualMode()
+                            == DenseTransformerSpec.ResidualMode.PARALLEL_SHARED_NORM;
+                    if (!parallel) {
+                        rowNormBatch(x, normPtr[2 * layer + 1], normBiasPtr[2 * layer + 1],
+                                tmp, n, normMode);
+                    }
+                    long upBias = ffnUpBiasPtr[layer];
+                    long downBias = ffnDownBiasPtr[layer];
+                    boolean postFfn = ffnPostNormPtr[layer] != 0L;
+                    long hPtr;
+                    switch (denseSpec.ffnKind()) {
+                        case PARALLEL_GATED, SEQUENTIAL_FUSED_GATE_UP -> {
+                            gemvBatchExtended(tmp, qPtr[tq + 4], qType[tq + 4], gate, dModel, dff, n,
+                                    weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                            gemvBatchExtended(tmp, qPtr[tq + 5], qType[tq + 5], up, dModel, dff, n,
+                                    weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                            if (ffnGateBiasPtr[layer] != 0L) {
+                                addBiasBatch(gate, ffnGateBiasPtr[layer], n, dff);
+                            }
+                            if (upBias != 0L) addBiasBatch(up, upBias, n, dff);
+                            gatedActivationBatch(gate, up, h, n * dff,
+                                    gatedActivationMode(denseSpec.activation()));
+                            hPtr = h;
+                        }
+                        case SEQUENTIAL_UP_DOWN -> {
+                            gemvBatchExtended(tmp, qPtr[tq + 5], qType[tq + 5], up, dModel, dff, n,
+                                    weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                            if (upBias != 0L) addBiasBatch(up, upBias, n, dff);
+                            inplaceActivationBatch(up, n * dff,
+                                    inplaceActivationMode(denseSpec.activation()));
+                            hPtr = up;
+                        }
+                        default -> throw new IllegalStateException(
+                                "Unknown FFN kind: " + denseSpec.ffnKind());
+                    }
+                    gemvBatchExtended(hPtr, qPtr[tq + 6], qType[tq + 6], aux, dff, dModel, n,
+                            weightF16Scratch, xqQs, xqDs, xqMmq, mmqFixup);
+                    if (downBias != 0L) addBiasBatch(aux, downBias, n, dModel);
+                    if (postFfn) {
+                        rowNormBatch(aux, ffnPostNormPtr[layer], ffnPostNormBiasPtr[layer],
+                                tmp, n, normMode);
+                        addInplaceBatch(x, tmp, n * dModel);
+                    } else {
+                        addInplaceBatch(x, aux, n * dModel);
+                    }
+                    if (diagnosticCaptureEnabled && diagnosticBatchedLayers != null) {
+                        diagnosticBatchedLayers[layer + 1] = cuda.downloadFloats(x, n * dModel);
+                    }
+                }
+                if (start + n >= ids.length) {
+                    long lastRow = x + (long) (n - 1) * dModel * 4L;
+                    rowNormBatch(lastRow, normPtr[2 * numBlocks], normBiasPtr[2 * numBlocks],
+                            tmp, 1, normMode);
+                    long logitsPtr = session.scratch + logitsOffsetFloats * 4L;
+                    gemvWarpAny(tmp, outputPtr, outputType, logitsPtr, dModel, vocab);
+                    if (outputBiasPtr != 0L) addBiasVec(logitsPtr, outputBiasPtr, vocab);
+                    if (denseSpec.finalLogitSoftcap() > 0f) {
+                        logitSoftcap(logitsPtr, vocab, denseSpec.finalLogitSoftcap());
+                    }
+                }
+            }
+            cuda.syncDevice();
+            session.pos = pos0 + ids.length;
+        } finally {
+            for (int i = 0; i < allocatedCount; i++) {
+                long ptr = allocs[2 * i];
+                long bytes = allocs[2 * i + 1];
+                if (ptr != 0L) cuda.freeDevicePtr(ptr, bytes);
+            }
+            if (tokensDev != 0L) {
+                cuda.freeDevicePtr(tokensDev, (long) ids.length * 4L);
+            }
+        }
+    }
+
     private void decodeOneLaunch(FusedSession s, int token, int pos,
                                  boolean dynamicParams, int splits, boolean withArgmax) {
-        long x = s.scratch;
-        long xn = s.scratch + dModel * 4L;
-        long q = s.scratch + 2L * dModel * 4L;
-        long k = s.scratch + 3L * dModel * 4L;
-        long v = s.scratch + 3L * dModel * 4L + kvDim * 4L;
-        long attn = s.scratch + 3L * dModel * 4L + 2L * kvDim * 4L;
-        long gate = s.scratch + 4L * dModel * 4L + 2L * kvDim * 4L;
-        long up = gate + dff * 4L;
-        long h = up + dff * 4L;
+        if (extended) {
+            decodeOneExtended(s, token, pos, dynamicParams, withArgmax);
+            return;
+        }
+        long x = s.scratch + xOffsetFloats * 4L;
+        long xn = s.scratch + xnOffsetFloats * 4L;
+        long q = s.scratch + qOffsetFloats * 4L;
+        long k = s.scratch + kOffsetFloats * 4L;
+        long v = s.scratch + vOffsetFloats * 4L;
+        long attn = s.scratch + attnOffsetFloats * 4L;
+        long gate = s.scratch + gateOffsetFloats * 4L;
+        long up = s.scratch + upOffsetFloats * 4L;
+        long h = s.scratch + hOffsetFloats * 4L;
         long qx = s.scratch + qxOffsetFloats * 4L;
         long sx = s.scratch + sxOffsetFloats * 4L;
         long off = s.scratch + offOffsetFloats * 4L;
@@ -1123,7 +1806,8 @@ public final class GpuTransformer extends Transformer {
                          int in, int outQ, int outK, int pos,
                          long qBias, long kBias, long vBias,
                          boolean applyQkNorm, long qNorm, long kNorm) {
-        int effectiveRopeDim = applyQkNorm ? 0 : ropeDim;
+        boolean separateRope = neoxRope || applyQkNorm;
+        int effectiveRopeDim = separateRope ? 0 : ropeDim;
         if ((outQ & 1) == 0 && (outK & 1) == 0 && (headDim & 1) == 0 && (effectiveRopeDim & 1) == 0) {
             int totalRows = outQ + 2 * outK;
             int grid = ((totalRows / 2) + 7) / 8;
@@ -1135,6 +1819,8 @@ public final class GpuTransformer extends Transformer {
                     grid, 1, BLOCK, 1, 0);
             if (applyQkNorm) {
                 rmsnormHeads(qPtrOut, kPtrOut, qNorm, kNorm, 1);
+            }
+            if (separateRope) {
                 ropeDual(qPtrOut, kPtrOut, pos);
             }
             return;
@@ -1176,7 +1862,8 @@ public final class GpuTransformer extends Transformer {
                             int in, int outQ, int outK, long paramsPtr,
                             long qBias, long kBias, long vBias,
                             boolean applyQkNorm, long qNorm, long kNorm) {
-        int effectiveRopeDim = applyQkNorm ? 0 : ropeDim;
+        boolean separateRope = neoxRope || applyQkNorm;
+        int effectiveRopeDim = separateRope ? 0 : ropeDim;
         int totalRows = outQ + 2 * outK;
         int grid = ((totalRows / 2) + 7) / 8;
         cuda.launchRaw(cuda.fnQkvRopeFusedDyn(),
@@ -1188,6 +1875,8 @@ public final class GpuTransformer extends Transformer {
                 grid, 1, BLOCK, 1, 0);
         if (applyQkNorm) {
             rmsnormHeads(qPtrOut, kPtrOut, qNorm, kNorm, 1);
+        }
+        if (separateRope) {
             ropeDualDyn(qPtrOut, kPtrOut, paramsPtr);
         }
     }
@@ -1213,38 +1902,47 @@ public final class GpuTransformer extends Transformer {
     }
 
     private void ropeDual(long qPtr, long kPtr, int pos) {
+        ropeDual(qPtr, kPtr, pos, config().ropeTheta());
+    }
+
+    private void ropeDual(long qPtr, long kPtr, int pos, float theta) {
         if (ropeDim <= 0) {
             return;
         }
         int pairs = (heads + kvHeads) * (ropeDim / 2);
         int grid = (pairs + BLOCK - 1) / BLOCK;
         cuda.launchRaw(cuda.fnRopeLlamaDual(), new long[]{qPtr, kPtr},
-                new int[]{dModel, kvDim, headDim, ropeDim,
-                        Float.floatToIntBits(config().ropeTheta()),
-                        Float.floatToIntBits(config().ropeFreqScale()), pos},
+                new int[]{qWidth, kvDim, headDim, ropeDim,
+                        Float.floatToIntBits(theta),
+                        Float.floatToIntBits(config().ropeFreqScale()), pos,
+                        neoxRope ? 1 : 0},
                 grid, 1, BLOCK, 1, 0);
     }
 
     private void ropeDualDyn(long qPtr, long kPtr, long paramsPtr) {
+        ropeDualDyn(qPtr, kPtr, paramsPtr, config().ropeTheta());
+    }
+
+    private void ropeDualDyn(long qPtr, long kPtr, long paramsPtr, float theta) {
         if (ropeDim <= 0) {
             return;
         }
         int pairs = (heads + kvHeads) * (ropeDim / 2);
         int grid = (pairs + BLOCK - 1) / BLOCK;
         cuda.launchRaw(cuda.fnRopeLlamaDualDyn(), new long[]{qPtr, kPtr, paramsPtr},
-                new int[]{dModel, kvDim, headDim, ropeDim,
-                        Float.floatToIntBits(config().ropeTheta()),
-                        Float.floatToIntBits(config().ropeFreqScale())},
+                new int[]{qWidth, kvDim, headDim, ropeDim,
+                        Float.floatToIntBits(theta),
+                        Float.floatToIntBits(config().ropeFreqScale()), neoxRope ? 1 : 0},
                 grid, 1, BLOCK, 1, 0);
     }
 
     private void addQkvBias(long qPtr, long kPtr, long vPtr,
                             long qBias, long kBias, long vBias, int seq) {
-        long total = (long) seq * (dModel + 2L * kvDim);
+        long total = (long) seq * (qWidth + 2L * kvDim);
         int grid = (int) Math.min(Integer.MAX_VALUE, (total + BLOCK - 1) / BLOCK);
         cuda.launchRaw(cuda.fnAddQkvBiasBatch(),
                 new long[]{qPtr, kPtr, vPtr, qBias, kBias, vBias},
-                new int[]{seq, dModel, kvDim}, grid, 1, BLOCK, 1, 0);
+                new int[]{seq, qWidth, kvDim}, grid, 1, BLOCK, 1, 0);
     }
 
     private void rmsnormHeads(long qPtr, long kPtr, long qWeight, long kWeight, int seq) {
@@ -1424,11 +2122,33 @@ public final class GpuTransformer extends Transformer {
     private FusedSession newSession() {
         FusedSession session = new FusedSession();
         session.capacity = Math.min(256, config().maxSeqLen());
-        session.kvK = cuda.allocateDevice(kvBytes(session.capacity));
-        session.kvV = cuda.allocateDevice(kvBytes(session.capacity));
-        session.scratch = cuda.allocateDevice(scratchFloats * 4L);
-        session.pos = 0;
-        return session;
+        long kvBytes = kvBytes(session.capacity);
+        long scratchBytes = scratchFloats * 4L;
+        try {
+            session.kvK = cuda.allocateDevice(kvBytes);
+            session.kvV = cuda.allocateDevice(kvBytes);
+            session.scratch = cuda.allocateDevice(scratchBytes);
+            session.pos = 0;
+            return session;
+        } catch (Throwable t) {
+            if (session.scratch != 0L) {
+                cuda.freeDevicePtr(session.scratch, scratchBytes);
+            }
+            if (session.kvV != 0L) {
+                cuda.freeDevicePtr(session.kvV, kvBytes);
+            }
+            if (session.kvK != 0L) {
+                cuda.freeDevicePtr(session.kvK, kvBytes);
+            }
+            session.scratch = 0L;
+            session.kvV = 0L;
+            session.kvK = 0L;
+            session.capacity = 0;
+            if (t instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new IllegalStateException("Failed to allocate GPU session: " + t.getMessage(), t);
+        }
     }
 
     private long kvBytes(int capacity) {
@@ -1596,15 +2316,109 @@ public final class GpuTransformer extends Transformer {
             long[] qPtr = new long[tensors];
             int[] qType = new int[tensors];
             embWeight = weights().quantizedWeight(layout.tokenEmbedding());
-            qPtr[0] = cuda.quantizedWeightDevicePtr(embWeight);
+            qPtr[0] = cuda.pinnedQuantizedWeightDevicePtr(embWeight);
             qType[0] = embWeight.ggmlType();
+
+            long[] normPtr = new long[2 * numBlocks + 1];
+            long[] normBias = new long[2 * numBlocks + 1];
+            long[] biasPtr = new long[3 * numBlocks];
+            long[] qkNormPtr = new long[2 * numBlocks];
+            long[] attnPostNorm = new long[numBlocks];
+            long[] attnPostNormBias = new long[numBlocks];
+            long[] ffnPostNorm = new long[numBlocks];
+            long[] ffnPostNormBias = new long[numBlocks];
+            long[] attnOutBias = new long[numBlocks];
+            long[] ffnGateBias = new long[numBlocks];
+            long[] ffnUpBias = new long[numBlocks];
+            long[] ffnDownBias = new long[numBlocks];
+            boolean[] fusedQkv = new boolean[numBlocks];
+            boolean[] fusedGateUp = new boolean[numBlocks];
+
             for (int b = 0; b < numBlocks; b++) {
                 int base = 1 + b * 7;
-                java.util.List<String> projections = layout.projectionTensors(b);
-                for (int i = 0; i < projections.size(); i++) {
-                    setTensor(qPtr, qType, base + i, projections.get(i));
+                String fusedName = layout.fusedAttentionQkv(b);
+                boolean useFusedQkv = fusedName != null && weights().hasTensor(fusedName);
+                fusedQkv[b] = useFusedQkv;
+                if (useFusedQkv) {
+                    QuantizedWeight w = weights().quantizedWeight(fusedName);
+                    long basePtr = cuda.pinnedQuantizedWeightDevicePtr(w);
+                    int t = w.ggmlType();
+                    long rb = quantRowBytes(t, dModel);
+                    qPtr[base] = basePtr;
+                    qPtr[base + 1] = basePtr + (long) qWidth * rb;
+                    qPtr[base + 2] = basePtr + (long) (qWidth + kvDim) * rb;
+                    qType[base] = qType[base + 1] = qType[base + 2] = t;
+                    long fb = uploadOptionalStable(biasNameOf(fusedName));
+                    if (fb != 0L) {
+                        biasPtr[3 * b] = fb;
+                        biasPtr[3 * b + 1] = fb + (long) qWidth * 4L;
+                        biasPtr[3 * b + 2] = fb + (long) (qWidth + kvDim) * 4L;
+                    }
+                } else {
+                    setTensor(qPtr, qType, base, layout.attentionQ(b));
+                    setTensor(qPtr, qType, base + 1, layout.attentionK(b));
+                    setTensor(qPtr, qType, base + 2, layout.attentionV(b));
+                    biasPtr[3 * b] = uploadOptionalStable(layout.attentionQBias(b));
+                    biasPtr[3 * b + 1] = uploadOptionalStable(layout.attentionKBias(b));
+                    biasPtr[3 * b + 2] = uploadOptionalStable(layout.attentionVBias(b));
                 }
+                setTensor(qPtr, qType, base + 3, layout.attentionOutput(b));
+                attnOutBias[b] = uploadOptionalStable(biasNameOf(layout.attentionOutput(b)));
+
+                String gateName = layout.hasFfnGate() ? layout.ffnGate(b) : null;
+                String upName = layout.ffnUp(b);
+                String downName = layout.ffnDown(b);
+                boolean fusedUp = denseSpec.ffnKind() == DenseTransformerSpec.FfnKind.SEQUENTIAL_FUSED_GATE_UP
+                        && (gateName == null || !weights().hasTensor(gateName));
+                fusedGateUp[b] = fusedUp;
+                if (fusedUp) {
+                    QuantizedWeight w = weights().quantizedWeight(upName);
+                    long basePtr = cuda.pinnedQuantizedWeightDevicePtr(w);
+                    int t = w.ggmlType();
+                    long rb = quantRowBytes(t, dModel);
+                    qPtr[base + 4] = basePtr;
+                    qPtr[base + 5] = basePtr + (long) dff * rb;
+                    qType[base + 4] = qType[base + 5] = t;
+                    long ub = uploadOptionalStable(biasNameOf(upName));
+                    if (ub != 0L) {
+                        ffnGateBias[b] = ub;
+                        ffnUpBias[b] = ub + (long) dff * 4L;
+                    }
+                } else if (gateName != null && weights().hasTensor(gateName)) {
+                    setTensor(qPtr, qType, base + 4, gateName);
+                    setTensor(qPtr, qType, base + 5, upName);
+                    ffnGateBias[b] = uploadOptionalStable(biasNameOf(gateName));
+                    ffnUpBias[b] = uploadOptionalStable(biasNameOf(upName));
+                } else {
+                    qPtr[base + 4] = 0L;
+                    qType[base + 4] = 0;
+                    setTensor(qPtr, qType, base + 5, upName);
+                    ffnUpBias[b] = uploadOptionalStable(biasNameOf(upName));
+                }
+                setTensor(qPtr, qType, base + 6, downName);
+                ffnDownBias[b] = uploadOptionalStable(biasNameOf(downName));
+
+                // Stable model norm arrays: cache in the backend's device cache
+                // (uploadStableFloats) so unload/close frees them with the weight
+                // cache instead of leaking raw allocations per load cycle.
+                String attnNormName = layout.attentionNorm(b);
+                String ffnNormName = layout.ffnNorm(b);
+                normPtr[2 * b] = cuda.uploadStableFloats(weights().get(attnNormName).data());
+                normPtr[2 * b + 1] = cuda.uploadStableFloats(weights().get(ffnNormName).data());
+                normBias[2 * b] = uploadOptionalStable(biasNameOf(attnNormName));
+                normBias[2 * b + 1] = uploadOptionalStable(biasNameOf(ffnNormName));
+                qkNormPtr[2 * b] = uploadOptionalStable(layout.attentionQNorm(b));
+                qkNormPtr[2 * b + 1] = uploadOptionalStable(layout.attentionKNorm(b));
+                String apn = layout.attentionPostNorm(b);
+                String fpn = layout.ffnPostNorm(b);
+                attnPostNorm[b] = uploadOptionalStable(apn);
+                attnPostNormBias[b] = uploadOptionalStable(biasNameOf(apn));
+                ffnPostNorm[b] = uploadOptionalStable(fpn);
+                ffnPostNormBias[b] = uploadOptionalStable(biasNameOf(fpn));
             }
+            String outNormName = layout.outputNorm();
+            normPtr[2 * numBlocks] = cuda.uploadStableFloats(weights().get(outNormName).data());
+            normBias[2 * numBlocks] = uploadOptionalStable(biasNameOf(outNormName));
 
             long outPtr;
             int outType;
@@ -1613,43 +2427,118 @@ public final class GpuTransformer extends Transformer {
                 outType = qType[0];
             } else {
                 QuantizedWeight outWeight = weights().quantizedWeight(layout.outputWeight());
-                outPtr = cuda.quantizedWeightDevicePtr(outWeight);
+                outPtr = cuda.pinnedQuantizedWeightDevicePtr(outWeight);
                 outType = outWeight.ggmlType();
             }
-
-            long[] normPtr = new long[2 * numBlocks + 1];
-            long[] biasPtr = new long[3 * numBlocks];
-            long[] qkNormPtr = new long[2 * numBlocks];
-            for (int b = 0; b < numBlocks; b++) {
-                // Stable model norm arrays: cache in the backend's device cache
-                // (uploadStableFloats) so unload/close frees them with the weight
-                // cache instead of leaking raw allocations per load cycle.
-                normPtr[2 * b] = cuda.uploadStableFloats(weights().get(layout.attentionNorm(b)).data());
-                normPtr[2 * b + 1] = cuda.uploadStableFloats(weights().get(layout.ffnNorm(b)).data());
-                biasPtr[3 * b] = uploadOptionalStable(layout.attentionQBias(b));
-                biasPtr[3 * b + 1] = uploadOptionalStable(layout.attentionKBias(b));
-                biasPtr[3 * b + 2] = uploadOptionalStable(layout.attentionVBias(b));
-                qkNormPtr[2 * b] = uploadOptionalStable(layout.attentionQNorm(b));
-                qkNormPtr[2 * b + 1] = uploadOptionalStable(layout.attentionKNorm(b));
-            }
-            normPtr[2 * numBlocks] = cuda.uploadStableFloats(weights().get(layout.outputNorm()).data());
             long outBias = uploadOptionalStable(layout.outputBias());
 
             this.qPtr = qPtr;
             this.qType = qType;
             this.normPtr = normPtr;
+            this.normBiasPtr = normBias;
             this.biasPtr = biasPtr;
             this.qkNormPtr = qkNormPtr;
+            this.attnPostNormPtr = attnPostNorm;
+            this.attnPostNormBiasPtr = attnPostNormBias;
+            this.ffnPostNormPtr = ffnPostNorm;
+            this.ffnPostNormBiasPtr = ffnPostNormBias;
+            this.attnOutBiasPtr = attnOutBias;
+            this.ffnGateBiasPtr = ffnGateBias;
+            this.ffnUpBiasPtr = ffnUpBias;
+            this.ffnDownBiasPtr = ffnDownBias;
+            this.fusedQkvLayer = fusedQkv;
+            this.fusedGateUpLayer = fusedGateUp;
             this.outputPtr = outPtr;
             this.outputType = outType;
             this.outputBiasPtr = outBias;
+            planModelKernels(qType);
             this.prepared = true;
         }
     }
 
+    /**
+     * Plans kernel selections once per loaded model (decode and representative
+     * prefill shapes) so execution dispatch reuses immutable selections instead
+     * of scanning the registry per launch. This is planning-time selection over
+     * the capability snapshot discovered at runtime initialization.
+     */
+    private void planModelKernels(int[] qType) {
+        planQuantMatvec(qType[0], dModel, vocab);
+        planQuantMatvec(outputType, dModel, vocab);
+        planQuantMatmul(outputType, dModel, vocab, 2);
+        for (int b = 0; b < numBlocks; b++) {
+            int base = 1 + b * 7;
+            int[] inDims = {dModel, dModel, dModel, qWidth, dModel, dModel, dff};
+            int[] outDims = {qWidth, kvDim, kvDim, dModel, dff, dff, dModel};
+            for (int i = 0; i < 7; i++) {
+                int t = qType[base + i];
+                if (t < 0) {
+                    continue;
+                }
+                planQuantMatvec(t, inDims[i], outDims[i]);
+                planQuantMatmul(t, inDims[i], outDims[i], 2);
+            }
+        }
+        cuda.selectKernel(KernelQuery.builder(KernelOp.ATTENTION_PREFILL)
+                .inDim(headDim).outDim(headDim).headDim(headDim)
+                .heads(heads).kvHeads(kvHeads).seqLen(2)
+                .mode(ExecutionMode.PREFILL).build());
+        cuda.selectKernel(KernelQuery.builder(KernelOp.ATTENTION_DECODE)
+                .inDim(headDim).outDim(headDim).headDim(headDim)
+                .heads(heads).kvHeads(kvHeads).seqLen(1)
+                .contextLength(Math.max(1, config().maxSeqLen()))
+                .mode(ExecutionMode.DECODE).build());
+        cuda.selectKernel(KernelQuery.builder(KernelOp.RMSNORM)
+                .inDim(dModel).outDim(dModel).seqLen(1).build());
+        cuda.selectKernel(KernelQuery.builder(KernelOp.ROPE)
+                .inDim(dModel).outDim(dModel).seqLen(1).build());
+        cuda.selectKernel(KernelQuery.builder(KernelOp.KV_APPEND)
+                .inDim(headDim).outDim(headDim).seqLen(1).build());
+    }
+
+    private void planQuantMatvec(int type, int in, int out) {
+        if (type >= 0) {
+            cuda.planQuantMatvec(type, in, out);
+        }
+    }
+
+    private void planQuantMatmul(int type, int in, int out, int seq) {
+        if (type >= 0) {
+            cuda.planQuantMatmul(type, in, out, seq);
+        }
+    }
+
+    /** Planned kernel selections for diagnostics/tests (immutable snapshot). */
+    public Map<KernelQuery, KernelSelection> plannedKernels() {
+        return cuda.kernelPlan().snapshot();
+    }
+
+    private static long quantRowBytes(int type, int inCols) {
+        int blocks = inCols / 256;
+        int blockBytes = type == GgufQuant.GGML_TYPE_Q4_K ? 144
+                : type == GgufQuant.GGML_TYPE_Q6_K ? 210
+                : type == GgufQuant.GGML_TYPE_Q5_K ? 176
+                : type == GgufQuant.GGML_TYPE_Q2_K ? 84
+                : type == GgufQuant.GGML_TYPE_Q3_K ? 110 : 0;
+        if (blockBytes == 0) {
+            throw new IllegalStateException("Unsupported quant row type " + type);
+        }
+        return (long) blocks * blockBytes;
+    }
+
+    private static String biasNameOf(String weightName) {
+        if (weightName == null) {
+            return null;
+        }
+        if (weightName.endsWith(".weight")) {
+            return weightName.substring(0, weightName.length() - ".weight".length()) + ".bias";
+        }
+        return null;
+    }
+
     private void setTensor(long[] qPtr, int[] qType, int index, String name) {
         QuantizedWeight w = weights().quantizedWeight(name);
-        qPtr[index] = cuda.quantizedWeightDevicePtr(w);
+        qPtr[index] = cuda.pinnedQuantizedWeightDevicePtr(w);
         qType[index] = w.ggmlType();
     }
 
@@ -1663,9 +2552,34 @@ public final class GpuTransformer extends Transformer {
 
     // ---- compatibility ----
 
+    /** True when the model needs the spec-extended dense path rather than the legacy loop. */
+    private static boolean needsExtendedPath(DenseTransformerLayout layout, DenseTransformerSpec spec) {
+        return !spec.isStandardDense()
+                || layout.attentionPostNorm() != null
+                || layout.ffnPostNorm() != null
+                || layout.fusedAttentionQkv() != null
+                || !layout.hasFfnGate();
+    }
+
     /** Returns {@code null} when the fused path is usable, otherwise the reason it is not. */
     private static String computeFallbackReason(TransformerConfig config, ModelWeights weights,
-                                                ComputeBackend backend, DenseTransformerLayout layout) {
+                                                ComputeBackend backend, DenseTransformerLayout layout,
+                                                DenseTransformerSpec spec) {
+        if (spec.moe() != null) {
+            return "MoE dense execution is not implemented in the fused CUDA path";
+        }
+        if (spec.attentionSinks()) {
+            return "attention sinks are not implemented in the fused CUDA path";
+        }
+        if (spec.attentionValueScale() != 1.0f) {
+            return "attention value scaling is not implemented in the fused CUDA path";
+        }
+        if (spec.kvHeadsPerLayer().length > 0) {
+            return "per-layer KV head schedule is not implemented in the fused CUDA path";
+        }
+        if (config.valueHeadDim() != config.headDim()) {
+            return "distinct attention key/value head dimensions";
+        }
         if (!(backend instanceof CudaBackend cuda)) {
             return "CUDA backend not selected";
         }
@@ -1675,34 +2589,104 @@ public final class GpuTransformer extends Transformer {
         if (!config.usesRope()) {
             return "non-RoPE positional encoding";
         }
-        if (config.dModel() % 256 != 0 || config.dff() % 256 != 0) {
-            return "dModel/dff not a multiple of 256";
+        if (config.dModel() <= 0 || config.dff() <= 0) {
+            return "invalid model dimensions";
         }
-        if (config.headDim() <= 0 || config.headDim() > 128 || config.numKvHeads() <= 0
+        int qWidth = config.numHeads() * config.headDim();
+        int kvDim = config.numKvHeads() * config.headDim();
+        if (config.headDim() <= 0 || config.headDim() > 256) {
+            return "head dimension outside fused CUDA range (1..256)";
+        }
+        if (config.numHeads() <= 0 || config.numKvHeads() <= 0
                 || config.numHeads() % config.numKvHeads() != 0) {
             return "invalid grouped-query head configuration";
         }
-        if ((config.numKvHeads() * config.headDim()) % 256 != 0) {
-            return "KV projection width not a multiple of 256 for fused K-quant kernels";
+        int effectiveRopeDim = Math.min(config.ropeDim(), config.headDim());
+        if (effectiveRopeDim < 0 || effectiveRopeDim > config.headDim()
+                || (effectiveRopeDim & 1) != 0) {
+            return "invalid RoPE dimension";
         }
-        if (!isQuantized(weights, layout.tokenEmbedding())) {
-            return "non-Q4_K/Q6_K weights";
+        boolean extPath = needsExtendedPath(layout, spec)
+                || config.numHeads() * config.headDim() != config.dModel()
+                || hasExtendedQuantWeights(weights, layout, config);
+        if (!extPath) {
+            if (config.dModel() % 256 != 0 || config.dff() % 256 != 0) {
+                return "dModel/dff not a multiple of 256";
+            }
+            if ((config.numKvHeads() * config.headDim()) % 256 != 0) {
+                return "KV projection width not a multiple of 256 for fused K-quant kernels";
+            }
         }
+        String embErr = projectionError(weights, layout.tokenEmbedding(), config.dModel());
+        if (embErr != null) return embErr;
         if (!config.embeddingTied()) {
             String outputWeight = layout.outputWeight() == null ? "output.weight" : layout.outputWeight();
-            if (!isQuantized(weights, outputWeight)) {
-                return "non-Q4_K/Q6_K output weight (" + outputWeight + ")";
-            }
+            String outErr = projectionError(weights, outputWeight, config.dModel());
+            if (outErr != null) return outErr;
         }
         int numBlocks = config.numBlocks();
         for (int b = 0; b < numBlocks; b++) {
-            for (String t : layout.projectionTensors(b)) {
-                if (!isQuantized(weights, t)) {
-                    return "non-Q4_K/Q6_K weights (" + t + ")";
+            String fusedQkv = layout.fusedAttentionQkv(b);
+            if (fusedQkv != null && weights.hasTensor(fusedQkv)) {
+                int ft = quantType(weights, fusedQkv);
+                if (ft == GgufQuant.GGML_TYPE_Q8_0) {
+                    return "Q8_0 fused QKV layout is not implemented in the fused CUDA path";
+                }
+                String err = projectionError(weights, fusedQkv, config.dModel());
+                if (err != null) return err;
+            } else {
+                String q = layout.attentionQ(b);
+                String k = layout.attentionK(b);
+                String v = layout.attentionV(b);
+                if (q == null || k == null || v == null) {
+                    return "missing attention projection tensors";
+                }
+                for (String t : new String[]{q, k, v}) {
+                    String err = projectionError(weights, t, config.dModel());
+                    if (err != null) return err;
                 }
             }
-            boolean hasQNorm = hasOptional(weights, layout.attentionQNorm(b));
-            boolean hasKNorm = hasOptional(weights, layout.attentionKNorm(b));
+            String out = layout.attentionOutput(b);
+            String err = projectionError(weights, out, qWidth);
+            if (err != null) return err;
+            String up = layout.ffnUp(b);
+            String down = layout.ffnDown(b);
+            String gate = layout.hasFfnGate() ? layout.ffnGate(b) : null;
+            if (gate != null && weights.hasTensor(gate)) {
+                err = projectionError(weights, gate, config.dModel());
+                if (err != null) return err;
+                err = projectionError(weights, up, config.dModel());
+                if (err != null) return err;
+                err = projectionError(weights, down, config.dff());
+                if (err != null) return err;
+            } else {
+                switch (spec.ffnKind()) {
+                    case PARALLEL_GATED -> {
+                        return "missing FFN gate tensor (" + gate + ")";
+                    }
+                    case SEQUENTIAL_UP_DOWN -> {
+                        err = projectionError(weights, up, config.dModel());
+                        if (err != null) return err;
+                        err = projectionError(weights, down, config.dff());
+                        if (err != null) return err;
+                    }
+                    case SEQUENTIAL_FUSED_GATE_UP -> {
+                        int ut = quantType(weights, up);
+                        if (ut == GgufQuant.GGML_TYPE_Q8_0) {
+                            return "Q8_0 fused gate/up layout is not implemented in the fused CUDA path";
+                        }
+                        err = projectionError(weights, up, config.dModel());
+                        if (err != null) return err;
+                        err = projectionError(weights, down, config.dff());
+                        if (err != null) return err;
+                    }
+                    default -> throw new IllegalStateException("Unknown FFN kind: " + spec.ffnKind());
+                }
+            }
+            String qNormName = layout.attentionQNorm(b);
+            String kNormName = layout.attentionKNorm(b);
+            boolean hasQNorm = qNormName != null && weights.hasTensor(qNormName);
+            boolean hasKNorm = kNormName != null && weights.hasTensor(kNormName);
             if (hasQNorm != hasKNorm) {
                 return "incomplete Q/K norm tensors";
             }
@@ -1710,8 +2694,59 @@ public final class GpuTransformer extends Transformer {
         return null;
     }
 
-    private static boolean hasOptional(ModelWeights weights, String name) {
-        return name != null && weights.getOptional(name) != null;
+    private static int quantType(ModelWeights weights, String name) {
+        if (name == null) return -1;
+        try {
+            QuantizedWeight w = weights.quantizedWeight(name);
+            return w == null ? -1 : w.ggmlType();
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
+    private static boolean hasExtendedQuantWeights(ModelWeights weights, DenseTransformerLayout layout,
+                                        TransformerConfig config) {
+        if (isExtendedQuant(quantType(weights, layout.tokenEmbedding()))) return true;
+        if (!config.embeddingTied()) {
+            String out = layout.outputWeight() == null ? "output.weight" : layout.outputWeight();
+            if (isExtendedQuant(quantType(weights, out))) return true;
+        }
+        for (int b = 0; b < config.numBlocks(); b++) {
+            String fused = layout.fusedAttentionQkv(b);
+            if (fused != null && weights.hasTensor(fused)
+                    && isExtendedQuant(quantType(weights, fused))) return true;
+            if (fused == null || !weights.hasTensor(fused)) {
+                for (String n : new String[]{layout.attentionQ(b), layout.attentionK(b), layout.attentionV(b)}) {
+                    if (n != null && isExtendedQuant(quantType(weights, n))) return true;
+                }
+            }
+            for (String n : new String[]{layout.attentionOutput(b),
+                    layout.hasFfnGate() ? layout.ffnGate(b) : null,
+                    layout.ffnUp(b), layout.ffnDown(b)}) {
+                if (n != null && isExtendedQuant(quantType(weights, n))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isExtendedQuant(int t) {
+        return t == GgufQuant.GGML_TYPE_Q8_0 || t == GgufQuant.GGML_TYPE_Q5_K
+                || t == GgufQuant.GGML_TYPE_Q2_K || t == GgufQuant.GGML_TYPE_Q3_K;
+    }
+
+    private static String projectionError(ModelWeights weights, String name, int inCols) {
+        int t = quantType(weights, name);
+        if (t < 0) return "missing weight tensor (" + name + ")";
+        if (t != GgufQuant.GGML_TYPE_Q4_K && t != GgufQuant.GGML_TYPE_Q6_K
+                && t != GgufQuant.GGML_TYPE_Q8_0 && t != GgufQuant.GGML_TYPE_Q5_K
+                && t != GgufQuant.GGML_TYPE_Q2_K && t != GgufQuant.GGML_TYPE_Q3_K) {
+            return "unsupported quantized weights (" + name + ")";
+        }
+        int block = t == GgufQuant.GGML_TYPE_Q8_0 ? 32 : 256;
+        if (inCols <= 0 || inCols % block != 0) {
+            return "weight input width not aligned with quant block (" + name + ")";
+        }
+        return null;
     }
 
     private static boolean isQuantized(ModelWeights weights, String name) {
@@ -1721,7 +2756,9 @@ public final class GpuTransformer extends Transformer {
                 return false;
             }
             int t = w.ggmlType();
-            return t == GgufQuant.GGML_TYPE_Q4_K || t == GgufQuant.GGML_TYPE_Q6_K;
+            return t == GgufQuant.GGML_TYPE_Q4_K || t == GgufQuant.GGML_TYPE_Q6_K
+                    || t == GgufQuant.GGML_TYPE_Q8_0 || t == GgufQuant.GGML_TYPE_Q5_K
+                    || t == GgufQuant.GGML_TYPE_Q2_K || t == GgufQuant.GGML_TYPE_Q3_K;
         } catch (RuntimeException e) {
             return false;
         }

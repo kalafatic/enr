@@ -1,0 +1,995 @@
+{
+  "report": "ENR CUDA Architecture Execution Report",
+  "date": "2026-12-19",
+  "repository": {
+    "path": "/home/petr/git/enr-221126",
+    "head": "00eb1fd543c882a1e4ba65e28c24098b73df2b95",
+    "working_tree": "uncommitted changes preserved; no Git mutations, commits or pushes performed",
+    "version": "ENR 2.6.12-SNAPSHOT"
+  },
+  "environment": {
+    "java": "OpenJDK 25.0.5.1",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, driver 595.112.07",
+    "llama_cpp_provenance_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "llama_cpp_commit_date": "2026-08-25T09:05:24+03:00",
+    "external_contention": "external /tmp/evo-llm-benchmark/phase2/run_test.py + Ollama llama-server repeatedly held 14.5 GB of the 16 GB GPU, leaving 1.0-16 GB free; no external process was terminated",
+    "evidence_root": "/home/petr/git/enr-221126/ENR_CUDA_ARCHITECTURE_EXECUTION_EVIDENCE_2026-12-19/logs"
+  },
+  "verdicts": {
+    "dense_extended_cuda": "PASS (real-model GPU for Gemma, Gemma2, Gemma3, Phi2, Phi3, Nemotron; oracle tokens, CPU reference, batch-vs-seq, session/VRAM checks)",
+    "standard_llama_qwen2_qwen3_cuda": "PASS (real-model GPU regression for Llama-3.2-3B, Qwen2.5-1.5B, Qwen3-8B, Qwen3-0.6B)",
+    "deepseek_v1_moe_cuda": "PASS (real DeepSeek-MoE-16B Q2_K GPU shared Transformer path, oracle tokens and CPU parity, no fallback)",
+    "nemotron_h_hybrid_cuda": "PASS (real Nemotron-H-8B Q2_K Mamba2/NoPE/ReLU2 CUDA kernels, oracle tokens and reset determinism)",
+    "qwen35_mimo_hybrid_cuda": "PASS (real MiMo-V2.6 Q8_0 GPU HybridKernels path, 10/10 oracle tokens, CPU parity max diff 2.19e-5)",
+    "qwen4_cuda": "PASS (real qwen4.gguf CUDA generation [11751,13,561,6511] ' Paris. The capital', fallbacks={})",
+    "qwen4_cpu": "PASS (Qwen4RuntimeTest, Qwen4GenerationTest, Qwen4LoadTest, Qwen4TokenizerParityTest)",
+    "real_model_cpu_gated_suite": "PASS (15 tests: DenseFamilyRealModelTest 10, NemotronHRealModelTest 1, RealModelTokenizerParityTest 1, NewArchitectureRuntimeTest 3)",
+    "full_reactor": "PASS (605 tests, 0 failures, 0 errors, 98 skipped)",
+    "partial_or_blocked": {
+      "mimo2": "PARTIAL / real-model blocked: no small artifact (smallest published ~77 GB); reference/planner PASS",
+      "nemotron_h_moe": "PARTIAL / real-model blocked: no small GGUF (31B/120B class); Mamba2 CUDA + shared MoE primitives verified via real Nemotron-H and DeepSeek V1; reference/planner PASS",
+      "phimoe": "PARTIAL / real-model blocked: 41B-class artifact not available; shared MoE primitives verified via DeepSeek V1 and Qwen4; descriptor/planner PASS",
+      "deepseek2": "PARTIAL / real-model blocked: no local split-layout artifact; synthetic CUDA MLA and MoE tests PASS",
+      "mistral_stablelm_yi_internlm2": "BLOCKED by unavailable model: standard Llama layout adapter; no local GGUF artifact; shared standard CUDA path preserved",
+      "evo_stripedhyena": "UNSUPPORTED / BLOCKED: no model implementation in inspected llama.cpp sources and no GGUF artifact"
+    }
+  },
+  "classification": {
+    "fully_real_model_cuda_verified": [
+      "llama",
+      "qwen2",
+      "qwen3",
+      "qwen4exp",
+      "qwen35",
+      "gemma",
+      "gemma2",
+      "gemma3",
+      "phi2",
+      "phi3",
+      "nemotron",
+      "deepseek",
+      "nemotron_h"
+    ],
+    "synthetic_cuda_verified_real_model_blocked": [
+      "deepseek2"
+    ],
+    "shared_cuda_primitives_verified_but_real_model_blocked": [
+      "phimoe",
+      "nemotron_h_moe"
+    ],
+    "reference_and_planner_only_real_model_blocked": [
+      "mimo2"
+    ],
+    "shared_classic_layout_no_local_artifact": [
+      "mistral",
+      "stablelm",
+      "yi",
+      "internlm2"
+    ],
+    "unsupported_or_not_selected": [
+      "evo/stripedhyena",
+      "gemma3n",
+      "gemma4",
+      "gemma-embedding",
+      "deepseek2-ocr",
+      "deepseek32",
+      "deepseek4",
+      "deepseek41",
+      "mistral3"
+    ]
+  },
+  "mandatory_matrix": [
+    {
+      "family": "Llama 3 / Llama",
+      "gguf_arch": "llama",
+      "topology": "dense decoder, RoPE, GQA, SwiGLU (standard fused path)",
+      "adapter_executor": "Llama3Adapter / GpuTransformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "LlamaQualityRegressionTest: Llama-3.2-3B Q4_K_M, 1053-token prompt -> COBALT-2749, 2/2 tests PASS"
+    },
+    {
+      "family": "Qwen2",
+      "gguf_arch": "qwen2",
+      "topology": "dense decoder, QKV biases, untied output, SwiGLU",
+      "adapter_executor": "Qwen2Adapter / GpuTransformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "QwenRealModelCudaTest#qwen2FusedPrefillDecodeAndLayout: Qwen2.5-1.5B Q4_K_M PASS (prefill/decode/KV-growth/concurrency/reload)"
+    },
+    {
+      "family": "Qwen3",
+      "gguf_arch": "qwen3",
+      "topology": "dense decoder, QK norm, untied/tied output, extended quant path",
+      "adapter_executor": "Qwen3Adapter / GpuTransformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Qwen3-8B Q2_K: QwenRealModelCudaTest PASS + DenseFamilyCudaTest PASS; Qwen3-0.6B Q4_K_M DenseFamilyCudaTest PASS"
+    },
+    {
+      "family": "Qwen4 / Qwen4Exp",
+      "gguf_arch": "qwen4exp",
+      "topology": "hybrid delta/attention/MoE/MLA + QSA indexer",
+      "adapter_executor": "Qwen4Adapter / Qwen4Transformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Qwen4CudaGenerationTest qwen4.gguf PASS tokens [11751,13,561,6511], fallbacks={}; CPU runtime/generation/load/tokenizer PASS"
+    },
+    {
+      "family": "MiMo V2.6 / Qwen35",
+      "gguf_arch": "qwen35 (aliases qwen3next, qwen3_5)",
+      "topology": "hybrid Gated DeltaNet + gated attention + dense SwiGLU",
+      "adapter_executor": "Qwen35Adapter / HybridTransformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "MiMoCudaPathTest max logit diff 2.19345e-5, first 248068, prefill 16.17s; MiMoCudaOracleTest 10/10 greedy tokens exact, prefill 14.46s, fallbacks={}"
+    },
+    {
+      "family": "Gemma",
+      "gguf_arch": "gemma",
+      "topology": "GeGLU, RMSNorm, scaled embedding, GQA, CPU/GPU shared extended path",
+      "adapter_executor": "GemmaAdapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q4_K_M: tokens 7127/235265 match oracle; cuda-vs-cpu relRms 1.4414e-4; batch/seq 4.06e-3"
+    },
+    {
+      "family": "Gemma2",
+      "gguf_arch": "gemma2",
+      "topology": "post-norm, logit softcaps, SWA/global schedule, GQA",
+      "adapter_executor": "Gemma2Adapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q4_K_M: tokens 235292/109; cuda-vs-cpu relRms 1.8526e-4; batch/seq 8.219e-3"
+    },
+    {
+      "family": "Gemma3",
+      "gguf_arch": "gemma3",
+      "topology": "Q/K norm, SWA/global, post-norm, final softcap, headDim 256",
+      "adapter_executor": "Gemma3Adapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q8_0: tokens 9079/236761; cuda-vs-cpu relRms 9.5605e-7; batch/seq 9.662e-7"
+    },
+    {
+      "family": "Phi2",
+      "gguf_arch": "phi2",
+      "topology": "LayerNorm + affine bias, parallel residual, GELU, fused QKV",
+      "adapter_executor": "Phi2Adapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q4_K_M: tokens 6342/13; cuda-vs-cpu relRms 3.2689e-4; batch/seq 4.878e-3"
+    },
+    {
+      "family": "Phi3",
+      "gguf_arch": "phi3",
+      "topology": "fused QKV, fused gate/up, SWA/global, headDim 96",
+      "adapter_executor": "Phi3Adapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q4_K_M: tokens 3681/29889; cuda-vs-cpu relRms 7.5491e-4; batch/seq 2.914e-3"
+    },
+    {
+      "family": "PhiMoE",
+      "gguf_arch": "phimoe",
+      "topology": "MoE Phi variant, shared dense primitives",
+      "adapter_executor": "PhiMoeAdapter / Transformer shared MoE",
+      "cuda_status": "REAL_MODEL_BLOCKED_ARTIFACT",
+      "evidence": "descriptor/plan/reference PASS; CUDA MoE primitives verified via real DeepSeek V1 and Qwen4; no local 41B-class artifact"
+    },
+    {
+      "family": "Nemotron (Minitron dense)",
+      "gguf_arch": "nemotron",
+      "topology": "LayerNorm + bias, ReLU^2, partial RoPE, GQA",
+      "adapter_executor": "NemotronAdapter / GpuTransformer extended",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q4_K_M: tokens 8045/252327; cuda-vs-cpu relRms 9.7385e-4; batch/seq 9.396e-3"
+    },
+    {
+      "family": "Nemotron-H",
+      "gguf_arch": "nemotron_h",
+      "topology": "Mamba2 selective SSM + NoPE attention + ReLU^2 MLP",
+      "adapter_executor": "NemotronHAdapter / NemotronHTransformer",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "Q2_K: tokens 6993/1046; cuda-vs-cpu maxAbs 2.5749e-5 relRms 1.7190e-6; reset determinism PASS; prefill 7.49s/decode 60.2ms"
+    },
+    {
+      "family": "Nemotron-H MoE",
+      "gguf_arch": "nemotron_h_moe",
+      "topology": "Mamba2/attention hybrid + sigmoid routed ReLU2 MoE + shared/latent experts",
+      "adapter_executor": "NemotronHAdapter / NemotronHTransformer",
+      "cuda_status": "REAL_MODEL_BLOCKED_ARTIFACT",
+      "evidence": "reference/planner PASS; Mamba2 CUDA verified via Nemotron-H; shared MoE primitives CUDA verified via DeepSeek V1; no local 31B/120B artifact"
+    },
+    {
+      "family": "DeepSeek V1",
+      "gguf_arch": "deepseek",
+      "topology": "dense lead layer + softmax MoE top-6 + shared gated expert",
+      "adapter_executor": "DeepSeekV1Adapter / Transformer shared (explicit non-fused)",
+      "cuda_status": "REAL_MODEL_VERIFIED",
+      "evidence": "DeepSeek-MoE-16B Q2_K: tokens 8913/11; cuda-vs-cpu maxAbs 2.0027e-5 relRms 5.3732e-7; fallbacks={}; prefill 11.37s/decode 191.4ms"
+    },
+    {
+      "family": "DeepSeek2",
+      "gguf_arch": "deepseek2",
+      "topology": "MLA + MoE split layout",
+      "adapter_executor": "DeepSeekAdapter / DeepSeekTransformer",
+      "cuda_status": "SYNTHETIC_CUDA_VERIFIED_REAL_MODEL_BLOCKED",
+      "evidence": "DeepSeekCudaMlaTest PASS (synthetic CUDA vs CPU); no local split-layout real artifact"
+    },
+    {
+      "family": "MiMo2",
+      "gguf_arch": "mimo2",
+      "topology": "SWA/global, per-layer KV heads, distinct key/value dims, sinks, sigmoid MoE",
+      "adapter_executor": "Mimo2Adapter / shared non-fused Transformer path",
+      "cuda_status": "REFERENCE_ONLY_REAL_MODEL_BLOCKED",
+      "evidence": "Mimo2ReferenceTest + descriptor/planner PASS; smallest published artifact ~77 GB TQ1_0"
+    },
+    {
+      "family": "Mistral / StableLM / Yi / InternLM2",
+      "gguf_arch": "mistral, stablelm, yi, internlm2",
+      "topology": "standard Llama-compatible dense layout",
+      "adapter_executor": "LlamaLayoutAdapter / GpuTransformer",
+      "cuda_status": "BLOCKED_UNAVAILABLE_ARTIFACT",
+      "evidence": "shared standard CUDA path preserved and validated via Llama/Qwen; no local artifacts"
+    },
+    {
+      "family": "EVO / StripedHyena",
+      "gguf_arch": "none",
+      "topology": "Hyena/StripedHyena-style planned domain model",
+      "adapter_executor": "none",
+      "cuda_status": "UNSUPPORTED_BLOCKED",
+      "evidence": "no source implementation in local llama.cpp commit or upstream snapshot; no GGUF artifact"
+    }
+  ],
+  "upstream_provenance": {
+    "llama_cpp_commit": "eb25b7263e1604b4382295563f5a924002d6f87c",
+    "model_sources_inspected": [
+      "src/models/gemma.cpp",
+      "src/models/gemma2.cpp",
+      "src/models/gemma3.cpp",
+      "src/models/phi2.cpp",
+      "src/models/phi3.cpp",
+      "src/models/phimoe.cpp",
+      "src/models/nemotron.cpp",
+      "src/models/nemotron-h.cpp",
+      "src/models/nemotron-h-moe.cpp",
+      "src/models/deepseek.cpp",
+      "src/models/deepseek2.cpp",
+      "src/models/qwen35.cpp",
+      "src/models/qwen3next.cpp",
+      "src/models/mimo2.cpp",
+      "src/llama-graph.cpp",
+      "src/llama-arch.cpp"
+    ],
+    "cuda_reference_sources_inspected": [
+      "ggml/src/ggml-cuda/ggml-cuda.cu",
+      "ggml/src/ggml-cuda/norm.cu",
+      "ggml/src/ggml-cuda/unary.cu",
+      "ggml/src/ggml-cuda/fattn.cu",
+      "ggml/src/ggml-cuda/fattn-common.cuh",
+      "ggml/src/ggml-cuda/fattn-mma-f16.cuh",
+      "ggml/src/ggml-cuda/convert.cu",
+      "ggml/src/ggml-cuda/mmq.cu",
+      "ggml/src/ggml-cuda/mmvq.cu",
+      "ggml/src/ggml-cuda/ssm-conv.cu",
+      "ggml/src/ggml-cuda/ssm-scan.cu"
+    ],
+    "extension_kernel_provenance": {
+      "row_norm": "ENR row_norm implements RMSNorm with affine/bias and LayerNorm semantics matching llama.cpp norm.cu ggml_cuda_op_rms_norm and model norm definitions (Gemma/Phi2/Nemotron).",
+      "gated_activation/inplace_activation/logit_softcap": "ENR kernels match llama.cpp unary/math and Gemma logit softcap semantics (fatn/fattn-common.cuh logit_softcap tanh scaling and model graph softcap).",
+      "attention_prefill_ext/attention_decode_ext": "ENR extended attention supports sliding-window masks, key/value head dims distinct from query, attention softcap and per-layer schedule, following llama.cpp fattn.cu templated mask/softcap paths; numerical semantics verified against CPU reference.",
+      "embedding_q5_k/q8_0_split/extra": "ENR embedding and GEMV kernels implement GGML Q5_K/Q8_0/Q2_K/Q3_K/IQ4_NL block formats consistent with llama.cpp convert.cu/ggml-quants dequantization and mmvq/mmq matvec semantics.",
+      "gemv_extra_warp/batch": "ENR dispatch supports Q2_K, Q3_K, IQ4_NL block types alongside existing Q4_K/Q6_K/Q8_0, aligned with llama.cpp mmvq.cu/mmq.cu quant dispatch and dequantization.",
+      "mamba2_conv_batch/mamba2_scan_batch/mamba2_group_norm": "ENR Mamba2 kernels implement causal depthwise conv, selective scan with A/B/C/dt and grouped RMSNorm following llama.cpp ssm-conv.cu/ssm-scan.cu and nemotron-h.cpp topology; verified against CPU Mamba2 reference and real Nemotron-H.",
+      "pinned_quantized_weights": "Model-level GpuTransformer weights pinned against LRU eviction to preserve device pointer lifetime under memory pressure; explicit OOM on failed allocation instead of stale pointers."
+    }
+  },
+  "design": {
+    "architecture": "Existing modular adapter/executor architecture preserved: EnrRuntime -> ModelInstance -> ArchitectureAdapter -> shared executor (GpuTransformer/Transformer/HybridTransformer/NemotronHTransformer/Qwen4Transformer/DeepSeekTransformer) -> shared ComputeBackend.",
+    "no_duplicate_engine": true,
+    "extended_dense_path": "Single GpuTransformer binary with legacy fused path unchanged for standard Llama3/Qwen2/Qwen3 and a spec/layout-driven extended fused path (decodeOneExtended/prefillBatchedExtended) inside the same GpuTransformer for Gemma/Gemma2/Gemma3/Phi2/Phi3/Nemotron and extended-quant standard families.",
+    "fallback_policy": "No silent CPU/Ollama fallback. GpuTransformer.fallback() reason is explicit; DeepSeek V1 intentionally uses shared non-fused Transformer path; CPU fallback counters are asserted empty in real CUDA tests.",
+    "norm_and_activation_routing": "ComputeBackend gained generic rowNorm/gatedActivation/inplaceActivation defaults; Transformer routes norms/activations/shared-expert through backend; CUDA overrides dispatch existing/new kernels.",
+    "mamba2_routing": "HybridKernels.mamba2Forward generic contract with CudaBackend override and NemotronHTransformer device-resident recurrent state reset/release.",
+    "rope_dim": "Architecture.ropeDim() default corrected to keyLength() matching llama.cpp n_rot_full = n_embd_head_k_full; clamped in GpuTransformer."
+  },
+  "reused_components": [
+    "Single CUDA context/driver, stream/module cache and pinned/scoped device allocation in CudaBackend",
+    "Existing GpuTransformer session/KV lifecycle, decode graph, greedyToken, releaseSession/VRAM accounting",
+    "Existing DenseTransformerLayout/DenseTransformerSpec/DenseMoeSpec and ArchitectureAdapter/Registry/ExecutionPlanner",
+    "Existing HybridKernels/HybridTransformer and NemotronHTransformer/Transformer hierarchy",
+    "Existing MoeRouting/MoeBlock shared routing and expert execution",
+    "Existing CudaBackend quantized weight LRU cache and shared PTX module loading"
+  ],
+  "new_components": {
+    "production": [
+      "enr-inference DenseTransformerSpec, DenseMoeSpec, Gemma/Gemma2/Gemma3/Phi2/Phi3/PhiMoe/Nemotron/DeepSeekV1/Mimo2/NemotronH adapters, Mamba2, NemotronHTransformer (prior wave preserved)",
+      "Extended CUDA kernels in prefill_kernels.cu: row_norm, gated_activation, inplace_activation, add_bias_batch, logit_softcap, attention_prefill_ext, attention_decode_ext/_f16/_dyn, embedding_q8_0_split/_dyn/_batch, gemv_q5_k_warp/batch, embedding_q5_k/_dyn/_batch, gemv_extra_warp/batch, embedding_extra/_dyn/_batch; extended rmsnorm_heads_batch headDim<=256",
+      "Hybrid CUDA kernels in hybrid_kernels.cu: mamba2_conv_batch, mamba2_scan_batch, mamba2_group_norm",
+      "Pinned quantized weight cache API and extra quantization dispatch in CudaBackend"
+    ],
+    "tests": [
+      "DenseFamilyCudaTest (7 cases + Qwen3-8B extended run)",
+      "DenseExtensionKernelsTest (6 direct kernel numerical tests)",
+      "Mamba2CudaTest",
+      "DenseFamilyRealModelTest (10 CPU reference cases)",
+      "NemotronHRealModelCudaTest",
+      "DeepSeekV1RealModelCudaTest",
+      "QwenRealModelCudaTest qwen2/qwen3 (updated)",
+      "Qwen4CudaGenerationTest / Qwen4RuntimeTest / Qwen4GenerationTest / Qwen4LoadTest / Qwen4TokenizerParityTest",
+      "LlamaQualityRegressionTest",
+      "MiMoCudaPathTest / MiMoCudaOracleTest (rerun)"
+    ]
+  },
+  "modified_components": [
+    "enr-runtime/src/main/java/ai/enr/runtime/GpuTransformer.java",
+    "enr-compute-cuda/src/main/java/ai/enr/compute/cuda/CudaBackend.java",
+    "enr-compute-cuda/src/main/cuda/prefill_kernels.cu + enr_prefill_kernels.ptx",
+    "enr-compute-cuda/src/main/cuda/hybrid_kernels.cu + enr_hybrid_kernels.ptx",
+    "enr-compute/src/main/java/ai/enr/compute/ComputeBackend.java",
+    "enr-compute/src/main/java/ai/enr/compute/HybridKernels.java",
+    "enr-inference/src/main/java/ai/enr/inference/Transformer.java",
+    "enr-inference/src/main/java/ai/enr/inference/NemotronHTransformer.java",
+    "enr-inference/src/main/java/ai/enr/inference/arch/DenseTransformerLayout.java",
+    "enr-model-loader/src/main/java/ai/enr/loader/api/Architecture.java"
+  ],
+  "architecture_details": {
+    "gemma": "GeGLU gated activation, scaled embeddings, RMSNorm, per-layer GQA; extended path for quantized weights; CPU reference matches GPU.",
+    "gemma2": "Post-attention/FFN norm, attention/final logit softcaps, sliding-window/global schedule, GQA; headDim/keyLength handling.",
+    "gemma3": "Q/K norm, headDim 256, attention/final softcap, sliding window/global schedule, RMSNorm; Q8_0 all-quant path verified.",
+    "phi2": "LayerNorm with affine bias, parallel residual, GELU, fused QKV, no RoPE; verified real Q4_K_M.",
+    "phi3": "Fused QKV, fused gate/up slices, partial RoPE headDim 96, SWA/global schedule; verified real Q4_K_M.",
+    "nemotron": "LayerNorm + bias, ReLU^2 FFN, partial RoPE, GQA; verified real Q4_K_M.",
+    "deepseek_v1": "Dense lead block, softmax top-6 MoE with shared gated expert; explicit non-fused shared Transformer path on CUDA backend; Q2_K/Q3_K/IQ4_NL expert slices and dense weights verified.",
+    "nemotron_h": "52-layer hybrid classification (Mamba2, NoPE attention, ReLU^2 MLP); Mamba2 conv/scan/group-norm CUDA kernels; persistent recurrent state reset/release verified.",
+    "qwen35_mimo": "Shared HybridTransformer CUDA kernels for Gated DeltaNet batch recurrence, causal conv1d, gated RMSNorm, partial RoPE, sigmoid gating, SwiGLU; real MiMo Q8_0 oracle verified; per-op host orchestration remains.",
+    "qwen4": "Qwen4Transformer uses HybridKernels + bounded quantized cache; QSA indexer >2048 and MTP explicitly unsupported; real 34GB qwen4.gguf CUDA generation verified with fallbacks={} and peak VRAM ~4.18 GB (prior profiling; current run 35.26s).",
+    "mimo2": "Reference/planner only; smallest published artifact ~77 GB TQ1_0; real-model blocked.",
+    "phimoe": "Shared MoE primitives and descriptor/planner; no 41B artifact; real-model blocked.",
+    "nemotron_h_moe": "Shared hybrid + MoE extension; no small artifact (31B/120B class); real-model blocked.",
+    "deepseek2": "Synthetic MLA/MoE CUDA verified; no local split-layout real artifact; real-model blocked.",
+    "mistral_stablelm_yi_internlm2": "Shared LlamaLayoutAdapter standard CUDA layout compatibility; no local artifacts; real-model unavailable."
+  },
+  "cuda": {
+    "new_context_or_engine": false,
+    "shared_runtime_only": true,
+    "extended_prefill_default": "FP16-MMA exact path for extended dense (useMmqMmaEffective=false unless -Denr.prefill.mmq.mma.extended=true); standard dense keeps MMQ-MMA default",
+    "pinned_weights": "GpuTransformer model weights use pinnedQuantizedWeightDevicePtr; evictOldestWeight skips pinned entries; explicit OOM instead of stale pointer",
+    "kernels_added": {
+      "prefill_kernels.cu": [
+        "row_norm",
+        "gated_activation",
+        "inplace_activation",
+        "add_bias_batch",
+        "logit_softcap",
+        "attention_prefill_ext",
+        "attention_decode_ext",
+        "attention_decode_ext_f16",
+        "attention_decode_ext_dyn",
+        "attention_decode_ext_f16_dyn",
+        "embedding_q8_0_split",
+        "embedding_q8_0_split_dyn",
+        "embedding_batch_q8_0_split",
+        "gemv_q5_k_warp",
+        "gemv_q5_k_batch",
+        "embedding_q5_k",
+        "embedding_q5_k_dyn",
+        "embedding_batch_q5_k",
+        "gemv_extra_warp",
+        "gemv_extra_batch",
+        "embedding_extra",
+        "embedding_extra_dyn",
+        "embedding_extra_batch"
+      ],
+      "hybrid_kernels.cu": [
+        "mamba2_conv_batch",
+        "mamba2_scan_batch",
+        "mamba2_group_norm"
+      ]
+    },
+    "quantized_formats_dispatch": [
+      "Q2_K",
+      "Q3_K",
+      "Q4_K",
+      "Q5_K",
+      "Q6_K",
+      "Q8_0",
+      "IQ4_NL"
+    ],
+    "fallback_observability": "GpuTransformer.fallbackReason()/ModelInstance.fusedFallbackReason(); real CUDA tests assert cpuFallbackCounts().isEmpty()",
+    "real_models_verified_on_cuda": [
+      "llama",
+      "qwen2",
+      "qwen3",
+      "qwen4exp",
+      "qwen35",
+      "gemma",
+      "gemma2",
+      "gemma3",
+      "phi2",
+      "phi3",
+      "nemotron",
+      "deepseek",
+      "nemotron_h"
+    ],
+    "cuda_module_tests": {
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "CudaBackendTest 16",
+        "CudaContextLifecycleTest 2",
+        "CudaHybridKernelTest 4"
+      ],
+      "log": "logs/cudaModuleTests.log"
+    },
+    "dense_kernel_tests": {
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "log": "logs/denseExtensionKernels.log"
+    }
+  },
+  "real_model_results": {
+    "dense_family_cuda": {
+      "gemma": {
+        "artifact": "gemma-2b-it.Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/gemma-2b-it.Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 1150.7,
+        "vram_mb": 1555.7,
+        "prefill_ms": 34.7,
+        "prefill_tok_s": 172.71,
+        "first": 7127,
+        "decode_ms": 3.9,
+        "decode_tok_s": 259.69,
+        "second": 235265,
+        "batch_vs_seq_maxdiff": 0.4004,
+        "batch_vs_seq_relrms": 0.00406,
+        "cuda_vs_cpu_maxabs": 0.01844,
+        "cuda_vs_cpu_relrms": 0.00014414,
+        "seq_vs_cpu_maxabs": 0.39786,
+        "seq_vs_cpu_relrms": 0.0039389,
+        "result": "PASS"
+      },
+      "gemma2": {
+        "artifact": "gemma-2-2b-it-Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/verify-arch/gemma-2-2b-it-Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 1161.8,
+        "vram_mb": 1624.4,
+        "prefill_ms": 38.2,
+        "prefill_tok_s": 157.16,
+        "first": 235292,
+        "decode_ms": 5.7,
+        "decode_tok_s": 174.21,
+        "second": 109,
+        "batch_vs_seq_maxdiff": 0.3038,
+        "batch_vs_seq_relrms": 0.008219,
+        "cuda_vs_cpu_maxabs": 0.0057793,
+        "cuda_vs_cpu_relrms": 0.00018526,
+        "seq_vs_cpu_maxabs": 0.3052,
+        "seq_vs_cpu_relrms": 0.0082345,
+        "result": "PASS"
+      },
+      "gemma3": {
+        "artifact": "gemma-3-270m-it-Q8_0.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/gemma-3-270m-it-Q8_0.gguf",
+        "quant": "Q8_0",
+        "load_ms": 640.4,
+        "vram_mb": 287.1,
+        "prefill_ms": 12.4,
+        "prefill_tok_s": 485.82,
+        "first": 9079,
+        "decode_ms": 5.0,
+        "decode_tok_s": 200.55,
+        "second": 236761,
+        "batch_vs_seq_maxdiff": 2.48e-05,
+        "batch_vs_seq_relrms": 9.662e-07,
+        "cuda_vs_cpu_maxabs": 3.2425e-05,
+        "cuda_vs_cpu_relrms": 9.5605e-07,
+        "seq_vs_cpu_maxabs": 4.5776e-05,
+        "seq_vs_cpu_relrms": 1.5078e-06,
+        "result": "PASS"
+      },
+      "phi2": {
+        "artifact": "phi-2.Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/phi-2.Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 1541.2,
+        "vram_mb": 1706.3,
+        "prefill_ms": 45.6,
+        "prefill_tok_s": 109.54,
+        "first": 6342,
+        "decode_ms": 6.4,
+        "decode_tok_s": 157.41,
+        "second": 13,
+        "batch_vs_seq_maxdiff": 0.05704,
+        "batch_vs_seq_relrms": 0.004878,
+        "cuda_vs_cpu_maxabs": 0.0036473,
+        "cuda_vs_cpu_relrms": 0.00032689,
+        "seq_vs_cpu_maxabs": 0.057575,
+        "seq_vs_cpu_relrms": 0.0048575,
+        "result": "PASS"
+      },
+      "phi3": {
+        "artifact": "Phi-3-mini-4k-instruct-Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/Phi-3-mini-4k-instruct-Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 1743.3,
+        "vram_mb": 2281.9,
+        "prefill_ms": 56.0,
+        "prefill_tok_s": 107.1,
+        "first": 3681,
+        "decode_ms": 8.2,
+        "decode_tok_s": 122.14,
+        "second": 29889,
+        "batch_vs_seq_maxdiff": 0.05132,
+        "batch_vs_seq_relrms": 0.002914,
+        "cuda_vs_cpu_maxabs": 0.010855,
+        "cuda_vs_cpu_relrms": 0.00075491,
+        "seq_vs_cpu_maxabs": 0.046172,
+        "seq_vs_cpu_relrms": 0.0027576,
+        "result": "PASS"
+      },
+      "nemotron": {
+        "artifact": "Minitron-4B-Base-Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/Minitron-4B-Base-Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 2311.7,
+        "vram_mb": 2566.9,
+        "prefill_ms": 45.4,
+        "prefill_tok_s": 132.02,
+        "first": 8045,
+        "decode_ms": 6.2,
+        "decode_tok_s": 162.54,
+        "second": 252327,
+        "batch_vs_seq_maxdiff": 0.1074,
+        "batch_vs_seq_relrms": 0.009396,
+        "cuda_vs_cpu_maxabs": 0.016881,
+        "cuda_vs_cpu_relrms": 0.00097385,
+        "seq_vs_cpu_maxabs": 0.1042,
+        "seq_vs_cpu_relrms": 0.0094281,
+        "result": "PASS"
+      },
+      "qwen3_0_6b": {
+        "artifact": "Qwen3-0.6B-Q4_K_M.gguf",
+        "path": "/home/petr/.enr/models/cuda-verify/Qwen3-0.6B-Q4_K_M.gguf",
+        "quant": "Q4_K_M",
+        "load_ms": 713.8,
+        "vram_mb": 393.7,
+        "prefill_ms": 30.9,
+        "prefill_tok_s": 161.89,
+        "first": 12095,
+        "decode_ms": 7.4,
+        "decode_tok_s": 135.09,
+        "second": 13,
+        "batch_vs_seq_maxdiff": 0.1262,
+        "batch_vs_seq_relrms": 0.008846,
+        "cuda_vs_cpu_maxabs": 0.014197,
+        "cuda_vs_cpu_relrms": 0.00082368,
+        "seq_vs_cpu_maxabs": 0.12546,
+        "seq_vs_cpu_relrms": 0.0084023,
+        "result": "PASS"
+      },
+      "qwen3_8b": {
+        "artifact": "Qwen3-8B.Q2_K.gguf",
+        "path": "/home/petr/Downloads/evo/Qwen3-8B.Q2_K.gguf",
+        "quant": "Q2_K/Q3_K/Q6_K",
+        "load_ms": 2068.7,
+        "vram_mb": 3124.3,
+        "prefill_ms": 84.4,
+        "prefill_tok_s": 59.25,
+        "first": 12095,
+        "decode_ms": 20.1,
+        "decode_tok_s": 49.67,
+        "second": 13,
+        "batch_vs_seq_maxdiff": 0.2081,
+        "batch_vs_seq_relrms": 0.01039,
+        "cuda_vs_cpu_maxabs": 0.010839,
+        "cuda_vs_cpu_relrms": 0.00048222,
+        "seq_vs_cpu_maxabs": 0.208,
+        "seq_vs_cpu_relrms": 0.010376,
+        "result": "PASS"
+      }
+    },
+    "qwen2_1_5b_cuda_real": {
+      "artifact": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "test": "QwenRealModelCudaTest#qwen2FusedPrefillDecodeAndLayout",
+      "prefill_relrms": 0.034,
+      "decode_relrms": [
+        0.027849,
+        0.030721,
+        0.03004,
+        0.024778
+      ],
+      "kv_growth_relrms": 0.036233,
+      "argmax_steps": [
+        12095,
+        13,
+        576,
+        6722,
+        315,
+        1597
+      ],
+      "assertions": [
+        "fused",
+        "greedyToken match",
+        "concurrent deterministic sessions",
+        "cancellation",
+        "KV growth",
+        "reload",
+        "session/VRAM reclaim"
+      ],
+      "result": "PASS",
+      "log": "logs/qwen2CudaReal.log"
+    },
+    "qwen3_8b_cuda_real": {
+      "artifact": "Qwen3-8B.Q2_K.gguf",
+      "test": "QwenRealModelCudaTest#qwen3FusedPrefillDecodeAndLayout",
+      "prefill_relrms": 0.010395,
+      "decode_relrms": [
+        0.001141,
+        0.001558,
+        0.002505,
+        0.002276
+      ],
+      "kv_growth_relrms": 0.008151,
+      "argmax_steps": [
+        12095,
+        13,
+        2160,
+        279,
+        5114,
+        12095
+      ],
+      "result": "PASS",
+      "log": "logs/qwen3CudaReal.log"
+    },
+    "llama_regression_cuda": {
+      "artifact": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+      "test": "LlamaQualityRegressionTest",
+      "tests_run": 2,
+      "answer": "COBALT-2749",
+      "tokenization": "2023->[2366,18], 2026->[2366,21], 2749->[16590,24], COBALT-2749->[8445,33,36930,12,16590,24]",
+      "result": "PASS",
+      "log": "logs/llamaQualityRegression.log"
+    },
+    "nemotron_h_cuda_real": {
+      "artifact": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf",
+      "prefill_ms": 7486.7,
+      "first": 6993,
+      "decode_ms": 60.2,
+      "second": 1046,
+      "cuda_vs_cpu_maxabs": 2.5749e-05,
+      "cuda_vs_cpu_relrms": 1.719e-06,
+      "reset_determinism": "PASS (1e-3 logit repeat)",
+      "result": "PASS",
+      "log": "logs/nemotronHCuda.log"
+    },
+    "deepseek_v1_cuda_real": {
+      "artifact": "deepseek-moe-16b-base-q2_k.gguf",
+      "prefill_ms": 11369.1,
+      "first": 8913,
+      "decode_ms": 191.4,
+      "second": 11,
+      "cpu_prefill_ms": 24838.9,
+      "cpu_first": 8913,
+      "cuda_vs_cpu_maxabs": 2.0027e-05,
+      "cuda_vs_cpu_relrms": 5.3732e-07,
+      "fallbacks": "empty (asserted)",
+      "result": "PASS",
+      "log": "logs/deepseekV1Cuda.log"
+    },
+    "qwen35_mimo_cuda_real": {
+      "artifact": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf",
+      "path_test": {
+        "prefill_ms": 16170,
+        "first": 248068,
+        "cuda_vs_cpu_maxabs": 2.193450927734375e-05,
+        "result": "PASS",
+        "log": "logs/mimoCudaPath.log"
+      },
+      "oracle_test": {
+        "prefill_ms": 14462,
+        "greedy_steps": "10/10 exact",
+        "fallbacks": "empty (asserted)",
+        "result": "PASS",
+        "log": "logs/mimoCudaOracle.log"
+      }
+    },
+    "qwen4_cuda_real": {
+      "artifact": "qwen4.gguf",
+      "tokens": [
+        11751,
+        13,
+        561,
+        6511
+      ],
+      "text": " Paris. The capital",
+      "fallbacks": {},
+      "elapsed_s": 35.26,
+      "result": "PASS",
+      "log": "logs/qwen4_cuda_generation.log"
+    },
+    "qwen4_cpu_regression": {
+      "tests": [
+        "Qwen4RuntimeTest",
+        "Qwen4TokenizerParityTest",
+        "Qwen4LoadTest",
+        "Qwen4GenerationTest"
+      ],
+      "runtime_text": " Paris. The capital",
+      "tokens": [
+        11751,
+        13,
+        561,
+        6511
+      ],
+      "result": "PASS",
+      "log": "logs/qwen4_regression.log"
+    },
+    "gated_cpu_real_models": {
+      "tests_run": 15,
+      "failures": 0,
+      "errors": 0,
+      "classes": [
+        "DenseFamilyRealModelTest 10",
+        "NemotronHRealModelTest 1",
+        "RealModelTokenizerParityTest 1",
+        "NewArchitectureRuntimeTest 3"
+      ],
+      "result": "PASS",
+      "log": "logs/real_model_tests.log"
+    }
+  },
+  "artifact_checksums_sha256": {
+    "gemma-2b-it.Q4_K_M.gguf": "f551e32944bb95f79ff69f45271cb4f885b75b4b933dd547c69ba013688133ff",
+    "gemma-3-270m-it-Q8_0.gguf": "d156a5159f2f79c1b1d53c7c1cc20f1ff28ab8d00f17a292620aad13399b9698",
+    "Minitron-4B-Base-Q4_K_M.gguf": "d9ce641918a5d410e2eeaf964c11810b766190d9b520357c47a998151bdad368",
+    "phi-2.Q4_K_M.gguf": "324356668fa5ba9f4135de348447bb2bbe2467eaa1b8fcfb53719de62fbd2499",
+    "Phi-3-mini-4k-instruct-Q4_K_M.gguf": "28a89b4ddb5766355f24e362ae4078b4c35b9ca9568df5fc9e6d9aeee4dee834",
+    "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "Qwen3-0.6B-Q4_K_M.gguf": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf": "c97c89c47c99b41bada8544236693deb8f40e2bc4979daf14a9acd9b153c787b",
+    "qwen4.gguf": "daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5",
+    "gemma-2-2b-it-Q4_K_M.gguf": "e0aee85060f168f0f2d8473d7ea41ce2f3230c1bc1374847505ea599288a7787",
+    "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K.gguf": "dcd51eba859f78de0544405cdf8d2ce67aa8fb106effbfdb829d7888065c6edd",
+    "deepseek-moe-16b-base-q2_k.gguf": "7137332d0c772429e26cddbb54ef0e0c76f98d872472817e98687b567116fa13",
+    "Qwen3-8B.Q2_K.gguf": "a075639b8c4f04d5d1243d10285001fe932233cf2c06ee23863c3bfb4b5e3a26",
+    "Llama-3.2-3B-Instruct-Q4_K_M.gguf": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff"
+  },
+  "numerical_correctness": {
+    "kernel_tests": {
+      "q5_k_warp_maxdiff": 2.09808349609375e-05,
+      "q5_k_batch_maxdiff": 3.4332275390625e-05,
+      "q5_k_embedding_maxdiff": 0.0,
+      "q2_k_warp_maxdiff": 5.960464477539062e-07,
+      "q2_k_batch_maxdiff": 8.046627044677734e-07,
+      "q2_k_embedding_maxdiff": 0.0,
+      "q3_k_warp_maxdiff": 1.3113021850585938e-06,
+      "q3_k_batch_maxdiff": 3.5762786865234375e-06,
+      "q3_k_embedding_maxdiff": 0.0,
+      "row_norm_rms_maxdiff": 0.0,
+      "row_norm_layernorm_maxdiff": 0.0,
+      "gated_activation_maxdiff": [
+        3.072490911693038e-08,
+        8.49085506349212e-08,
+        5.034280547988601e-08
+      ],
+      "inplace_activation_maxdiff": [
+        6.162601340342633e-08,
+        1.145573629290908e-07,
+        0.0
+      ],
+      "logit_softcap_maxdiff": 1.2800980608851376e-07,
+      "attention_prefill_ext_maxdiff": 5.960464477539063e-08,
+      "attention_decode_ext_maxdiff": 4.470348358154297e-08,
+      "mamba2_maxdiff": 1.1920928955078125e-07,
+      "mamba2_token_carry_maxdiff": 1.1920928955078125e-07
+    },
+    "dense_cuda_vs_cpu_relrms_range": "9.56e-7 (Gemma3) to 9.7385e-4 (Nemotron Q4_K_M); all argmax exact",
+    "dense_batch_vs_seq_relrms_range": "9.662e-7 (Gemma3) to 1.039e-2 (Qwen3-8B Q2_K); all argmax exact",
+    "qwen2_batch_vs_seq_relrms_range": "2.4778e-2 to 3.6233e-2 across prefill/decode/kv-growth; all argmax matches",
+    "qwen3_batch_vs_seq_relrms_range": "1.141e-3 to 1.0395e-2; all argmax matches",
+    "deepseek_v1_relrms": 5.3732e-07,
+    "nemotron_h_relrms": 1.719e-06,
+    "mimo_cuda_vs_cpu_maxabs": 2.193450927734375e-05,
+    "qwen4_cuda_vs_cpu_equivalence": "same token sequence and text as CPU generation; fallbacks={}",
+    "all_real_logits_finite": true,
+    "tolerances": "Not weakened: DenseFamilyCudaTest uses relRms<0.02 and maxDiff<=0.08*maxAbs+0.5; QwenRealModelCudaTest preexisting relRms<0.06; DeepSeek/NemotronH real tests assert relRms<5e-2; MiMo path maxDiff<1e-2"
+  },
+  "performance": {
+    "measurement_type": "single-run gated real-model CUDA timings under partial external GPU contention; not a controlled benchmark",
+    "dense_gpu": {
+      "prefill_ms_range": [
+        12.4,
+        56.0
+      ],
+      "decode_ms_range": [
+        3.9,
+        8.2
+      ],
+      "per_model": {
+        "gemma": {
+          "prefill_ms": 34.7,
+          "decode_ms": 3.9
+        },
+        "gemma2": {
+          "prefill_ms": 38.2,
+          "decode_ms": 5.7
+        },
+        "gemma3": {
+          "prefill_ms": 12.4,
+          "decode_ms": 5.0
+        },
+        "phi2": {
+          "prefill_ms": 45.6,
+          "decode_ms": 6.4
+        },
+        "phi3": {
+          "prefill_ms": 56.0,
+          "decode_ms": 8.2
+        },
+        "nemotron": {
+          "prefill_ms": 45.4,
+          "decode_ms": 6.2
+        },
+        "qwen3_0_6b": {
+          "prefill_ms": 30.9,
+          "decode_ms": 7.4
+        },
+        "qwen3_8b_q2_k": {
+          "prefill_ms": 84.4,
+          "decode_ms": 20.1
+        }
+      }
+    },
+    "hybrid_moe_gpu": {
+      "deepseek_v1_prefill_ms": 11369.1,
+      "deepseek_v1_decode_ms": 191.4,
+      "deepseek_v1_cpu_prefill_ms": 24838.9,
+      "nemotron_h_prefill_ms": 7486.7,
+      "nemotron_h_decode_ms": 60.2,
+      "mimo_prefill_ms_path": 16170,
+      "mimo_prefill_ms_oracle": 14462,
+      "qwen4_generation_elapsed_s": 35.26,
+      "note": "DeepSeek V1/MiMo/Qwen4 use shared per-op CUDA backend and bounded host-side weight cache; cold-start times include host read/materialization and external GPU contention; prior profiling for MiMo showed ~65 ms/forward warm GPU kernel time and Qwen4 peak VRAM ~4.18 GB."
+    },
+    "notes": "CPU baseline timings in prior report used different artifacts/quantizations for many families; not a controlled same-artifact speedup measurement. Same-artifact DeepSeek V1 CPU prefill 24.84 s vs CUDA 11.37 s under low-VRAM cache; dense GPU prefill is 12-56 ms for 5-6 token prompts and decode 4-8 ms."
+  },
+  "tests": {
+    "clean_install": {
+      "command": "mvn -q clean install -DskipTests",
+      "rc": 0,
+      "log": "logs/clean_install.log"
+    },
+    "noncuda_modules": {
+      "command": "mvn -q -pl enr-core,enr-model-loader,enr-tokenizer,enr-compute,enr-compute-cpu,enr-inference,enr-runtime,enr-manager,enr-server,enr-java-api,enr-cli test",
+      "rc": 0,
+      "results": {
+        "enr-model-loader": "40 run, 0 fail",
+        "enr-tokenizer": "16 run, 0 fail",
+        "enr-compute-cpu": "19 run, 0 fail",
+        "enr-inference": "63 run, 0 fail, 8 skipped",
+        "enr-runtime": "15 run, 0 fail"
+      },
+      "log": "logs/noncuda_modules_tests.log"
+    },
+    "enr_tests_excluding_gpu_heavy": {
+      "command": "mvn -q -pl enr-tests test -Dtest='!GemvBandwidthTest,!MmqMmaNumericalTest'",
+      "tests_run": 428,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 90,
+      "log": "logs/enr_tests_excluding_gpu_heavy.log"
+    },
+    "full_reactor": {
+      "command": "mvn -q test",
+      "tests_run": 605,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 98,
+      "modules": {
+        "enr-compute-cpu": 19,
+        "enr-compute-cuda": 22,
+        "enr-inference": 63,
+        "enr-model-loader": 40,
+        "enr-runtime": 15,
+        "enr-tests": 430,
+        "enr-tokenizer": 16
+      },
+      "log": "logs/full_reactor_test.log"
+    },
+    "cuda_module_tests": {
+      "tests_run": 22,
+      "failures": 0,
+      "errors": 0,
+      "log": "logs/cudaModuleTests.log"
+    },
+    "dense_kernel_tests": {
+      "tests_run": 7,
+      "failures": 0,
+      "errors": 0,
+      "log": "logs/denseExtensionKernels.log"
+    },
+    "gated_real_model_cpu": {
+      "tests_run": 15,
+      "failures": 0,
+      "errors": 0,
+      "log": "logs/real_model_tests.log"
+    },
+    "qwen4_regression": {
+      "tests_run": 5,
+      "failures": 0,
+      "errors": 0,
+      "cpu_tests": "Qwen4RuntimeTest,Qwen4TokenizerParityTest,Qwen4LoadTest,Qwen4GenerationTest",
+      "cuda_tests": "Qwen4CudaGenerationTest",
+      "logs": [
+        "logs/qwen4_regression.log",
+        "logs/qwen4_cuda_generation.log"
+      ]
+    },
+    "real_model_cuda_cases": {
+      "DenseFamilyCudaTest": "8 PASS (7 gated cases + Qwen3-8B Q2_K rerun)",
+      "DenseExtensionKernelsTest": "6 PASS",
+      "Mamba2CudaTest": "1 PASS",
+      "QwenRealModelCudaTest": "2 PASS",
+      "NemotronHRealModelCudaTest": "1 PASS",
+      "DeepSeekV1RealModelCudaTest": "1 PASS",
+      "MiMoCudaPathTest": "1 PASS",
+      "MiMoCudaOracleTest": "1 PASS",
+      "LlamaQualityRegressionTest": "2 PASS",
+      "Qwen4CudaGenerationTest": "1 PASS"
+    }
+  },
+  "limitations": [
+    "External benchmark/Ollama process repeatedly occupied up to 14.5 GB VRAM; no external process was terminated. Several GPU attempts were retried and one MiMoCudaOracle attempt and Qwen3-8B/DeepSeek/MiMo runs experienced transient cuMemAlloc OOM; all final recorded runs passed.",
+    "MiMo2 real-model verification blocked by artifact availability (smallest published MiMo-V2-Flash ~77 GB TQ1_0); reference/planner only.",
+    "Nemotron-H MoE real-model verification blocked by artifact availability (31B/120B class only); Mamba2 CUDA and shared MoE primitives verified indirectly through real Nemotron-H and DeepSeek V1.",
+    "PhiMoE real-model verification blocked by unavailable 41B-class artifact; descriptor/planner and shared MoE primitives only.",
+    "DeepSeek2 real-model verification blocked by no local split-layout artifact; synthetic MLA/MoE CUDA tests pass.",
+    "Mistral, StableLM, Yi, InternLM2 have no local real GGUF artifacts; shared standard Llama-layout CUDA path is preserved and exercised through Llama/Qwen regressions, but not individually real-model CUDA verified.",
+    "EVO/StripedHyena remains unsupported/blocked: no model implementation in inspected llama.cpp revision and no artifact.",
+    "Unsupported/not selected variants remain: gemma3n, gemma4, gemma-embedding, deepseek2-ocr, deepseek32, deepseek4, deepseek41, mistral3.",
+    "DeepSeek V1 MoE intentionally uses shared non-fused Transformer per-op CUDA path (explicit fallbackReason); not a fused MoE CUDA graph. Performance under constrained VRAM is cache-thrash limited.",
+    "MiMo/Qwen35 HybridTransformer still performs per-op host orchestration/transfers; full device-resident hybrid graph remains future work. Qwen4 per-token loop and QSA indexer >2048/MTP limitations remain.",
+    "Qwen4 real CUDA run was performed with free VRAM ~6 GB and bounded cache; system peaks at 4.18 GB (prior profiling); long runs may evict/re-upload expert slices.",
+    "GPU timings are single-run and were taken while external benchmark held part of VRAM; not controlled benchmarks."
+  ],
+  "future_extensibility": [
+    "Add new architecture adapters in enr-inference/arch and register in ArchitectureRegistry; express behavior through DenseTransformerSpec/DenseMoeSpec/Layout.",
+    "Add new architectures/kernels only to shared CudaBackend/hybrid kernels; keep GpuTransformer legacy and extended paths unified and explicitly gated.",
+    "Extend quantized GEMV/embedding dispatch in CudaBackend for additional GGML types using existing block kernels.",
+    "Add real-model gated tests with independent llama.cpp oracle tokens and CPU reference checks; mark artifact-blocked families explicitly.",
+    "Replace hybrid per-op host orchestration with persistent device-resident graph when a stable, memory-safe design is available; preserve explicit fallback diagnostics."
+  ],
+  "evidence": {
+    "log_directory": "/home/petr/git/enr-221126/ENR_CUDA_ARCHITECTURE_EXECUTION_EVIDENCE_2026-12-19/logs",
+    "logs": [
+      "clean_install.log",
+      "noncuda_modules_tests.log",
+      "enr_tests_excluding_gpu_heavy.log",
+      "full_reactor_test.log",
+      "denseExtensionKernels.log",
+      "cudaModuleTests.log",
+      "gemmaCuda.log",
+      "gemma2Cuda.log",
+      "gemma3Cuda.log",
+      "phi2Cuda.log",
+      "phi3Cuda.log",
+      "nemotronCuda.log",
+      "qwen3SmallCuda.log",
+      "qwen3Small8BCuda.log",
+      "qwen2CudaReal.log",
+      "qwen3CudaReal.log",
+      "nemotronHCuda.log",
+      "deepseekV1Cuda.log",
+      "llamaQualityRegression.log",
+      "qwen4_regression.log",
+      "qwen4_cuda_generation.log",
+      "mimoCudaPath.log",
+      "mimoCudaOracle.log",
+      "real_model_tests.log"
+    ],
+    "prior_reports_referenced": [
+      "ENR_ARCHITECTURE_EXECUTION_REPORT.md",
+      "ENR_REMAINING_ARCHITECTURES_IMPLEMENTATION_REPORT.md",
+      "ENR_REMAINING_ARCHITECTURES_IMPLEMENTATION_REPORT.json",
+      "ENR_QWEN2_QWEN3_SHARED_RUNTIME_ALIGNMENT_REPORT.md",
+      "ENR_QWEN4_QSA_IMPLEMENTATION_REPORT.md"
+    ]
+  },
+  "final_status": "IMPLEMENTED and REAL-MODEL VERIFIED for 13 architecture families on CUDA (llama, qwen2, qwen3, qwen4exp, qwen35, gemma, gemma2, gemma3, phi2, phi3, nemotron, deepseek V1, nemotron_h); kernel/unit and full-reactor regressions PASS (605 tests, 0 failures/errors). PARTIAL/BLOCKED only where explicitly stated (artifact unavailable or architecture unsupported). No Git mutations; all changes remain uncommitted in the working tree."
+}

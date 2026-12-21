@@ -1,0 +1,14 @@
+Full clean Maven reactor after OOP consolidation (Java 25)
+Command: JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 mvn -q clean test
+Window: 2026-12-20 06:45:23-06:46:35 CET, GPU free VRAM 15558 MiB before and after
+Result: PASS
+Per-module surefire totals:
+  enr-compute-cpu:   classes=3   tests=19  failures=0 errors=0 skipped=0
+  enr-compute-cuda:  classes=3   tests=22  failures=0 errors=0 skipped=0
+  enr-inference:     classes=21  tests=70  failures=0 errors=0 skipped=8
+  enr-model-loader:  classes=7   tests=40  failures=0 errors=0 skipped=0
+  enr-runtime:       classes=4   tests=15  failures=0 errors=0 skipped=0
+  enr-tests:         classes=116 tests=433 failures=0 errors=0 skipped=99
+  enr-tokenizer:     classes=5   tests=16  failures=0 errors=0 skipped=0
+  TOTAL:             classes=159 tests=615 failures=0 errors=0 skipped=107
+Log: ENR_OOP_CONSOLIDATION_EVIDENCE_2026-12-20/logs/full_reactor_test.log

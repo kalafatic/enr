@@ -1,0 +1,17 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/usr/share/maven/lib/guava.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called
+WARNING: java.lang.foreign.SymbolLookup::libraryLookup has been called by ai.enr.compute.cuda.CudaDriver in an unnamed module (file:/home/petr/.m2/repository/ai/enr/enr-compute-cuda/2.6.12-SNAPSHOT/enr-compute-cuda-2.6.12-SNAPSHOT.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+STRESS START kind=HYBRID/qwen35 model=MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf threads=4 requestsPerThread=1 tokens=1 prefillLen=12
+STRESS INIT kind=HYBRID/qwen35 successful=4 failures=0 maxLatencyMs=14678.78
+STRESS CONCURRENT kind=HYBRID/qwen35 requests=4 failures=0 p50Ms=530.66 p95Ms=744.05 maxMs=744.05 steadyVram=8437497856 endVram=8437497856 deltaVram=0
+STRESS CANCEL_DECODE kind=HYBRID/qwen35 reason=CANCELLED generated=1
+STRESS CANCEL_PREFILL kind=HYBRID/qwen35 promptLen=12 reason=CANCELLED generated=0 elapsedMs=265
+STRESS RELOAD kind=HYBRID/qwen35 output=[11751] vram=8437497856 elapsedMs=21516.20

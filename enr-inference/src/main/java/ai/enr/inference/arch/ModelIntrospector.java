@@ -34,7 +34,10 @@ public final class ModelIntrospector {
     public ExecutionPlan introspect(Path path) throws LoadException {
         GgufReader.GgufMetadata metadata = new GgufReader().inspect(path);
         GgufModelView view = new GgufModelView(metadata.kv(), metadata.tensorNames());
-        ArchitectureDescriptor descriptor = registry.describe(view);
-        return planner.plan(descriptor, runtime);
+        ArchitectureAdapter adapter = registry.find(view.architecture()).orElseThrow(() ->
+                new IllegalArgumentException("No architecture adapter registered for family '"
+                        + view.architecture() + "'"));
+        ArchitectureDescriptor descriptor = adapter.describe(view);
+        return planner.plan(descriptor, runtime, adapter.supportStatus());
     }
 }
