@@ -55,6 +55,12 @@ public final class WebUiHandler implements HttpHandler {
         }
         String page = path.endsWith("/") && path.length() > 1
                 ? path.substring(0, path.length() - 1) : path;
+        if ("/configuration".equals(page)) {
+            exchange.getResponseHeaders().set("Location", "/config.html");
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+            return;
+        }
         if (SPA_ROUTES.contains(page)) {
             exchange.getResponseHeaders().set("Location", "/#" + page.substring(1));
             exchange.sendResponseHeaders(302, -1);
@@ -66,6 +72,9 @@ public final class WebUiHandler implements HttpHandler {
             case "/evo.css" -> "/web/evo.css";
             case "/style.css" -> "/web/style.css";
             case "/app.js" -> "/web/app.js";
+            case "/config.html" -> "/web/config.html";
+            case "/config.css" -> "/web/config.css";
+            case "/config.js" -> "/web/config.js";
             default -> null;
         };
         if (resource == null) {

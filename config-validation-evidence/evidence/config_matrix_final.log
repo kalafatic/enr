@@ -1,0 +1,112 @@
+=== MATRIX ===
+ENR MiMo 32K tool+reasoning: enr=READY evo=None effective=32768 avail=28672 max=262144 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR MiMo 200K conflict: enr=CONFLICT evo=None effective=65536 avail=61440 max=262144 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['context']
+ENR Nemotron reasoning+tools: enr=READY evo=None effective=32768 avail=28672 max=1048576 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'high', 'tokenBudget': 3072} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR Qwen3-Coder 32K: enr=READY evo=None effective=32768 avail=28672 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR Qwen3-Coder 128K vs default runtime max: enr=CONFLICT evo=None effective=65536 avail=61440 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['context']
+ENR Llama 3.2 3B (llama arch): enr=READY evo=None effective=32768 avail=28672 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 1024} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR Gemma reasoning conflict: enr=CONFLICT evo=None effective=8192 avail=6144 max=32768 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling'] reasoning={'enabled': False, 'defaultLevel': 'off', 'tokenBudget': 0} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['capabilities.reasoning']
+ENR unknown model: enr=UNKNOWN_MODEL evo=None effective=8192 avail=6144 max=32768 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'off', 'tokenBudget': 0} tools={'supported': True, 'nativeStructured': True, 'protocol': 'prompt_json', 'continueAfterToolResult': True} conflicts=['model']
+EVO MiMo 32K adjudication: enr=READY evo=READY effective=32768 avail=28672 max=262144 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+EVO MiMo 200K conflict: enr=CONFLICT evo=CONFLICT effective=65536 avail=61440 max=262144 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['context']
+EVO Nemotron 32K: enr=READY evo=READY effective=32768 avail=28672 max=1048576 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'high', 'tokenBudget': 3072} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+EVO Qwen3-Coder 32K: enr=READY evo=READY effective=32768 avail=28672 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+EVO Qwen3-Coder 128K vs default runtime max: enr=CONFLICT evo=CONFLICT effective=65536 avail=61440 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['context']
+EVO Llama 32K: enr=READY evo=READY effective=32768 avail=28672 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 1024} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR Qwen3-Coder 128K with ENR runtimeMax 131072: enr=READY evo=None effective=131072 avail=126976 max=131072 runtimeMax=131072 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+EVO Qwen3-Coder 128K with ENR runtimeMax 131072: enr=READY evo=READY effective=131072 avail=126976 max=131072 runtimeMax=131072 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=[]
+ENR Qwen3-Coder 128K after rollback default runtime max: enr=CONFLICT evo=None effective=65536 avail=61440 max=131072 runtimeMax=65536 caps=['chat', 'streaming', 'tool_calling', 'reasoning'] reasoning={'enabled': True, 'defaultLevel': 'medium', 'tokenBudget': 2048} tools={'supported': True, 'nativeStructured': True, 'protocol': 'openai_tools', 'continueAfterToolResult': True} conflicts=['context']
+=== SAVE/ROLLBACK ===
+baseline => {"enr": {"http": 200, "revision": 5, "activeProfile": "DEFAULT", "owner": "ENR", "schemaVersion": 1, "configFile": "/tmp/opencode/enr_config_validation/config/enr-config.json"}, "evo": {"http": 200, "revision": 5, "activeProfile": "DEFAULT", "owner": "EVO-CODE", "schemaVersion": 1, "providers": {"enr": "http://127.0.0.1:28780", "ollama": "http://127.0.0.1:11434", "openai-compatible": "https://api.openai.com/v1"}}}
+enr_save_128k => {"http": 200, "saved": true, "revision": 6, "lifecycle": {"appliesImmediately": false, "requiresModelReload": true, "requiresServiceRestart": false, "requiresApplicationRestart": false, "owner": "ENR", "message": "Reload loaded models to apply context/cache/model policy changes"}, "validation": null}
+enr_persisted_128k => 131072
+enr_backups_after_save => [{"id": "enr-config-20261221-171134-911-pre-save-r5.json", "reason": null}, {"id": "enr-config-20261221-171115-521-pre-rollback-r4.json", "reason": null}, {"id": "enr-config-20261221-171114-647-pre-save-r3.json", "reason": null}, {"id": "enr-config-20261221-170555-640-pre-rollback-r2.json", "reason": null}, {"id": "enr-config-20261221-170555-583-pre-save-r1.json", "reason": null}]
+enr_rollback => {"http": 200, "rolledBack": true, "revision": 7}
+enr_restored_runtimeMax => 65536
+evo_stale_revision => {"http": 409, "saved": null, "error": null}
+=== EVO EFFECTIVE ===
+{
+ "owner": "EVO-CODE",
+ "activeProfile": "DEFAULT",
+ "context": {
+  "maxHarnessContextTokens": 32768,
+  "inputBudgetTokens": 24576,
+  "outputReservationTokens": 4096,
+  "toolSchemaReservationTokens": 2048,
+  "systemPromptReservationTokens": 2048,
+  "safetyMarginTokens": 1024,
+  "compactionEnabled": true,
+  "compactionThresholdPercent": 80,
+  "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+  "verifyRuntimeContext": true
+ },
+ "generation_reasoning": {
+  "enabled": true,
+  "defaultLevel": "medium",
+  "supportedLevels": [
+   "off",
+   "low",
+   "medium",
+   "high"
+  ],
+  "tokenBudget": 2048
+ },
+ "tools": {
+  "parseMode": "native_then_json",
+  "continuationEnabled": true,
+  "errorRecovery": "retry_once_then_report",
+  "timeoutSeconds": 120,
+  "loopDetection": {
+   "enabled": true,
+   "maxRepeats": 3,
+   "windowSize": 8
+  }
+ },
+ "orchestration": {
+  "delegationEnabled": true,
+  "maxDelegationDepth": 2,
+  "childAgentTimeoutSeconds": 600,
+  "parentChildCommunication": "structured_result",
+  "failurePropagation": "fail_parent_on_required_child",
+  "resultAggregation": "merge_with_conflicts",
+  "independentVerification": true,
+  "cancellation": "propagate",
+  "retries": {
+   "maxAttempts": 2,
+   "backoffMs": 500
+  }
+ },
+ "diagnostics": {
+  "owner": "EVO-CODE",
+  "revision": 5,
+  "configDirectory": "/tmp/opencode/evocode_config_validation/evo-code/config",
+  "configFile": "/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+  "activeProfile": "DEFAULT",
+  "validation": {
+   "valid": true,
+   "issues": [],
+   "errorCount": 0,
+   "warningCount": 0
+  },
+  "effective": {
+   "owner": "EVO-CODE",
+   "schemaVersion": 1,
+   "revision": 5,
+   "activeProfile": "DEFAULT",
+   "providers": {
+    "enr": {
+     "type": "enr",
+     "name": "ENR \u2014 EVO Native Runtime",
+     "endpoint": "http://127.0.0.1:28780",
+     "protocol": "enr_rest",
+     "authReference": "runtime.enr.authToken",
+     "connectTimeoutMs": 5000,
+     "requestTimeoutMs": 30000
+=== ENR DIAG ===
+{
+ "owner": "ENR",
+ "revision": 7,
+ "effectiveModels": [],
+ "backupCount": 6,
+ "valid": true
+}

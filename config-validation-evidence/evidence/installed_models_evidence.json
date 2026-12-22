@@ -1,0 +1,299 @@
+{
+  "enrProductionModels": {
+    "models": [
+      {
+        "id": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+        "path": "/home/petr/.enr/models/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0/MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0.gguf",
+        "state": "ready",
+        "architecture": "qwen35",
+        "vocab_size": 248320,
+        "d_model": 4096,
+        "num_heads": 16,
+        "num_kv_heads": 4,
+        "num_blocks": 32,
+        "dff": 12288,
+        "max_seq_len": 262144,
+        "positional_encoding": "rope",
+        "parameters": 8953803264,
+        "weight_bytes": 35815213056,
+        "backend": "cpu",
+        "active_sessions": 0,
+        "total_requests": 5,
+        "loaded_at": 1797852996224
+      }
+    ]
+  },
+  "enrConfigModelProfiles": {
+    "mimo-oracle": {
+      "modelId": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+      "adapter": "qwen35",
+      "maxContext": 262144,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 32768,
+      "outputBudget": 4096,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 2048
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "mimo",
+        "mimo-v2.6",
+        "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0"
+      ]
+    },
+    "nemotron": {
+      "modelId": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+      "adapter": "nemotron_h",
+      "maxContext": 1048576,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 32768,
+      "outputBudget": 4096,
+      "reasoning": {
+        "enabled": true,
+        "level": "high",
+        "tokenBudget": 3072
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "nemotron-h",
+        "nemotron-h-8b",
+        "Nemotron-H",
+        "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K"
+      ]
+    },
+    "qwen3-coder": {
+      "modelId": "qwen3-coder-32k",
+      "adapter": "qwen3",
+      "maxContext": 131072,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 32768,
+      "outputBudget": 4096,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 2048
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "qwen3-coder-32k",
+        "qwen3-coder-128k",
+        "qwen3-coder-30b-32k"
+      ]
+    },
+    "qwen": {
+      "modelId": "Qwen3-8B",
+      "adapter": "qwen3",
+      "maxContext": 40960,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 16384,
+      "outputBudget": 2048,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 1024
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "qwen2",
+        "qwen3",
+        "qwen2.5",
+        "Qwen3-8B",
+        "Qwen3-0.6B"
+      ]
+    },
+    "deepseek": {
+      "modelId": "deepseek-moe-16b",
+      "adapter": "deepseek",
+      "maxContext": 4096,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 4096,
+      "outputBudget": 2048,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 1024
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "deepseek-moe-16b-base-q2_k",
+        "deepseek"
+      ]
+    },
+    "deepseek2": {
+      "modelId": "deepseek2",
+      "adapter": "deepseek2",
+      "maxContext": 163840,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 32768,
+      "outputBudget": 4096,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 2048
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "deepseek2",
+        "deepseek-r1"
+      ]
+    },
+    "llama": {
+      "modelId": "Llama-3.2-3B",
+      "adapter": "llama3",
+      "maxContext": 131072,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 32768,
+      "outputBudget": 4096,
+      "reasoning": {
+        "enabled": true,
+        "level": "medium",
+        "tokenBudget": 1024
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "llama",
+        "llama3",
+        "DeepSeek-R1-Distill-Llama-3B.Q5_K_M"
+      ]
+    },
+    "gemma": {
+      "modelId": "gemma-3-270m",
+      "adapter": "gemma3",
+      "maxContext": 32768,
+      "supportsReasoning": false,
+      "supportsToolCalling": true,
+      "contextAllocation": 8192,
+      "outputBudget": 2048,
+      "reasoning": {
+        "enabled": false,
+        "level": "off",
+        "tokenBudget": 0
+      },
+      "toolProtocol": {
+        "protocol": "openai_tools",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": [
+        "gemma",
+        "gemma3",
+        "gemma-3-270m-it-Q8_0"
+      ]
+    },
+    "default": {
+      "modelId": "default",
+      "adapter": "default",
+      "maxContext": 32768,
+      "supportsReasoning": true,
+      "supportsToolCalling": true,
+      "contextAllocation": 8192,
+      "outputBudget": 2048,
+      "reasoning": {
+        "enabled": true,
+        "level": "off",
+        "tokenBudget": 0
+      },
+      "toolProtocol": {
+        "protocol": "prompt_json",
+        "nativeStructured": true,
+        "continueAfterToolResult": true
+      },
+      "aliases": []
+    }
+  },
+  "enrValidationLoadedModels": [],
+  "ollamaInstalledModels": {
+    "qwen3-coder-30b-32k:latest": {
+      "family": "qwen3moe",
+      "families": [
+        "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "qwen3-coder-30b-128k:latest": {
+      "family": "qwen3moe",
+      "families": [
+        "qwen3moe"
+      ],
+      "parameter_size": "30.5B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "nemotron-3.5-lightning:latest": {
+      "family": "nemotron_h_moe",
+      "families": [
+        "nemotron_h_moe"
+      ],
+      "parameter_size": "32.9B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 1048576,
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ]
+    },
+    "mimo-oracle:latest": {
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "9.0B",
+      "quantization_level": "Q8_0",
+      "context_length": 262144,
+      "capabilities": [
+        "tools",
+        "thinking",
+        "completion"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-21T17:18:28.252737+00:00"
+}

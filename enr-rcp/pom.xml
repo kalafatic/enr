@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>ai.enr</groupId>
+    <artifactId>enr-parent</artifactId>
+    <version>2.6.12-SNAPSHOT</version>
+  </parent>
+  <artifactId>enr-rcp</artifactId>
+  <name>ENR RCP Configuration UI</name>
+  <description>Native Eclipse SWT/JFace desktop configuration UI for ENR (independent from EVO-Code UI).</description>
+  <dependencies>
+    <dependency>
+      <groupId>ai.enr</groupId>
+      <artifactId>enr-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.platform</groupId>
+      <artifactId>org.eclipse.swt.gtk.linux.x86_64</artifactId>
+      <version>3.132.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.platform</groupId>
+      <artifactId>org.eclipse.jface</artifactId>
+      <version>3.38.100</version>
+    </dependency>
+  </dependencies>
+</project>

@@ -92,8 +92,13 @@ public final class HardwareMonitor {
                 existing.put("temperature_c", fresh.getInt("temperature_c", -1));
             }
             existing.put("name", fresh.getString("name", existing.getString("name", "")));
-            existing.put("total_memory_bytes", fresh.getLong("total_memory_bytes", existing.getLong("total_memory_bytes", 0)));
-            existing.put("used_memory_bytes", fresh.getLong("used_memory_bytes", 0));
+            long total = fresh.getLong("total_memory_bytes", existing.getLong("total_memory_bytes", 0));
+            long used = fresh.getLong("used_memory_bytes", 0);
+            existing.put("total_memory_bytes", total);
+            existing.put("used_memory_bytes", used);
+            if (total > 0 && used >= 0) {
+                existing.put("free_memory_bytes", Math.max(0L, total - used));
+            }
         }
     }
 

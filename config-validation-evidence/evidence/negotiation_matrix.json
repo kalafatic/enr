@@ -1,0 +1,2419 @@
+{
+  "baseline": {
+    "enr": {
+      "http": 200,
+      "revision": 5,
+      "activeProfile": "DEFAULT",
+      "owner": "ENR",
+      "schemaVersion": 1,
+      "configFile": "/tmp/opencode/enr_config_validation/config/enr-config.json"
+    },
+    "evo": {
+      "http": 200,
+      "revision": 5,
+      "activeProfile": "DEFAULT",
+      "owner": "EVO-CODE",
+      "schemaVersion": 1,
+      "providers": {
+        "enr": "http://127.0.0.1:28780",
+        "ollama": "http://127.0.0.1:11434",
+        "openai-compatible": "https://api.openai.com/v1"
+      }
+    }
+  },
+  "enr_save_128k": {
+    "http": 200,
+    "saved": true,
+    "revision": 6,
+    "lifecycle": {
+      "appliesImmediately": false,
+      "requiresModelReload": true,
+      "requiresServiceRestart": false,
+      "requiresApplicationRestart": false,
+      "owner": "ENR",
+      "message": "Reload loaded models to apply context/cache/model policy changes"
+    },
+    "validation": null
+  },
+  "enr_persisted_128k": 131072,
+  "enr_backups_after_save": [
+    {
+      "id": "enr-config-20261221-171134-911-pre-save-r5.json",
+      "reason": null
+    },
+    {
+      "id": "enr-config-20261221-171115-521-pre-rollback-r4.json",
+      "reason": null
+    },
+    {
+      "id": "enr-config-20261221-171114-647-pre-save-r3.json",
+      "reason": null
+    },
+    {
+      "id": "enr-config-20261221-170555-640-pre-rollback-r2.json",
+      "reason": null
+    },
+    {
+      "id": "enr-config-20261221-170555-583-pre-save-r1.json",
+      "reason": null
+    }
+  ],
+  "enr_rollback": {
+    "http": 200,
+    "rolledBack": true,
+    "revision": 7
+  },
+  "enr_restored_runtimeMax": 65536,
+  "evo_stale_revision": {
+    "http": 409,
+    "saved": null,
+    "error": null
+  },
+  "evo_effective_summary": {
+    "owner": "EVO-CODE",
+    "activeProfile": "DEFAULT",
+    "context": {
+      "maxHarnessContextTokens": 32768,
+      "inputBudgetTokens": 24576,
+      "outputReservationTokens": 4096,
+      "toolSchemaReservationTokens": 2048,
+      "systemPromptReservationTokens": 2048,
+      "safetyMarginTokens": 1024,
+      "compactionEnabled": true,
+      "compactionThresholdPercent": 80,
+      "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+      "verifyRuntimeContext": true
+    },
+    "generation_reasoning": {
+      "enabled": true,
+      "defaultLevel": "medium",
+      "supportedLevels": [
+        "off",
+        "low",
+        "medium",
+        "high"
+      ],
+      "tokenBudget": 2048
+    },
+    "tools": {
+      "parseMode": "native_then_json",
+      "continuationEnabled": true,
+      "errorRecovery": "retry_once_then_report",
+      "timeoutSeconds": 120,
+      "loopDetection": {
+        "enabled": true,
+        "maxRepeats": 3,
+        "windowSize": 8
+      }
+    },
+    "orchestration": {
+      "delegationEnabled": true,
+      "maxDelegationDepth": 2,
+      "childAgentTimeoutSeconds": 600,
+      "parentChildCommunication": "structured_result",
+      "failurePropagation": "fail_parent_on_required_child",
+      "resultAggregation": "merge_with_conflicts",
+      "independentVerification": true,
+      "cancellation": "propagate",
+      "retries": {
+        "maxAttempts": 2,
+        "backoffMs": 500
+      }
+    },
+    "diagnostics": {
+      "owner": "EVO-CODE",
+      "revision": 5,
+      "configDirectory": "/tmp/opencode/evocode_config_validation/evo-code/config",
+      "configFile": "/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+      "activeProfile": "DEFAULT",
+      "validation": {
+        "valid": true,
+        "issues": [],
+        "errorCount": 0,
+        "warningCount": 0
+      },
+      "effective": {
+        "owner": "EVO-CODE",
+        "schemaVersion": 1,
+        "revision": 5,
+        "activeProfile": "DEFAULT",
+        "providers": {
+          "enr": {
+            "type": "enr",
+            "name": "ENR \u2014 EVO Native Runtime",
+            "endpoint": "http://127.0.0.1:28780",
+            "protocol": "enr_rest",
+            "authReference": "runtime.enr.authToken",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": true,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          },
+          "ollama": {
+            "type": "ollama",
+            "name": "Ollama",
+            "endpoint": "http://127.0.0.1:11434",
+            "protocol": "ollama_api",
+            "authReference": "runtime.ollama.apiKey",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": true,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          },
+          "openai-compatible": {
+            "type": "openai-compatible",
+            "name": "OpenAI-compatible endpoint",
+            "endpoint": "https://api.openai.com/v1",
+            "protocol": "openai_chat",
+            "authReference": "runtime.openai.apiKey",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": false,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          }
+        },
+        "models": {
+          "defaultProvider": "enr",
+          "defaultModelAlias": "mimo-oracle",
+          "aliases": {
+            "mimo-oracle": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+            "nemotron": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+            "qwen3-coder-32k": "qwen3-coder-32k",
+            "qwen3-coder-128k": "qwen3-coder-128k",
+            "deepseek": "deepseek-moe-16b-base-q2_k",
+            "gemma": "gemma-3-270m-it-Q8_0",
+            "llama": "Llama-3.2-3B-Instruct-Q4_K_M"
+          },
+          "modelToProvider": {
+            "mimo-oracle": "enr",
+            "nemotron": "enr",
+            "qwen3-coder-32k": "enr",
+            "qwen3-coder-128k": "enr",
+            "deepseek": "enr",
+            "gemma": "enr",
+            "llama": "enr"
+          },
+          "routes": {
+            "mimo-oracle": {
+              "alias": "mimo-oracle",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "nemotron"
+              ]
+            },
+            "nemotron": {
+              "alias": "nemotron",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "mimo-oracle"
+              ]
+            },
+            "qwen3-coder-32k": {
+              "alias": "qwen3-coder-32k",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "qwen3-coder-128k"
+              ]
+            },
+            "qwen3-coder-128k": {
+              "alias": "qwen3-coder-128k",
+              "provider": "enr",
+              "requiredContext": 128000,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "qwen3-coder-32k"
+              ]
+            },
+            "deepseek": {
+              "alias": "deepseek",
+              "provider": "enr",
+              "requiredContext": 4096,
+              "reservedOutput": 2048,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": []
+            },
+            "gemma": {
+              "alias": "gemma",
+              "provider": "enr",
+              "requiredContext": 8192,
+              "reservedOutput": 2048,
+              "requiredCapabilities": [
+                "chat",
+                "streaming"
+              ],
+              "fallbackModels": []
+            },
+            "llama": {
+              "alias": "llama",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": []
+            }
+          },
+          "agentModels": {
+            "ARCHITECT": "mimo-oracle",
+            "BUILD": "mimo-oracle",
+            "TESTER": "mimo-oracle",
+            "REVIEWER": "mimo-oracle"
+          },
+          "fallbackPolicy": "capability_then_alias_fallback"
+        },
+        "context": {
+          "maxHarnessContextTokens": 32768,
+          "inputBudgetTokens": 24576,
+          "outputReservationTokens": 4096,
+          "toolSchemaReservationTokens": 2048,
+          "systemPromptReservationTokens": 2048,
+          "safetyMarginTokens": 1024,
+          "compactionEnabled": true,
+          "compactionThresholdPercent": 80,
+          "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+          "verifyRuntimeContext": true
+        },
+        "generation": {
+          "outputTokenBudget": 4096,
+          "temperature": 0.2,
+          "topP": 0.9,
+          "topK": 40,
+          "repetitionPenalty": 1.05,
+          "stopSequences": [],
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "supportedLevels": [
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "tokenBudget": 2048
+          },
+          "providerSpecific": {}
+        },
+        "tools": {
+          "schemaVersion": 1,
+          "parseMode": "native_then_json",
+          "continuationEnabled": true,
+          "errorRecovery": "retry_once_then_report",
+          "timeoutSeconds": 120,
+          "cancellation": true,
+          "loopDetection": {
+            "enabled": true,
+            "maxRepeats": 3,
+            "windowSize": 8
+          },
+          "definitions": [
+            {
+              "name": "read_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "write_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "edit_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "list_files",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "search",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "shell",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "build",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "test",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "git_status",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "git_diff",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "delegate_task",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            }
+          ]
+        },
+        "orchestration": {
+          "delegationEnabled": true,
+          "maxDelegationDepth": 2,
+          "childAgentTimeoutSeconds": 600,
+          "parentChildCommunication": "structured_result",
+          "failurePropagation": "fail_parent_on_required_child",
+          "resultAggregation": "merge_with_conflicts",
+          "independentVerification": true,
+          "cancellation": "propagate",
+          "retries": {
+            "maxAttempts": 2,
+            "backoffMs": 500
+          }
+        },
+        "agents": {
+          "ARCHITECT": {
+            "role": "ARCHITECT",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 900,
+            "systemPrompt": "You are the ARCHITECT. Analyze the repository, design the solution, decompose the task and delegate implementation. Do not modify source files; produce architecture decisions and final acceptance criteria.",
+            "reasoning": {
+              "enabled": true,
+              "level": "high",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": false,
+              "process": false,
+              "build": false,
+              "test": false,
+              "delegate": true,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": true,
+              "maxDepth": 1,
+              "childTimeoutSeconds": 600
+            }
+          },
+          "BUILD": {
+            "role": "BUILD",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 1200,
+            "systemPrompt": "You are BUILD. Implement approved changes using existing ENR/EVO architecture conventions, compile, test and debug until verification passes. Preserve user changes and never run destructive Git operations.",
+            "reasoning": {
+              "enabled": true,
+              "level": "medium",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": true,
+              "shell": true,
+              "process": true,
+              "build": true,
+              "test": true,
+              "delegate": true,
+              "filesystemAccess": "workspace_read_write",
+              "osWorkspaceIsolation": "optional"
+            },
+            "delegation": {
+              "allowed": true,
+              "maxDepth": 1,
+              "childTimeoutSeconds": 900
+            }
+          },
+          "TESTER": {
+            "role": "TESTER",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 1200,
+            "systemPrompt": "You are TESTER. Independently execute builds, unit and integration tests, inspect logs and report PASS/FAIL/BLOCKED/NOT VERIFIED evidence. Source files are read-only; use OS-level workspace isolation for strict read-only enforcement.",
+            "reasoning": {
+              "enabled": true,
+              "level": "medium",
+              "tokenBudget": 1024
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": true,
+              "process": true,
+              "build": true,
+              "test": true,
+              "delegate": false,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": false,
+              "maxDepth": 0,
+              "childTimeoutSeconds": 600
+            }
+          },
+          "REVIEWER": {
+            "role": "REVIEWER",
+            "model": "nemotron",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 900,
+            "systemPrompt": "You are REVIEWER. Independently review code, architecture, security and regression risk read-only. Report concrete defects with evidence; do not modify source files.",
+            "reasoning": {
+              "enabled": true,
+              "level": "high",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": false,
+              "process": false,
+              "build": false,
+              "test": false,
+              "delegate": false,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": false,
+              "maxDepth": 0,
+              "childTimeoutSeconds": 600
+            }
+          }
+        },
+        "permissions": {
+          "readWorkspace": true,
+          "writeWorkspace": true,
+          "shellExecution": false,
+          "processExecution": false,
+          "buildExecution": true,
+          "testExecution": true,
+          "agentDelegation": true,
+          "filesystemAccess": "workspace_only",
+          "workspaceRestrictions": [
+            "/home/petr/git"
+          ],
+          "destructiveOperationProtection": true,
+          "readOnlyAgentsRequireOsIsolation": true,
+          "shellRequiresWorkspaceSandbox": true
+        },
+        "profiles": {
+          "DEFAULT": {
+            "description": "Production default for professional software engineering, architecture, programming, debugging, testing and agent orchestration",
+            "builtIn": true,
+            "overrides": {}
+          },
+          "ARCHITECTURE": {
+            "description": "Architecture and design workload profile",
+            "builtIn": true,
+            "overrides": {
+              "context": {
+                "outputReservationTokens": 4096
+              },
+              "orchestration": {
+                "maxDelegationDepth": 2
+              },
+              "agents": {
+                "ARCHITECT": {
+                  "reasoning": {
+                    "level": "high"
+                  }
+                }
+              }
+            }
+          },
+          "PROGRAMMING": {
+            "description": "Programming and implementation workload profile",
+            "builtIn": true,
+            "overrides": {
+              "generation": {
+                "outputTokenBudget": 4096
+              },
+              "orchestration": {
+                "retries": {
+                  "maxAttempts": 3
+                }
+              }
+            }
+          },
+          "TESTING": {
+            "description": "Independent verification and regression profile",
+            "builtIn": true,
+            "overrides": {
+              "context": {
+                "inputBudgetTokens": 16384
+              },
+              "permissions": {
+                "buildExecution": true,
+                "testExecution": true
+              }
+            }
+          },
+          "CODE_REVIEW": {
+            "description": "Read-only code and architecture review profile",
+            "builtIn": true,
+            "overrides": {
+              "agents": {
+                "REVIEWER": {
+                  "reasoning": {
+                    "level": "high"
+                  }
+                }
+              }
+            }
+          },
+          "LONG_RUNNING_AGENT": {
+            "description": "Long-running multi-step engineering profile",
+            "builtIn": true,
+            "overrides": {
+              "orchestration": {
+                "childAgentTimeoutSeconds": 1800,
+                "maxDelegationDepth": 3
+              },
+              "tools": {
+                "timeoutSeconds": 600
+              }
+            }
+          },
+          "MODEL_SPECIFIC": {
+            "description": "Model-specific profile marker; per-model routing stays authoritative",
+            "builtIn": true,
+            "overrides": {}
+          }
+        }
+      },
+      "backups": [
+        {
+          "id": "evo-code-config-20261221-171131-867-pre-rollback-r4.json",
+          "createdAt": "2026-12-21T17:11:31.867870791Z",
+          "bytes": 13957
+        },
+        {
+          "id": "evo-code-config-20261221-171130-719-pre-save-r3.json",
+          "createdAt": "2026-12-21T17:11:30.718887629Z",
+          "bytes": 13953
+        },
+        {
+          "id": "evo-code-config-20261221-171115-806-pre-rollback-r2.json",
+          "createdAt": "2026-12-21T17:11:15.807105947Z",
+          "bytes": 13958
+        },
+        {
+          "id": "evo-code-config-20261221-171115-599-pre-save-r1.json",
+          "createdAt": "2026-12-21T17:11:15.600108975Z",
+          "bytes": 13953
+        }
+      ],
+      "enrEndpoint": "http://127.0.0.1:29781",
+      "lastNegotiation": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "qwen3-coder",
+        "requestedEnrModel": "qwen3-coder",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.927416551Z",
+        "enr": {
+          "model": "qwen3-coder",
+          "requestedContext": 131072,
+          "outputReservation": 4096,
+          "effectiveContext": 131072,
+          "availableInputContext": 126976,
+          "maxContext": 131072,
+          "runtimeMaxContext": 131072,
+          "memoryBoundContext": 154047,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "qwen3-coder",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.934109487Z"
+        },
+        "requestedContext": 131072,
+        "effectiveContext": 131072,
+        "availableInputContext": 126976,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      },
+      "agents": {
+        "ARCHITECT": {
+          "model": "mimo-oracle",
+          "contextTokens": 32768,
+          "readOnly": true,
+          "osWorkspaceIsolation": "required"
+        },
+        "BUILD": {
+          "model": "mimo-oracle",
+          "contextTokens": 32768,
+          "readOnly": false,
+          "osWorkspaceIsolation": "optional"
+        },
+        "TESTER": {
+          "model": "mimo-oracle",
+          "contextTokens": 32768,
+          "readOnly": true,
+          "osWorkspaceIsolation": "required"
+        },
+        "REVIEWER": {
+          "model": "nemotron",
+          "contextTokens": 32768,
+          "readOnly": true,
+          "osWorkspaceIsolation": "required"
+        }
+      }
+    }
+  },
+  "enr_diagnostics_summary": {
+    "owner": "ENR",
+    "revision": 7,
+    "effectiveModels": [],
+    "backupCount": 6,
+    "valid": true
+  },
+  "matrix": [
+    {
+      "name": "ENR MiMo 32K tool+reasoning",
+      "request": {
+        "model": "mimo-oracle",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 262144,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 107431,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "model": "mimo-oracle",
+        "requestedContext": 32768,
+        "outputReservation": 4096,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "maxContext": 262144,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 107431,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "Requested context and capabilities are available",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "mimo-oracle",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.672250321Z"
+      }
+    },
+    {
+      "name": "ENR MiMo 200K conflict",
+      "request": {
+        "model": "mimo-oracle",
+        "requiredContext": 200000,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 65536,
+      "availableInputContext": 61440,
+      "maxContext": 262144,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 107431,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "context",
+          "owner": "ENR",
+          "requested": 200000,
+          "effective": 65536,
+          "message": "Requested context 200000 cannot be allocated; effective context is 65536 (modelMax=262144, runtimeMax=65536, memoryBound=107431). Change ENR context/profile configuration or lower the request."
+        }
+      ],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "model": "mimo-oracle",
+        "requestedContext": 200000,
+        "outputReservation": 4096,
+        "effectiveContext": 65536,
+        "availableInputContext": 61440,
+        "maxContext": 262144,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 107431,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 200000,
+            "effective": 65536,
+            "message": "Requested context 200000 cannot be allocated; effective context is 65536 (modelMax=262144, runtimeMax=65536, memoryBound=107431). Change ENR context/profile configuration or lower the request."
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "mimo-oracle",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.682164463Z"
+      }
+    },
+    {
+      "name": "ENR Nemotron reasoning+tools",
+      "request": {
+        "model": "nemotron",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 1048576,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 604560,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "high",
+        "tokenBudget": 3072
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "model": "nemotron",
+        "requestedContext": 32768,
+        "outputReservation": 4096,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "maxContext": 1048576,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 604560,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "Requested context and capabilities are available",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "high",
+          "tokenBudget": 3072
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "nemotron",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.692832573Z"
+      }
+    },
+    {
+      "name": "ENR Qwen3-Coder 32K",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "model": "qwen3-coder",
+        "requestedContext": 32768,
+        "outputReservation": 4096,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "maxContext": 131072,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 154047,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "Requested context and capabilities are available",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "qwen3-coder",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.702523178Z"
+      }
+    },
+    {
+      "name": "ENR Qwen3-Coder 128K vs default runtime max",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 65536,
+      "availableInputContext": 61440,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "context",
+          "owner": "ENR",
+          "requested": 131072,
+          "effective": 65536,
+          "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+        }
+      ],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "model": "qwen3-coder",
+        "requestedContext": 131072,
+        "outputReservation": 4096,
+        "effectiveContext": 65536,
+        "availableInputContext": 61440,
+        "maxContext": 131072,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 154047,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 131072,
+            "effective": 65536,
+            "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "qwen3-coder",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.713233938Z"
+      }
+    },
+    {
+      "name": "ENR Llama 3.2 3B (llama arch)",
+      "request": {
+        "model": "llama",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 81062,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 1024
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "model": "llama",
+        "requestedContext": 32768,
+        "outputReservation": 4096,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "maxContext": 131072,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 81062,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "Requested context and capabilities are available",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 1024
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "llama",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.719180705Z"
+      }
+    },
+    {
+      "name": "ENR Gemma reasoning conflict",
+      "request": {
+        "model": "gemma",
+        "requiredContext": 8192,
+        "reservedOutput": 2048,
+        "requiredCapabilities": [
+          "chat",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 8192,
+      "availableInputContext": 6144,
+      "maxContext": 32768,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 194133,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling"
+      ],
+      "reasoning": {
+        "enabled": false,
+        "defaultLevel": "off",
+        "tokenBudget": 0
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "capabilities.reasoning",
+          "owner": "ENR",
+          "requested": "reasoning",
+          "effective": "unavailable",
+          "message": "Model gemma does not expose required capability 'reasoning' with current ENR model/tool/reasoning configuration"
+        }
+      ],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "model": "gemma",
+        "requestedContext": 8192,
+        "outputReservation": 2048,
+        "effectiveContext": 8192,
+        "availableInputContext": 6144,
+        "maxContext": 32768,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 194133,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ],
+        "conflicts": [
+          {
+            "field": "capabilities.reasoning",
+            "owner": "ENR",
+            "requested": "reasoning",
+            "effective": "unavailable",
+            "message": "Model gemma does not expose required capability 'reasoning' with current ENR model/tool/reasoning configuration"
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+        "reasoning": {
+          "enabled": false,
+          "defaultLevel": "off",
+          "tokenBudget": 0
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "gemma",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.723683252Z"
+      }
+    },
+    {
+      "name": "ENR unknown model",
+      "request": {
+        "model": "no-such-model",
+        "requiredContext": 8192,
+        "reservedOutput": 2048,
+        "requiredCapabilities": [
+          "chat"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "UNKNOWN_MODEL",
+      "effectiveContext": 8192,
+      "availableInputContext": 6144,
+      "maxContext": 32768,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 98779,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "off",
+        "tokenBudget": 0
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "prompt_json",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "model",
+          "owner": "ENR",
+          "requested": "no-such-model",
+          "effective": "unknown",
+          "message": "Model profile or loaded model 'no-such-model' is not known to ENR"
+        }
+      ],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Unknown model: no-such-model",
+      "raw": {
+        "model": "no-such-model",
+        "requestedContext": 8192,
+        "outputReservation": 2048,
+        "effectiveContext": 8192,
+        "availableInputContext": 6144,
+        "maxContext": 32768,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 98779,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "model",
+            "owner": "ENR",
+            "requested": "no-such-model",
+            "effective": "unknown",
+            "message": "Model profile or loaded model 'no-such-model' is not known to ENR"
+          }
+        ],
+        "status": "UNKNOWN_MODEL",
+        "reason": "Unknown model: no-such-model",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "off",
+          "tokenBudget": 0
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "prompt_json",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "no-such-model",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.727542898Z"
+      }
+    },
+    {
+      "name": "EVO MiMo 32K adjudication",
+      "request": {
+        "model": "mimo-oracle",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 262144,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 107431,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": "READY",
+      "harnessEffectiveInputContext": 24576,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "mimo-oracle",
+        "requestedEnrModel": "mimo-oracle",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.730257960Z",
+        "enr": {
+          "model": "mimo-oracle",
+          "requestedContext": 32768,
+          "outputReservation": 4096,
+          "effectiveContext": 32768,
+          "availableInputContext": 28672,
+          "maxContext": 262144,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 107431,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "mimo-oracle",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.797510579Z"
+        },
+        "requestedContext": 32768,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      }
+    },
+    {
+      "name": "EVO MiMo 200K conflict",
+      "request": {
+        "model": "mimo-oracle",
+        "requiredContext": 200000,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 65536,
+      "availableInputContext": 61440,
+      "maxContext": 262144,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 107431,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "context",
+          "owner": "ENR",
+          "requested": 200000,
+          "effective": 65536,
+          "message": "Requested context 200000 cannot be allocated; effective context is 65536 (modelMax=262144, runtimeMax=65536, memoryBound=107431). Change ENR context/profile configuration or lower the request."
+        }
+      ],
+      "evoStatus": "CONFLICT",
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "mimo-oracle",
+        "requestedEnrModel": "mimo-oracle",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 200000,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.818626463Z",
+        "enr": {
+          "model": "mimo-oracle",
+          "requestedContext": 200000,
+          "outputReservation": 4096,
+          "effectiveContext": 65536,
+          "availableInputContext": 61440,
+          "maxContext": 262144,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 107431,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [
+            {
+              "field": "context",
+              "owner": "ENR",
+              "requested": 200000,
+              "effective": 65536,
+              "message": "Requested context 200000 cannot be allocated; effective context is 65536 (modelMax=262144, runtimeMax=65536, memoryBound=107431). Change ENR context/profile configuration or lower the request."
+            }
+          ],
+          "status": "CONFLICT",
+          "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "mimo-oracle",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.824094257Z"
+        },
+        "requestedContext": 200000,
+        "effectiveContext": 65536,
+        "availableInputContext": 61440,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 200000,
+            "effective": 65536,
+            "message": "Requested context 200000 cannot be allocated; effective context is 65536 (modelMax=262144, runtimeMax=65536, memoryBound=107431). Change ENR context/profile configuration or lower the request."
+          },
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 200000,
+            "effective": 65536,
+            "message": "ENR could not allocate the requested harness context; change ENR context/profile configuration or reduce EVO-Code requiredContext. Neither system silently overrides the other."
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration"
+      }
+    },
+    {
+      "name": "EVO Nemotron 32K",
+      "request": {
+        "model": "nemotron",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 1048576,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 604560,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "high",
+        "tokenBudget": 3072
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": "READY",
+      "harnessEffectiveInputContext": 24576,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "nemotron",
+        "requestedEnrModel": "nemotron",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.829475491Z",
+        "enr": {
+          "model": "nemotron",
+          "requestedContext": 32768,
+          "outputReservation": 4096,
+          "effectiveContext": 32768,
+          "availableInputContext": 28672,
+          "maxContext": 1048576,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 604560,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "high",
+            "tokenBudget": 3072
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "nemotron",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.855905631Z"
+        },
+        "requestedContext": 32768,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      }
+    },
+    {
+      "name": "EVO Qwen3-Coder 32K",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": "READY",
+      "harnessEffectiveInputContext": 24576,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "qwen3-coder",
+        "requestedEnrModel": "qwen3-coder",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.861335245Z",
+        "enr": {
+          "model": "qwen3-coder",
+          "requestedContext": 32768,
+          "outputReservation": 4096,
+          "effectiveContext": 32768,
+          "availableInputContext": 28672,
+          "maxContext": 131072,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 154047,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "qwen3-coder",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.868406526Z"
+        },
+        "requestedContext": 32768,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      }
+    },
+    {
+      "name": "EVO Qwen3-Coder 128K vs default runtime max",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 65536,
+      "availableInputContext": 61440,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "context",
+          "owner": "ENR",
+          "requested": 131072,
+          "effective": 65536,
+          "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+        }
+      ],
+      "evoStatus": "CONFLICT",
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "qwen3-coder",
+        "requestedEnrModel": "qwen3-coder",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.873543515Z",
+        "enr": {
+          "model": "qwen3-coder",
+          "requestedContext": 131072,
+          "outputReservation": 4096,
+          "effectiveContext": 65536,
+          "availableInputContext": 61440,
+          "maxContext": 131072,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 154047,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [
+            {
+              "field": "context",
+              "owner": "ENR",
+              "requested": 131072,
+              "effective": 65536,
+              "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+            }
+          ],
+          "status": "CONFLICT",
+          "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "qwen3-coder",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.882192484Z"
+        },
+        "requestedContext": 131072,
+        "effectiveContext": 65536,
+        "availableInputContext": 61440,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 131072,
+            "effective": 65536,
+            "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+          },
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 131072,
+            "effective": 65536,
+            "message": "ENR could not allocate the requested harness context; change ENR context/profile configuration or reduce EVO-Code requiredContext. Neither system silently overrides the other."
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration"
+      }
+    },
+    {
+      "name": "EVO Llama 32K",
+      "request": {
+        "model": "llama",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 32768,
+      "availableInputContext": 28672,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 81062,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 1024
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": "READY",
+      "harnessEffectiveInputContext": 24576,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "llama",
+        "requestedEnrModel": "llama",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 32768,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.887615998Z",
+        "enr": {
+          "model": "llama",
+          "requestedContext": 32768,
+          "outputReservation": 4096,
+          "effectiveContext": 32768,
+          "availableInputContext": 28672,
+          "maxContext": 131072,
+          "runtimeMaxContext": 65536,
+          "memoryBoundContext": 81062,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 1024
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "llama",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.899267265Z"
+        },
+        "requestedContext": 32768,
+        "effectiveContext": 32768,
+        "availableInputContext": 28672,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      }
+    },
+    {
+      "name": "ENR Qwen3-Coder 128K with ENR runtimeMax 131072",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 131072,
+      "availableInputContext": 126976,
+      "maxContext": 131072,
+      "runtimeMaxContext": 131072,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "model": "qwen3-coder",
+        "requestedContext": 131072,
+        "outputReservation": 4096,
+        "effectiveContext": 131072,
+        "availableInputContext": 126976,
+        "maxContext": 131072,
+        "runtimeMaxContext": 131072,
+        "memoryBoundContext": 154047,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "Requested context and capabilities are available",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "qwen3-coder",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.925036044Z"
+      }
+    },
+    {
+      "name": "EVO Qwen3-Coder 128K with ENR runtimeMax 131072",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "READY",
+      "effectiveContext": 131072,
+      "availableInputContext": 126976,
+      "maxContext": 131072,
+      "runtimeMaxContext": 131072,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [],
+      "evoStatus": "READY",
+      "harnessEffectiveInputContext": 24576,
+      "enrReason": "Requested context and capabilities are available",
+      "raw": {
+        "owner": "EVO-CODE",
+        "requestedAlias": "qwen3-coder",
+        "requestedEnrModel": "qwen3-coder",
+        "provider": "enr",
+        "enrEndpoint": "http://127.0.0.1:29781",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "timestamp": "2026-12-21T17:11:34.927416551Z",
+        "enr": {
+          "model": "qwen3-coder",
+          "requestedContext": 131072,
+          "outputReservation": 4096,
+          "effectiveContext": 131072,
+          "availableInputContext": 126976,
+          "maxContext": 131072,
+          "runtimeMaxContext": 131072,
+          "memoryBoundContext": 154047,
+          "safetyMarginTokens": 1024,
+          "capabilities": [
+            "chat",
+            "streaming",
+            "tool_calling",
+            "reasoning"
+          ],
+          "conflicts": [],
+          "status": "READY",
+          "reason": "Requested context and capabilities are available",
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "tokenBudget": 2048
+          },
+          "toolCalling": {
+            "supported": true,
+            "nativeStructured": true,
+            "protocol": "openai_tools",
+            "continueAfterToolResult": true
+          },
+          "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+          "loaded": false,
+          "requestedModel": "qwen3-coder",
+          "owner": "ENR",
+          "timestamp": "2026-12-21T17:11:34.934109487Z"
+        },
+        "requestedContext": 131072,
+        "effectiveContext": 131072,
+        "availableInputContext": 126976,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [],
+        "status": "READY",
+        "reason": "ENR reports requested context and capabilities available",
+        "harnessEffectiveInputContext": 24576
+      }
+    },
+    {
+      "name": "ENR Qwen3-Coder 128K after rollback default runtime max",
+      "request": {
+        "model": "qwen3-coder",
+        "requiredContext": 131072,
+        "reservedOutput": 4096,
+        "requiredCapabilities": [
+          "chat",
+          "streaming",
+          "tool_calling"
+        ]
+      },
+      "http": 200,
+      "enrStatus": "CONFLICT",
+      "effectiveContext": 65536,
+      "availableInputContext": 61440,
+      "maxContext": 131072,
+      "runtimeMaxContext": 65536,
+      "memoryBoundContext": 154047,
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tool_calling",
+        "reasoning"
+      ],
+      "reasoning": {
+        "enabled": true,
+        "defaultLevel": "medium",
+        "tokenBudget": 2048
+      },
+      "toolCalling": {
+        "supported": true,
+        "nativeStructured": true,
+        "protocol": "openai_tools",
+        "continueAfterToolResult": true
+      },
+      "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+      "conflicts": [
+        {
+          "field": "context",
+          "owner": "ENR",
+          "requested": 131072,
+          "effective": 65536,
+          "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+        }
+      ],
+      "evoStatus": null,
+      "harnessEffectiveInputContext": null,
+      "enrReason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+      "raw": {
+        "model": "qwen3-coder",
+        "requestedContext": 131072,
+        "outputReservation": 4096,
+        "effectiveContext": 65536,
+        "availableInputContext": 61440,
+        "maxContext": 131072,
+        "runtimeMaxContext": 65536,
+        "memoryBoundContext": 154047,
+        "safetyMarginTokens": 1024,
+        "capabilities": [
+          "chat",
+          "streaming",
+          "tool_calling",
+          "reasoning"
+        ],
+        "conflicts": [
+          {
+            "field": "context",
+            "owner": "ENR",
+            "requested": 131072,
+            "effective": 65536,
+            "message": "Requested context 131072 cannot be allocated; effective context is 65536 (modelMax=131072, runtimeMax=65536, memoryBound=154047). Change ENR context/profile configuration or lower the request."
+          }
+        ],
+        "status": "CONFLICT",
+        "reason": "Requested runtime settings cannot all be satisfied by ENR; see conflicts and change the owning system's configuration",
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "tokenBudget": 2048
+        },
+        "toolCalling": {
+          "supported": true,
+          "nativeStructured": true,
+          "protocol": "openai_tools",
+          "continueAfterToolResult": true
+        },
+        "gpuAllocation": "cuda:0 (NVIDIA GeForce RTX 5070 Ti)",
+        "loaded": false,
+        "requestedModel": "qwen3-coder",
+        "owner": "ENR",
+        "timestamp": "2026-12-21T17:11:34.961095039Z"
+      }
+    }
+  ],
+  "generatedAt": "2026-12-21T17:11:34.984327+00:00"
+}

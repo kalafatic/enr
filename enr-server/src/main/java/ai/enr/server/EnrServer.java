@@ -119,6 +119,7 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/diagnostics", ManagerApiHandlers.diagnostics(manager));
         apiContext("/api/v1/logs", ManagerApiHandlers.logs(manager));
         apiContext("/api/v1/hardware", ManagerApiHandlers.hardware(manager));
+        apiContext("/api/v1/config", ConfigApiHandlers.route(manager));
     }
 
     /**

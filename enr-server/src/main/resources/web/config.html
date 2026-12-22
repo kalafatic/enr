@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ENR Configuration</title>
+  <link rel="stylesheet" href="/evo.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/config.css">
+</head>
+<body class="cfg-app">
+<header class="cfg-header">
+  <div class="cfg-brand">
+    <span class="cfg-logo">ENR</span>
+    <div>
+      <div class="cfg-title">ENR Configuration</div>
+      <div class="cfg-sub">Independent runtime configuration · ENR owns all inference settings</div>
+    </div>
+  </div>
+  <div class="cfg-actions">
+    <span id="cfg-conn" class="cfg-pill">connecting…</span>
+    <span id="cfg-rev" class="cfg-pill">revision —</span>
+    <span id="cfg-dirty" class="cfg-pill cfg-clean">saved</span>
+    <button class="cfg-btn" id="cfg-validate">Validate</button>
+    <button class="cfg-btn cfg-primary" id="cfg-save">Save &amp; Apply</button>
+    <button class="cfg-btn" id="cfg-reload">Reload</button>
+    <button class="cfg-btn cfg-danger" id="cfg-reset">Restore Defaults</button>
+  </div>
+</header>
+<nav class="cfg-tabs" id="cfg-tabs" aria-label="Configuration sections">
+  <button data-tab="overview">Overview</button>
+  <button data-tab="models">Models</button>
+  <button data-tab="providers">Providers</button>
+  <button data-tab="context">Context &amp; Memory</button>
+  <button data-tab="inference">Inference</button>
+  <button data-tab="tools">Tool Compatibility</button>
+  <button data-tab="profiles">Profiles</button>
+  <button data-tab="diagnostics">Diagnostics</button>
+  <button data-tab="configuration">Configuration</button>
+</nav>
+<div id="cfg-banner" class="cfg-banner hidden"></div>
+<main class="cfg-main">
+  <section id="cfg-content" class="cfg-content"></section>
+  <aside class="cfg-side">
+    <div class="cfg-card">
+      <h3>Configuration ownership</h3>
+      <p><strong>Owner:</strong> ENR</p>
+      <p><strong>File:</strong> <span id="cfg-path">—</span></p>
+      <p><strong>Profiles:</strong> changing ENR profiles does not change EVO-Code configuration.</p>
+    </div>
+    <div class="cfg-card">
+      <h3>Lifecycle</h3>
+      <div id="cfg-lifecycle">No pending changes.</div>
+    </div>
+    <div class="cfg-card">
+      <h3>Validation</h3>
+      <div id="cfg-validation">Not validated yet.</div>
+    </div>
+  </aside>
+</main>
+<div id="cfg-toast" class="cfg-toast hidden" role="status" aria-live="polite"></div>
+<script src="/config.js"></script>
+</body>
+</html>

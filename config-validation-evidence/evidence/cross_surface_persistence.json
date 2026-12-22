@@ -1,0 +1,4060 @@
+{
+  "generatedAt": "2026-12-21T17:11:14.602407+00:00",
+  "enr": {
+    "initial": {
+      "revision": 3,
+      "activeProfile": "DEFAULT"
+    },
+    "saveHttp": 200,
+    "saved": true,
+    "savedRevision": 4,
+    "afterSaveApi": {
+      "revision": 4,
+      "activeProfile": "HIGH_CONTEXT"
+    },
+    "afterSaveFile": {
+      "revision": 4,
+      "activeProfile": "HIGH_CONTEXT"
+    },
+    "rcpClientProbe": {
+      "exit": 0,
+      "stdout": "RCP_ENR_CLIENT owner=ENR revision=4 activeProfile=HIGH_CONTEXT configFile=/tmp/opencode/enr_config_validation/config/enr-config.json",
+      "stderr": "Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0"
+    },
+    "newBackup": {
+      "id": "enr-config-20261221-171114-647-pre-save-r3.json",
+      "createdAt": "2026-12-21T17:11:14.646122928Z",
+      "bytes": 14862
+    },
+    "staleSaveHttp": 409,
+    "staleSaveBody": {
+      "error": {
+        "code": "CONFLICT",
+        "message": "Configuration revision conflict: expected 3 but current revision is 4 (owned by ENR; reload and merge before saving)"
+      }
+    },
+    "afterStale": {
+      "revision": 4,
+      "activeProfile": "HIGH_CONTEXT"
+    },
+    "rollbackHttp": 200,
+    "rollback": {
+      "rolledBack": true,
+      "backupId": "enr-config-20261221-171114-647-pre-save-r3.json",
+      "revision": 5,
+      "configuration": {
+        "owner": "ENR",
+        "schemaVersion": 1,
+        "revision": 5,
+        "activeProfile": "DEFAULT",
+        "runtime": {
+          "gpuAllocationPolicy": "on_demand",
+          "cpuThreadPolicy": "balanced",
+          "cpuThreads": 32,
+          "cpuMemoryLimitBytes": 0,
+          "gpuMemoryLimitBytes": 0,
+          "modelLoadPolicy": "lazy",
+          "modelUnloadPolicy": "idle_eviction",
+          "maxResidentModels": 1,
+          "maxConcurrentSessions": 8,
+          "maxConcurrentRequests": 8,
+          "batchMaxTokens": 512,
+          "kvCacheType": "f16",
+          "inferenceTimeoutSeconds": 300,
+          "cancellationEnabled": true,
+          "recoveryPolicy": "retry_once_after_eviction",
+          "preferredBackend": "cuda",
+          "allowCudaFallback": true
+        },
+        "context": {
+          "defaultContextTokens": 32768,
+          "runtimeMaxContextTokens": 65536,
+          "outputReservationTokens": 4096,
+          "contextSafetyMarginTokens": 1024,
+          "automaticContextAllocation": true,
+          "memoryAwareContextReduction": true,
+          "contextValidation": true
+        },
+        "generation": {
+          "outputTokenBudget": 4096,
+          "temperature": 0.2,
+          "topP": 0.9,
+          "topK": 40,
+          "repetitionPenalty": 1.05,
+          "streaming": true,
+          "stopSequences": []
+        },
+        "reasoning": {
+          "enabled": true,
+          "defaultLevel": "medium",
+          "supportedLevels": [
+            "off",
+            "low",
+            "medium",
+            "high"
+          ],
+          "tokenBudget": 2048,
+          "modelSpecific": {}
+        },
+        "tools": {
+          "nativeStructuredToolCalling": true,
+          "chatTemplateCompatible": true,
+          "parseToolCalls": true,
+          "toolCallTermination": "stop_on_finish_reason",
+          "continueAfterToolResult": true,
+          "supportedFormats": [
+            "openai_tools",
+            "native_json",
+            "prompt_json"
+          ]
+        },
+        "security": {
+          "modelFileAccess": "read_only",
+          "endpointAccess": "loopback_only",
+          "resourceLimitsEnforced": true,
+          "processIsolation": "workspace_sandbox_when_available",
+          "apiAuthentication": "none"
+        },
+        "models": {
+          "profiles": {
+            "mimo-oracle": {
+              "modelId": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+              "architectureAdapter": "qwen35",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 262144,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 32768,
+                "weightBytes": 9527497632
+              },
+              "contextAllocation": 32768,
+              "outputBudget": 4096,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 2048
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 9527497632,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "mimo",
+                "mimo-v2.6",
+                "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0"
+              ],
+              "overrides": {}
+            },
+            "nemotron": {
+              "modelId": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+              "architectureAdapter": "nemotron_h",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 1048576,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 16384,
+                "weightBytes": 3159493600
+              },
+              "contextAllocation": 32768,
+              "outputBudget": 4096,
+              "reasoning": {
+                "enabled": true,
+                "level": "high",
+                "tokenBudget": 3072
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 3159493600,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "nemotron-h",
+                "nemotron-h-8b",
+                "Nemotron-H",
+                "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K"
+              ],
+              "overrides": {}
+            },
+            "qwen3-coder": {
+              "modelId": "qwen3-coder-32k",
+              "architectureAdapter": "qwen3",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 131072,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 32768,
+                "weightBytes": 8000000000
+              },
+              "contextAllocation": 32768,
+              "outputBudget": 4096,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 2048
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 8000000000,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "qwen3-coder-32k",
+                "qwen3-coder-128k",
+                "qwen3-coder-30b-32k"
+              ],
+              "overrides": {}
+            },
+            "qwen": {
+              "modelId": "Qwen3-8B",
+              "architectureAdapter": "qwen3",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 40960,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 65536,
+                "weightBytes": 3281732832
+              },
+              "contextAllocation": 16384,
+              "outputBudget": 2048,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 1024
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 3281732832,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "qwen2",
+                "qwen3",
+                "qwen2.5",
+                "Qwen3-8B",
+                "Qwen3-0.6B"
+              ],
+              "overrides": {}
+            },
+            "deepseek": {
+              "modelId": "deepseek-moe-16b",
+              "architectureAdapter": "deepseek",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 4096,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 131072,
+                "weightBytes": 6706696928
+              },
+              "contextAllocation": 4096,
+              "outputBudget": 2048,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 1024
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 6706696928,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "deepseek-moe-16b-base-q2_k",
+                "deepseek"
+              ],
+              "overrides": {}
+            },
+            "deepseek2": {
+              "modelId": "deepseek2",
+              "architectureAdapter": "deepseek2",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 163840,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 262144,
+                "weightBytes": 8000000000
+              },
+              "contextAllocation": 32768,
+              "outputBudget": 4096,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 2048
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 8000000000,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "deepseek2",
+                "deepseek-r1"
+              ],
+              "overrides": {}
+            },
+            "llama": {
+              "modelId": "Llama-3.2-3B",
+              "architectureAdapter": "llama3",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 131072,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 131072,
+                "weightBytes": 2322151200
+              },
+              "contextAllocation": 32768,
+              "outputBudget": 4096,
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 1024
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 2322151200,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "llama",
+                "llama3",
+                "DeepSeek-R1-Distill-Llama-3B.Q5_K_M"
+              ],
+              "overrides": {}
+            },
+            "gemma": {
+              "modelId": "gemma-3-270m",
+              "architectureAdapter": "gemma3",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 32768,
+                "supportsReasoning": false,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 65536,
+                "weightBytes": 291546144
+              },
+              "contextAllocation": 8192,
+              "outputBudget": 2048,
+              "reasoning": {
+                "enabled": false,
+                "level": "off",
+                "tokenBudget": 0
+              },
+              "toolProtocol": {
+                "protocol": "openai_tools",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 291546144,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [
+                "gemma",
+                "gemma3",
+                "gemma-3-270m-it-Q8_0"
+              ],
+              "overrides": {}
+            },
+            "default": {
+              "modelId": "default",
+              "architectureAdapter": "default",
+              "tokenizer": "gguf_bpe",
+              "chatTemplate": "model_embedded",
+              "contextCapabilities": {
+                "maxContext": 32768,
+                "supportsReasoning": true,
+                "supportsToolCalling": true,
+                "kvBytesPerToken": 131072,
+                "weightBytes": 0
+              },
+              "contextAllocation": 8192,
+              "outputBudget": 2048,
+              "reasoning": {
+                "enabled": true,
+                "level": "off",
+                "tokenBudget": 0
+              },
+              "toolProtocol": {
+                "protocol": "prompt_json",
+                "nativeStructured": true,
+                "continueAfterToolResult": true
+              },
+              "sampling": {
+                "temperature": 0.2,
+                "topP": 0.9,
+                "topK": 40,
+                "repetitionPenalty": 1.05
+              },
+              "runtimeResources": {
+                "requiredVramBytes": 0,
+                "preferredBackend": "cuda",
+                "cpuOffload": false
+              },
+              "aliases": [],
+              "overrides": {}
+            }
+          }
+        },
+        "providers": {
+          "native": {
+            "type": "native",
+            "enabled": true,
+            "endpoint": "http://127.0.0.1:29781",
+            "protocol": "enr_native"
+          },
+          "ollama": {
+            "type": "ollama",
+            "enabled": true,
+            "endpoint": "http://127.0.0.1:11434",
+            "protocol": "ollama"
+          }
+        },
+        "permissions": {
+          "modelDirectories": [
+            "~/.enr/models"
+          ],
+          "allowModelDownload": false,
+          "allowModelDelete": false,
+          "allowRuntimeEndpointAccess": true,
+          "allowRemoteEndpoints": false,
+          "enforceResourceLimits": true,
+          "processIsolation": "workspace_sandbox_when_available",
+          "apiAuthenticationRequired": false
+        },
+        "profiles": {
+          "DEFAULT": {
+            "description": "Optimized production default profile for professional software engineering inference",
+            "builtIn": true,
+            "overrides": {}
+          },
+          "LOW_MEMORY": {
+            "description": "Constrained VRAM / single model profile",
+            "builtIn": true,
+            "overrides": {
+              "runtime": {
+                "maxResidentModels": 1,
+                "batchMaxTokens": 256,
+                "gpuAllocationPolicy": "minimal"
+              },
+              "context": {
+                "defaultContextTokens": 4096,
+                "runtimeMaxContextTokens": 16384,
+                "outputReservationTokens": 1024
+              },
+              "generation": {
+                "outputTokenBudget": 1024,
+                "streaming": false
+              }
+            }
+          },
+          "HIGH_CONTEXT": {
+            "description": "Long-context profile with automatic memory-aware reduction",
+            "builtIn": true,
+            "overrides": {
+              "context": {
+                "defaultContextTokens": 32768,
+                "runtimeMaxContextTokens": 65536,
+                "outputReservationTokens": 4096,
+                "automaticContextAllocation": true
+              },
+              "runtime": {
+                "batchMaxTokens": 1024,
+                "kvCacheType": "f16"
+              }
+            }
+          },
+          "HIGH_THROUGHPUT": {
+            "description": "Throughput-oriented concurrent request profile",
+            "builtIn": true,
+            "overrides": {
+              "runtime": {
+                "batchMaxTokens": 1024,
+                "maxConcurrentSessions": 16,
+                "modelUnloadPolicy": "lru"
+              },
+              "generation": {
+                "streaming": true
+              }
+            }
+          },
+          "MODEL_SPECIFIC": {
+            "description": "Use per-model profiles and overrides as the authoritative per-model policy",
+            "builtIn": true,
+            "overrides": {}
+          }
+        },
+        "effective": {
+          "owner": "ENR",
+          "schemaVersion": 1,
+          "revision": 5,
+          "activeProfile": "DEFAULT",
+          "runtime": {
+            "gpuAllocationPolicy": "on_demand",
+            "cpuThreadPolicy": "balanced",
+            "cpuThreads": 32,
+            "cpuMemoryLimitBytes": 0,
+            "gpuMemoryLimitBytes": 0,
+            "modelLoadPolicy": "lazy",
+            "modelUnloadPolicy": "idle_eviction",
+            "maxResidentModels": 1,
+            "maxConcurrentSessions": 8,
+            "maxConcurrentRequests": 8,
+            "batchMaxTokens": 512,
+            "kvCacheType": "f16",
+            "inferenceTimeoutSeconds": 300,
+            "cancellationEnabled": true,
+            "recoveryPolicy": "retry_once_after_eviction",
+            "preferredBackend": "cuda",
+            "allowCudaFallback": true
+          },
+          "context": {
+            "defaultContextTokens": 32768,
+            "runtimeMaxContextTokens": 65536,
+            "outputReservationTokens": 4096,
+            "contextSafetyMarginTokens": 1024,
+            "automaticContextAllocation": true,
+            "memoryAwareContextReduction": true,
+            "contextValidation": true
+          },
+          "generation": {
+            "outputTokenBudget": 4096,
+            "temperature": 0.2,
+            "topP": 0.9,
+            "topK": 40,
+            "repetitionPenalty": 1.05,
+            "streaming": true,
+            "stopSequences": []
+          },
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "supportedLevels": [
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "tokenBudget": 2048,
+            "modelSpecific": {}
+          },
+          "tools": {
+            "nativeStructuredToolCalling": true,
+            "chatTemplateCompatible": true,
+            "parseToolCalls": true,
+            "toolCallTermination": "stop_on_finish_reason",
+            "continueAfterToolResult": true,
+            "supportedFormats": [
+              "openai_tools",
+              "native_json",
+              "prompt_json"
+            ]
+          },
+          "security": {
+            "modelFileAccess": "read_only",
+            "endpointAccess": "loopback_only",
+            "resourceLimitsEnforced": true,
+            "processIsolation": "workspace_sandbox_when_available",
+            "apiAuthentication": "none"
+          },
+          "models": {
+            "profiles": {
+              "mimo-oracle": {
+                "modelId": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+                "architectureAdapter": "qwen35",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 262144,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 32768,
+                  "weightBytes": 9527497632
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 9527497632,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "mimo",
+                  "mimo-v2.6",
+                  "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0"
+                ],
+                "overrides": {}
+              },
+              "nemotron": {
+                "modelId": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+                "architectureAdapter": "nemotron_h",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 1048576,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 16384,
+                  "weightBytes": 3159493600
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "high",
+                  "tokenBudget": 3072
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 3159493600,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "nemotron-h",
+                  "nemotron-h-8b",
+                  "Nemotron-H",
+                  "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K"
+                ],
+                "overrides": {}
+              },
+              "qwen3-coder": {
+                "modelId": "qwen3-coder-32k",
+                "architectureAdapter": "qwen3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 131072,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 32768,
+                  "weightBytes": 8000000000
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 8000000000,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "qwen3-coder-32k",
+                  "qwen3-coder-128k",
+                  "qwen3-coder-30b-32k"
+                ],
+                "overrides": {}
+              },
+              "qwen": {
+                "modelId": "Qwen3-8B",
+                "architectureAdapter": "qwen3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 40960,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 65536,
+                  "weightBytes": 3281732832
+                },
+                "contextAllocation": 16384,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 3281732832,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "qwen2",
+                  "qwen3",
+                  "qwen2.5",
+                  "Qwen3-8B",
+                  "Qwen3-0.6B"
+                ],
+                "overrides": {}
+              },
+              "deepseek": {
+                "modelId": "deepseek-moe-16b",
+                "architectureAdapter": "deepseek",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 4096,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 6706696928
+                },
+                "contextAllocation": 4096,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 6706696928,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "deepseek-moe-16b-base-q2_k",
+                  "deepseek"
+                ],
+                "overrides": {}
+              },
+              "deepseek2": {
+                "modelId": "deepseek2",
+                "architectureAdapter": "deepseek2",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 163840,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 262144,
+                  "weightBytes": 8000000000
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 8000000000,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "deepseek2",
+                  "deepseek-r1"
+                ],
+                "overrides": {}
+              },
+              "llama": {
+                "modelId": "Llama-3.2-3B",
+                "architectureAdapter": "llama3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 131072,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 2322151200
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 2322151200,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "llama",
+                  "llama3",
+                  "DeepSeek-R1-Distill-Llama-3B.Q5_K_M"
+                ],
+                "overrides": {}
+              },
+              "gemma": {
+                "modelId": "gemma-3-270m",
+                "architectureAdapter": "gemma3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 32768,
+                  "supportsReasoning": false,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 65536,
+                  "weightBytes": 291546144
+                },
+                "contextAllocation": 8192,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": false,
+                  "level": "off",
+                  "tokenBudget": 0
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 291546144,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "gemma",
+                  "gemma3",
+                  "gemma-3-270m-it-Q8_0"
+                ],
+                "overrides": {}
+              },
+              "default": {
+                "modelId": "default",
+                "architectureAdapter": "default",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 32768,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 0
+                },
+                "contextAllocation": 8192,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "off",
+                  "tokenBudget": 0
+                },
+                "toolProtocol": {
+                  "protocol": "prompt_json",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 0,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [],
+                "overrides": {}
+              }
+            }
+          },
+          "providers": {
+            "native": {
+              "type": "native",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:29781",
+              "protocol": "enr_native"
+            },
+            "ollama": {
+              "type": "ollama",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:11434",
+              "protocol": "ollama"
+            }
+          },
+          "permissions": {
+            "modelDirectories": [
+              "~/.enr/models"
+            ],
+            "allowModelDownload": false,
+            "allowModelDelete": false,
+            "allowRuntimeEndpointAccess": true,
+            "allowRemoteEndpoints": false,
+            "enforceResourceLimits": true,
+            "processIsolation": "workspace_sandbox_when_available",
+            "apiAuthenticationRequired": false
+          },
+          "profiles": {
+            "DEFAULT": {
+              "description": "Optimized production default profile for professional software engineering inference",
+              "builtIn": true,
+              "overrides": {}
+            },
+            "LOW_MEMORY": {
+              "description": "Constrained VRAM / single model profile",
+              "builtIn": true,
+              "overrides": {
+                "runtime": {
+                  "maxResidentModels": 1,
+                  "batchMaxTokens": 256,
+                  "gpuAllocationPolicy": "minimal"
+                },
+                "context": {
+                  "defaultContextTokens": 4096,
+                  "runtimeMaxContextTokens": 16384,
+                  "outputReservationTokens": 1024
+                },
+                "generation": {
+                  "outputTokenBudget": 1024,
+                  "streaming": false
+                }
+              }
+            },
+            "HIGH_CONTEXT": {
+              "description": "Long-context profile with automatic memory-aware reduction",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "defaultContextTokens": 32768,
+                  "runtimeMaxContextTokens": 65536,
+                  "outputReservationTokens": 4096,
+                  "automaticContextAllocation": true
+                },
+                "runtime": {
+                  "batchMaxTokens": 1024,
+                  "kvCacheType": "f16"
+                }
+              }
+            },
+            "HIGH_THROUGHPUT": {
+              "description": "Throughput-oriented concurrent request profile",
+              "builtIn": true,
+              "overrides": {
+                "runtime": {
+                  "batchMaxTokens": 1024,
+                  "maxConcurrentSessions": 16,
+                  "modelUnloadPolicy": "lru"
+                },
+                "generation": {
+                  "streaming": true
+                }
+              }
+            },
+            "MODEL_SPECIFIC": {
+              "description": "Use per-model profiles and overrides as the authoritative per-model policy",
+              "builtIn": true,
+              "overrides": {}
+            }
+          }
+        },
+        "validation": {
+          "valid": true,
+          "issues": [],
+          "errorCount": 0,
+          "warningCount": 0
+        },
+        "diagnostics": {
+          "owner": "ENR",
+          "revision": 5,
+          "configDirectory": "/tmp/opencode/enr_config_validation/config",
+          "configFile": "/tmp/opencode/enr_config_validation/config/enr-config.json",
+          "activeProfile": "DEFAULT",
+          "hardware": {
+            "devices": [
+              {
+                "index": 0,
+                "type": "CPU",
+                "name": "CPU (JVM heap)",
+                "totalMemoryBytes": 32178700288,
+                "freeMemoryBytes": 32135503968,
+                "driverVersion": "25.0.5.1"
+              },
+              {
+                "index": 0,
+                "type": "CUDA",
+                "name": "NVIDIA GeForce RTX 5070 Ti",
+                "totalMemoryBytes": 16611278848,
+                "freeMemoryBytes": 0,
+                "driverVersion": "13020"
+              }
+            ],
+            "processors": 64,
+            "maxHeapBytes": 32178700288
+          },
+          "effectiveModels": [],
+          "backups": [
+            {
+              "id": "enr-config-20261221-171115-521-pre-rollback-r4.json",
+              "createdAt": "2026-12-21T17:11:15.520110145Z",
+              "bytes": 14867
+            },
+            {
+              "id": "enr-config-20261221-171114-647-pre-save-r3.json",
+              "createdAt": "2026-12-21T17:11:14.646122928Z",
+              "bytes": 14862
+            },
+            {
+              "id": "enr-config-20261221-170555-640-pre-rollback-r2.json",
+              "createdAt": "2026-12-21T17:05:55.639676191Z",
+              "bytes": 14863
+            },
+            {
+              "id": "enr-config-20261221-170555-583-pre-save-r1.json",
+              "createdAt": "2026-12-21T17:05:55.583676965Z",
+              "bytes": 14862
+            }
+          ],
+          "providers": {
+            "native": {
+              "type": "native",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:29781",
+              "protocol": "enr_native"
+            },
+            "ollama": {
+              "type": "ollama",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:11434",
+              "protocol": "ollama"
+            }
+          }
+        },
+        "configDirectory": "/tmp/opencode/enr_config_validation/config",
+        "configFile": "/tmp/opencode/enr_config_validation/config/enr-config.json",
+        "defaults": {
+          "owner": "ENR",
+          "schemaVersion": 1,
+          "revision": 1,
+          "activeProfile": "DEFAULT",
+          "runtime": {
+            "gpuAllocationPolicy": "on_demand",
+            "cpuThreadPolicy": "balanced",
+            "cpuThreads": 32,
+            "cpuMemoryLimitBytes": 0,
+            "gpuMemoryLimitBytes": 0,
+            "modelLoadPolicy": "lazy",
+            "modelUnloadPolicy": "idle_eviction",
+            "maxResidentModels": 1,
+            "maxConcurrentSessions": 8,
+            "maxConcurrentRequests": 8,
+            "batchMaxTokens": 512,
+            "kvCacheType": "f16",
+            "inferenceTimeoutSeconds": 300,
+            "cancellationEnabled": true,
+            "recoveryPolicy": "retry_once_after_eviction",
+            "preferredBackend": "cuda",
+            "allowCudaFallback": true
+          },
+          "context": {
+            "defaultContextTokens": 32768,
+            "runtimeMaxContextTokens": 65536,
+            "outputReservationTokens": 4096,
+            "contextSafetyMarginTokens": 1024,
+            "automaticContextAllocation": true,
+            "memoryAwareContextReduction": true,
+            "contextValidation": true
+          },
+          "generation": {
+            "outputTokenBudget": 4096,
+            "temperature": 0.2,
+            "topP": 0.9,
+            "topK": 40,
+            "repetitionPenalty": 1.05,
+            "streaming": true,
+            "stopSequences": []
+          },
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "supportedLevels": [
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "tokenBudget": 2048,
+            "modelSpecific": {}
+          },
+          "tools": {
+            "nativeStructuredToolCalling": true,
+            "chatTemplateCompatible": true,
+            "parseToolCalls": true,
+            "toolCallTermination": "stop_on_finish_reason",
+            "continueAfterToolResult": true,
+            "supportedFormats": [
+              "openai_tools",
+              "native_json",
+              "prompt_json"
+            ]
+          },
+          "security": {
+            "modelFileAccess": "read_only",
+            "endpointAccess": "loopback_only",
+            "resourceLimitsEnforced": true,
+            "processIsolation": "workspace_sandbox_when_available",
+            "apiAuthentication": "none"
+          },
+          "models": {
+            "profiles": {
+              "mimo-oracle": {
+                "modelId": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+                "architectureAdapter": "qwen35",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 262144,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 32768,
+                  "weightBytes": 9527497632
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 9527497632,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "mimo",
+                  "mimo-v2.6",
+                  "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0"
+                ],
+                "overrides": {}
+              },
+              "nemotron": {
+                "modelId": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+                "architectureAdapter": "nemotron_h",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 1048576,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 16384,
+                  "weightBytes": 3159493600
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "high",
+                  "tokenBudget": 3072
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 3159493600,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "nemotron-h",
+                  "nemotron-h-8b",
+                  "Nemotron-H",
+                  "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K"
+                ],
+                "overrides": {}
+              },
+              "qwen3-coder": {
+                "modelId": "qwen3-coder-32k",
+                "architectureAdapter": "qwen3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 131072,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 32768,
+                  "weightBytes": 8000000000
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 8000000000,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "qwen3-coder-32k",
+                  "qwen3-coder-128k",
+                  "qwen3-coder-30b-32k"
+                ],
+                "overrides": {}
+              },
+              "qwen": {
+                "modelId": "Qwen3-8B",
+                "architectureAdapter": "qwen3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 40960,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 65536,
+                  "weightBytes": 3281732832
+                },
+                "contextAllocation": 16384,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 3281732832,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "qwen2",
+                  "qwen3",
+                  "qwen2.5",
+                  "Qwen3-8B",
+                  "Qwen3-0.6B"
+                ],
+                "overrides": {}
+              },
+              "deepseek": {
+                "modelId": "deepseek-moe-16b",
+                "architectureAdapter": "deepseek",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 4096,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 6706696928
+                },
+                "contextAllocation": 4096,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 6706696928,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "deepseek-moe-16b-base-q2_k",
+                  "deepseek"
+                ],
+                "overrides": {}
+              },
+              "deepseek2": {
+                "modelId": "deepseek2",
+                "architectureAdapter": "deepseek2",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 163840,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 262144,
+                  "weightBytes": 8000000000
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 8000000000,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "deepseek2",
+                  "deepseek-r1"
+                ],
+                "overrides": {}
+              },
+              "llama": {
+                "modelId": "Llama-3.2-3B",
+                "architectureAdapter": "llama3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 131072,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 2322151200
+                },
+                "contextAllocation": 32768,
+                "outputBudget": 4096,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 2322151200,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "llama",
+                  "llama3",
+                  "DeepSeek-R1-Distill-Llama-3B.Q5_K_M"
+                ],
+                "overrides": {}
+              },
+              "gemma": {
+                "modelId": "gemma-3-270m",
+                "architectureAdapter": "gemma3",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 32768,
+                  "supportsReasoning": false,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 65536,
+                  "weightBytes": 291546144
+                },
+                "contextAllocation": 8192,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": false,
+                  "level": "off",
+                  "tokenBudget": 0
+                },
+                "toolProtocol": {
+                  "protocol": "openai_tools",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 291546144,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [
+                  "gemma",
+                  "gemma3",
+                  "gemma-3-270m-it-Q8_0"
+                ],
+                "overrides": {}
+              },
+              "default": {
+                "modelId": "default",
+                "architectureAdapter": "default",
+                "tokenizer": "gguf_bpe",
+                "chatTemplate": "model_embedded",
+                "contextCapabilities": {
+                  "maxContext": 32768,
+                  "supportsReasoning": true,
+                  "supportsToolCalling": true,
+                  "kvBytesPerToken": 131072,
+                  "weightBytes": 0
+                },
+                "contextAllocation": 8192,
+                "outputBudget": 2048,
+                "reasoning": {
+                  "enabled": true,
+                  "level": "off",
+                  "tokenBudget": 0
+                },
+                "toolProtocol": {
+                  "protocol": "prompt_json",
+                  "nativeStructured": true,
+                  "continueAfterToolResult": true
+                },
+                "sampling": {
+                  "temperature": 0.2,
+                  "topP": 0.9,
+                  "topK": 40,
+                  "repetitionPenalty": 1.05
+                },
+                "runtimeResources": {
+                  "requiredVramBytes": 0,
+                  "preferredBackend": "cuda",
+                  "cpuOffload": false
+                },
+                "aliases": [],
+                "overrides": {}
+              }
+            }
+          },
+          "providers": {
+            "native": {
+              "type": "native",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:29781",
+              "protocol": "enr_native"
+            },
+            "ollama": {
+              "type": "ollama",
+              "enabled": true,
+              "endpoint": "http://127.0.0.1:11434",
+              "protocol": "ollama"
+            }
+          },
+          "permissions": {
+            "modelDirectories": [
+              "~/.enr/models"
+            ],
+            "allowModelDownload": false,
+            "allowModelDelete": false,
+            "allowRuntimeEndpointAccess": true,
+            "allowRemoteEndpoints": false,
+            "enforceResourceLimits": true,
+            "processIsolation": "workspace_sandbox_when_available",
+            "apiAuthenticationRequired": false
+          },
+          "profiles": {
+            "DEFAULT": {
+              "description": "Optimized production default profile for professional software engineering inference",
+              "builtIn": true,
+              "overrides": {}
+            },
+            "LOW_MEMORY": {
+              "description": "Constrained VRAM / single model profile",
+              "builtIn": true,
+              "overrides": {
+                "runtime": {
+                  "maxResidentModels": 1,
+                  "batchMaxTokens": 256,
+                  "gpuAllocationPolicy": "minimal"
+                },
+                "context": {
+                  "defaultContextTokens": 4096,
+                  "runtimeMaxContextTokens": 16384,
+                  "outputReservationTokens": 1024
+                },
+                "generation": {
+                  "outputTokenBudget": 1024,
+                  "streaming": false
+                }
+              }
+            },
+            "HIGH_CONTEXT": {
+              "description": "Long-context profile with automatic memory-aware reduction",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "defaultContextTokens": 32768,
+                  "runtimeMaxContextTokens": 65536,
+                  "outputReservationTokens": 4096,
+                  "automaticContextAllocation": true
+                },
+                "runtime": {
+                  "batchMaxTokens": 1024,
+                  "kvCacheType": "f16"
+                }
+              }
+            },
+            "HIGH_THROUGHPUT": {
+              "description": "Throughput-oriented concurrent request profile",
+              "builtIn": true,
+              "overrides": {
+                "runtime": {
+                  "batchMaxTokens": 1024,
+                  "maxConcurrentSessions": 16,
+                  "modelUnloadPolicy": "lru"
+                },
+                "generation": {
+                  "streaming": true
+                }
+              }
+            },
+            "MODEL_SPECIFIC": {
+              "description": "Use per-model profiles and overrides as the authoritative per-model policy",
+              "builtIn": true,
+              "overrides": {}
+            }
+          }
+        }
+      }
+    },
+    "afterRollback": {
+      "revision": 5,
+      "activeProfile": "DEFAULT"
+    }
+  },
+  "evo": {
+    "initial": {
+      "revision": 1,
+      "activeProfile": "DEFAULT"
+    },
+    "saveHttp": 200,
+    "saved": true,
+    "savedRevision": 2,
+    "afterSaveApi": {
+      "revision": 2,
+      "activeProfile": "ARCHITECTURE"
+    },
+    "afterSaveFile": {
+      "revision": 2,
+      "activeProfile": "ARCHITECTURE"
+    },
+    "rcpClientProbe": {
+      "exit": 0,
+      "stdout": "RCP_EVO_CLIENT owner=EVO-CODE revision=3 activeProfile=DEFAULT configFile=/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+      "stderr": "Picked up JAVA_TOOL_OPTIONS: ..."
+    },
+    "newBackup": {
+      "id": "evo-code-config-20261221-171115-599-pre-save-r1.json",
+      "createdAt": "2026-12-21T17:11:15.600108975Z",
+      "bytes": 13953
+    },
+    "staleSaveHttp": 409,
+    "staleSaveBody": {
+      "code": "CONFLICT",
+      "message": "Configuration revision conflict: expected 1 but current revision is 2 (owned by EVO-CODE; reload and merge before saving)",
+      "retryable": false,
+      "timestamp": "2026-12-21T17:11:15.794499673Z"
+    },
+    "afterStale": {
+      "revision": 2,
+      "activeProfile": "ARCHITECTURE"
+    },
+    "rollbackHttp": 200,
+    "rollback": {
+      "rolledBack": true,
+      "backupId": "evo-code-config-20261221-171115-599-pre-save-r1.json",
+      "revision": 3,
+      "configuration": {
+        "owner": "EVO-CODE",
+        "schemaVersion": 1,
+        "revision": 3,
+        "activeProfile": "DEFAULT",
+        "providers": {
+          "enr": {
+            "type": "enr",
+            "name": "ENR \u2014 EVO Native Runtime",
+            "endpoint": "http://127.0.0.1:28780",
+            "protocol": "enr_rest",
+            "authReference": "runtime.enr.authToken",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": true,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          },
+          "ollama": {
+            "type": "ollama",
+            "name": "Ollama",
+            "endpoint": "http://127.0.0.1:11434",
+            "protocol": "ollama_api",
+            "authReference": "runtime.ollama.apiKey",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": true,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          },
+          "openai-compatible": {
+            "type": "openai-compatible",
+            "name": "OpenAI-compatible endpoint",
+            "endpoint": "https://api.openai.com/v1",
+            "protocol": "openai_chat",
+            "authReference": "runtime.openai.apiKey",
+            "connectTimeoutMs": 5000,
+            "requestTimeoutMs": 300000,
+            "streaming": true,
+            "toolCallSupport": true,
+            "enabled": false,
+            "retryPolicy": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            },
+            "parameterMapping": {
+              "model": "model",
+              "messages": "messages",
+              "tools": "tools",
+              "max_tokens": "max_tokens"
+            }
+          }
+        },
+        "models": {
+          "defaultProvider": "enr",
+          "defaultModelAlias": "mimo-oracle",
+          "aliases": {
+            "mimo-oracle": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+            "nemotron": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+            "qwen3-coder-32k": "qwen3-coder-32k",
+            "qwen3-coder-128k": "qwen3-coder-128k",
+            "deepseek": "deepseek-moe-16b-base-q2_k",
+            "gemma": "gemma-3-270m-it-Q8_0",
+            "llama": "Llama-3.2-3B-Instruct-Q4_K_M"
+          },
+          "modelToProvider": {
+            "mimo-oracle": "enr",
+            "nemotron": "enr",
+            "qwen3-coder-32k": "enr",
+            "qwen3-coder-128k": "enr",
+            "deepseek": "enr",
+            "gemma": "enr",
+            "llama": "enr"
+          },
+          "routes": {
+            "mimo-oracle": {
+              "alias": "mimo-oracle",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "nemotron"
+              ]
+            },
+            "nemotron": {
+              "alias": "nemotron",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "mimo-oracle"
+              ]
+            },
+            "qwen3-coder-32k": {
+              "alias": "qwen3-coder-32k",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "qwen3-coder-128k"
+              ]
+            },
+            "qwen3-coder-128k": {
+              "alias": "qwen3-coder-128k",
+              "provider": "enr",
+              "requiredContext": 128000,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": [
+                "qwen3-coder-32k"
+              ]
+            },
+            "deepseek": {
+              "alias": "deepseek",
+              "provider": "enr",
+              "requiredContext": 4096,
+              "reservedOutput": 2048,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": []
+            },
+            "gemma": {
+              "alias": "gemma",
+              "provider": "enr",
+              "requiredContext": 8192,
+              "reservedOutput": 2048,
+              "requiredCapabilities": [
+                "chat",
+                "streaming"
+              ],
+              "fallbackModels": []
+            },
+            "llama": {
+              "alias": "llama",
+              "provider": "enr",
+              "requiredContext": 32768,
+              "reservedOutput": 4096,
+              "requiredCapabilities": [
+                "chat",
+                "streaming",
+                "tool_calling",
+                "reasoning"
+              ],
+              "fallbackModels": []
+            }
+          },
+          "agentModels": {
+            "ARCHITECT": "mimo-oracle",
+            "BUILD": "mimo-oracle",
+            "TESTER": "mimo-oracle",
+            "REVIEWER": "mimo-oracle"
+          },
+          "fallbackPolicy": "capability_then_alias_fallback"
+        },
+        "context": {
+          "maxHarnessContextTokens": 32768,
+          "inputBudgetTokens": 24576,
+          "outputReservationTokens": 4096,
+          "toolSchemaReservationTokens": 2048,
+          "systemPromptReservationTokens": 2048,
+          "safetyMarginTokens": 1024,
+          "compactionEnabled": true,
+          "compactionThresholdPercent": 80,
+          "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+          "verifyRuntimeContext": true
+        },
+        "generation": {
+          "outputTokenBudget": 4096,
+          "temperature": 0.2,
+          "topP": 0.9,
+          "topK": 40,
+          "repetitionPenalty": 1.05,
+          "stopSequences": [],
+          "reasoning": {
+            "enabled": true,
+            "defaultLevel": "medium",
+            "supportedLevels": [
+              "off",
+              "low",
+              "medium",
+              "high"
+            ],
+            "tokenBudget": 2048
+          },
+          "providerSpecific": {}
+        },
+        "tools": {
+          "schemaVersion": 1,
+          "parseMode": "native_then_json",
+          "continuationEnabled": true,
+          "errorRecovery": "retry_once_then_report",
+          "timeoutSeconds": 120,
+          "cancellation": true,
+          "loopDetection": {
+            "enabled": true,
+            "maxRepeats": 3,
+            "windowSize": 8
+          },
+          "definitions": [
+            {
+              "name": "read_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "write_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "edit_file",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "list_files",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "search",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "shell",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "build",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "test",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "git_status",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "git_diff",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            },
+            {
+              "name": "delegate_task",
+              "enabled": true,
+              "schema": "{\"type\":\"object\"}"
+            }
+          ]
+        },
+        "orchestration": {
+          "delegationEnabled": true,
+          "maxDelegationDepth": 2,
+          "childAgentTimeoutSeconds": 600,
+          "parentChildCommunication": "structured_result",
+          "failurePropagation": "fail_parent_on_required_child",
+          "resultAggregation": "merge_with_conflicts",
+          "independentVerification": true,
+          "cancellation": "propagate",
+          "retries": {
+            "maxAttempts": 2,
+            "backoffMs": 500
+          }
+        },
+        "agents": {
+          "ARCHITECT": {
+            "role": "ARCHITECT",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 900,
+            "systemPrompt": "You are the ARCHITECT. Analyze the repository, design the solution, decompose the task and delegate implementation. Do not modify source files; produce architecture decisions and final acceptance criteria.",
+            "reasoning": {
+              "enabled": true,
+              "level": "high",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": false,
+              "process": false,
+              "build": false,
+              "test": false,
+              "delegate": true,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": true,
+              "maxDepth": 1,
+              "childTimeoutSeconds": 600
+            }
+          },
+          "BUILD": {
+            "role": "BUILD",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 1200,
+            "systemPrompt": "You are BUILD. Implement approved changes using existing ENR/EVO architecture conventions, compile, test and debug until verification passes. Preserve user changes and never run destructive Git operations.",
+            "reasoning": {
+              "enabled": true,
+              "level": "medium",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": true,
+              "shell": true,
+              "process": true,
+              "build": true,
+              "test": true,
+              "delegate": true,
+              "filesystemAccess": "workspace_read_write",
+              "osWorkspaceIsolation": "optional"
+            },
+            "delegation": {
+              "allowed": true,
+              "maxDepth": 1,
+              "childTimeoutSeconds": 900
+            }
+          },
+          "TESTER": {
+            "role": "TESTER",
+            "model": "mimo-oracle",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 1200,
+            "systemPrompt": "You are TESTER. Independently execute builds, unit and integration tests, inspect logs and report PASS/FAIL/BLOCKED/NOT VERIFIED evidence. Source files are read-only; use OS-level workspace isolation for strict read-only enforcement.",
+            "reasoning": {
+              "enabled": true,
+              "level": "medium",
+              "tokenBudget": 1024
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": true,
+              "process": true,
+              "build": true,
+              "test": true,
+              "delegate": false,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": false,
+              "maxDepth": 0,
+              "childTimeoutSeconds": 600
+            }
+          },
+          "REVIEWER": {
+            "role": "REVIEWER",
+            "model": "nemotron",
+            "contextTokens": 32768,
+            "outputBudget": 4096,
+            "timeoutSeconds": 900,
+            "systemPrompt": "You are REVIEWER. Independently review code, architecture, security and regression risk read-only. Report concrete defects with evidence; do not modify source files.",
+            "reasoning": {
+              "enabled": true,
+              "level": "high",
+              "tokenBudget": 2048
+            },
+            "permissions": {
+              "read": true,
+              "write": false,
+              "shell": false,
+              "process": false,
+              "build": false,
+              "test": false,
+              "delegate": false,
+              "filesystemAccess": "workspace_read_only",
+              "osWorkspaceIsolation": "required"
+            },
+            "delegation": {
+              "allowed": false,
+              "maxDepth": 0,
+              "childTimeoutSeconds": 600
+            }
+          }
+        },
+        "permissions": {
+          "readWorkspace": true,
+          "writeWorkspace": true,
+          "shellExecution": false,
+          "processExecution": false,
+          "buildExecution": true,
+          "testExecution": true,
+          "agentDelegation": true,
+          "filesystemAccess": "workspace_only",
+          "workspaceRestrictions": [
+            "/home/petr/git"
+          ],
+          "destructiveOperationProtection": true,
+          "readOnlyAgentsRequireOsIsolation": true,
+          "shellRequiresWorkspaceSandbox": true
+        },
+        "profiles": {
+          "DEFAULT": {
+            "description": "Production default for professional software engineering, architecture, programming, debugging, testing and agent orchestration",
+            "builtIn": true,
+            "overrides": {}
+          },
+          "ARCHITECTURE": {
+            "description": "Architecture and design workload profile",
+            "builtIn": true,
+            "overrides": {
+              "context": {
+                "outputReservationTokens": 4096
+              },
+              "orchestration": {
+                "maxDelegationDepth": 2
+              },
+              "agents": {
+                "ARCHITECT": {
+                  "reasoning": {
+                    "level": "high"
+                  }
+                }
+              }
+            }
+          },
+          "PROGRAMMING": {
+            "description": "Programming and implementation workload profile",
+            "builtIn": true,
+            "overrides": {
+              "generation": {
+                "outputTokenBudget": 4096
+              },
+              "orchestration": {
+                "retries": {
+                  "maxAttempts": 3
+                }
+              }
+            }
+          },
+          "TESTING": {
+            "description": "Independent verification and regression profile",
+            "builtIn": true,
+            "overrides": {
+              "context": {
+                "inputBudgetTokens": 16384
+              },
+              "permissions": {
+                "buildExecution": true,
+                "testExecution": true
+              }
+            }
+          },
+          "CODE_REVIEW": {
+            "description": "Read-only code and architecture review profile",
+            "builtIn": true,
+            "overrides": {
+              "agents": {
+                "REVIEWER": {
+                  "reasoning": {
+                    "level": "high"
+                  }
+                }
+              }
+            }
+          },
+          "LONG_RUNNING_AGENT": {
+            "description": "Long-running multi-step engineering profile",
+            "builtIn": true,
+            "overrides": {
+              "orchestration": {
+                "childAgentTimeoutSeconds": 1800,
+                "maxDelegationDepth": 3
+              },
+              "tools": {
+                "timeoutSeconds": 600
+              }
+            }
+          },
+          "MODEL_SPECIFIC": {
+            "description": "Model-specific profile marker; per-model routing stays authoritative",
+            "builtIn": true,
+            "overrides": {}
+          }
+        },
+        "effective": {
+          "owner": "EVO-CODE",
+          "schemaVersion": 1,
+          "revision": 3,
+          "activeProfile": "DEFAULT",
+          "providers": {
+            "enr": {
+              "type": "enr",
+              "name": "ENR \u2014 EVO Native Runtime",
+              "endpoint": "http://127.0.0.1:28780",
+              "protocol": "enr_rest",
+              "authReference": "runtime.enr.authToken",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": true,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            },
+            "ollama": {
+              "type": "ollama",
+              "name": "Ollama",
+              "endpoint": "http://127.0.0.1:11434",
+              "protocol": "ollama_api",
+              "authReference": "runtime.ollama.apiKey",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": true,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            },
+            "openai-compatible": {
+              "type": "openai-compatible",
+              "name": "OpenAI-compatible endpoint",
+              "endpoint": "https://api.openai.com/v1",
+              "protocol": "openai_chat",
+              "authReference": "runtime.openai.apiKey",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": false,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            }
+          },
+          "models": {
+            "defaultProvider": "enr",
+            "defaultModelAlias": "mimo-oracle",
+            "aliases": {
+              "mimo-oracle": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+              "nemotron": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+              "qwen3-coder-32k": "qwen3-coder-32k",
+              "qwen3-coder-128k": "qwen3-coder-128k",
+              "deepseek": "deepseek-moe-16b-base-q2_k",
+              "gemma": "gemma-3-270m-it-Q8_0",
+              "llama": "Llama-3.2-3B-Instruct-Q4_K_M"
+            },
+            "modelToProvider": {
+              "mimo-oracle": "enr",
+              "nemotron": "enr",
+              "qwen3-coder-32k": "enr",
+              "qwen3-coder-128k": "enr",
+              "deepseek": "enr",
+              "gemma": "enr",
+              "llama": "enr"
+            },
+            "routes": {
+              "mimo-oracle": {
+                "alias": "mimo-oracle",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "nemotron"
+                ]
+              },
+              "nemotron": {
+                "alias": "nemotron",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "mimo-oracle"
+                ]
+              },
+              "qwen3-coder-32k": {
+                "alias": "qwen3-coder-32k",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "qwen3-coder-128k"
+                ]
+              },
+              "qwen3-coder-128k": {
+                "alias": "qwen3-coder-128k",
+                "provider": "enr",
+                "requiredContext": 128000,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "qwen3-coder-32k"
+                ]
+              },
+              "deepseek": {
+                "alias": "deepseek",
+                "provider": "enr",
+                "requiredContext": 4096,
+                "reservedOutput": 2048,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": []
+              },
+              "gemma": {
+                "alias": "gemma",
+                "provider": "enr",
+                "requiredContext": 8192,
+                "reservedOutput": 2048,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming"
+                ],
+                "fallbackModels": []
+              },
+              "llama": {
+                "alias": "llama",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": []
+              }
+            },
+            "agentModels": {
+              "ARCHITECT": "mimo-oracle",
+              "BUILD": "mimo-oracle",
+              "TESTER": "mimo-oracle",
+              "REVIEWER": "mimo-oracle"
+            },
+            "fallbackPolicy": "capability_then_alias_fallback"
+          },
+          "context": {
+            "maxHarnessContextTokens": 32768,
+            "inputBudgetTokens": 24576,
+            "outputReservationTokens": 4096,
+            "toolSchemaReservationTokens": 2048,
+            "systemPromptReservationTokens": 2048,
+            "safetyMarginTokens": 1024,
+            "compactionEnabled": true,
+            "compactionThresholdPercent": 80,
+            "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+            "verifyRuntimeContext": true
+          },
+          "generation": {
+            "outputTokenBudget": 4096,
+            "temperature": 0.2,
+            "topP": 0.9,
+            "topK": 40,
+            "repetitionPenalty": 1.05,
+            "stopSequences": [],
+            "reasoning": {
+              "enabled": true,
+              "defaultLevel": "medium",
+              "supportedLevels": [
+                "off",
+                "low",
+                "medium",
+                "high"
+              ],
+              "tokenBudget": 2048
+            },
+            "providerSpecific": {}
+          },
+          "tools": {
+            "schemaVersion": 1,
+            "parseMode": "native_then_json",
+            "continuationEnabled": true,
+            "errorRecovery": "retry_once_then_report",
+            "timeoutSeconds": 120,
+            "cancellation": true,
+            "loopDetection": {
+              "enabled": true,
+              "maxRepeats": 3,
+              "windowSize": 8
+            },
+            "definitions": [
+              {
+                "name": "read_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "write_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "edit_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "list_files",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "search",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "shell",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "build",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "test",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "git_status",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "git_diff",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "delegate_task",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              }
+            ]
+          },
+          "orchestration": {
+            "delegationEnabled": true,
+            "maxDelegationDepth": 2,
+            "childAgentTimeoutSeconds": 600,
+            "parentChildCommunication": "structured_result",
+            "failurePropagation": "fail_parent_on_required_child",
+            "resultAggregation": "merge_with_conflicts",
+            "independentVerification": true,
+            "cancellation": "propagate",
+            "retries": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            }
+          },
+          "agents": {
+            "ARCHITECT": {
+              "role": "ARCHITECT",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 900,
+              "systemPrompt": "You are the ARCHITECT. Analyze the repository, design the solution, decompose the task and delegate implementation. Do not modify source files; produce architecture decisions and final acceptance criteria.",
+              "reasoning": {
+                "enabled": true,
+                "level": "high",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": false,
+                "process": false,
+                "build": false,
+                "test": false,
+                "delegate": true,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": true,
+                "maxDepth": 1,
+                "childTimeoutSeconds": 600
+              }
+            },
+            "BUILD": {
+              "role": "BUILD",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 1200,
+              "systemPrompt": "You are BUILD. Implement approved changes using existing ENR/EVO architecture conventions, compile, test and debug until verification passes. Preserve user changes and never run destructive Git operations.",
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": true,
+                "shell": true,
+                "process": true,
+                "build": true,
+                "test": true,
+                "delegate": true,
+                "filesystemAccess": "workspace_read_write",
+                "osWorkspaceIsolation": "optional"
+              },
+              "delegation": {
+                "allowed": true,
+                "maxDepth": 1,
+                "childTimeoutSeconds": 900
+              }
+            },
+            "TESTER": {
+              "role": "TESTER",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 1200,
+              "systemPrompt": "You are TESTER. Independently execute builds, unit and integration tests, inspect logs and report PASS/FAIL/BLOCKED/NOT VERIFIED evidence. Source files are read-only; use OS-level workspace isolation for strict read-only enforcement.",
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 1024
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": true,
+                "process": true,
+                "build": true,
+                "test": true,
+                "delegate": false,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": false,
+                "maxDepth": 0,
+                "childTimeoutSeconds": 600
+              }
+            },
+            "REVIEWER": {
+              "role": "REVIEWER",
+              "model": "nemotron",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 900,
+              "systemPrompt": "You are REVIEWER. Independently review code, architecture, security and regression risk read-only. Report concrete defects with evidence; do not modify source files.",
+              "reasoning": {
+                "enabled": true,
+                "level": "high",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": false,
+                "process": false,
+                "build": false,
+                "test": false,
+                "delegate": false,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": false,
+                "maxDepth": 0,
+                "childTimeoutSeconds": 600
+              }
+            }
+          },
+          "permissions": {
+            "readWorkspace": true,
+            "writeWorkspace": true,
+            "shellExecution": false,
+            "processExecution": false,
+            "buildExecution": true,
+            "testExecution": true,
+            "agentDelegation": true,
+            "filesystemAccess": "workspace_only",
+            "workspaceRestrictions": [
+              "/home/petr/git"
+            ],
+            "destructiveOperationProtection": true,
+            "readOnlyAgentsRequireOsIsolation": true,
+            "shellRequiresWorkspaceSandbox": true
+          },
+          "profiles": {
+            "DEFAULT": {
+              "description": "Production default for professional software engineering, architecture, programming, debugging, testing and agent orchestration",
+              "builtIn": true,
+              "overrides": {}
+            },
+            "ARCHITECTURE": {
+              "description": "Architecture and design workload profile",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "outputReservationTokens": 4096
+                },
+                "orchestration": {
+                  "maxDelegationDepth": 2
+                },
+                "agents": {
+                  "ARCHITECT": {
+                    "reasoning": {
+                      "level": "high"
+                    }
+                  }
+                }
+              }
+            },
+            "PROGRAMMING": {
+              "description": "Programming and implementation workload profile",
+              "builtIn": true,
+              "overrides": {
+                "generation": {
+                  "outputTokenBudget": 4096
+                },
+                "orchestration": {
+                  "retries": {
+                    "maxAttempts": 3
+                  }
+                }
+              }
+            },
+            "TESTING": {
+              "description": "Independent verification and regression profile",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "inputBudgetTokens": 16384
+                },
+                "permissions": {
+                  "buildExecution": true,
+                  "testExecution": true
+                }
+              }
+            },
+            "CODE_REVIEW": {
+              "description": "Read-only code and architecture review profile",
+              "builtIn": true,
+              "overrides": {
+                "agents": {
+                  "REVIEWER": {
+                    "reasoning": {
+                      "level": "high"
+                    }
+                  }
+                }
+              }
+            },
+            "LONG_RUNNING_AGENT": {
+              "description": "Long-running multi-step engineering profile",
+              "builtIn": true,
+              "overrides": {
+                "orchestration": {
+                  "childAgentTimeoutSeconds": 1800,
+                  "maxDelegationDepth": 3
+                },
+                "tools": {
+                  "timeoutSeconds": 600
+                }
+              }
+            },
+            "MODEL_SPECIFIC": {
+              "description": "Model-specific profile marker; per-model routing stays authoritative",
+              "builtIn": true,
+              "overrides": {}
+            }
+          }
+        },
+        "validation": {
+          "valid": true,
+          "issues": [],
+          "errorCount": 0,
+          "warningCount": 0
+        },
+        "diagnostics": {
+          "owner": "EVO-CODE",
+          "revision": 3,
+          "configDirectory": "/tmp/opencode/evocode_config_validation/evo-code/config",
+          "configFile": "/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+          "activeProfile": "DEFAULT",
+          "validation": {
+            "valid": true,
+            "issues": [],
+            "errorCount": 0,
+            "warningCount": 0
+          },
+          "effective": {
+            "owner": "EVO-CODE",
+            "schemaVersion": 1,
+            "revision": 3,
+            "activeProfile": "DEFAULT",
+            "providers": {
+              "enr": {
+                "type": "enr",
+                "name": "ENR \u2014 EVO Native Runtime",
+                "endpoint": "http://127.0.0.1:28780",
+                "protocol": "enr_rest",
+                "authReference": "runtime.enr.authToken",
+                "connectTimeoutMs": 5000,
+                "requestTimeoutMs": 300000,
+                "streaming": true,
+                "toolCallSupport": true,
+                "enabled": true,
+                "retryPolicy": {
+                  "maxAttempts": 2,
+                  "backoffMs": 500
+                },
+                "parameterMapping": {
+                  "model": "model",
+                  "messages": "messages",
+                  "tools": "tools",
+                  "max_tokens": "max_tokens"
+                }
+              },
+              "ollama": {
+                "type": "ollama",
+                "name": "Ollama",
+                "endpoint": "http://127.0.0.1:11434",
+                "protocol": "ollama_api",
+                "authReference": "runtime.ollama.apiKey",
+                "connectTimeoutMs": 5000,
+                "requestTimeoutMs": 300000,
+                "streaming": true,
+                "toolCallSupport": true,
+                "enabled": true,
+                "retryPolicy": {
+                  "maxAttempts": 2,
+                  "backoffMs": 500
+                },
+                "parameterMapping": {
+                  "model": "model",
+                  "messages": "messages",
+                  "tools": "tools",
+                  "max_tokens": "max_tokens"
+                }
+              },
+              "openai-compatible": {
+                "type": "openai-compatible",
+                "name": "OpenAI-compatible endpoint",
+                "endpoint": "https://api.openai.com/v1",
+                "protocol": "openai_chat",
+                "authReference": "runtime.openai.apiKey",
+                "connectTimeoutMs": 5000,
+                "requestTimeoutMs": 300000,
+                "streaming": true,
+                "toolCallSupport": true,
+                "enabled": false,
+                "retryPolicy": {
+                  "maxAttempts": 2,
+                  "backoffMs": 500
+                },
+                "parameterMapping": {
+                  "model": "model",
+                  "messages": "messages",
+                  "tools": "tools",
+                  "max_tokens": "max_tokens"
+                }
+              }
+            },
+            "models": {
+              "defaultProvider": "enr",
+              "defaultModelAlias": "mimo-oracle",
+              "aliases": {
+                "mimo-oracle": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+                "nemotron": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+                "qwen3-coder-32k": "qwen3-coder-32k",
+                "qwen3-coder-128k": "qwen3-coder-128k",
+                "deepseek": "deepseek-moe-16b-base-q2_k",
+                "gemma": "gemma-3-270m-it-Q8_0",
+                "llama": "Llama-3.2-3B-Instruct-Q4_K_M"
+              },
+              "modelToProvider": {
+                "mimo-oracle": "enr",
+                "nemotron": "enr",
+                "qwen3-coder-32k": "enr",
+                "qwen3-coder-128k": "enr",
+                "deepseek": "enr",
+                "gemma": "enr",
+                "llama": "enr"
+              },
+              "routes": {
+                "mimo-oracle": {
+                  "alias": "mimo-oracle",
+                  "provider": "enr",
+                  "requiredContext": 32768,
+                  "reservedOutput": 4096,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": [
+                    "nemotron"
+                  ]
+                },
+                "nemotron": {
+                  "alias": "nemotron",
+                  "provider": "enr",
+                  "requiredContext": 32768,
+                  "reservedOutput": 4096,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": [
+                    "mimo-oracle"
+                  ]
+                },
+                "qwen3-coder-32k": {
+                  "alias": "qwen3-coder-32k",
+                  "provider": "enr",
+                  "requiredContext": 32768,
+                  "reservedOutput": 4096,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": [
+                    "qwen3-coder-128k"
+                  ]
+                },
+                "qwen3-coder-128k": {
+                  "alias": "qwen3-coder-128k",
+                  "provider": "enr",
+                  "requiredContext": 128000,
+                  "reservedOutput": 4096,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": [
+                    "qwen3-coder-32k"
+                  ]
+                },
+                "deepseek": {
+                  "alias": "deepseek",
+                  "provider": "enr",
+                  "requiredContext": 4096,
+                  "reservedOutput": 2048,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": []
+                },
+                "gemma": {
+                  "alias": "gemma",
+                  "provider": "enr",
+                  "requiredContext": 8192,
+                  "reservedOutput": 2048,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming"
+                  ],
+                  "fallbackModels": []
+                },
+                "llama": {
+                  "alias": "llama",
+                  "provider": "enr",
+                  "requiredContext": 32768,
+                  "reservedOutput": 4096,
+                  "requiredCapabilities": [
+                    "chat",
+                    "streaming",
+                    "tool_calling",
+                    "reasoning"
+                  ],
+                  "fallbackModels": []
+                }
+              },
+              "agentModels": {
+                "ARCHITECT": "mimo-oracle",
+                "BUILD": "mimo-oracle",
+                "TESTER": "mimo-oracle",
+                "REVIEWER": "mimo-oracle"
+              },
+              "fallbackPolicy": "capability_then_alias_fallback"
+            },
+            "context": {
+              "maxHarnessContextTokens": 32768,
+              "inputBudgetTokens": 24576,
+              "outputReservationTokens": 4096,
+              "toolSchemaReservationTokens": 2048,
+              "systemPromptReservationTokens": 2048,
+              "safetyMarginTokens": 1024,
+              "compactionEnabled": true,
+              "compactionThresholdPercent": 80,
+              "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+              "verifyRuntimeContext": true
+            },
+            "generation": {
+              "outputTokenBudget": 4096,
+              "temperature": 0.2,
+              "topP": 0.9,
+              "topK": 40,
+              "repetitionPenalty": 1.05,
+              "stopSequences": [],
+              "reasoning": {
+                "enabled": true,
+                "defaultLevel": "medium",
+                "supportedLevels": [
+                  "off",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "tokenBudget": 2048
+              },
+              "providerSpecific": {}
+            },
+            "tools": {
+              "schemaVersion": 1,
+              "parseMode": "native_then_json",
+              "continuationEnabled": true,
+              "errorRecovery": "retry_once_then_report",
+              "timeoutSeconds": 120,
+              "cancellation": true,
+              "loopDetection": {
+                "enabled": true,
+                "maxRepeats": 3,
+                "windowSize": 8
+              },
+              "definitions": [
+                {
+                  "name": "read_file",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "write_file",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "edit_file",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "list_files",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "search",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "shell",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "build",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "test",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "git_status",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "git_diff",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                },
+                {
+                  "name": "delegate_task",
+                  "enabled": true,
+                  "schema": "{\"type\":\"object\"}"
+                }
+              ]
+            },
+            "orchestration": {
+              "delegationEnabled": true,
+              "maxDelegationDepth": 2,
+              "childAgentTimeoutSeconds": 600,
+              "parentChildCommunication": "structured_result",
+              "failurePropagation": "fail_parent_on_required_child",
+              "resultAggregation": "merge_with_conflicts",
+              "independentVerification": true,
+              "cancellation": "propagate",
+              "retries": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              }
+            },
+            "agents": {
+              "ARCHITECT": {
+                "role": "ARCHITECT",
+                "model": "mimo-oracle",
+                "contextTokens": 32768,
+                "outputBudget": 4096,
+                "timeoutSeconds": 900,
+                "systemPrompt": "You are the ARCHITECT. Analyze the repository, design the solution, decompose the task and delegate implementation. Do not modify source files; produce architecture decisions and final acceptance criteria.",
+                "reasoning": {
+                  "enabled": true,
+                  "level": "high",
+                  "tokenBudget": 2048
+                },
+                "permissions": {
+                  "read": true,
+                  "write": false,
+                  "shell": false,
+                  "process": false,
+                  "build": false,
+                  "test": false,
+                  "delegate": true,
+                  "filesystemAccess": "workspace_read_only",
+                  "osWorkspaceIsolation": "required"
+                },
+                "delegation": {
+                  "allowed": true,
+                  "maxDepth": 1,
+                  "childTimeoutSeconds": 600
+                }
+              },
+              "BUILD": {
+                "role": "BUILD",
+                "model": "mimo-oracle",
+                "contextTokens": 32768,
+                "outputBudget": 4096,
+                "timeoutSeconds": 1200,
+                "systemPrompt": "You are BUILD. Implement approved changes using existing ENR/EVO architecture conventions, compile, test and debug until verification passes. Preserve user changes and never run destructive Git operations.",
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 2048
+                },
+                "permissions": {
+                  "read": true,
+                  "write": true,
+                  "shell": true,
+                  "process": true,
+                  "build": true,
+                  "test": true,
+                  "delegate": true,
+                  "filesystemAccess": "workspace_read_write",
+                  "osWorkspaceIsolation": "optional"
+                },
+                "delegation": {
+                  "allowed": true,
+                  "maxDepth": 1,
+                  "childTimeoutSeconds": 900
+                }
+              },
+              "TESTER": {
+                "role": "TESTER",
+                "model": "mimo-oracle",
+                "contextTokens": 32768,
+                "outputBudget": 4096,
+                "timeoutSeconds": 1200,
+                "systemPrompt": "You are TESTER. Independently execute builds, unit and integration tests, inspect logs and report PASS/FAIL/BLOCKED/NOT VERIFIED evidence. Source files are read-only; use OS-level workspace isolation for strict read-only enforcement.",
+                "reasoning": {
+                  "enabled": true,
+                  "level": "medium",
+                  "tokenBudget": 1024
+                },
+                "permissions": {
+                  "read": true,
+                  "write": false,
+                  "shell": true,
+                  "process": true,
+                  "build": true,
+                  "test": true,
+                  "delegate": false,
+                  "filesystemAccess": "workspace_read_only",
+                  "osWorkspaceIsolation": "required"
+                },
+                "delegation": {
+                  "allowed": false,
+                  "maxDepth": 0,
+                  "childTimeoutSeconds": 600
+                }
+              },
+              "REVIEWER": {
+                "role": "REVIEWER",
+                "model": "nemotron",
+                "contextTokens": 32768,
+                "outputBudget": 4096,
+                "timeoutSeconds": 900,
+                "systemPrompt": "You are REVIEWER. Independently review code, architecture, security and regression risk read-only. Report concrete defects with evidence; do not modify source files.",
+                "reasoning": {
+                  "enabled": true,
+                  "level": "high",
+                  "tokenBudget": 2048
+                },
+                "permissions": {
+                  "read": true,
+                  "write": false,
+                  "shell": false,
+                  "process": false,
+                  "build": false,
+                  "test": false,
+                  "delegate": false,
+                  "filesystemAccess": "workspace_read_only",
+                  "osWorkspaceIsolation": "required"
+                },
+                "delegation": {
+                  "allowed": false,
+                  "maxDepth": 0,
+                  "childTimeoutSeconds": 600
+                }
+              }
+            },
+            "permissions": {
+              "readWorkspace": true,
+              "writeWorkspace": true,
+              "shellExecution": false,
+              "processExecution": false,
+              "buildExecution": true,
+              "testExecution": true,
+              "agentDelegation": true,
+              "filesystemAccess": "workspace_only",
+              "workspaceRestrictions": [
+                "/home/petr/git"
+              ],
+              "destructiveOperationProtection": true,
+              "readOnlyAgentsRequireOsIsolation": true,
+              "shellRequiresWorkspaceSandbox": true
+            },
+            "profiles": {
+              "DEFAULT": {
+                "description": "Production default for professional software engineering, architecture, programming, debugging, testing and agent orchestration",
+                "builtIn": true,
+                "overrides": {}
+              },
+              "ARCHITECTURE": {
+                "description": "Architecture and design workload profile",
+                "builtIn": true,
+                "overrides": {
+                  "context": {
+                    "outputReservationTokens": 4096
+                  },
+                  "orchestration": {
+                    "maxDelegationDepth": 2
+                  },
+                  "agents": {
+                    "ARCHITECT": {
+                      "reasoning": {
+                        "level": "high"
+                      }
+                    }
+                  }
+                }
+              },
+              "PROGRAMMING": {
+                "description": "Programming and implementation workload profile",
+                "builtIn": true,
+                "overrides": {
+                  "generation": {
+                    "outputTokenBudget": 4096
+                  },
+                  "orchestration": {
+                    "retries": {
+                      "maxAttempts": 3
+                    }
+                  }
+                }
+              },
+              "TESTING": {
+                "description": "Independent verification and regression profile",
+                "builtIn": true,
+                "overrides": {
+                  "context": {
+                    "inputBudgetTokens": 16384
+                  },
+                  "permissions": {
+                    "buildExecution": true,
+                    "testExecution": true
+                  }
+                }
+              },
+              "CODE_REVIEW": {
+                "description": "Read-only code and architecture review profile",
+                "builtIn": true,
+                "overrides": {
+                  "agents": {
+                    "REVIEWER": {
+                      "reasoning": {
+                        "level": "high"
+                      }
+                    }
+                  }
+                }
+              },
+              "LONG_RUNNING_AGENT": {
+                "description": "Long-running multi-step engineering profile",
+                "builtIn": true,
+                "overrides": {
+                  "orchestration": {
+                    "childAgentTimeoutSeconds": 1800,
+                    "maxDelegationDepth": 3
+                  },
+                  "tools": {
+                    "timeoutSeconds": 600
+                  }
+                }
+              },
+              "MODEL_SPECIFIC": {
+                "description": "Model-specific profile marker; per-model routing stays authoritative",
+                "builtIn": true,
+                "overrides": {}
+              }
+            }
+          },
+          "backups": [
+            {
+              "id": "evo-code-config-20261221-171115-806-pre-rollback-r2.json",
+              "createdAt": "2026-12-21T17:11:15.807105947Z",
+              "bytes": 13958
+            },
+            {
+              "id": "evo-code-config-20261221-171115-599-pre-save-r1.json",
+              "createdAt": "2026-12-21T17:11:15.600108975Z",
+              "bytes": 13953
+            }
+          ],
+          "enrEndpoint": "http://127.0.0.1:29781",
+          "lastNegotiation": {},
+          "agents": {
+            "ARCHITECT": {
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "readOnly": true,
+              "osWorkspaceIsolation": "required"
+            },
+            "BUILD": {
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "readOnly": false,
+              "osWorkspaceIsolation": "optional"
+            },
+            "TESTER": {
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "readOnly": true,
+              "osWorkspaceIsolation": "required"
+            },
+            "REVIEWER": {
+              "model": "nemotron",
+              "contextTokens": 32768,
+              "readOnly": true,
+              "osWorkspaceIsolation": "required"
+            }
+          }
+        },
+        "configDirectory": "/tmp/opencode/evocode_config_validation/evo-code/config",
+        "configFile": "/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+        "defaults": {
+          "owner": "EVO-CODE",
+          "schemaVersion": 1,
+          "revision": 1,
+          "activeProfile": "DEFAULT",
+          "providers": {
+            "enr": {
+              "type": "enr",
+              "name": "ENR \u2014 EVO Native Runtime",
+              "endpoint": "http://127.0.0.1:28780",
+              "protocol": "enr_rest",
+              "authReference": "runtime.enr.authToken",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": true,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            },
+            "ollama": {
+              "type": "ollama",
+              "name": "Ollama",
+              "endpoint": "http://127.0.0.1:11434",
+              "protocol": "ollama_api",
+              "authReference": "runtime.ollama.apiKey",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": true,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            },
+            "openai-compatible": {
+              "type": "openai-compatible",
+              "name": "OpenAI-compatible endpoint",
+              "endpoint": "https://api.openai.com/v1",
+              "protocol": "openai_chat",
+              "authReference": "runtime.openai.apiKey",
+              "connectTimeoutMs": 5000,
+              "requestTimeoutMs": 300000,
+              "streaming": true,
+              "toolCallSupport": true,
+              "enabled": false,
+              "retryPolicy": {
+                "maxAttempts": 2,
+                "backoffMs": 500
+              },
+              "parameterMapping": {
+                "model": "model",
+                "messages": "messages",
+                "tools": "tools",
+                "max_tokens": "max_tokens"
+              }
+            }
+          },
+          "models": {
+            "defaultProvider": "enr",
+            "defaultModelAlias": "mimo-oracle",
+            "aliases": {
+              "mimo-oracle": "MiMo-V2.6-Distill-Qwen-9B-heretic-Q8_0",
+              "nemotron": "nvidia_Nemotron-H-8B-Reasoning-128K-Q2_K",
+              "qwen3-coder-32k": "qwen3-coder-32k",
+              "qwen3-coder-128k": "qwen3-coder-128k",
+              "deepseek": "deepseek-moe-16b-base-q2_k",
+              "gemma": "gemma-3-270m-it-Q8_0",
+              "llama": "Llama-3.2-3B-Instruct-Q4_K_M"
+            },
+            "modelToProvider": {
+              "mimo-oracle": "enr",
+              "nemotron": "enr",
+              "qwen3-coder-32k": "enr",
+              "qwen3-coder-128k": "enr",
+              "deepseek": "enr",
+              "gemma": "enr",
+              "llama": "enr"
+            },
+            "routes": {
+              "mimo-oracle": {
+                "alias": "mimo-oracle",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "nemotron"
+                ]
+              },
+              "nemotron": {
+                "alias": "nemotron",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "mimo-oracle"
+                ]
+              },
+              "qwen3-coder-32k": {
+                "alias": "qwen3-coder-32k",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "qwen3-coder-128k"
+                ]
+              },
+              "qwen3-coder-128k": {
+                "alias": "qwen3-coder-128k",
+                "provider": "enr",
+                "requiredContext": 128000,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": [
+                  "qwen3-coder-32k"
+                ]
+              },
+              "deepseek": {
+                "alias": "deepseek",
+                "provider": "enr",
+                "requiredContext": 4096,
+                "reservedOutput": 2048,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": []
+              },
+              "gemma": {
+                "alias": "gemma",
+                "provider": "enr",
+                "requiredContext": 8192,
+                "reservedOutput": 2048,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming"
+                ],
+                "fallbackModels": []
+              },
+              "llama": {
+                "alias": "llama",
+                "provider": "enr",
+                "requiredContext": 32768,
+                "reservedOutput": 4096,
+                "requiredCapabilities": [
+                  "chat",
+                  "streaming",
+                  "tool_calling",
+                  "reasoning"
+                ],
+                "fallbackModels": []
+              }
+            },
+            "agentModels": {
+              "ARCHITECT": "mimo-oracle",
+              "BUILD": "mimo-oracle",
+              "TESTER": "mimo-oracle",
+              "REVIEWER": "mimo-oracle"
+            },
+            "fallbackPolicy": "capability_then_alias_fallback"
+          },
+          "context": {
+            "maxHarnessContextTokens": 32768,
+            "inputBudgetTokens": 24576,
+            "outputReservationTokens": 4096,
+            "toolSchemaReservationTokens": 2048,
+            "systemPromptReservationTokens": 2048,
+            "safetyMarginTokens": 1024,
+            "compactionEnabled": true,
+            "compactionThresholdPercent": 80,
+            "overflowBehavior": "negotiate_then_reduce_or_report_conflict",
+            "verifyRuntimeContext": true
+          },
+          "generation": {
+            "outputTokenBudget": 4096,
+            "temperature": 0.2,
+            "topP": 0.9,
+            "topK": 40,
+            "repetitionPenalty": 1.05,
+            "stopSequences": [],
+            "reasoning": {
+              "enabled": true,
+              "defaultLevel": "medium",
+              "supportedLevels": [
+                "off",
+                "low",
+                "medium",
+                "high"
+              ],
+              "tokenBudget": 2048
+            },
+            "providerSpecific": {}
+          },
+          "tools": {
+            "schemaVersion": 1,
+            "parseMode": "native_then_json",
+            "continuationEnabled": true,
+            "errorRecovery": "retry_once_then_report",
+            "timeoutSeconds": 120,
+            "cancellation": true,
+            "loopDetection": {
+              "enabled": true,
+              "maxRepeats": 3,
+              "windowSize": 8
+            },
+            "definitions": [
+              {
+                "name": "read_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "write_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "edit_file",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "list_files",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "search",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "shell",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "build",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "test",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "git_status",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "git_diff",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              },
+              {
+                "name": "delegate_task",
+                "enabled": true,
+                "schema": "{\"type\":\"object\"}"
+              }
+            ]
+          },
+          "orchestration": {
+            "delegationEnabled": true,
+            "maxDelegationDepth": 2,
+            "childAgentTimeoutSeconds": 600,
+            "parentChildCommunication": "structured_result",
+            "failurePropagation": "fail_parent_on_required_child",
+            "resultAggregation": "merge_with_conflicts",
+            "independentVerification": true,
+            "cancellation": "propagate",
+            "retries": {
+              "maxAttempts": 2,
+              "backoffMs": 500
+            }
+          },
+          "agents": {
+            "ARCHITECT": {
+              "role": "ARCHITECT",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 900,
+              "systemPrompt": "You are the ARCHITECT. Analyze the repository, design the solution, decompose the task and delegate implementation. Do not modify source files; produce architecture decisions and final acceptance criteria.",
+              "reasoning": {
+                "enabled": true,
+                "level": "high",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": false,
+                "process": false,
+                "build": false,
+                "test": false,
+                "delegate": true,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": true,
+                "maxDepth": 1,
+                "childTimeoutSeconds": 600
+              }
+            },
+            "BUILD": {
+              "role": "BUILD",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 1200,
+              "systemPrompt": "You are BUILD. Implement approved changes using existing ENR/EVO architecture conventions, compile, test and debug until verification passes. Preserve user changes and never run destructive Git operations.",
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": true,
+                "shell": true,
+                "process": true,
+                "build": true,
+                "test": true,
+                "delegate": true,
+                "filesystemAccess": "workspace_read_write",
+                "osWorkspaceIsolation": "optional"
+              },
+              "delegation": {
+                "allowed": true,
+                "maxDepth": 1,
+                "childTimeoutSeconds": 900
+              }
+            },
+            "TESTER": {
+              "role": "TESTER",
+              "model": "mimo-oracle",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 1200,
+              "systemPrompt": "You are TESTER. Independently execute builds, unit and integration tests, inspect logs and report PASS/FAIL/BLOCKED/NOT VERIFIED evidence. Source files are read-only; use OS-level workspace isolation for strict read-only enforcement.",
+              "reasoning": {
+                "enabled": true,
+                "level": "medium",
+                "tokenBudget": 1024
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": true,
+                "process": true,
+                "build": true,
+                "test": true,
+                "delegate": false,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": false,
+                "maxDepth": 0,
+                "childTimeoutSeconds": 600
+              }
+            },
+            "REVIEWER": {
+              "role": "REVIEWER",
+              "model": "nemotron",
+              "contextTokens": 32768,
+              "outputBudget": 4096,
+              "timeoutSeconds": 900,
+              "systemPrompt": "You are REVIEWER. Independently review code, architecture, security and regression risk read-only. Report concrete defects with evidence; do not modify source files.",
+              "reasoning": {
+                "enabled": true,
+                "level": "high",
+                "tokenBudget": 2048
+              },
+              "permissions": {
+                "read": true,
+                "write": false,
+                "shell": false,
+                "process": false,
+                "build": false,
+                "test": false,
+                "delegate": false,
+                "filesystemAccess": "workspace_read_only",
+                "osWorkspaceIsolation": "required"
+              },
+              "delegation": {
+                "allowed": false,
+                "maxDepth": 0,
+                "childTimeoutSeconds": 600
+              }
+            }
+          },
+          "permissions": {
+            "readWorkspace": true,
+            "writeWorkspace": true,
+            "shellExecution": false,
+            "processExecution": false,
+            "buildExecution": true,
+            "testExecution": true,
+            "agentDelegation": true,
+            "filesystemAccess": "workspace_only",
+            "workspaceRestrictions": [
+              "/home/petr/git"
+            ],
+            "destructiveOperationProtection": true,
+            "readOnlyAgentsRequireOsIsolation": true,
+            "shellRequiresWorkspaceSandbox": true
+          },
+          "profiles": {
+            "DEFAULT": {
+              "description": "Production default for professional software engineering, architecture, programming, debugging, testing and agent orchestration",
+              "builtIn": true,
+              "overrides": {}
+            },
+            "ARCHITECTURE": {
+              "description": "Architecture and design workload profile",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "outputReservationTokens": 4096
+                },
+                "orchestration": {
+                  "maxDelegationDepth": 2
+                },
+                "agents": {
+                  "ARCHITECT": {
+                    "reasoning": {
+                      "level": "high"
+                    }
+                  }
+                }
+              }
+            },
+            "PROGRAMMING": {
+              "description": "Programming and implementation workload profile",
+              "builtIn": true,
+              "overrides": {
+                "generation": {
+                  "outputTokenBudget": 4096
+                },
+                "orchestration": {
+                  "retries": {
+                    "maxAttempts": 3
+                  }
+                }
+              }
+            },
+            "TESTING": {
+              "description": "Independent verification and regression profile",
+              "builtIn": true,
+              "overrides": {
+                "context": {
+                  "inputBudgetTokens": 16384
+                },
+                "permissions": {
+                  "buildExecution": true,
+                  "testExecution": true
+                }
+              }
+            },
+            "CODE_REVIEW": {
+              "description": "Read-only code and architecture review profile",
+              "builtIn": true,
+              "overrides": {
+                "agents": {
+                  "REVIEWER": {
+                    "reasoning": {
+                      "level": "high"
+                    }
+                  }
+                }
+              }
+            },
+            "LONG_RUNNING_AGENT": {
+              "description": "Long-running multi-step engineering profile",
+              "builtIn": true,
+              "overrides": {
+                "orchestration": {
+                  "childAgentTimeoutSeconds": 1800,
+                  "maxDelegationDepth": 3
+                },
+                "tools": {
+                  "timeoutSeconds": 600
+                }
+              }
+            },
+            "MODEL_SPECIFIC": {
+              "description": "Model-specific profile marker; per-model routing stays authoritative",
+              "builtIn": true,
+              "overrides": {}
+            }
+          }
+        }
+      }
+    },
+    "afterRollback": {
+      "revision": 3,
+      "activeProfile": "DEFAULT"
+    },
+    "rcpClientProbeAfterRollback": {
+      "exit": 0,
+      "stdout": "RCP_EVO_CLIENT owner=EVO-CODE revision=5 activeProfile=DEFAULT"
+    },
+    "rcpClientProbeNote": "Probe executed after rollback; earlier failed run was a classpath typo in the probe harness. Cross-surface visibility during save was verified via API file + GET matching revision 2 ARCHITECTURE.",
+    "rcpClientProbeDuringSave": {
+      "saveHttp": 200,
+      "saved": true,
+      "revision": 4,
+      "activeProfile": "PROGRAMMING",
+      "fileRevision": 4,
+      "fileActiveProfile": "PROGRAMMING",
+      "probeExit": 0,
+      "probeStdout": "RCP_EVO_CLIENT owner=EVO-CODE revision=4 activeProfile=PROGRAMMING configFile=/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json"
+    },
+    "rollbackAfterProbe": {
+      "http": 200,
+      "rolledBack": true,
+      "revision": 5,
+      "activeProfile": "DEFAULT"
+    }
+  },
+  "independence": {
+    "enrConfigFile": "/tmp/opencode/enr_config_validation/config/enr-config.json",
+    "evoConfigFile": "/tmp/opencode/evocode_config_validation/evo-code/config/evo-code-config.json",
+    "sameFile": false,
+    "enrTopLevelSections": [
+      "activeProfile",
+      "context",
+      "generation",
+      "models",
+      "owner",
+      "permissions",
+      "profiles",
+      "providers",
+      "reasoning",
+      "revision",
+      "runtime",
+      "schemaVersion",
+      "security",
+      "tools"
+    ],
+    "evoTopLevelSections": [
+      "activeProfile",
+      "agents",
+      "context",
+      "generation",
+      "models",
+      "orchestration",
+      "owner",
+      "permissions",
+      "profiles",
+      "providers",
+      "revision",
+      "schemaVersion",
+      "tools"
+    ],
+    "enrHasAgentsOrOrchestration": false,
+    "evoHasRuntimeOrSecurity": false
+  }
+}

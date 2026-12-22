@@ -32,6 +32,7 @@
     <module>enr-server</module>
     <module>enr-java-api</module>
     <module>enr-cli</module>
+    <module>enr-rcp</module>
     <module>enr-tests</module>
   </modules>
 

@@ -5,6 +5,7 @@ import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import ai.enr.inference.GenerationEngine;
 import ai.enr.manager.backend.BackendManager;
+import ai.enr.manager.config.EnrConfigurationService;
 import ai.enr.manager.catalog.Catalogs;
 import ai.enr.manager.download.DownloadManager;
 import ai.enr.manager.logs.LogBuffer;
@@ -109,6 +110,7 @@ public final class EnrManager implements AutoCloseable {
     private final ModelManagementService modelManagement;
     private final HardwareMonitor hardware = new HardwareMonitor();
     private final BackendManager backendManager;
+    private final EnrConfigurationService configurationService;
     private final long startedAt = System.currentTimeMillis();
     private final AtomicReference<FileHandler> logFileHandler = new AtomicReference<>();
     /** Bounded observability history of routing decisions (most recent last). */
@@ -154,6 +156,8 @@ public final class EnrManager implements AutoCloseable {
                 .enableMetrics(config.enableMetrics())
                 .build();
         this.runtime = new EnrRuntime(runtimeConfig);
+        this.configurationService = new EnrConfigurationService(
+                config.dataDir(), config, runtime);
         this.backendManager = new BackendManager(
                 config.modelProviders().getString("ollama.endpoint", BackendManager.DEFAULT_OLLAMA_ENDPOINT),
                 providerClient, store, log);
@@ -233,6 +237,11 @@ public final class EnrManager implements AutoCloseable {
 
     public EnrConfig config() {
         return config;
+    }
+
+    /** Independent ENR configuration subsystem (versioned profiles, diagnostics, negotiation). */
+    public EnrConfigurationService configuration() {
+        return configurationService;
     }
 
     public EnrRuntime runtime() {
@@ -1731,7 +1740,7 @@ public final class EnrManager implements AutoCloseable {
             ensureLoaded(modelId);
             String prompt = buildPromptFor(modelId, messages);
             EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
-                    options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
+                    options.maxTokens() > 0 ? options.maxTokens() : configuredOutputBudget(modelId),
                     samplingFrom(options), stopTokensFrom(modelId, options), null, null);
             EnrRuntime.TextResult result = runtime.infer(modelId, prompt, inferenceOptions, null);
             ReasoningContent.Split reasoning = ReasoningContent.split(result.text());
@@ -1784,7 +1793,7 @@ public final class EnrManager implements AutoCloseable {
         ensureLoaded(modelId);
         String prompt = buildPromptFor(modelId, messages);
         EnrRuntime.InferenceOptions inferenceOptions = new EnrRuntime.InferenceOptions(
-                options.maxTokens() > 0 ? options.maxTokens() : config.defaultMaxTokens(),
+                options.maxTokens() > 0 ? options.maxTokens() : configuredOutputBudget(modelId),
                 samplingFrom(options), stopTokensFrom(modelId, options), null, null);
         ReasoningContent.Streaming splitter = ReasoningContent.streaming();
         ReasoningContent.Streaming.Sink emit = (isReasoning, segment) -> {
@@ -2053,8 +2062,21 @@ public final class EnrManager implements AutoCloseable {
         return response;
     }
 
-    private static ai.enr.inference.sample.SamplingConfig samplingFrom(ChatOptions options) {
+    private int configuredOutputBudget(String modelId) {
+        try {
+            return configurationService.outputBudgetForModel(modelId);
+        } catch (RuntimeException e) {
+            return config.defaultMaxTokens();
+        }
+    }
+
+    private ai.enr.inference.sample.SamplingConfig samplingFrom(ChatOptions options) {
         var sampling = ai.enr.inference.sample.SamplingConfig.defaults();
+        JsonObject gen = configurationService.effectiveGeneration();
+        sampling = sampling.withTemperature((float) gen.getDouble("temperature", sampling.temperature()));
+        sampling = sampling.withTopP((float) gen.getDouble("topP", sampling.topP()));
+        sampling = sampling.withTopK(gen.getInt("topK", sampling.topK()));
+        sampling = sampling.withRepeatPenalty((float) gen.getDouble("repetitionPenalty", sampling.repeatPenalty()));
         if (options.temperature() != null) {
             sampling = sampling.withTemperature(options.temperature());
         }

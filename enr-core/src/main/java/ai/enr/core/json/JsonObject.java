@@ -52,6 +52,10 @@ public final class JsonObject implements JsonValue {
         return entries.containsKey(key);
     }
 
+    public JsonValue remove(String key) {
+        return entries.remove(key);
+    }
+
     public JsonValue get(String key) {
         return entries.get(key);
     }
