@@ -73,3 +73,28 @@
   .chat { height: auto; }
   .messages { min-height: 240px; }
 }
+
+/* ---------------------------------------------------------------- Ollama migration */
+.mig-table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 12px; }
+.mig-table th, .mig-table td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.mig-table th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.mig-table .mig-time { font-size: 10.5px; white-space: nowrap; }
+.mig-modes { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.mig-mode { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; cursor: pointer; }
+.mig-mode input { margin-top: 3px; }
+.mig-confirm { border: 1px solid var(--border); background: var(--panel2); padding: 9px 11px; margin: 8px 0 12px; }
+.mig-warn { color: var(--warn); font-size: 12.5px; margin-bottom: 4px; }
+.mig-error { color: var(--err); font-size: 12.5px; margin: 8px 0; white-space: pre-wrap; }
+.mig-detail { color: var(--muted); font-size: 12px; margin: 6px 0; }
+.mig-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.mig-progress-label { font-size: 11.5px; color: var(--muted); margin: 8px 0 4px; }
+.mig-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 10px 0 12px; }
+.mig-stage { display: flex; gap: 7px; align-items: center; font-size: 12px; }
+.mig-stage-dot { font-size: 10px; }
+.mig-stage.ok { color: var(--ok, var(--accent)); }
+.mig-stage.err { color: var(--err); }
+.mig-stage.muted { color: var(--muted); }
+.mig-history { margin-top: 12px; }
+
+.modal-box.modal-wide { width: min(1340px, 96vw); max-width: min(1340px, 96vw); }
+.mig-table td:first-child { white-space: nowrap; }

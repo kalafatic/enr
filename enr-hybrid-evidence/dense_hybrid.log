@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+=== CYCLE 0 ===
+Dec 24, 2026 8:48:10 AM ai.enr.runtime.ModelManager load
+INFO: Hybrid plan for dense: PARTIAL_GPU gpuWeights=1064960 hostWeights=13480493056 expertCache=0 kv=2147483648 workspace=42467328
+Dec 24, 2026 8:48:10 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model dense from /usr/share/ollama/.ollama/models/blobs/sha256-398b52f33677f7c2ea336f385fe1c8a60899d17150cbaed7a00c71fcc7f56a3f on backend hybrid[cuda+cpu] (6740512768 params, 25713 MB)
+LOADED ms=636 backend=hybrid[cuda+cpu] plan=PARTIAL_GPU gpuW=1064960 hostW=13480493056 cache=0 kv=2147483648 tensors=291
+metrics0={"counters":{},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":0,"host_to_device_transfers":0,"host_to_device_nanos":0,"device_to_host_bytes":0,"device_to_host_transfers":0,"device_to_host_nanos":0,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":4096,"active_allocations":0,"allocation_failures":0}}
+INFER ms=22152
+text= is Paris
+tokens=[317, 8873]
+promptTokens=4 generated=2 reason=MAX_TOKENS_REACHED err=null
+prefillMs=19663.35394 decodeMs=2465.35479 ttft=19666.489215999998
+metrics1={"counters":{"cpu_host_resident_quantized_ops":450,"gpu_other_ops":258},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":41861120,"host_to_device_transfers":772,"host_to_device_nanos":24880829,"device_to_host_bytes":23248896,"device_to_host_transfers":450,"device_to_host_nanos":7659976,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":786432,"active_allocations":0,"allocation_failures":0}}
+Dec 24, 2026 8:48:33 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model dense (compute backend released)
+UNLOADED
+HEAP usedMiB=21 committedMiB=224 maxMiB=32768

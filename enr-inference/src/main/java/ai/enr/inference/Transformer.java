@@ -248,57 +248,75 @@ public class Transformer {
         }
 
         int kvLen = startPos + seqLen;
-        float[] kFlat = kvCache.keyCache(b);
-        float[] vFlat = kvCache.valueCache(b);
-        float[] keys = new float[heads * kvLen * keyDim];
-        float[] values = new float[heads * kvLen * valueDim];
-        int kvHeadDivisor = heads / layerKvHeads;
-        for (int h = 0; h < heads; h++) {
-            int kvHead = h / kvHeadDivisor;
-            for (int c = 0; c < kvLen; c++) {
-                int kTarget = (h * kvLen + c) * keyDim;
-                int vTarget = (h * kvLen + c) * valueDim;
-                if (c < startPos) {
-                    System.arraycopy(kFlat, (c * cacheKvHeads + kvHead) * keyDim,
-                            keys, kTarget, keyDim);
-                    System.arraycopy(vFlat, (c * cacheKvHeads + kvHead) * valueDim,
-                            values, vTarget, valueDim);
-                } else {
-                    int row = c - startPos;
-                    System.arraycopy(kd, row * kWidth + kvHead * keyDim,
-                            keys, kTarget, keyDim);
-                    System.arraycopy(vd, row * vWidth + kvHead * valueDim,
-                            values, vTarget, valueDim);
+        float[] attnFlat;
+        boolean deviceKv = kvCache.isDeviceLayer(b);
+        boolean appendKvAtEnd = true;
+        if (deviceKv) {
+            if (needsCustomAttention(window, keyDim, valueDim) || layerKvHeads != cacheKvHeads) {
+                throw new IllegalStateException("Device-resident KV layer " + b
+                        + " requires attention features unsupported by the device KV kernel "
+                        + "(window=" + window + ", keyDim=" + keyDim + ", valueDim=" + valueDim
+                        + ", layerKvHeads=" + layerKvHeads + ", cacheKvHeads=" + cacheKvHeads + ")");
+            }
+            // Device path: upload only the new tokens and attend directly against
+            // the device KV buffers (no replicated per-head host K/V materialization).
+            kvCache.append(b, kd, vd, seqLen);
+            attnFlat = kvCache.attentionDevice(b, qd, seqLen, heads, layerKvHeads,
+                    keyDim, kvLen, startPos, attentionScale);
+            appendKvAtEnd = false;
+        } else {
+            float[] kFlat = kvCache.keyCache(b);
+            float[] vFlat = kvCache.valueCache(b);
+            float[] keys = new float[heads * kvLen * keyDim];
+            float[] values = new float[heads * kvLen * valueDim];
+            int kvHeadDivisor = heads / layerKvHeads;
+            for (int h = 0; h < heads; h++) {
+                int kvHead = h / kvHeadDivisor;
+                for (int c = 0; c < kvLen; c++) {
+                    int kTarget = (h * kvLen + c) * keyDim;
+                    int vTarget = (h * kvLen + c) * valueDim;
+                    if (c < startPos) {
+                        System.arraycopy(kFlat, (c * cacheKvHeads + kvHead) * keyDim,
+                                keys, kTarget, keyDim);
+                        System.arraycopy(vFlat, (c * cacheKvHeads + kvHead) * valueDim,
+                                values, vTarget, valueDim);
+                    } else {
+                        int row = c - startPos;
+                        System.arraycopy(kd, row * kWidth + kvHead * keyDim,
+                                keys, kTarget, keyDim);
+                        System.arraycopy(vd, row * vWidth + kvHead * valueDim,
+                                values, vTarget, valueDim);
+                    }
                 }
             }
-        }
 
-        float[] qViewData = new float[heads * seqLen * keyDim];
-        for (int h = 0; h < heads; h++) {
-            for (int r = 0; r < seqLen; r++) {
-                System.arraycopy(qd, r * qWidth + h * keyDim,
-                        qViewData, (h * seqLen + r) * keyDim, keyDim);
+            float[] qViewData = new float[heads * seqLen * keyDim];
+            for (int h = 0; h < heads; h++) {
+                for (int r = 0; r < seqLen; r++) {
+                    System.arraycopy(qd, r * qWidth + h * keyDim,
+                            qViewData, (h * seqLen + r) * keyDim, keyDim);
+                }
             }
-        }
 
-        float[] attnData;
-        if (needsCustomAttention(window, keyDim, valueDim)) {
-            float[] sinks = spec.attentionSinks() ? loadAttentionSinks(b, heads) : null;
-            attnData = customAttention(qViewData, keys, values, heads, seqLen, kvLen,
-                    keyDim, valueDim, startPos, attentionScale, window,
-                    spec.attentionLogitSoftcap(), sinks);
-        } else {
-            FloatTensor qView = FloatTensor.of(qViewData, heads, seqLen, keyDim);
-            FloatTensor kView = FloatTensor.of(keys, heads, kvLen, keyDim);
-            FloatTensor vView = FloatTensor.of(values, heads, kvLen, valueDim);
-            attnData = backend.attention(qView, kView, vView, attentionScale, startPos).data();
-        }
+            float[] attnData;
+            if (needsCustomAttention(window, keyDim, valueDim)) {
+                float[] sinks = spec.attentionSinks() ? loadAttentionSinks(b, heads) : null;
+                attnData = customAttention(qViewData, keys, values, heads, seqLen, kvLen,
+                        keyDim, valueDim, startPos, attentionScale, window,
+                        spec.attentionLogitSoftcap(), sinks);
+            } else {
+                FloatTensor qView = FloatTensor.of(qViewData, heads, seqLen, keyDim);
+                FloatTensor kView = FloatTensor.of(keys, heads, kvLen, keyDim);
+                FloatTensor vView = FloatTensor.of(values, heads, kvLen, valueDim);
+                attnData = backend.attention(qView, kView, vView, attentionScale, startPos).data();
+            }
 
-        float[] attnFlat = new float[seqLen * attnWidth];
-        for (int h = 0; h < heads; h++) {
-            for (int r = 0; r < seqLen; r++) {
-                System.arraycopy(attnData, (h * seqLen + r) * valueDim,
-                        attnFlat, r * attnWidth + h * valueDim, valueDim);
+            attnFlat = new float[seqLen * attnWidth];
+            for (int h = 0; h < heads; h++) {
+                for (int r = 0; r < seqLen; r++) {
+                    System.arraycopy(attnData, (h * seqLen + r) * valueDim,
+                            attnFlat, r * attnWidth + h * valueDim, valueDim);
+                }
             }
         }
 
@@ -314,17 +332,19 @@ public class Transformer {
             }
         }
 
-        float[] kvKeys = new float[seqLen * cacheKvHeads * keyDim];
-        float[] kvValues = new float[seqLen * cacheKvHeads * valueDim];
-        for (int r = 0; r < seqLen; r++) {
-            for (int kvHead = 0; kvHead < layerKvHeads; kvHead++) {
-                System.arraycopy(kd, r * kWidth + kvHead * keyDim,
-                        kvKeys, (r * cacheKvHeads + kvHead) * keyDim, keyDim);
-                System.arraycopy(vd, r * vWidth + kvHead * valueDim,
-                        kvValues, (r * cacheKvHeads + kvHead) * valueDim, valueDim);
+        if (appendKvAtEnd) {
+            float[] kvKeys = new float[seqLen * cacheKvHeads * keyDim];
+            float[] kvValues = new float[seqLen * cacheKvHeads * valueDim];
+            for (int r = 0; r < seqLen; r++) {
+                for (int kvHead = 0; kvHead < layerKvHeads; kvHead++) {
+                    System.arraycopy(kd, r * kWidth + kvHead * keyDim,
+                            kvKeys, (r * cacheKvHeads + kvHead) * keyDim, keyDim);
+                    System.arraycopy(vd, r * vWidth + kvHead * valueDim,
+                            kvValues, (r * cacheKvHeads + kvHead) * valueDim, valueDim);
+                }
             }
+            kvCache.append(b, kvKeys, kvValues, seqLen);
         }
-        kvCache.append(b, kvKeys, kvValues, seqLen);
         return attnBlock;
     }
 
@@ -862,6 +882,14 @@ public class Transformer {
     }
 
     public void releaseSession(KVCache kvCache) {
+        if (kvCache != null) {
+            // Release any device-resident KV buffers owned by this session.
+            try {
+                kvCache.clear();
+            } catch (RuntimeException ignored) {
+                // backend may already be closing; KVCache.clear() is best effort here
+            }
+        }
     }
 
     public void releaseAllSessions() {

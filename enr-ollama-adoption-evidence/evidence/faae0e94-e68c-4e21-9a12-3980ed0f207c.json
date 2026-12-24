@@ -1,0 +1,136 @@
+{
+  "id": "faae0e94-e68c-4e21-9a12-3980ed0f207c",
+  "migration_id": "faae0e94-e68c-4e21-9a12-3980ed0f207c",
+  "ollama_model": "projector-demo:latest",
+  "mode": "MOVE_AFTER_VERIFICATION",
+  "state": "FAILED_DISCOVERY",
+  "detail": "UNSUPPORTED_MODEL_LAYOUT",
+  "error": "UNSUPPORTED_MODEL_LAYOUT — Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+  "created_at": "2026-12-22T18:15:20.433717571Z",
+  "updated_at": "2026-12-22T18:15:20.442726143Z",
+  "progress": 0,
+  "source_artifact": {
+    "status": "UNSUPPORTED_MODEL_LAYOUT",
+    "reason": "Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+    "model": "projector-demo:latest",
+    "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/projector-demo/latest",
+    "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+    "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+    "weight_blob": "",
+    "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+    "weight_size_bytes": 5728,
+    "layers": [
+      {
+        "media_type": "application/vnd.ollama.image.model",
+        "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "from": "",
+        "category": "MODEL",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "blob_present": true,
+        "actual_size_bytes": 5728
+      },
+      {
+        "media_type": "application/vnd.ollama.image.projector",
+        "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "size_bytes": 20,
+        "from": "",
+        "category": "PROJECTOR",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "blob_present": true,
+        "actual_size_bytes": 20
+      }
+    ],
+    "model_layers": [
+      {
+        "media_type": "application/vnd.ollama.image.model",
+        "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "from": "",
+        "category": "MODEL",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "blob_present": true,
+        "actual_size_bytes": 5728
+      }
+    ],
+    "adapter_layers": [],
+    "projector_layers": [
+      {
+        "media_type": "application/vnd.ollama.image.projector",
+        "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "size_bytes": 20,
+        "from": "",
+        "category": "PROJECTOR",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+        "blob_present": true,
+        "actual_size_bytes": 20
+      }
+    ],
+    "other_layers": [],
+    "components": {
+      "model": [
+        {
+          "media_type": "application/vnd.ollama.image.model",
+          "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "size_bytes": 5728,
+          "from": "",
+          "category": "MODEL",
+          "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "blob_present": true,
+          "actual_size_bytes": 5728
+        }
+      ],
+      "projector": [
+        {
+          "media_type": "application/vnd.ollama.image.projector",
+          "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+          "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+          "size_bytes": 20,
+          "from": "",
+          "category": "PROJECTOR",
+          "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+          "blob_present": true,
+          "actual_size_bytes": 20
+        }
+      ]
+    },
+    "gguf_metadata": {}
+  },
+  "source_sha256": "",
+  "source_size_bytes": 0,
+  "enr_model_id": "projector-demo:latest",
+  "enr_target_path": "/tmp/opencode/enr_migration_validation/models/projector-demo:latest/projector-demo:latest.gguf",
+  "staged_path": "",
+  "destination_sha256": "",
+  "destination_size_bytes": 0,
+  "created_enr_registration": false,
+  "ollama_unloaded": false,
+  "ollama_deleted": false,
+  "compatibility": {},
+  "runtime_validation": {},
+  "report": {},
+  "rollback": {
+    "attempted": true,
+    "performed": true,
+    "removed_enr_registration": false,
+    "removed_staged_file": false,
+    "error": ""
+  },
+  "history": [
+    {
+      "state": "DISCOVERING",
+      "timestamp": "2026-12-22T18:15:20.433784190Z",
+      "detail": "Created migration journal"
+    },
+    {
+      "state": "FAILED_DISCOVERY",
+      "timestamp": "2026-12-22T18:15:20.442708643Z",
+      "detail": "UNSUPPORTED_MODEL_LAYOUT"
+    }
+  ]
+}

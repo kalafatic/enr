@@ -92,6 +92,64 @@ public final class EnrConfigClient {
         return send("POST", "/api/v1/providers/" + url(id) + "/test", new JsonObject());
     }
 
+    public JsonObject discoverOllamaModels() throws Exception {
+        return send("GET", "/api/v1/models/ollama", null);
+    }
+
+    public JsonObject startOllamaMigration(String model, String mode) throws Exception {
+        JsonObject body = new JsonObject().put("model", model);
+        if (mode != null && !mode.isBlank()) {
+            body.put("mode", mode);
+        }
+        return send("POST", "/api/v1/models/ollama/import", body);
+    }
+
+    public JsonObject ollamaMigrations() throws Exception {
+        return send("GET", "/api/v1/models/ollama/migrations", null);
+    }
+
+    public JsonObject ollamaMigration(String id) throws Exception {
+        return send("GET", "/api/v1/models/ollama/migrations/" + url(id), null);
+    }
+
+    public JsonObject recoverOllamaMigration(String id) throws Exception {
+        return send("POST", "/api/v1/models/ollama/migrations/" + url(id) + "/recover", new JsonObject());
+    }
+
+    public JsonObject recoverPendingOllamaMigrations() throws Exception {
+        return send("POST", "/api/v1/models/ollama/migrations/recover", new JsonObject());
+    }
+
+    public JsonObject cleanPreview(String scope) throws Exception {
+        JsonObject body = new JsonObject().put("scope",
+                scope == null || scope.isBlank() ? "GLOBAL" : scope);
+        return send("POST", "/api/v1/clean/preview", body);
+    }
+
+    public JsonObject cleanExecute(String operationId, String scope, boolean confirm) throws Exception {
+        return cleanExecute(operationId, scope, confirm, false);
+    }
+
+    public JsonObject cleanExecute(String operationId, String scope, boolean confirm,
+            boolean force) throws Exception {
+        JsonObject body = new JsonObject()
+                .put("operationId", operationId == null ? "" : operationId)
+                .put("scope", scope == null ? "" : scope)
+                .put("confirm", confirm);
+        if (force) {
+            body.put("force", true);
+        }
+        return send("POST", "/api/v1/clean/execute", body);
+    }
+
+    public JsonObject cleanManifests() throws Exception {
+        return send("GET", "/api/v1/clean/manifests", null);
+    }
+
+    public JsonObject cleanManifest(String operationId) throws Exception {
+        return send("GET", "/api/v1/clean/manifests/" + url(operationId), null);
+    }
+
     public JsonObject filesUploadNotSupported() {
         return new JsonObject();
     }

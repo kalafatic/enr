@@ -4,14 +4,25 @@ import ai.enr.core.json.Json;
 import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import ai.enr.inference.GenerationEngine;
+import ai.enr.inference.hybrid.HybridComputeBackend;
 import ai.enr.manager.backend.BackendManager;
 import ai.enr.manager.config.EnrConfigurationService;
 import ai.enr.manager.catalog.Catalogs;
+import ai.enr.manager.clean.CleanupService;
+import ai.enr.manager.download.ArtifactManifest;
 import ai.enr.manager.download.DownloadManager;
+import ai.enr.manager.download.ModelAcquisitionRequest;
+import ai.enr.manager.download.ModelArtifactResolver;
+import ai.enr.manager.download.ShardedModelDownloader;
 import ai.enr.manager.logs.LogBuffer;
+import ai.enr.manager.models.DownloadJob;
 import ai.enr.manager.models.DownloadState;
 import ai.enr.manager.models.DownloadStatus;
 import ai.enr.manager.models.ModelManagementService;
+import ai.enr.manager.models.ModelProviderContext;
+import ai.enr.manager.migration.ModelMigrationCoordinator;
+import ai.enr.manager.migration.OllamaApiClient;
+import ai.enr.manager.migration.OllamaArtifactResolver;
 import ai.enr.manager.monitor.HardwareMonitor;
 import ai.enr.manager.provider.ChatMessage;
 import ai.enr.manager.provider.Provider;
@@ -102,7 +113,9 @@ public final class EnrManager implements AutoCloseable {
     private final LogBuffer log = new LogBuffer(2000);
     private final EnrRuntime runtime;
     private final ModelStore store;
-    private final DownloadManager downloads = new DownloadManager();
+    private final DownloadManager downloads;
+    private final ShardedModelDownloader shardedDownloads;
+    private final ModelArtifactResolver acquisitionResolver;
     private final ProviderRegistry providers;
     private final ProviderClient providerClient = new ProviderClient();
     private final Catalogs catalogs;
@@ -111,6 +124,8 @@ public final class EnrManager implements AutoCloseable {
     private final HardwareMonitor hardware = new HardwareMonitor();
     private final BackendManager backendManager;
     private final EnrConfigurationService configurationService;
+    private final ModelMigrationCoordinator migrationCoordinator;
+    private final CleanupService cleanup;
     private final long startedAt = System.currentTimeMillis();
     private final AtomicReference<FileHandler> logFileHandler = new AtomicReference<>();
     /** Bounded observability history of routing decisions (most recent last). */
@@ -139,9 +154,12 @@ public final class EnrManager implements AutoCloseable {
                     + config.dataDir() + ": " + e.getMessage(), e);
         }
         installLogHandlers();
+        this.downloads = new DownloadManager(config.downloadConcurrency());
         this.store = new ModelStore(config, log);
         this.providers = new ProviderRegistry(config.dataDir(), log);
         this.catalogs = new Catalogs(config, log);
+        this.shardedDownloads = new ShardedModelDownloader(config, catalogs, downloads, store, log);
+        this.acquisitionResolver = new ModelArtifactResolver(config, catalogs, log);
         this.router = new ModelRouter(store, providers, log);
         RuntimeConfig runtimeConfig = RuntimeConfig.builder()
                 .host(config.host())
@@ -154,6 +172,13 @@ public final class EnrManager implements AutoCloseable {
                 .sessionIdleTimeoutSeconds(config.sessionIdleTimeoutSeconds())
                 .requestTimeoutSeconds(config.requestTimeoutSeconds())
                 .enableMetrics(config.enableMetrics())
+                .placementPolicy(config.placementPolicy())
+                .gpuReserveBytes(config.gpuReserveBytes())
+                .gpuBudgetBytes(config.gpuBudgetBytes())
+                .expertCacheBytes(config.expertCacheBytes())
+                .kvPlacement(config.kvPlacement())
+                .hybridContextTokens(config.hybridContextTokens())
+                .hybridBatchSize(config.hybridBatchSize())
                 .build();
         this.runtime = new EnrRuntime(runtimeConfig);
         this.configurationService = new EnrConfigurationService(
@@ -174,9 +199,17 @@ public final class EnrManager implements AutoCloseable {
                 log.info("downloads", "Download finished: " + job.name() + " -> " + job.targetFile());
             }
         });
+        ModelProviderContext providerContext = new ModelProviderContext(
+                config, store, catalogs, downloads, shardedDownloads, acquisitionResolver, log,
+                modelId -> {
+                    if (runtime.models().get(modelId) != null) {
+                        runtime.unloadModel(modelId, true);
+                    }
+                });
         this.modelManagement = new ModelManagementService(
                 ModelManagementService.configsFromJson(config.modelProviders()),
-                config.dataDir().resolve("model-download-jobs.json"), log);
+                config.dataDir().resolve("model-download-jobs.json"), log,
+                ModelManagementService.class.getClassLoader(), providerContext);
         modelManagement.addListener(new ModelManagementService.Listener() {
             private final java.util.Map<String, DownloadState> lastStates = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -198,6 +231,8 @@ public final class EnrManager implements AutoCloseable {
                         + (status.error().isBlank() ? "" : " - " + status.error()));
             }
         });
+        this.migrationCoordinator = new ModelMigrationCoordinator(this);
+        this.cleanup = new CleanupService(this);
         log.info("enr", "ENR Manager started (data dir " + config.dataDir() + ", models dir "
                 + config.modelsDir() + ")");
     }
@@ -244,6 +279,16 @@ public final class EnrManager implements AutoCloseable {
         return configurationService;
     }
 
+    /** Transactional Ollama → ENR model adoption coordinator and journal. */
+    public ModelMigrationCoordinator migrations() {
+        return migrationCoordinator;
+    }
+
+    /** Unified CLEAN preview/execute/manifest service for ENR-owned data. */
+    public CleanupService cleanup() {
+        return cleanup;
+    }
+
     public EnrRuntime runtime() {
         return runtime;
     }
@@ -254,6 +299,130 @@ public final class EnrManager implements AutoCloseable {
 
     public DownloadManager downloads() {
         return downloads;
+    }
+
+    /** Sharded GGUF download orchestration (Hugging Face repositories). */
+    public ShardedModelDownloader shardedDownloads() {
+        return shardedDownloads;
+    }
+
+    /** Discovers the GGUF quantizations (shard sets) of a Hugging Face repository. */
+    public List<Catalogs.GgufShardSet> discoverHuggingFaceShards(String repo) throws IOException {
+        return catalogs.discoverHuggingFaceShards(repo);
+    }
+
+    /** Starts a sharded Hugging Face download; returns the sharded-download job id. */
+    public String pullShardedModel(String repo, String quant, String requestedId) throws IOException {
+        return shardedDownloads.start(repo, quant, requestedId);
+    }
+
+    /** Source-independent artifact resolver used by ENR native acquisition. */
+    public ModelArtifactResolver acquisitionResolver() {
+        return acquisitionResolver;
+    }
+
+    /**
+     * Discovery/preview for a logical acquisition request without downloading.
+     * For an Ollama source/provider request, returns an explicit Ollama-routing
+     * preview instead of resolving it as an ENR artifact.
+     */
+    public JsonObject discoverAcquisition(JsonObject body) throws IOException {
+        ModelAcquisitionRequest request = ModelAcquisitionRequest.fromJson(body);
+        validateAcquisitionRouting(request);
+        if (request.targetOllama()) {
+            JsonObject out = new JsonObject();
+            out.put("target_provider", "ollama");
+            out.put("source", ModelAcquisitionRequest.SOURCE_OLLAMA);
+            out.put("uri", request.uri());
+            out.put("provider", "ollama");
+            out.put("requires_selection", false);
+            out.put("warnings", new JsonArray());
+            out.put("variants", new JsonArray());
+            out.put("message", "Ollama models are resolved and pulled by the Ollama provider");
+            return out;
+        }
+        ModelArtifactResolver.DiscoveryResult discovery = acquisitionResolver.discover(request);
+        JsonObject out = discovery.toJson();
+        out.put("target_provider", "enr");
+        out.put("request", request.toJson());
+        out.put("destination_directory", config.modelsDir().resolve(
+                discovery.resolved() != null ? discovery.resolved().destinationId()
+                        : (request.destinationId().isBlank() ? "" : request.destinationId()))
+                .toAbsolutePath().normalize().toString());
+        out.put("target_workspace", workspaceRoot().toString());
+        out.put("models_root", config.modelsDir().toAbsolutePath().normalize().toString());
+        return out;
+    }
+
+    /**
+     * Validates and starts one logical acquisition operation. ENR targets use
+     * the native provider resolver/downloader/store; Ollama targets use the
+     * existing Ollama provider pull path. Hugging Face/direct artifacts are
+     * never routed to Ollama.
+     */
+    public JsonObject startAcquisition(JsonObject body) throws IOException {
+        ModelAcquisitionRequest request = ModelAcquisitionRequest.fromJson(body);
+        validateAcquisitionRouting(request);
+        if (request.targetOllama()) {
+            DownloadJob job = modelManagement.pullModel("ollama", request.toJson());
+            JsonObject out = job.toJson();
+            out.put("target_provider", "ollama");
+            out.put("resolved", new JsonObject());
+            return out;
+        }
+        ArtifactManifest resolved = acquisitionResolver.resolve(request);
+        JsonObject requestJson = request.toJson();
+        // Preserve the server-resolved destination id; URL/request fields stay identical.
+        requestJson.put("name", resolved.destinationId());
+        DownloadJob job = modelManagement.pullModel("enr", requestJson);
+        JsonObject out = job.toJson();
+        out.put("target_provider", "enr");
+        out.put("resolved", ModelArtifactResolver.previewJson(resolved));
+        out.put("destination_directory", config.modelsDir().resolve(resolved.destinationId())
+                .toAbsolutePath().normalize().toString());
+        out.put("target_workspace", workspaceRoot().toString());
+        out.put("models_root", config.modelsDir().toAbsolutePath().normalize().toString());
+        return out;
+    }
+
+    private Path workspaceRoot() {
+        Path models = config.modelsDir().toAbsolutePath().normalize();
+        return models.getParent() == null ? models : models.getParent();
+    }
+
+    private void validateAcquisitionRouting(ModelAcquisitionRequest request) {
+        if (request.uri().isBlank()) {
+            throw new IllegalArgumentException("Missing model 'uri'");
+        }
+        if (request.targetOllama()) {
+            if (!ModelAcquisitionRequest.SOURCE_OLLAMA.equals(request.source())) {
+                throw new IllegalArgumentException("Hugging Face/direct/local artifacts are not routed "
+                        + "through Ollama; set targetProvider='enr' for ENR Native download");
+            }
+        } else if (ModelAcquisitionRequest.SOURCE_OLLAMA.equals(request.source())) {
+            throw new IllegalArgumentException("Ollama models must use targetProvider='ollama' or "
+                    + "the explicit Ollama migration/import workflow; ENR native acquisition does "
+                    + "not pull from Ollama");
+        }
+    }
+
+    /** Resolves an acquisition request synchronously to its complete manifest. */
+    public ArtifactManifest resolveAcquisition(JsonObject body) throws IOException {
+        ModelAcquisitionRequest request = ModelAcquisitionRequest.fromJson(body);
+        validateAcquisitionRouting(request);
+        if (request.targetOllama()) {
+            throw new IllegalArgumentException("Ollama target is resolved by the Ollama provider");
+        }
+        return acquisitionResolver.resolve(request);
+    }
+
+    /** Public native readiness probe for an installed ENR-managed model. */
+    public NativeReadiness nativeReadiness(String id) {
+        ModelStore.StoredModel stored = store.findManaged(id);
+        if (stored == null) {
+            throw new IllegalArgumentException("ENR native model not installed: " + id);
+        }
+        return readiness(stored);
     }
 
     public ModelManagementService modelManagement() {
@@ -499,6 +668,11 @@ public final class EnrManager implements AutoCloseable {
         obj.put("vram_bytes", loaded == null ? 0 : loaded.vramBytes());
         obj.put("peak_vram_bytes", loaded == null ? 0 : loaded.peakVramBytes());
         obj.put("session_device_bytes", loaded == null ? 0 : loaded.transformer().sessionDeviceBytes());
+        if (loaded != null) {
+            obj.put("placement_kv", loaded.kvPlacement().name());
+            obj.put("execution_class", loaded.memoryPlan() == null ? ""
+                    : loaded.memoryPlan().executionClass());
+        }
 
         ModelStore.StoredModel readinessSource = nativeSource ? stored
                 : nativeAlias != null ? nativeAlias : stored;
@@ -588,6 +762,148 @@ public final class EnrManager implements AutoCloseable {
         return obj;
     }
 
+    /**
+     * Executes one bulk lifecycle operation across a list of model ids with
+     * per-model results, failure isolation and partial-success reporting. This
+     * is a single backend operation (not a client-side loop of individual
+     * requests).
+     *
+     * <p>Supported operations:
+     * <ul>
+     *   <li>{@code unload} — force-unload the model from the runtime (if loaded)
+     *       and verify the runtime instance was released; reports released VRAM.</li>
+     *   <li>{@code unregister} — remove the ENR registry entry but preserve the
+     *       model files on disk. Externally discovered models (Ollama/local-scan)
+     *       have no ENR registry entry and are reported SKIPPED.</li>
+     *   <li>{@code delete} — permanently delete ENR-managed model files. External
+     *       and Ollama-discovered models are never deleted here and are reported
+     *       SKIPPED (use the owning provider's removal instead).</li>
+     * </ul>
+     */
+    public JsonObject bulkManageModels(String operation, List<String> ids, boolean force) {
+        JsonObject result = new JsonObject();
+        result.put("operation", operation);
+        result.put("selected", ids.size());
+        JsonArray models = new JsonArray();
+        int successful = 0;
+        int failed = 0;
+        int skipped = 0;
+        long releasedVramBytes = 0L;
+        long releasedWeightBytes = 0L;
+        for (String id : ids) {
+            JsonObject entry = new JsonObject();
+            entry.put("model", id);
+            try {
+                switch (operation == null ? "" : operation) {
+                    case "unload" -> {
+                        ModelInstance instance = runtime.models().get(id);
+                        boolean nativeUnloaded = false;
+                        long vram = 0L;
+                        long weight = 0L;
+                        if (instance != null) {
+                            vram = instance.vramBytes();
+                            weight = instance.weightBytesLoaded();
+                            runtime.unloadModel(id, force);
+                            if (runtime.models().get(id) != null) {
+                                entry.put("status", "FAILED");
+                                entry.put("reason", "model still loaded after unload");
+                                failed++;
+                                break;
+                            }
+                            nativeUnloaded = true;
+                            releasedVramBytes += vram;
+                            releasedWeightBytes += weight;
+                        }
+                        boolean ollamaUnloaded = false;
+                        boolean ollamaWasRunning = false;
+                        String ollamaError = "";
+                        String ollamaName = ollamaNameForRemoval(id, store.find(id));
+                        if (!ollamaName.isBlank() && ollamaRemovalAvailable()) {
+                            try {
+                                OllamaApiClient ollama = migrationCoordinator.ollamaClient();
+                                ollamaWasRunning = ollama.isRunning(ollamaName);
+                                if (ollamaWasRunning) {
+                                    ollama.unload(ollamaName);
+                                    ollamaUnloaded = true;
+                                }
+                            } catch (Exception e) {
+                                if (ollamaWasRunning) {
+                                    ollamaError = message(e);
+                                } else {
+                                    log.info("ollama", "Loaded-state probe unavailable for " + id
+                                            + " during unload: " + message(e));
+                                }
+                            }
+                        }
+                        if (!ollamaError.isBlank() && !nativeUnloaded) {
+                            entry.put("status", "FAILED");
+                            entry.put("reason", "Ollama unload failed: " + ollamaError);
+                            failed++;
+                        } else if (!nativeUnloaded && !ollamaUnloaded) {
+                            entry.put("status", "SKIPPED");
+                            entry.put("reason", "model not loaded");
+                            skipped++;
+                        } else {
+                            entry.put("status", "SUCCESS");
+                            entry.put("unloaded", true);
+                            entry.put("native_unloaded", nativeUnloaded);
+                            entry.put("ollama_unloaded", ollamaUnloaded);
+                            if (nativeUnloaded) {
+                                entry.put("released_vram_bytes", vram);
+                            }
+                            successful++;
+                        }
+                    }
+                    case "unregister" -> {
+                        if (runtime.models().get(id) != null) {
+                            runtime.unloadModel(id, force);
+                            if (runtime.models().get(id) != null) {
+                                throw new IllegalStateException(
+                                        "Model " + id + " still loaded after forced unload");
+                            }
+                        }
+                        store.unregister(id);
+                        entry.put("status", "SUCCESS");
+                        successful++;
+                    }
+                    case "delete", "remove" -> {
+                        ModelInstance before = runtime.models().get(id);
+                        long vram = before == null ? 0L : before.vramBytes();
+                        long weight = before == null ? 0L : before.weightBytesLoaded();
+                        RemovalOutcome removed = removeModelInternal(id, true);
+                        if (removed.unloaded()) {
+                            releasedVramBytes += vram;
+                            releasedWeightBytes += weight;
+                        }
+                        entry.put("status", "SUCCESS");
+                        entry.put("unloaded", removed.unloaded());
+                        entry.put("ollama_removed", removed.ollamaRemoved());
+                        entry.put("deleted", removed.storeRemoved());
+                        entry.put("source", removed.source());
+                        successful++;
+                    }
+                    default -> {
+                        entry.put("status", "FAILED");
+                        entry.put("reason", "unknown operation: " + operation);
+                        failed++;
+                    }
+                }
+            } catch (Exception e) {
+                entry.put("status", "FAILED");
+                entry.put("reason", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                failed++;
+            }
+            models.add(entry);
+        }
+        result.put("models", models);
+        result.put("successful", successful);
+        result.put("failed", failed);
+        result.put("skipped", skipped);
+        result.put("released_vram_bytes", releasedVramBytes);
+        result.put("released_weight_bytes", releasedWeightBytes);
+        return result;
+    }
+
     public JsonObject modelDetails(String id) {
         ModelStore.StoredModel stored = store.find(id);
         if (stored == null && ollamaCatalogListingEnabled()) {
@@ -630,8 +946,65 @@ public final class EnrManager implements AutoCloseable {
             obj.put("parameters", loaded.loadedModel().totalParameters());
             obj.put("architecture", loaded.loadedModel().architecture().family());
             obj.put("max_seq_len", loaded.loadedModel().architecture().maxSeqLen());
+            obj.put("placement", placementState(loaded, id));
         }
         return obj;
+    }
+
+    /**
+     * Planned vs actual placement, backend metrics and live KV-cache metrics for
+     * a loaded model. Planned values come from the retained memory plan; actual
+     * values come from backend/session counters (never estimated from the plan).
+     */
+    private JsonObject placementState(ModelInstance loaded, String id) {
+        JsonObject placement = new JsonObject();
+        JsonObject planned = new JsonObject();
+        planned.put("kv_placement", loaded.kvPlacement().name());
+        planned.put("kv_gpu_layers", loaded.kvGpuLayers());
+        if (loaded.memoryPlan() != null) {
+            var plan = loaded.memoryPlan();
+            planned.put("feasible", plan.feasible());
+            planned.put("error", plan.error() == null ? "" : plan.error());
+            planned.put("policy", plan.policy().name());
+            planned.put("execution_class", plan.executionClass());
+            planned.put("context_length", plan.contextLength());
+            planned.put("batch_size", plan.batchSize());
+            planned.put("total_weight_bytes", plan.totalWeightBytes());
+            planned.put("gpu_weight_bytes", plan.gpuWeightBytes());
+            planned.put("host_weight_bytes", plan.hostWeightBytes());
+            planned.put("expert_tensor_bytes", plan.expertTensorBytes());
+            planned.put("expert_cache_bytes", plan.expertCacheBytes());
+            planned.put("kv_bytes", plan.kvBytes());
+            planned.put("kv_placement", plan.kvPlacement().name());
+            planned.put("kv_gpu_bytes", plan.kvGpuBytes());
+            planned.put("kv_host_bytes", plan.kvHostBytes());
+            planned.put("kv_gpu_layers", plan.kvGpuLayers());
+            planned.put("kv_host_layers", plan.kvHostLayers());
+            planned.put("workspace_bytes", plan.workspaceBytes());
+            planned.put("reserve_bytes", plan.reserveBytes());
+            planned.put("estimated_peak_gpu_bytes", plan.estimatedPeakGpuBytes());
+            planned.put("estimated_peak_host_bytes", plan.estimatedPeakHostBytes());
+        }
+        placement.put("planned", planned);
+
+        JsonObject actual = new JsonObject();
+        actual.put("backend", loaded.backend().name());
+        actual.put("execution_path", loaded.executionPath());
+        actual.put("vram_bytes", loaded.vramBytes());
+        actual.put("peak_vram_bytes", loaded.peakVramBytes());
+        actual.put("weight_bytes_loaded", loaded.weightBytesLoaded());
+        if (loaded.backend() instanceof HybridComputeBackend hybrid) {
+            actual.put("backend_metrics", hybrid.metricsJson());
+        } else if (!loaded.backend().metrics().isEmpty()) {
+            JsonObject bm = new JsonObject();
+            for (var e : loaded.backend().metrics().entrySet()) {
+                bm.put(e.getKey(), e.getValue());
+            }
+            actual.put("backend_metrics", bm);
+        }
+        placement.put("actual", actual);
+        placement.put("sessions_kv", runtime.sessions().kvMetricsForModel(id));
+        return placement;
     }
 
     /** Loads (starts) an installed model; verifies the real runtime state. */
@@ -672,61 +1045,211 @@ public final class EnrManager implements AutoCloseable {
         log.info("enr", "Model stopped: " + id);
     }
 
+    private static String message(Throwable e) {
+        return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+    }
+
+    /** Result of removing one model across the runtime, ENR store and owning provider. */
+    private record RemovalOutcome(boolean unloaded, boolean ollamaRemoved,
+                                  boolean storeRemoved, String source) {
+    }
+
+    private boolean isManagedModel(ModelStore.StoredModel stored) {
+        Path dir = stored == null ? null : stored.manifest().directory();
+        return dir != null && dir.toAbsolutePath().normalize()
+                .startsWith(config.modelsDir().toAbsolutePath().normalize());
+    }
+
+    /** Owning Ollama name for a model, or empty when the model is ENR-native only. */
+    private String ollamaNameForRemoval(String id, ModelStore.StoredModel stored) {
+        if (stored != null) {
+            return isOllamaSource(stored.manifest().source()) ? stored.id() : "";
+        }
+        if (id == null || id.isBlank() || backendManager == null) {
+            return "";
+        }
+        for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+            if (info != null && info.name() != null
+                    && (info.name().equals(id)
+                        || canonicalTagName(info.name()).equals(canonicalTagName(id)))) {
+                return info.name();
+            }
+        }
+        for (String name : backendManager.ollamaModels()) {
+            if (name != null && ollamaRank(id, name) >= 0) {
+                return name;
+            }
+        }
+        return "";
+    }
+
+    private boolean ollamaRemovalAvailable() {
+        if (config.modelProviders() != null && config.modelProviders().has("ollama.endpoint")) {
+            return true;
+        }
+        return backendManager != null && backendManager.ollamaAvailable();
+    }
+
+    private void refreshBackendState() {
+        if (backendManager != null) {
+            try {
+                backendManager.probe();
+            } catch (RuntimeException e) {
+                log.warn("backend", "Backend refresh after model removal failed: " + message(e));
+            }
+        }
+    }
+
+    private boolean ollamaStillLists(String id) {
+        if (backendManager == null) {
+            return false;
+        }
+        for (ProviderClient.OllamaModelInfo info : backendManager.ollamaModelInfos()) {
+            if (info != null && info.name() != null
+                    && (info.name().equals(id)
+                        || canonicalTagName(info.name()).equals(canonicalTagName(id)))) {
+                return true;
+            }
+        }
+        for (String name : backendManager.ollamaModels()) {
+            if (name != null && canonicalTagName(name).equals(canonicalTagName(id))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Removes one model across every layer that can keep it selected: ENR runtime
+     * unload, owner-provider (Ollama) unregister/delete, ENR registry removal and
+     * artifact deletion. Managed native models delete their owned directory;
+     * escaped/external artifacts are deleted only when {@code force} is set.
+     */
+    private RemovalOutcome removeModelInternal(String id, boolean force) throws IOException {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Model id is required");
+        }
+        ModelStore.StoredModel stored = store.find(id);
+        String ollamaName = ollamaNameForRemoval(id, stored);
+        if (stored == null && ollamaName.isBlank()) {
+            throw new IllegalArgumentException("Model not installed: " + id);
+        }
+        boolean unloaded = false;
+        if (runtime.models().get(id) != null) {
+            runtime.unloadModel(id, true);
+            if (runtime.models().get(id) != null) {
+                throw new IllegalStateException("Model " + id
+                        + " is still loaded after forced unload");
+            }
+            unloaded = true;
+        }
+        boolean ollamaRemoved = false;
+        String ollamaError = "";
+        if (!ollamaName.isBlank() && force) {
+            ollamaError = deleteFromOllama(ollamaName);
+            if (ollamaError == null) {
+                ollamaRemoved = true;
+                refreshBackendState();
+                log.info("ollama", "Removed " + ollamaName + " through Ollama");
+            } else {
+                log.warn("ollama", "Could not remove " + ollamaName + " through Ollama ("
+                        + ollamaError + "); " + (stored != null
+                        ? "falling back to local artifact removal"
+                        : "refreshing Ollama state"));
+            }
+        }
+        if (stored == null) {
+            if (!force) {
+                throw new IllegalStateException("Refusing to remove externally managed model: "
+                        + id + " (use force to delete the source artifact)");
+            }
+            if (!ollamaRemoved) {
+                refreshBackendState();
+                if (ollamaStillLists(id)) {
+                    throw new IOException("Failed to remove Ollama model '" + id + "': "
+                            + (ollamaError.isBlank() ? "model still listed" : ollamaError));
+                }
+                ollamaRemoved = true;
+            }
+            return new RemovalOutcome(unloaded, ollamaRemoved, false, "ollama");
+        }
+        String source = stored.manifest().source() == null ? "" : stored.manifest().source();
+        ModelStore.StoredModel afterOllama = ollamaRemoved ? store.find(id) : stored;
+        boolean storeRemoved = false;
+        if (afterOllama != null) {
+            store.remove(id, force);
+            storeRemoved = true;
+        }
+        if (!ollamaRemoved && source.startsWith("ollama-registry")) {
+            deleteLocalOllamaManifest(stored, id);
+        }
+        if (storeRemoved && !isManagedModel(stored) && !ollamaRemoved) {
+            refreshBackendState();
+        }
+        return new RemovalOutcome(unloaded, ollamaRemoved, storeRemoved, source);
+    }
+
+    private void deleteLocalOllamaManifest(ModelStore.StoredModel stored, String id) {
+        try {
+            Path blobsDir = stored.manifest().directory();
+            Path root = blobsDir == null ? null : blobsDir.getParent();
+            if (root == null) {
+                return;
+            }
+            Path manifest = root.resolve("manifests")
+                    .resolve(OllamaArtifactResolver.manifestRelativePath(id));
+            if (Files.isRegularFile(manifest)) {
+                Files.deleteIfExists(manifest);
+                log.info("ollama", "Removed local Ollama manifest for " + id);
+            }
+        } catch (Exception e) {
+            log.warn("ollama", "Could not remove local Ollama manifest for " + id
+                    + ": " + message(e));
+        }
+    }
+
     public JsonObject removeModel(String id) throws IOException {
         return removeModel(id, false);
     }
 
     /**
-     * Removes a model. Always unloads it from the runtime first. With
+     * Removes a model: unloads it from the ENR runtime, removes it from its owning
+     * registry (Ollama when registered there) and deletes its artifact. With
      * {@code force}, externally discovered models are deleted from their source
-     * (Ollama-discovered models are removed through Ollama when it is available;
-     * otherwise the artifact file is deleted directly).
+     * (Ollama models through Ollama when available, otherwise the local artifact;
+     * unrelated files are not touched).
      */
     public JsonObject removeModel(String id, boolean force) throws IOException {
-        if (runtime.models().get(id) != null) {
-            runtime.unloadModel(id, true);
-        }
-        ModelStore.StoredModel stored = store.find(id);
-        boolean ollamaDiscovered = stored != null && stored.manifest().source() != null
-                && stored.manifest().source().startsWith("ollama");
-        if (force && ollamaDiscovered) {
-            String error = deleteFromOllama(id);
-            if (error == null) {
-                log.info("ollama", "Removed " + id + " through Ollama");
-                if (store.find(id) == null) {
-                    return listModels();
-                }
-            } else {
-                log.warn("ollama", "Could not remove " + id + " through Ollama ("
-                        + error + "); deleting the discovered artifact directly");
-            }
-        }
-        store.remove(id, force);
+        removeModelInternal(id, force);
         return listModels();
     }
 
-    /** Best-effort Ollama model deletion; returns null on success. */
+    /** Best-effort Ollama model unload+deletion; returns null on success. */
     private String deleteFromOllama(String id) {
-        if (backendManager == null || !backendManager.ollamaAvailable()) {
+        if (id == null || id.isBlank()) {
+            return "missing Ollama model id";
+        }
+        if (!ollamaRemovalAvailable()) {
             return "Ollama is not available";
         }
+        if (migrationCoordinator == null) {
+            return "Ollama client is unavailable";
+        }
         try {
-            JsonObject body = new JsonObject();
-            body.put("model", id);
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(backendManager.endpoint() + "/api/delete"))
-                    .header("Content-Type", "application/json")
-                    .timeout(java.time.Duration.ofSeconds(30))
-                    .method("DELETE", HttpRequest.BodyPublishers.ofString(Json.write(body, false)))
-                    .build();
-            HttpResponse<String> response = HttpClient.newHttpClient()
-                    .send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                return null;
+            OllamaApiClient ollama = migrationCoordinator.ollamaClient();
+            try {
+                if (ollama.isRunning(id)) {
+                    ollama.unload(id);
+                }
+            } catch (IOException e) {
+                // Endpoints without /api/ps still accept delete; Ollama releases the model.
+                log.info("ollama", "Loaded-state probe before removal failed for " + id
+                        + ": " + message(e));
             }
-            return "HTTP " + response.statusCode() + " " + response.body();
+            ollama.delete(id);
+            return null;
         } catch (Exception e) {
-            return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            return message(e);
         }
     }
 
@@ -2493,7 +3016,11 @@ public final class EnrManager implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
+        if (migrationCoordinator != null) {
+            migrationCoordinator.close();
+        }
         modelManagement.close();
+        shardedDownloads.close();
         downloads.close();
         backendManager.close();
         providerClient.close();

@@ -1,0 +1,35 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+=== CYCLE 0 ===
+Dec 24, 2026 9:25:05 AM ai.enr.runtime.ModelManager load
+INFO: Hybrid plan for dense: PARTIAL_GPU policy=HYBRID gpuWeights=1064960 hostWeights=13480493056 expertCache=0 kv=4294967296 kvPlacement=GPU_RESIDENT kvGpu=4294967296 kvHost=0 kvGpuLayers=32 workspace=42467328
+Dec 24, 2026 9:25:05 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model dense from /usr/share/ollama/.ollama/models/blobs/sha256-398b52f33677f7c2ea336f385fe1c8a60899d17150cbaed7a00c71fcc7f56a3f on backend hybrid[cuda+cpu] (6740512768 params, 25713 MB)
+LOADED ms=644 backend=hybrid[cuda+cpu] plan=PARTIAL_GPU gpuW=1064960 hostW=13480493056 cache=0 kv=4294967296 tensors=291
+metrics0={"counters":{},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":0,"host_to_device_transfers":0,"host_to_device_nanos":0,"device_to_host_bytes":0,"device_to_host_transfers":0,"device_to_host_nanos":0,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":4096,"active_allocations":0,"allocation_failures":0,"device_kv_allocations":0,"device_kv_frees":0,"device_kv_uploads":0,"device_kv_upload_bytes":0,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0,"host_to_device_failures":0,"device_to_host_failures":0,"device_to_device_failures":0,"transfer_failures":0,"host_to_device_bytes_per_second":0,"device_to_host_bytes_per_second":0}}
+INFER ms=19286
+text= is Paris
+tokens=[317, 8873]
+promptTokens=4 generated=2 reason=MAX_TOKENS_REACHED err=null
+prefillMs=16743.820152 decodeMs=2508.242267 ttft=16746.379263
+metrics1={"counters":{"cpu_host_resident_quantized_ops":450,"gpu_other_ops":226},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":39895040,"host_to_device_transfers":740,"host_to_device_nanos":25672437,"device_to_host_bytes":21282816,"device_to_host_transfers":354,"device_to_host_nanos":8435757,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":268484608,"active_allocations":0,"allocation_failures":0,"device_kv_allocations":64,"device_kv_frees":64,"device_kv_uploads":128,"device_kv_upload_bytes":5242880,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0,"host_to_device_failures":0,"device_to_host_failures":0,"device_to_device_failures":0,"transfer_failures":0,"host_to_device_bytes_per_second":1554002839,"device_to_host_bytes_per_second":2522929003}}
+Dec 24, 2026 9:25:24 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model dense (compute backend released)
+UNLOADED
+HEAP usedMiB=22 committedMiB=160 maxMiB=32768
+=== CYCLE 1 ===
+Dec 24, 2026 9:25:25 AM ai.enr.runtime.ModelManager load
+INFO: Hybrid plan for dense: PARTIAL_GPU policy=HYBRID gpuWeights=1064960 hostWeights=13480493056 expertCache=0 kv=4294967296 kvPlacement=GPU_RESIDENT kvGpu=4294967296 kvHost=0 kvGpuLayers=32 workspace=42467328
+Dec 24, 2026 9:25:25 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model dense from /usr/share/ollama/.ollama/models/blobs/sha256-398b52f33677f7c2ea336f385fe1c8a60899d17150cbaed7a00c71fcc7f56a3f on backend hybrid[cuda+cpu] (6740512768 params, 25713 MB)
+LOADED ms=111 backend=hybrid[cuda+cpu] plan=PARTIAL_GPU gpuW=1064960 hostW=13480493056 cache=0 kv=4294967296 tensors=291
+metrics0={"counters":{},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":0,"host_to_device_transfers":0,"host_to_device_nanos":0,"device_to_host_bytes":0,"device_to_host_transfers":0,"device_to_host_nanos":0,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":0,"active_allocations":0,"allocation_failures":0,"device_kv_allocations":0,"device_kv_frees":0,"device_kv_uploads":0,"device_kv_upload_bytes":0,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0,"host_to_device_failures":0,"device_to_host_failures":0,"device_to_device_failures":0,"transfer_failures":0,"host_to_device_bytes_per_second":0,"device_to_host_bytes_per_second":0}}
+INFER ms=16280
+text= is Paris
+tokens=[317, 8873]
+promptTokens=4 generated=2 reason=MAX_TOKENS_REACHED err=null
+prefillMs=15006.176784 decodeMs=1266.190115 ttft=15006.813034
+metrics1={"counters":{"cpu_host_resident_quantized_ops":450,"gpu_other_ops":226},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":65,"planned_host_resident_tensors":226,"planned_expert_streamed_tensors":0,"gpu_backend_metrics":{"host_to_device_bytes":39895040,"host_to_device_transfers":740,"host_to_device_nanos":15881664,"device_to_host_bytes":21282816,"device_to_host_transfers":354,"device_to_host_nanos":5222004,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":268484608,"active_allocations":0,"allocation_failures":0,"device_kv_allocations":64,"device_kv_frees":64,"device_kv_uploads":128,"device_kv_upload_bytes":5242880,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0,"host_to_device_failures":0,"device_to_host_failures":0,"device_to_device_failures":0,"transfer_failures":0,"host_to_device_bytes_per_second":2512018891,"device_to_host_bytes_per_second":4075603159}}
+Dec 24, 2026 9:25:41 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model dense (compute backend released)
+UNLOADED
+HEAP usedMiB=21 committedMiB=112 maxMiB=32768

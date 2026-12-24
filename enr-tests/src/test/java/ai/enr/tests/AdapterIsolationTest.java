@@ -10,7 +10,7 @@ import ai.enr.inference.arch.LlamaLayoutAdapter;
 import ai.enr.inference.arch.Qwen2Adapter;
 import ai.enr.inference.arch.Qwen3Adapter;
 import ai.enr.inference.arch.Qwen35Adapter;
-import ai.enr.inference.arch.Qwen4ExpAdapter;
+import ai.enr.inference.arch.Qwen4Adapter;
 import ai.enr.inference.arch.RuntimeCapabilities;
 import org.junit.jupiter.api.Test;
 
@@ -212,7 +212,7 @@ class AdapterIsolationTest {
         List<ArchitectureAdapter> adapters = List.of(
                 new Llama3Adapter(), new Qwen2Adapter(), new Qwen3Adapter(),
                 new LlamaLayoutAdapter(), new Qwen35Adapter(),
-                new Qwen4ExpAdapter(), new DeepSeekAdapter());
+                new Qwen4Adapter(), new DeepSeekAdapter());
         return adapters.stream().filter(a -> a.recognizes(family)).count();
     }
 

@@ -106,7 +106,7 @@ public final class EnrRuntime {
         }
     }
 
-    private final RuntimeConfig config;
+    private volatile RuntimeConfig config;
     private final ModelManager modelManager;
     private final SessionManager sessionManager;
     private final Metrics metrics = new Metrics();
@@ -159,6 +159,15 @@ public final class EnrRuntime {
         return config;
     }
 
+    /** Updates runtime placement configuration (owned by the ENR configuration authority). */
+    public void updateConfig(RuntimeConfig updated) {
+        if (updated == null) {
+            return;
+        }
+        this.config = updated;
+        modelManager.updateConfig(updated);
+    }
+
     public ModelManager models() {
         return modelManager;
     }
@@ -180,7 +189,7 @@ public final class EnrRuntime {
     }
 
     public ModelInstance loadModel(Path path) throws Exception {
-        return modelManager.load(path, config.preferredBackend());
+        return modelManager.load(path, null);
     }
 
     /** Loads a model under an explicit catalog identity (id ≠ blob filename). */

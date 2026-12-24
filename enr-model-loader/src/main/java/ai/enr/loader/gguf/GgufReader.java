@@ -104,18 +104,33 @@ public final class GgufReader {
         }
     }
 
-    public LoadedModel read(Path path, boolean verifyChecksums) throws LoadException {
+    /** One tensor's location within a (possibly split) GGUF file set. */
+    private record TensorInfo(String name, long[] dims, int ggmlType, long offset,
+                              Path shardPath, long shardDataStart, long shardFileSize) {
+    }
+
+    /** Parsed header (metadata + tensor infos) of a single GGUF file. */
+    private record HeaderRead(Map<String, Object> kv, List<TensorInfo> infos, int version,
+                              long alignment, int splitNo, int splitCount, int splitTensorsCount) {
+    }
+
+    /**
+     * Reads one GGUF file's metadata and tensor-info table and computes its
+     * tensor data section start and file size. Used for the first file and,
+     * when {@code split.count > 1}, for every additional shard.
+     */
+    private HeaderRead readFileHeader(Path path) throws LoadException, IOException {
         try (InputStream fis = Files.newInputStream(path);
              BufferedInputStream bis = new BufferedInputStream(fis, 1 << 16)) {
             LittleEndian in = new LittleEndian(bis);
-
             int magic = in.readInt();
             if (magic != 0x46554747) { // "GGUF" little-endian
                 throw new LoadException("Not a GGUF file (bad magic): " + path);
             }
             int version = in.readInt();
             if (version < 2 || version > 3) {
-                throw new LoadException("Unsupported GGUF version " + version + " (supported: 2, 3)");
+                throw new LoadException("Unsupported GGUF version " + version
+                        + " (supported: 2, 3): " + path);
             }
             long tensorCount = in.readLong();
             long kvCount = in.readLong();
@@ -131,25 +146,16 @@ public final class GgufReader {
                     throw new LoadException("Duplicate GGUF metadata key: " + key);
                 }
                 int type = in.readInt();
-                Object value = readValue(in, type);
-                kv.put(key, value);
+                kv.put(key, readValue(in, type));
             }
 
-            String archFamily = kvString(kv, "general.architecture", "unknown");
-            String prefix = metadataPrefix(archFamily);
-            if (prefix == null) {
-                throw new LoadException("Unsupported GGUF architecture family: '" + archFamily
-                        + "'" + unsupportedFamilyHint(archFamily)
-                        + " (supported: " + supportedFamilies() + ")");
+            long alignment = kvLong(kv, "general.alignment", 32);
+            if (alignment <= 0 || (alignment & (alignment - 1)) != 0) {
+                throw new LoadException("Invalid GGUF alignment " + alignment
+                        + " (must be a positive power of two)");
             }
-            prefix = resolveMetadataPrefix(kv, prefix, archFamily);
 
-            Architecture architecture = parseArchitecture(kv, prefix, archFamily);
-            TokenizerInfo tokenizer = parseTokenizer(kv, prefix);
-
-            record TensorInfo(String name, long[] dims, int ggmlType, long offset) {
-            }
-            List<TensorInfo> infos = new ArrayList<>();
+            List<TensorInfo> infos = new ArrayList<>((int) tensorCount);
             Set<String> tensorNames = new HashSet<>();
             for (long i = 0; i < tensorCount; i++) {
                 String name = in.readString();
@@ -194,7 +200,82 @@ public final class GgufReader {
                         }
                     }
                 }
-                infos.add(new TensorInfo(name, dims, ggmlType, offset));
+                infos.add(new TensorInfo(name, dims, ggmlType, offset, path, 0L, 0L));
+            }
+
+            long dataSectionStart = infos.isEmpty() ? in.position() : alignUp(in.position(), alignment);
+            long fileSize = Files.size(path);
+            if (dataSectionStart < 0 || dataSectionStart > fileSize) {
+                throw new LoadException("GGUF tensor data section start " + dataSectionStart
+                        + " is outside file size " + fileSize);
+            }
+
+            List<TensorInfo> owned = new ArrayList<>(infos.size());
+            for (TensorInfo info : infos) {
+                owned.add(new TensorInfo(info.name, info.dims, info.ggmlType, info.offset,
+                        path, dataSectionStart, fileSize));
+            }
+
+            return new HeaderRead(kv, owned, version, alignment,
+                    GgufSplit.splitNo(kv), GgufSplit.splitCount(kv), GgufSplit.splitTensorsCount(kv));
+        }
+    }
+
+    public LoadedModel read(Path path, boolean verifyChecksums) throws LoadException {
+        try {
+            HeaderRead main = readFileHeader(path);
+
+            Map<String, Object> kv = main.kv;
+            String archFamily = kvString(kv, "general.architecture", "unknown");
+            String prefix = metadataPrefix(archFamily);
+            if (prefix == null) {
+                throw new LoadException("Unsupported GGUF architecture family: '" + archFamily
+                        + "'" + unsupportedFamilyHint(archFamily)
+                        + " (supported: " + supportedFamilies() + ")");
+            }
+            prefix = resolveMetadataPrefix(kv, prefix, archFamily);
+
+            Architecture architecture = parseArchitecture(kv, prefix, archFamily);
+            TokenizerInfo tokenizer = parseTokenizer(kv, prefix);
+
+            // Reassemble split (sharded) GGUF files into one logical model. Each
+            // tensor is owned by exactly one shard; tensors are never
+            // concatenated as ordinary bytes.
+            List<TensorInfo> infos = new ArrayList<>(main.infos);
+            if (main.splitCount > 1) {
+                if (main.splitNo != 0) {
+                    throw new LoadException("GGUF split must be loaded from the first shard (split.no="
+                            + main.splitNo + "): " + path);
+                }
+                List<Path> shards = GgufSplit.discoverShards(path, main.splitCount);
+                Set<String> seen = new HashSet<>();
+                for (TensorInfo info : infos) {
+                    seen.add(info.name);
+                }
+                for (int shardIdx = 1; shardIdx < shards.size(); shardIdx++) {
+                    HeaderRead shard = readFileHeader(shards.get(shardIdx));
+                    if (shard.splitCount != main.splitCount) {
+                        throw new LoadException("GGUF split count mismatch in shard "
+                                + shards.get(shardIdx) + ": expected " + main.splitCount
+                                + ", got " + shard.splitCount);
+                    }
+                    if (shard.splitNo != shardIdx) {
+                        throw new LoadException("GGUF split index mismatch in shard "
+                                + shards.get(shardIdx) + ": expected " + shardIdx
+                                + ", got " + shard.splitNo);
+                    }
+                    for (TensorInfo info : shard.infos) {
+                        if (!seen.add(info.name)) {
+                            throw new LoadException("Duplicate GGUF tensor across shards: " + info.name);
+                        }
+                        infos.add(info);
+                    }
+                }
+                int expected = main.splitTensorsCount;
+                if (expected > 0 && infos.size() != expected) {
+                    throw new LoadException("GGUF split.tensors.count mismatch: expected " + expected
+                            + " tensors, found " + infos.size());
+                }
             }
 
             // Tied embeddings: llama-family models without a separate
@@ -210,18 +291,7 @@ public final class GgufReader {
                 architecture.embeddingTied(true);
             }
 
-            long alignment = kvLong(kv, "general.alignment", 32);
-            if (alignment <= 0 || (alignment & (alignment - 1)) != 0) {
-                throw new LoadException("Invalid GGUF alignment " + alignment
-                        + " (must be a positive power of two)");
-            }
-            long tensorDataSectionStart = infos.isEmpty()
-                    ? in.position() : alignUp(in.position(), alignment);
-            long fileSize = Files.size(path);
-            if (tensorDataSectionStart < 0 || tensorDataSectionStart > fileSize) {
-                throw new LoadException("GGUF tensor data section start " + tensorDataSectionStart
-                        + " is outside file size " + fileSize);
-            }
+            long alignment = main.alignment;
 
             List<TensorEntry> tensors = new ArrayList<>();
             for (int i = 0; i < infos.size(); i++) {
@@ -255,10 +325,11 @@ public final class GgufReader {
                 }
                 long dataOffset;
                 try {
-                    dataOffset = Math.addExact(tensorDataSectionStart, info.offset);
+                    dataOffset = Math.addExact(info.shardDataStart, info.offset);
                 } catch (ArithmeticException e) {
                     throw new LoadException("GGUF tensor " + info.name + " data offset overflows");
                 }
+                long fileSize = info.shardFileSize;
                 if (dataOffset < 0 || dataOffset >= fileSize) {
                     throw new LoadException("GGUF tensor " + info.name + " has invalid data offset " + dataOffset);
                 }
@@ -270,10 +341,11 @@ public final class GgufReader {
                 String canonicalName = info.name;
                 long[] canonicalShape = canonicalShape(info.name, info.dims);
                 boolean transpose = needsTranspose(info.name, info.dims);
+                Path shardPath = info.shardPath;
 
                 TensorStore store;
                 if (ggmlType == GgufQuant.GGML_TYPE_F32) {
-                    store = TensorStores.mmapLittleEndian(path, dataOffset, elementCount,
+                    store = TensorStores.mmapLittleEndian(shardPath, dataOffset, elementCount,
                             TensorStores.DTypeLe.F32);
                     if (transpose) {
                         store = TensorStores.transpose(store, info.dims[1], info.dims[0]);
@@ -282,31 +354,24 @@ public final class GgufReader {
                     // Quantized 2D weight: keep packed, laid out [dims[1]][dims[0]]
                     // (output-major), consumed directly by the quantized matmul.
                     if (requiresRowMapping(ggmlType, elementCount)) {
-                        // Tensor whose packed payload cannot even fit a Java byte[]
-                        // (e.g. the ~14 GB Qwen4 PLE table): allow only lazy per-row
-                        // access so it is never materialized as a whole. Large but
-                        // byte[]-representable weights (e.g. MiMo's 1.08 GB Q8_0
-                        // embedding/output matrices) stay on the packed quantized
-                        // path so matmulQuantized can consume them.
-                        store = TensorStores.rowMapped(path, dataOffset, ggmlType, elementCount,
+                        store = TensorStores.rowMapped(shardPath, dataOffset, ggmlType, elementCount,
                                 (int) info.dims[1], (int) info.dims[0]);
                     } else {
-                        store = TensorStores.quantized(path, dataOffset, ggmlType, elementCount,
+                        store = TensorStores.quantized(shardPath, dataOffset, ggmlType, elementCount,
                                 (int) info.dims[1], (int) info.dims[0], transpose);
                     }
                 } else if (GgufQuant.isSupported(ggmlType)) {
                     // 3-D quantized tensor (e.g. MoE expert weights): keep the packed
-                    // blocks and expose per-expert 2-D views on demand, so a 30B+
-                    // expert model is never expanded to F32 as a whole.
-                    store = TensorStores.packed(path, dataOffset, ggmlType, elementCount);
+                    // blocks and expose per-expert 2-D views on demand.
+                    store = TensorStores.packed(shardPath, dataOffset, ggmlType, elementCount);
                 } else {
                     final int type = ggmlType;
                     final long offset = dataOffset;
                     final long count = elementCount;
-                    store = TensorStores.lazy(() -> GgufQuant.readAndDequantize(path, offset, type, count));
+                    store = TensorStores.lazy(() -> GgufQuant.readAndDequantize(shardPath, offset, type, count));
                 }
                 TensorEntry entry = new TensorEntry(i, canonicalName, dtype, canonicalShape, 0,
-                        dataOffset, compressedSize, uncompressedSize, 0, "", store);
+                        dataOffset, compressedSize, uncompressedSize, 0, "", store, ggmlType);
                 tensors.add(entry);
 
                 if (verifyChecksums && ggmlType == GgufQuant.GGML_TYPE_F32) {
@@ -316,9 +381,9 @@ public final class GgufReader {
 
             architecture.validate();
             String name = kvString(kv, "general.name", fileNameOf(path));
-            ModelFormat format = version == 3 ? ModelFormat.GGUF_V3 : ModelFormat.GGUF_V2;
-            return new LoadedModel(format, String.valueOf(version), name, 0, "",
-                    architecture, tokenizer, Map.of("gguf_version", String.valueOf(version)), tensors);
+            ModelFormat format = main.version == 3 ? ModelFormat.GGUF_V3 : ModelFormat.GGUF_V2;
+            return new LoadedModel(format, String.valueOf(main.version), name, 0, "",
+                    architecture, tokenizer, Map.of("gguf_version", String.valueOf(main.version)), tensors);
         } catch (LoadException e) {
             throw e;
         } catch (IOException e) {

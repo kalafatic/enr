@@ -19,7 +19,14 @@ public record RuntimeConfig(
         int defaultMaxTokens,
         int sessionIdleTimeoutSeconds,
         int requestTimeoutSeconds,
-        boolean enableMetrics) {
+        boolean enableMetrics,
+        String placementPolicy,
+        long gpuReserveBytes,
+        long gpuBudgetBytes,
+        long expertCacheBytes,
+        String kvPlacement,
+        int hybridContextTokens,
+        int hybridBatchSize) {
 
     public static Builder builder() {
         return new Builder();
@@ -27,6 +34,20 @@ public record RuntimeConfig(
 
     public static RuntimeConfig defaults() {
         return new Builder().build();
+    }
+
+    /** Returns a copy with placement/hybrid settings replaced (all other fields preserved). */
+    public RuntimeConfig withHybridPlacement(String placementPolicy, long gpuReserveBytes,
+                                             long gpuBudgetBytes, long expertCacheBytes,
+                                             String kvPlacement, int hybridContextTokens,
+                                             int hybridBatchSize) {
+        return new RuntimeConfig(host, port, modelDirectories, preferredBackend,
+                allowCudaFallback, cpuMemoryLimitBytes, cudaMemoryLimitBytes,
+                maxConcurrentSessions, defaultMaxTokens, sessionIdleTimeoutSeconds,
+                requestTimeoutSeconds, enableMetrics,
+                placementPolicy == null ? "" : placementPolicy.strip(), gpuReserveBytes,
+                gpuBudgetBytes, expertCacheBytes, kvPlacement, hybridContextTokens,
+                hybridBatchSize);
     }
 
     public static final class Builder {
@@ -42,6 +63,13 @@ public record RuntimeConfig(
         private int sessionIdleTimeoutSeconds = 1800;
         private int requestTimeoutSeconds = 300;
         private boolean enableMetrics = true;
+        private String placementPolicy = "";
+        private long gpuReserveBytes = 512L << 20;
+        private long gpuBudgetBytes = 0L;
+        private long expertCacheBytes = 4L << 30;
+        private String kvPlacement = "auto";
+        private int hybridContextTokens = 0;
+        private int hybridBatchSize = 0;
 
         public Builder host(String host) {
             this.host = host;
@@ -109,11 +137,48 @@ public record RuntimeConfig(
             return this;
         }
 
+        public Builder placementPolicy(String policy) {
+            this.placementPolicy = policy == null ? "" : policy.strip();
+            return this;
+        }
+
+        public Builder gpuReserveBytes(long bytes) {
+            this.gpuReserveBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder gpuBudgetBytes(long bytes) {
+            this.gpuBudgetBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder expertCacheBytes(long bytes) {
+            this.expertCacheBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder kvPlacement(String placement) {
+            this.kvPlacement = placement == null || placement.isBlank() ? "auto" : placement.strip();
+            return this;
+        }
+
+        public Builder hybridContextTokens(int tokens) {
+            this.hybridContextTokens = Math.max(0, tokens);
+            return this;
+        }
+
+        public Builder hybridBatchSize(int batch) {
+            this.hybridBatchSize = Math.max(0, batch);
+            return this;
+        }
+
         public RuntimeConfig build() {
             return new RuntimeConfig(host, port, List.copyOf(modelDirectories), preferredBackend,
                     allowCudaFallback, cpuMemoryLimitBytes, cudaMemoryLimitBytes,
                     maxConcurrentSessions, defaultMaxTokens, sessionIdleTimeoutSeconds,
-                    requestTimeoutSeconds, enableMetrics);
+                    requestTimeoutSeconds, enableMetrics, placementPolicy, gpuReserveBytes,
+                    gpuBudgetBytes, expertCacheBytes, kvPlacement, hybridContextTokens,
+                    hybridBatchSize);
         }
     }
 }

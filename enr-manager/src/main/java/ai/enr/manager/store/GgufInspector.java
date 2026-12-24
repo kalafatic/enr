@@ -1,6 +1,7 @@
 package ai.enr.manager.store;
 
 import ai.enr.core.gguf.GgufQuant;
+import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 
 import java.io.BufferedInputStream;
@@ -70,6 +71,9 @@ public final class GgufInspector {
             int dominantType = -1;
             int dominantCount = 0;
             Map<Integer, Integer> typeCounts = new LinkedHashMap<>();
+            Map<Integer, Integer> allTypeCounts = new LinkedHashMap<>();
+            Map<Integer, Integer> matrixTypeCounts = new LinkedHashMap<>();
+            Set<Integer> unsupportedTypes = new java.util.TreeSet<>();
             Set<String> tensorNames = new HashSet<>();
             for (long i = 0; i < tensorCount; i++) {
                 String name = in.readString();
@@ -104,6 +108,13 @@ public final class GgufInspector {
                     throw new IOException("GGUF tensor " + name + " has negative offset " + offset);
                 }
                 totalElements += elements;
+                allTypeCounts.merge(ggmlType, 1, Integer::sum);
+                if (nDims >= 2) {
+                    matrixTypeCounts.merge(ggmlType, 1, Integer::sum);
+                }
+                if (ggmlType != GgufQuant.GGML_TYPE_F32 && !GgufQuant.isSupported(ggmlType)) {
+                    unsupportedTypes.add(ggmlType);
+                }
                 if (ggmlType != GgufQuant.GGML_TYPE_F32) {
                     int count = typeCounts.merge(ggmlType, 1, Integer::sum);
                     if (count > dominantCount) {
@@ -112,12 +123,16 @@ public final class GgufInspector {
                     }
                 }
             }
-            return toJson(kv, version, tensorCount, totalElements, dominantType);
+            return toJson(kv, version, tensorCount, totalElements, dominantType,
+                    allTypeCounts, matrixTypeCounts, unsupportedTypes);
         }
     }
 
     private static JsonObject toJson(Map<String, Object> kv, int version, long tensorCount,
-                                     long totalElements, int dominantType) {
+                                     long totalElements, int dominantType,
+                                     Map<Integer, Integer> allTypeCounts,
+                                     Map<Integer, Integer> matrixTypeCounts,
+                                     Set<Integer> unsupportedTypes) {
         String architecture = kvString(kv, "general.architecture");
         String prefix = metadataPrefix(architecture);
         long contextLength = kvLong(kv, prefix + ".context_length",
@@ -146,6 +161,21 @@ public final class GgufInspector {
         meta.put("block_count", blockCount);
         meta.put("feed_forward_length", feedForwardLength);
         meta.put("vocab_size", vocabSize);
+        JsonObject allTypes = new JsonObject();
+        for (Map.Entry<Integer, Integer> e : allTypeCounts.entrySet()) {
+            allTypes.put(fileTypeLabel(e.getKey()), e.getValue());
+        }
+        meta.put("tensor_types", allTypes);
+        JsonObject matrixTypes = new JsonObject();
+        for (Map.Entry<Integer, Integer> e : matrixTypeCounts.entrySet()) {
+            matrixTypes.put(fileTypeLabel(e.getKey()), e.getValue());
+        }
+        meta.put("matrix_weight_types", matrixTypes);
+        JsonArray unsupported = new JsonArray();
+        for (Integer type : unsupportedTypes) {
+            unsupported.add(fileTypeLabel(type));
+        }
+        meta.put("unsupported_tensor_types", unsupported);
         return meta;
     }
 
@@ -176,6 +206,8 @@ public final class GgufInspector {
             case GgufQuant.GGML_TYPE_Q4_K -> "Q4_K";
             case GgufQuant.GGML_TYPE_Q5_K -> "Q5_K";
             case GgufQuant.GGML_TYPE_Q6_K -> "Q6_K";
+            case GgufQuant.GGML_TYPE_IQ4_NL -> "IQ4_NL";
+            case GgufQuant.GGML_TYPE_BF16 -> "BF16";
             default -> fileType >= 0 ? "type-" + fileType : "";
         };
     }

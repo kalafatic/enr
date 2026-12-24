@@ -245,6 +245,11 @@ function renderOverview(container) {
     ["Revision", cfg.working.revision],
     ["Preferred backend", rt.preferredBackend],
     ["Preferred backend policy", rt.gpuAllocationPolicy],
+    ["Placement policy", rt.placementPolicy],
+    ["KV placement", rt.kvPlacement],
+    ["GPU reserve / budget bytes", String(rt.gpuReserveBytes ?? "—") + " / " + String(rt.gpuBudgetBytes ?? "—")],
+    ["Expert cache bytes", rt.expertCacheBytes],
+    ["Hybrid context / batch", String(rt.hybridContextTokens ?? "—") + " / " + String(rt.hybridBatchSize ?? "—")],
     ["Concurrent requests", rt.maxConcurrentRequests],
     ["Resident model limit", rt.maxResidentModels],
     ["CPU threads", rt.cpuThreads],
@@ -387,6 +392,24 @@ function renderContext(container) {
   const loaded = cfg.diagnostics?.effectiveModels || [];
   s.append(kvTable(loaded.map((m) => [m.model, m.requestedContext, m.effectiveContext, m.outputReservation, m.availableInputContext, m.maxContext, m.status, m.reason]),
     ["Model", "Requested", "Effective", "Output reserve", "Available input", "Model max", "Status", "Reason"]));
+  container.append(s);
+}
+
+function renderRuntimeSettings(container) {
+  const s = section("Runtime & Placement", "Placement policy (GPU_FIRST, CPU_FIRST, HYBRID, AUTO), KV placement (auto/host/gpu/hybrid), GPU reserve and budget, expert cache budget, and hybrid context/batch limits. Changes are applied to subsequent model loads through the ENR configuration authority.");
+  const grid = el("div", { class: "cfg-grid" });
+  renderValueForm(grid, cfg.working.runtime || {}, ["runtime"], render);
+  s.append(grid);
+  const notes = kvTable([
+    ["Placement policy", "cuda | cpu | auto | hybrid | gpu_first | cpu_first"],
+    ["KV placement", "auto | host | gpu | hybrid"],
+    ["GPU reserve bytes", "Device memory kept free for runtime/allocator (non-negative)"],
+    ["GPU budget bytes", "Upper cap on usable GPU budget; 0 = actual free device memory"],
+    ["Expert cache bytes", "Bounded device LRU cache for streamed MoE experts; 0 disables GPU expert cache"],
+    ["Hybrid context / batch", "0 = default context/batch planning limits"],
+  ], ["Setting", "Meaning"]);
+  s.append(el("h3", { text: "Placement settings reference" }));
+  s.append(notes);
   container.append(s);
 }
 
@@ -562,6 +585,7 @@ function render() {
     case "models": renderModels(container); break;
     case "providers": renderProviders(container); break;
     case "context": renderContext(container); break;
+    case "runtime": renderRuntimeSettings(container); break;
     case "inference": renderInference(container); break;
     case "tools": renderTools(container); break;
     case "profiles": renderProfiles(container); break;

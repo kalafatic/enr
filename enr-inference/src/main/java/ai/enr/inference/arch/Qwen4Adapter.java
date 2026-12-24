@@ -7,12 +7,18 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Adapter for Qwen4 ({@code qwen4exp}): hybrid Gated DeltaNet + gated attention,
- * 256-expert top-k MoE, hyper-connections, per-layer n-gram embeddings (PLE),
- * attention indexer/compression, and MTP. Reuses the same base parse as
- * {@link Qwen35Adapter} and the shared engine.
+ * Dedicated adapter for Qwen4 ({@code qwen4exp}): hybrid Gated DeltaNet +
+ * gated attention, 256-expert top-k MoE, hyper-connections, per-layer n-gram
+ * embeddings (PLE), attention indexer/compression, and an optional MTP head.
+ *
+ * <p>Qwen4 is <em>not</em> implemented as an extension of {@link Qwen3Adapter},
+ * {@link Qwen35Adapter}, or through Qwen3/Qwen35 conditional branches; this
+ * class implements {@link ArchitectureAdapter} directly and selects the
+ * dedicated {@link ExecutorKind#QWEN4} executor. It shares only the
+ * package-private {@link QwenHybrid} metadata parser (composition, not
+ * inheritance), mirroring {@link Qwen35Adapter}.
  */
-public final class Qwen4ExpAdapter implements ArchitectureAdapter {
+public final class Qwen4Adapter implements ArchitectureAdapter {
 
     @Override
     public String id() {

@@ -1,5 +1,8 @@
 package ai.enr.runtime;
 
+import ai.enr.compute.DeviceKvBackend;
+import ai.enr.core.json.JsonArray;
+import ai.enr.core.json.JsonObject;
 import ai.enr.inference.session.InferenceSession;
 
 import java.util.Comparator;
@@ -35,7 +38,9 @@ public final class SessionManager {
             }
         }
         try {
-            InferenceSession session = new InferenceSession(modelId, model.transformer().config());
+            DeviceKvBackend kvBackend = model.backend() instanceof DeviceKvBackend d ? d : null;
+            InferenceSession session = new InferenceSession(modelId, model.transformer().config(),
+                    kvBackend, model.kvPlacement(), model.kvGpuLayers());
             sessions.put(session.id(), session);
             model.beginSession();
             return session;
@@ -104,5 +109,59 @@ public final class SessionManager {
 
     public Map<String, InferenceSession> all() {
         return new ConcurrentHashMap<>(sessions);
+    }
+
+    /**
+     * Actual KV-cache placement and memory usage across live sessions, grouped
+     * per session and aggregated. Values come from each session's live
+     * {@link ai.enr.inference.KVCache#metrics()}.
+     */
+    public JsonObject kvMetrics() {
+        return kvMetrics(null);
+    }
+
+    public JsonObject kvMetricsForModel(String modelId) {
+        return kvMetrics(modelId);
+    }
+
+    private JsonObject kvMetrics(String modelId) {
+        JsonArray entries = new JsonArray();
+        long gpuBytes = 0;
+        long hostBytes = 0;
+        long allocatedBytes = 0;
+        long gpuLayers = 0;
+        long hostLayers = 0;
+        long sessionsWithDevice = 0;
+        for (InferenceSession session : list()) {
+            if (modelId != null && !modelId.equals(session.modelId())) {
+                continue;
+            }
+            JsonObject kv = session.kvCache().metrics();
+            JsonObject entry = new JsonObject();
+            entry.put("session_id", session.id());
+            entry.put("model", session.modelId());
+            entry.put("kv", kv);
+            entries.add(entry);
+            long gb = kv.getLong("gpu_bytes", 0L);
+            long hb = kv.getLong("host_bytes", 0L);
+            gpuBytes += gb;
+            hostBytes += hb;
+            allocatedBytes += kv.getLong("allocated_bytes", 0L);
+            gpuLayers += kv.getLong("gpu_layers", 0L);
+            hostLayers += kv.getLong("host_layers", 0L);
+            if (gb > 0) {
+                sessionsWithDevice++;
+            }
+        }
+        JsonObject out = new JsonObject();
+        out.put("sessions", entries);
+        out.put("session_count", entries.size());
+        out.put("gpu_bytes", gpuBytes);
+        out.put("host_bytes", hostBytes);
+        out.put("allocated_bytes", allocatedBytes);
+        out.put("gpu_layers", gpuLayers);
+        out.put("host_layers", hostLayers);
+        out.put("sessions_with_device_kv", sessionsWithDevice);
+        return out;
     }
 }

@@ -8,8 +8,9 @@ import java.util.List;
 
 /**
  * Immutable snapshot of a download job. Progress is computed from the actual
- * provider-reported byte counters (sum of layer totals and completions), never
- * by averaging per-layer percentages.
+ * provider-reported byte counters (sum of layer/file totals and completions),
+ * never by averaging per-layer percentages. `details` carries provider-specific
+ * machine-readable state (ENR registration/readiness, current file, speed/ETA).
  */
 public record DownloadStatus(
         String jobId,
@@ -24,12 +25,22 @@ public record DownloadStatus(
         long updatedAt,
         long completedAt,
         String error,
-        List<DownloadLayer> layers) {
+        List<DownloadLayer> layers,
+        JsonObject details) {
+
+    public DownloadStatus(String jobId, String providerId, String modelId, DownloadState state,
+                          String operation, long totalBytes, long completedBytes, int percent,
+                          long startedAt, long updatedAt, long completedAt, String error,
+                          List<DownloadLayer> layers) {
+        this(jobId, providerId, modelId, state, operation, totalBytes, completedBytes, percent,
+                startedAt, updatedAt, completedAt, error, layers, new JsonObject());
+    }
 
     public DownloadStatus {
         operation = operation == null ? "" : operation;
         error = error == null ? "" : error;
         layers = layers == null ? List.of() : List.copyOf(layers);
+        details = details == null ? new JsonObject() : details;
     }
 
     public boolean terminal() {
@@ -63,6 +74,7 @@ public record DownloadStatus(
             layerArr.add(layer.toJson());
         }
         obj.put("layers", layerArr);
+        obj.put("details", details);
         return obj;
     }
 
@@ -96,6 +108,7 @@ public record DownloadStatus(
                 obj.getLong("updated_at", 0),
                 obj.getLong("completed_at", 0),
                 obj.getString("error", ""),
-                layers);
+                layers,
+                obj.getObject("details"));
     }
 }

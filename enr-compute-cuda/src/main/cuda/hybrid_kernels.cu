@@ -513,6 +513,121 @@ extern "C" __global__ void hybrid_attention(
     }
 }
 
+
+// Selected-cell variant of hybrid_attention used by Qwen4 QSA sparse attention.
+// Cache reads go through indices[c] (cache cell for logical selected slot c);
+// all other semantics match hybrid_attention exactly.
+extern "C" __global__ void hybrid_attention_indexed(
+        const float* __restrict__ q,
+        const float* __restrict__ cacheK,
+        const float* __restrict__ cacheV,
+        const int* __restrict__ indices,
+        float* __restrict__ out,
+        int seq, int heads, int kvHeads, int headDim,
+        int kvLen, int pos0, float scale) {
+    const int QT = 8;
+    const int KT = 16;
+    extern __shared__ float sh[];
+    float* shQ = sh;
+    float* shKt = shQ + QT * headDim;
+    const int tid = threadIdx.x;
+    const int lane = tid & 31;
+    const int warp = tid >> 5;
+    const int head = blockIdx.y;
+    const int group = heads / kvHeads;
+    const int kvHead = head / group;
+    const int qBase = blockIdx.x * QT;
+    const int nq = seq - qBase < QT ? seq - qBase : QT;
+    if (nq <= 0) return;
+    for (int idx = tid; idx < QT * headDim; idx += blockDim.x) {
+        int qi = idx / headDim;
+        int d = idx - qi * headDim;
+        float v = 0.0f;
+        if (qi < nq) {
+            long long off = ((long long)(qBase + qi) * heads + head) * headDim + d;
+            v = q[off];
+        }
+        shQ[idx] = v;
+    }
+    __syncthreads();
+    const int qslot = warp;
+    const int qvalid = qslot < nq;
+    const int qpos = pos0 + qBase + qslot;
+    const int maxQpos = pos0 + qBase + nq - 1;
+    const int dpl = (headDim + 31) >> 5;
+    float m = -3.402823466e+38f;
+    float l = 0.0f;
+    float oo[8];
+#pragma unroll
+    for (int j = 0; j < 8; j++) oo[j] = 0.0f;
+    for (int c0 = 0; c0 < kvLen; c0 += KT) {
+        for (int idx = tid; idx < KT * headDim; idx += blockDim.x) {
+            int r = idx / headDim;
+            int d = idx - r * headDim;
+            int c = c0 + r;
+            float kv = 0.0f;
+            if (c < kvLen) {
+                int cell = indices[c];
+                long long off = ((long long)cell * kvHeads + kvHead) * headDim + d;
+                kv = cacheK[off];
+            }
+            shKt[d * (KT + 1) + r] = kv;
+        }
+        __syncthreads();
+        if (qvalid) {
+            float s = -1.0e30f;
+            if (lane < KT) {
+                int c = c0 + lane;
+                if (c < kvLen) {
+                    int cell = indices[c];
+                    if (cell <= qpos) {
+                        float dot = 0.0f;
+                        const float* qr = shQ + qslot * headDim;
+                        for (int d = 0; d < headDim; d++) dot += qr[d] * shKt[d * (KT + 1) + lane];
+                        s = dot * scale;
+                    }
+                }
+            }
+            float tmax = ha_warp_max(s);
+            float newM = fmaxf(m, tmax);
+            float alpha = 1.0f;
+            if (newM > m) {
+                alpha = (m <= -1.0e29f) ? 0.0f : expf(m - newM);
+                m = newM;
+            }
+            float p = (s <= -1.0e29f) ? 0.0f : expf(s - m);
+            float tsum = h_warp_sum(p);
+            l = l * alpha + tsum;
+            if (alpha != 1.0f) {
+#pragma unroll
+                for (int j = 0; j < 8; j++) oo[j] *= alpha;
+            }
+            for (int r = 0; r < KT; r++) {
+                int c = c0 + r;
+                if (c >= kvLen) break;
+                int cell = indices[c];
+                if (cell > qpos) continue;
+                float pr = __shfl_sync(0xffffffffu, p, r);
+                if (pr == 0.0f) continue;
+                const float* vr = cacheV + ((long long)cell * kvHeads + kvHead) * headDim;
+                for (int j = 0; j < dpl; j++) {
+                    int d = lane + 32 * j;
+                    if (d < headDim) oo[j] += pr * vr[d];
+                }
+            }
+        }
+        __syncthreads();
+    }
+    if (qvalid) {
+        long long ooff = ((long long)(qBase + qslot) * heads + head) * headDim;
+        float inv = l > 0.0f ? 1.0f / l : 0.0f;
+        for (int j = 0; j < dpl; j++) {
+            int d = lane + 32 * j;
+            if (d < headDim) out[ooff + d] = oo[j] * inv;
+        }
+    }
+}
+
 // ---------------------------------------------------------------- Mamba-2 (Nemotron-H)
 // Causal depthwise conv over the projected xBC stream with persistent carry
 // state, bias and SiLU, matching Mamba2.forward / HybridOps.causalDepthwiseConv1d.

@@ -31,13 +31,21 @@ public record EnrConfig(
         String huggingFaceToken,
         Path ollamaModelsDir,
         long downloadTimeoutMs,
+        int downloadConcurrency,
         JsonObject modelProviders,
         boolean webUiEnabled,
         boolean webUiAutoStart,
         int webPort,
         String providerMode,
         boolean allowProviderFallback,
-        String llama3ChatDate) {
+        String llama3ChatDate,
+        String placementPolicy,
+        long gpuReserveBytes,
+        long gpuBudgetBytes,
+        long expertCacheBytes,
+        String kvPlacement,
+        int hybridContextTokens,
+        int hybridBatchSize) {
 
     /** Authoritative ENR API port (headless runtime + all API surfaces). */
     public static final int DEFAULT_API_PORT = 28780;
@@ -58,8 +66,11 @@ public record EnrConfig(
                 preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
                 sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics, authToken,
                 ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl, huggingFaceToken,
-                ollamaModelsDir, downloadTimeoutMs, modelProviders, enabled, autoStart, webPort,
-                providerMode, allowProviderFallback, llama3ChatDate);
+                ollamaModelsDir, downloadTimeoutMs, downloadConcurrency, modelProviders,
+                enabled, autoStart, webPort,
+                providerMode, allowProviderFallback, llama3ChatDate, placementPolicy,
+                gpuReserveBytes, gpuBudgetBytes, expertCacheBytes, kvPlacement,
+                hybridContextTokens, hybridBatchSize);
     }
 
     public static final class Builder {
@@ -84,6 +95,7 @@ public record EnrConfig(
         private String huggingFaceToken = "";
         private Path ollamaModelsDir = defaultOllamaModelsDir();
         private long downloadTimeoutMs = 0;
+        private int downloadConcurrency = 4;
         private JsonObject modelProviders = new JsonObject();
         private boolean webUiEnabled = true;
         private boolean webUiAutoStart = true;
@@ -93,6 +105,13 @@ public record EnrConfig(
         // without clock-dependent text), "auto" (inject today's date), or an
         // explicit date string such as "18 Dec 2026".
         private String llama3ChatDate = "off";
+        private String placementPolicy = "";
+        private long gpuReserveBytes = 512L << 20;
+        private long gpuBudgetBytes = 0L;
+        private long expertCacheBytes = 4L << 30;
+        private String kvPlacement = "auto";
+        private int hybridContextTokens = 0;
+        private int hybridBatchSize = 0;
 
         public Builder host(String host) {
             this.host = host;
@@ -199,6 +218,11 @@ public record EnrConfig(
             return this;
         }
 
+        public Builder downloadConcurrency(int concurrency) {
+            this.downloadConcurrency = Math.max(1, concurrency);
+            return this;
+        }
+
         public Builder modelProviders(JsonObject modelProviders) {
             this.modelProviders = modelProviders == null ? new JsonObject() : modelProviders;
             return this;
@@ -229,14 +253,51 @@ public record EnrConfig(
             return this;
         }
 
+        public Builder placementPolicy(String policy) {
+            this.placementPolicy = policy == null ? "" : policy.strip();
+            return this;
+        }
+
+        public Builder gpuReserveBytes(long bytes) {
+            this.gpuReserveBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder gpuBudgetBytes(long bytes) {
+            this.gpuBudgetBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder expertCacheBytes(long bytes) {
+            this.expertCacheBytes = Math.max(0L, bytes);
+            return this;
+        }
+
+        public Builder kvPlacement(String placement) {
+            this.kvPlacement = placement == null || placement.isBlank() ? "auto" : placement.strip();
+            return this;
+        }
+
+        public Builder hybridContextTokens(int tokens) {
+            this.hybridContextTokens = Math.max(0, tokens);
+            return this;
+        }
+
+        public Builder hybridBatchSize(int batch) {
+            this.hybridBatchSize = Math.max(0, batch);
+            return this;
+        }
+
         public EnrConfig build() {
             return new EnrConfig(host, port, dataDir, modelsDir, logDir, modelDirectories,
                     preferredBackend, allowCudaFallback, maxConcurrentSessions, defaultMaxTokens,
                     sessionIdleTimeoutSeconds, requestTimeoutSeconds, enableMetrics,
                     authToken, ollamaRegistryUrl, ollamaSearchUrl, huggingFaceApiUrl,
-                    huggingFaceToken, ollamaModelsDir, downloadTimeoutMs, modelProviders,
+                    huggingFaceToken, ollamaModelsDir, downloadTimeoutMs, downloadConcurrency,
+                    modelProviders,
                     webUiEnabled, webUiAutoStart, webPort, providerMode, allowProviderFallback,
-                    llama3ChatDate);
+                    llama3ChatDate, placementPolicy, gpuReserveBytes, gpuBudgetBytes,
+                    expertCacheBytes, kvPlacement, hybridContextTokens, hybridBatchSize);
         }
 
         /** The default Ollama model storage directory (respects {@code OLLAMA_MODELS}). */

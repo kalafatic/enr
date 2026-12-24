@@ -42,8 +42,8 @@ public final class ModelStore {
         this.log = log;
     }
 
-    /** All installed models: managed model directories plus discovered bare files. */
-    public List<StoredModel> list() {
+    /** Models registered by ENR itself under {@code modelsDir} (excluding Ollama/external discovery). */
+    public List<StoredModel> managedModels() {
         List<StoredModel> models = new ArrayList<>();
         Path modelsDir = config.modelsDir();
         if (Files.isDirectory(modelsDir)) {
@@ -59,6 +59,36 @@ public final class ModelStore {
                 log.warn("model-store", "Failed to list model directory " + modelsDir + ": " + e.getMessage());
             }
         }
+        return models;
+    }
+
+    public StoredModel findManaged(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (StoredModel model : managedModels()) {
+            if (model.id().equals(id)) {
+                return model;
+            }
+        }
+        return null;
+    }
+
+    public StoredModel findManagedByDigest(String digest) {
+        if (digest == null || digest.isBlank()) {
+            return null;
+        }
+        for (StoredModel model : managedModels()) {
+            if (digest.equalsIgnoreCase(model.manifest().digest())) {
+                return model;
+            }
+        }
+        return null;
+    }
+
+    /** All installed models: managed model directories plus discovered bare files. */
+    public List<StoredModel> list() {
+        List<StoredModel> models = new ArrayList<>(managedModels());
         for (Path file : discoverBareFiles()) {
             String id = idFromFileName(file.getFileName().toString());
             if (models.stream().anyMatch(m -> m.id().equals(id))) {
@@ -252,13 +282,249 @@ public final class ModelStore {
         Files.copy(source, targetFile, StandardCopyOption.REPLACE_EXISTING);
         String digest = Hashing.sha256Hex(targetFile);
         JsonObject metadata = inspectIfGguf(format, targetFile);
-        ModelManifest manifest = ModelManifest.of(id, targetFile.getFileName().toString(), format,
-                digest, Files.size(targetFile), "import", System.currentTimeMillis(), targetDir,
-                metadata);
+        long now = System.currentTimeMillis();
+        ModelManifest manifest = ModelManifest.owned(id, targetFile.getFileName().toString(),
+                format, digest, Files.size(targetFile), "import", now, targetDir, metadata,
+                "ENR", now);
         manifest.write();
         log.info("model-store", "Imported model " + id + " (" + digest + ", "
                 + manifest.sizeBytes() + " bytes)");
         return manifest;
+    }
+
+    /**
+     * Imports a sharded GGUF model: copies every shard into an ENR-managed
+     * directory preserving the original file names and order, writes a manifest
+     * whose {@code fileName} is the first shard (the GGUF entry file that
+     * {@link ai.enr.loader.gguf.GgufReader} uses to discover the remaining
+     * shards), and records per-shard digests/sizes in the manifest metadata.
+     * The identity digest is the SHA-256 of the first shard. Shards are never
+     * concatenated.
+     */
+    public ModelManifest importGgufShards(List<Path> shards, String requestedId, String source)
+            throws IOException {
+        return importGgufShards(shards, requestedId, source, false, null);
+    }
+
+    /**
+     * Imports a verified sharded GGUF model, optionally moving staged files into
+     * ENR-owned storage (avoiding a second large copy). When {@code moveSource}
+     * is true the source files are moved atomically when supported; a failure
+     * restores moved files to their source paths and removes only the target
+     * directory created by this call. {@code acquisitionMetadata} is persisted
+     * under {@code metadata.acquisition} for traceability.
+     */
+    public ModelManifest importGgufShards(List<Path> shards, String requestedId, String source,
+                                          boolean moveSource, JsonObject acquisitionMetadata)
+            throws IOException {
+        if (shards == null || shards.isEmpty()) {
+            throw new IllegalArgumentException("No shards supplied");
+        }
+        for (Path shard : shards) {
+            if (shard == null || !Files.isRegularFile(shard)) {
+                throw new IllegalArgumentException("Shard is not a regular file: " + shard);
+            }
+        }
+        String id = requestedId != null && !requestedId.isBlank()
+                ? requestedId : idFromFileName(shards.get(0).getFileName().toString());
+        id = sanitizeId(id);
+        Path modelsRoot = config.modelsDir().toAbsolutePath().normalize();
+        Path targetDir = modelsRoot.resolve(id).normalize();
+        if (!targetDir.startsWith(modelsRoot) || targetDir.equals(modelsRoot)) {
+            throw new IllegalArgumentException("Invalid model destination id: " + id);
+        }
+        if (Files.exists(targetDir.resolve("manifest.json"))) {
+            throw new IllegalStateException("Model already installed: " + id);
+        }
+        if (Files.isDirectory(targetDir)) {
+            try (Stream<Path> existing = Files.list(targetDir)) {
+                if (existing.findAny().isPresent()) {
+                    throw new IllegalStateException("Model directory already has files: " + targetDir);
+                }
+            }
+        }
+        // Validate the first shard header before moving any bytes into the final store.
+        JsonObject metadata = inspectIfGguf("gguf", shards.get(0));
+        if (metadata == null) {
+            metadata = new JsonObject();
+        }
+        Files.createDirectories(targetDir);
+        List<Path[]> moved = new ArrayList<>();
+        List<Path> created = new ArrayList<>();
+        try {
+            JsonArray shardMeta = new JsonArray();
+            long totalBytes = 0;
+            java.util.Set<String> names = new java.util.HashSet<>();
+            for (int i = 0; i < shards.size(); i++) {
+                Path shard = shards.get(i);
+                String fileName = shard.getFileName().toString();
+                if (fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")
+                        || !names.add(fileName)) {
+                    throw new IOException("Unsafe or duplicate shard file name: " + fileName);
+                }
+                Path target = targetDir.resolve(fileName);
+                if (Files.exists(target)) {
+                    throw new IllegalStateException("Model already installed: " + id);
+                }
+                if (moveSource) {
+                    try {
+                        Files.move(shard, target, StandardCopyOption.ATOMIC_MOVE);
+                    } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                        Files.move(shard, target, StandardCopyOption.REPLACE_EXISTING);
+                    }
+                    moved.add(new Path[]{shard, target});
+                } else {
+                    Files.copy(shard, target, StandardCopyOption.REPLACE_EXISTING);
+                }
+                created.add(target);
+                String digest = Hashing.sha256Hex(target);
+                long size = Files.size(target);
+                totalBytes += size;
+                JsonObject m = new JsonObject();
+                m.put("file", target.getFileName().toString());
+                m.put("digest", digest);
+                m.put("size_bytes", size);
+                m.put("index", i + 1);
+                shardMeta.add(m);
+            }
+            metadata.put("shard_count", shards.size());
+            metadata.put("shards", shardMeta);
+            if (acquisitionMetadata != null) {
+                metadata.put("acquisition", acquisitionMetadata);
+            }
+            long now = System.currentTimeMillis();
+            ModelManifest manifest = ModelManifest.owned(id,
+                    shards.get(0).getFileName().toString(), "gguf",
+                    Hashing.sha256Hex(targetDir.resolve(shards.get(0).getFileName().toString())),
+                    totalBytes, source, now, targetDir, metadata, "ENR", now);
+            manifest.write();
+            log.info("model-store", "Imported sharded model " + id + " (" + shards.size()
+                    + " shards, " + totalBytes + " bytes)");
+            return manifest;
+        } catch (Exception e) {
+            // Restore moved staging files first so verified shards remain recoverable.
+            for (Path[] pair : moved) {
+                try {
+                    if (Files.isRegularFile(pair[1]) && !Files.exists(pair[0])) {
+                        Files.move(pair[1], pair[0], StandardCopyOption.REPLACE_EXISTING);
+                    }
+                } catch (IOException ignored) {
+                    // best effort restoration
+                }
+            }
+            for (Path p : created) {
+                try { Files.deleteIfExists(p); } catch (IOException ignored) {}
+            }
+            try (java.util.stream.Stream<Path> walk = Files.walk(targetDir)) {
+                for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.deleteIfExists(p);
+                }
+            } catch (IOException ignored) {
+                // best-effort rollback of artifacts created by this call
+            }
+            throw e instanceof IOException io ? io : new IOException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Registers an already staged, hash-verified GGUF/EVO artifact under
+     * ENR-owned storage. The staged file is moved into
+     * {@code modelsDir/<id>/<id>.<format>} only when the destination does not
+     * already exist; an existing ENR registration is never overwritten. The
+     * existing GGUF inspection and manifest format are reused, and a failed
+     * registration cleans up only the artifacts created by this call.
+     */
+    public ModelManifest registerImportedArtifact(Path stagedFile, String requestedId, String format,
+                                                  String expectedDigest, long expectedSizeBytes,
+                                                  String source) throws IOException {
+        return registerImportedArtifact(stagedFile, requestedId, format, expectedDigest,
+                expectedSizeBytes, source, null);
+    }
+
+    /**
+     * Registers an already staged, hash-verified GGUF/EVO artifact and persists
+     * acquisition traceability metadata under {@code metadata.acquisition}.
+     */
+    public ModelManifest registerImportedArtifact(Path stagedFile, String requestedId, String format,
+                                                  String expectedDigest, long expectedSizeBytes,
+                                                  String source, JsonObject acquisitionMetadata)
+            throws IOException {
+        if (stagedFile == null || !Files.isRegularFile(stagedFile)) {
+            throw new IllegalArgumentException("Staged artifact is not a regular file: " + stagedFile);
+        }
+        if (!"gguf".equals(format) && !"evo".equals(format)) {
+            throw new IllegalArgumentException("Unsupported model format: " + format);
+        }
+        String id = sanitizeId(requestedId);
+        if (id.isBlank()) {
+            throw new IllegalArgumentException("Model id is required");
+        }
+        long size = Files.size(stagedFile);
+        if (expectedSizeBytes > 0 && size != expectedSizeBytes) {
+            throw new IOException("Staged artifact size mismatch for " + id + ": expected "
+                    + expectedSizeBytes + ", actual " + size);
+        }
+        String actualDigest = Hashing.sha256Hex(stagedFile);
+        if (expectedDigest != null && !expectedDigest.isBlank()
+                && !actualDigest.equalsIgnoreCase(expectedDigest)) {
+            throw new IOException("Staged artifact SHA-256 mismatch for " + id
+                    + ": expected " + expectedDigest + ", actual " + actualDigest);
+        }
+        Path targetDir = config.modelsDir().resolve(id);
+        Path targetFile = targetDir.resolve(id + "." + format);
+        if (Files.exists(targetDir) || Files.exists(targetFile)) {
+            throw new IllegalStateException("Model already installed: " + id);
+        }
+        Files.createDirectories(config.modelsDir());
+        Files.createDirectories(targetDir);
+        boolean manifestWritten = false;
+        boolean targetCreated = false;
+        try {
+            try {
+                Files.move(stagedFile, targetFile, StandardCopyOption.ATOMIC_MOVE);
+                targetCreated = true;
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.copy(stagedFile, targetFile);
+                targetCreated = true;
+                Files.deleteIfExists(stagedFile);
+            }
+            JsonObject metadata = inspectIfGguf(format, targetFile);
+            if (metadata == null) {
+                metadata = new JsonObject();
+            }
+            if (acquisitionMetadata != null) {
+                metadata.put("acquisition", acquisitionMetadata);
+            }
+            long now = System.currentTimeMillis();
+            ModelManifest manifest = ModelManifest.owned(id, targetFile.getFileName().toString(),
+                    format, actualDigest, size, source, now, targetDir, metadata, "ENR", now);
+            manifest.write();
+            manifestWritten = true;
+            log.info("model-store", "Registered imported model " + id + " (" + actualDigest
+                    + ", " + size + " bytes)");
+            return manifest;
+        } catch (IOException | RuntimeException e) {
+            if (!manifestWritten) {
+                try {
+                    if (targetCreated && Files.isRegularFile(targetFile)
+                            && !Files.isRegularFile(targetDir.resolve("manifest.json"))) {
+                        Files.deleteIfExists(targetFile);
+                    }
+                    if (Files.isDirectory(targetDir)) {
+                        try (Stream<Path> remaining = Files.list(targetDir)) {
+                            if (remaining.findAny().isEmpty()) {
+                                Files.deleteIfExists(targetDir);
+                            }
+                        } catch (IOException ignored) {
+                            // preserve unexpected files; only our empty directory is removed
+                        }
+                    }
+                } catch (IOException ignored) {
+                    // best-effort cleanup of artifacts created by this call
+                }
+            }
+            throw e;
+        }
     }
 
     /** Finalizes a catalog download that landed in {@code finalFile}. */
@@ -274,9 +540,10 @@ public final class ModelStore {
         }
         String format = formatOf(finalFile);
         JsonObject metadata = inspectIfGguf(format, targetFile);
-        ModelManifest manifest = ModelManifest.of(id, fileName, format, digest,
+        long now = System.currentTimeMillis();
+        ModelManifest manifest = ModelManifest.owned(id, fileName, format, digest,
                 sizeBytes > 0 ? sizeBytes : Files.size(targetFile), source,
-                System.currentTimeMillis(), targetDir, metadata);
+                now, targetDir, metadata, "ENR", now);
         manifest.write();
         log.info("model-store", "Registered downloaded model " + id + " (" + digest + ")");
         return manifest;
@@ -355,6 +622,32 @@ public final class ModelStore {
                 + (deleted ? " (source artifact deleted)" : " (artifact already absent)"));
     }
 
+    /**
+     * Removes the ENR registry entry (the {@code manifest.json}) for a managed
+     * model while preserving the model files on disk. Externally discovered
+     * models (Ollama/local-scan) have no ENR registry entry and are rejected.
+     */
+    public void unregister(String id) throws IOException {
+        StoredModel model = find(id);
+        if (model == null) {
+            throw new IllegalArgumentException("Model not installed: " + id);
+        }
+        Path modelsDir = config.modelsDir().toAbsolutePath().normalize();
+        Path dir = model.manifest().directory();
+        boolean managed = dir != null
+                && dir.toAbsolutePath().normalize().startsWith(modelsDir);
+        if (!managed) {
+            throw new IllegalStateException("Model is externally discovered and has no ENR registry entry: "
+                    + id);
+        }
+        Path manifestFile = dir.resolve("manifest.json");
+        if (!Files.isRegularFile(manifestFile)) {
+            throw new IllegalStateException("No ENR registry entry for model: " + id);
+        }
+        Files.delete(manifestFile);
+        log.info("model-store", "Unregistered model " + id + " (files preserved)");
+    }
+
     /** Verifies the artifact against the recorded digest. */
     public boolean verify(String id) {
         StoredModel model = find(id);
@@ -370,6 +663,36 @@ public final class ModelStore {
             return false;
         }
         try {
+            JsonObject meta = model.manifest().metadata();
+            JsonArray shards = meta == null ? null : meta.getArray("shards");
+            if (shards != null) {
+                Path dir = model.manifest().directory();
+                for (int i = 0; i < shards.size(); i++) {
+                    JsonObject shard = shards.getObject(i);
+                    if (shard == null) {
+                        continue;
+                    }
+                    String name = shard.getString("file", "");
+                    if (name.isBlank() || name.contains("..") || name.contains("/")
+                            || name.contains("\\")) {
+                        return false;
+                    }
+                    Path shardFile = dir.resolve(name);
+                    if (!Files.isRegularFile(shardFile)) {
+                        return false;
+                    }
+                    String expected = shard.getString("digest", "");
+                    if (!expected.isBlank()
+                            && !expected.equalsIgnoreCase(Hashing.sha256Hex(shardFile))) {
+                        return false;
+                    }
+                    long expectedSize = shard.getLong("size_bytes", -1);
+                    if (expectedSize >= 0 && Files.size(shardFile) != expectedSize) {
+                        return false;
+                    }
+                }
+                return true;
+            }
             return digest.equals(Hashing.sha256Hex(file));
         } catch (IOException e) {
             log.warn("model-store", "Verification read failed for " + id + ": " + e.getMessage());

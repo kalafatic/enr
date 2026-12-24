@@ -16,9 +16,26 @@ public final class ModelWeights {
 
     private final LoadedModel model;
     private final Map<String, FloatTensor> cache = new HashMap<>();
+    private volatile ai.enr.inference.hybrid.HybridPlacementContext placement;
 
     public ModelWeights(LoadedModel model) {
         this.model = model;
+    }
+
+    /**
+     * Binds the placement context produced from the memory plan. Materialized F32
+     * weight tensors are registered by identity so the hybrid backend can route
+     * them to the planned device.
+     */
+    public void bindPlacement(ai.enr.inference.hybrid.HybridPlacementContext placement) {
+        this.placement = placement;
+        synchronized (cache) {
+            for (Map.Entry<String, FloatTensor> e : cache.entrySet()) {
+                if (placement != null) {
+                    placement.registerF32(e.getKey(), e.getValue());
+                }
+            }
+        }
     }
 
     public FloatTensor get(String name) {
@@ -36,6 +53,9 @@ public final class ModelWeights {
             float[] data = entry.loadFloats();
             FloatTensor tensor = new FloatTensor(entry.shape(), data);
             cache.put(name, tensor);
+            if (placement != null) {
+                placement.registerF32(name, tensor);
+            }
             return tensor;
         }
     }
@@ -62,6 +82,9 @@ public final class ModelWeights {
             float[] data = entry.loadFloats();
             FloatTensor tensor = new FloatTensor(entry.shape(), data);
             cache.put(name, tensor);
+            if (placement != null) {
+                placement.registerF32(name, tensor);
+            }
             return tensor;
         }
     }

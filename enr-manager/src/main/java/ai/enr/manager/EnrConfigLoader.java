@@ -51,6 +51,13 @@ public final class EnrConfigLoader {
                 }
             }
             builder.llama3ChatDate(dateMode);
+            builder.placementPolicy(runtime.getString("placement_policy", ""));
+            builder.gpuReserveBytes(runtime.getLong("gpu_reserve_bytes", 512L << 20));
+            builder.gpuBudgetBytes(runtime.getLong("gpu_budget_bytes", 0L));
+            builder.expertCacheBytes(runtime.getLong("expert_cache_bytes", 4L << 30));
+            builder.kvPlacement(runtime.getString("kv_placement", "auto"));
+            builder.hybridContextTokens(runtime.getInt("hybrid_context_tokens", 0));
+            builder.hybridBatchSize(runtime.getInt("hybrid_batch_size", 0));
         }
         JsonObject storage = config.getObject("storage");
         if (storage != null) {
@@ -71,6 +78,7 @@ public final class EnrConfigLoader {
             builder.huggingFaceApiUrl(catalogs.getString("huggingface_api", "https://huggingface.co"));
             builder.huggingFaceToken(resolveHfToken(catalogs.getString("huggingface_token", "")));
             builder.downloadTimeoutMs(catalogs.getLong("download_timeout_ms", 0));
+            builder.downloadConcurrency(catalogs.getInt("download_concurrency", 4));
             if (catalogs.has("ollama_models_dir")) {
                 builder.ollamaModelsDir(expandHome(catalogs.getString("ollama_models_dir")));
             }

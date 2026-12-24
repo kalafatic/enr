@@ -1,7 +1,9 @@
 package ai.enr.inference.session;
 
+import ai.enr.compute.DeviceKvBackend;
 import ai.enr.inference.KVCache;
 import ai.enr.inference.TransformerConfig;
+import ai.enr.loader.plan.ModelMemoryPlanner.KvPlacement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,20 +29,33 @@ public final class InferenceSession {
     private final AtomicInteger activeGenerations = new AtomicInteger();
 
     public InferenceSession(String modelId, TransformerConfig config) {
-        this.id = UUID.randomUUID().toString();
-        this.modelId = modelId;
-        this.config = config;
-        this.kvCache = KVCache.withHeadDims(config.numBlocks(), config.numKvHeads(),
-                config.headDim(), config.valueHeadDim(), config.maxSeqLen());
-        this.contextTokens = new ArrayList<>();
+        this(modelId, config, null, KvPlacement.HOST_RESIDENT, 0);
+    }
+
+    /**
+     * Creates a session whose KV cache uses the planned placement policy.
+     * Device placements require an available {@link DeviceKvBackend}; KVCache
+     * construction fails explicitly instead of silently falling back to host.
+     */
+    public InferenceSession(String modelId, TransformerConfig config,
+                            DeviceKvBackend kvBackend, KvPlacement kvPlacement,
+                            int kvGpuLayers) {
+        this(UUID.randomUUID().toString(), modelId, config, kvBackend, kvPlacement, kvGpuLayers);
     }
 
     public InferenceSession(String id, String modelId, TransformerConfig config) {
+        this(id, modelId, config, null, KvPlacement.HOST_RESIDENT, 0);
+    }
+
+    public InferenceSession(String id, String modelId, TransformerConfig config,
+                            DeviceKvBackend kvBackend, KvPlacement kvPlacement,
+                            int kvGpuLayers) {
         this.id = id;
         this.modelId = modelId;
         this.config = config;
-        this.kvCache = KVCache.withHeadDims(config.numBlocks(), config.numKvHeads(),
-                config.headDim(), config.valueHeadDim(), config.maxSeqLen());
+        this.kvCache = KVCache.withHeadDimsPlaced(config.numBlocks(), config.numKvHeads(),
+                config.headDim(), config.valueHeadDim(), config.maxSeqLen(),
+                kvPlacement, kvGpuLayers, kvBackend);
         this.contextTokens = new ArrayList<>();
     }
 

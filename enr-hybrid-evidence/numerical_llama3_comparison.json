@@ -1,0 +1,88 @@
+{
+  "reference": "llama.cpp llama-debug CPU",
+  "artifact_sha256": "dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff",
+  "prompt": "The capital of France is",
+  "reference_tokens": "128000,791,6864,315,9822,374",
+  "tolerances": {
+    "top1_match": true,
+    "top5_set_match": true,
+    "cosine_min": 0.999,
+    "relative_l2_max": 0.03,
+    "mae_max": 0.1
+  },
+  "cases": [
+    {
+      "case": "enr_cpu",
+      "shape": [
+        128256
+      ],
+      "tokens": "128000,791,6864,315,9822,374",
+      "max_abs_error": 0.28461360931396484,
+      "mean_abs_error": 0.04960884898900986,
+      "relative_l2_error": 0.026386244222521782,
+      "cosine_similarity": 0.9996700286865234,
+      "reference_top1": 12366,
+      "enr_top1": 12366,
+      "reference_top5": [
+        12366,
+        7559,
+        539,
+        1131,
+        264
+      ],
+      "enr_top5": [
+        12366,
+        7559,
+        1131,
+        539,
+        264
+      ],
+      "checks": {
+        "tokens_match": true,
+        "top1_match": true,
+        "top5_set_match": true,
+        "cosine_pass": true,
+        "relative_l2_pass": true,
+        "mae_pass": true
+      },
+      "passed": true
+    },
+    {
+      "case": "enr_hybrid",
+      "shape": [
+        128256
+      ],
+      "tokens": "128000,791,6864,315,9822,374",
+      "max_abs_error": 0.28461503982543945,
+      "mean_abs_error": 0.04960492253303528,
+      "relative_l2_error": 0.026384353637695312,
+      "cosine_similarity": 0.9996702075004578,
+      "reference_top1": 12366,
+      "enr_top1": 12366,
+      "reference_top5": [
+        12366,
+        7559,
+        539,
+        1131,
+        264
+      ],
+      "enr_top5": [
+        12366,
+        7559,
+        1131,
+        539,
+        264
+      ],
+      "checks": {
+        "tokens_match": true,
+        "top1_match": true,
+        "top5_set_match": true,
+        "cosine_pass": true,
+        "relative_l2_pass": true,
+        "mae_pass": true
+      },
+      "passed": true
+    }
+  ],
+  "overall_pass": true
+}

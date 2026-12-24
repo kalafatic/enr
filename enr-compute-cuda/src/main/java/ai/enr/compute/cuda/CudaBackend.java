@@ -3,6 +3,7 @@ package ai.enr.compute.cuda;
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.HybridKernels;
 import ai.enr.compute.MlaKernels;
+import ai.enr.compute.DeviceKvBackend;
 import ai.enr.compute.DeviceInfo;
 import ai.enr.compute.DeviceType;
 import ai.enr.compute.cpu.CpuBackend;
@@ -26,7 +27,7 @@ import java.util.logging.Logger;
  * embedded as resources. Falls back to CPU when the driver or a GPU is not
  * available; exposes genuine device information and VRAM accounting.
  */
-public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKernels {
+public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKernels, DeviceKvBackend {
 
     private static final Logger LOG = Logger.getLogger(CudaBackend.class.getName());
     private static final int BLOCK = 256;
@@ -76,6 +77,26 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private final AtomicLong deviceFreeCount = new AtomicLong();
     private final AtomicLong allocationFailureCount = new AtomicLong();
     private final AtomicLong cleanupFailureCount = new AtomicLong();
+    // Transfer / expert-cache metrics measured at the actual copy and cache points.
+    private final java.util.concurrent.atomic.LongAdder h2dBytes = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder h2dTransfers = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder h2dNanos = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder d2hBytes = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder d2hTransfers = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder d2hNanos = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder quantCacheHits = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder quantCacheMisses = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder quantCacheEvictions = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder h2dFailures = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder d2hFailures = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder d2dFailures = new java.util.concurrent.atomic.LongAdder();
+    // Device-resident KV storage metrics (actual allocations/uploads/copies).
+    private final java.util.concurrent.atomic.LongAdder deviceKvAllocations = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder deviceKvFrees = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder deviceKvUploads = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder deviceKvUploadBytes = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder deviceKvCopies = new java.util.concurrent.atomic.LongAdder();
+    private final java.util.concurrent.atomic.LongAdder deviceKvCopyBytes = new java.util.concurrent.atomic.LongAdder();
     // Weak keys: transient activation arrays must never be kept alive by the
     // device cache (previously strong HashMap keys caused multi-GB heap retention
     // and MIMO long-prompt OOM). Model weight arrays remain strongly referenced
@@ -92,6 +113,23 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     /** Resident-buffer accesses between full stale-entry sweeps (amortized O(1) cleanup). */
     private int residentAccessCount;
     private static final int RESIDENT_SWEEP_INTERVAL = 64;
+    private final Object deviceKvLock = new Object();
+    private final java.util.Map<Long, CudaDeviceKvBuffer> activeDeviceKv = new java.util.LinkedHashMap<>();
+    private static final class CudaDeviceKvBuffer implements DeviceKvBuffer {
+        final long ptr;
+        final long bytes;
+        final int elementCapacity;
+        volatile boolean freed;
+        CudaDeviceKvBuffer(long ptr, long bytes, int elementCapacity) {
+            this.ptr = ptr;
+            this.bytes = bytes;
+            this.elementCapacity = elementCapacity;
+        }
+        @Override public long devicePointer() { return ptr; }
+        @Override public long bytes() { return bytes; }
+        @Override public int elementCapacity() { return elementCapacity; }
+        @Override public boolean isFreed() { return freed; }
+    }
     private static final class ResidentBuffer {
         final long ptr;
         final long bytes;
@@ -167,6 +205,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     private long fnRmsnormGatedSigmoid;
     private long fnRopeHalfBatch;
     private long fnHybridAttention;
+    private long fnHybridAttentionIndexed;
     private long fnQkvGather;
     private long fnSsmGateActivation;
     private long fnMamba2Conv;
@@ -676,6 +715,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             fnRmsnormGatedSigmoid = CudaDriver.cuModuleGetFunction(arena, hybridModule, "rmsnorm_gated_sigmoid");
             fnRopeHalfBatch = CudaDriver.cuModuleGetFunction(arena, hybridModule, "rope_half_batch");
             fnHybridAttention = CudaDriver.cuModuleGetFunction(arena, hybridModule, "hybrid_attention");
+            fnHybridAttentionIndexed = CudaDriver.cuModuleGetFunction(arena, hybridModule, "hybrid_attention_indexed");
             fnQkvGather = CudaDriver.cuModuleGetFunction(arena, hybridModule, "qkv_gather");
             fnSsmGateActivation = CudaDriver.cuModuleGetFunction(arena, hybridModule, "ssm_gate_activation");
             fnMamba2Conv = CudaDriver.cuModuleGetFunction(arena, hybridModule, "mamba2_conv_batch");
@@ -1352,6 +1392,94 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
     }
 
     /** Number of failed device allocation attempts (e.g. CUDA out of memory). */
+    /** Host-to-device copy helper with byte/count/latency accounting. */
+    private int h2dCopy(long dst, MemorySegment src, long bytes) throws Throwable {
+        long start = System.nanoTime();
+        int rc = CudaDriver.cuMemcpyHtoD(dst, src, bytes);
+        if (rc == CudaDriver.CUDA_SUCCESS) {
+            h2dBytes.add(bytes);
+            h2dTransfers.increment();
+            h2dNanos.add(System.nanoTime() - start);
+        } else {
+            h2dFailures.increment();
+        }
+        return rc;
+    }
+
+    /** Device-to-host copy helper with byte/count/latency accounting. */
+    private int d2hCopy(MemorySegment dst, long src, long bytes) throws Throwable {
+        long start = System.nanoTime();
+        int rc = CudaDriver.cuMemcpyDtoH(dst, src, bytes);
+        if (rc == CudaDriver.CUDA_SUCCESS) {
+            d2hBytes.add(bytes);
+            d2hTransfers.increment();
+            d2hNanos.add(System.nanoTime() - start);
+        } else {
+            d2hFailures.increment();
+        }
+        return rc;
+    }
+
+    public long hostToDeviceBytes() { return h2dBytes.sum(); }
+    public long hostToDeviceTransfers() { return h2dTransfers.sum(); }
+    public long hostToDeviceNanos() { return h2dNanos.sum(); }
+    public long deviceToHostBytes() { return d2hBytes.sum(); }
+    public long deviceToHostTransfers() { return d2hTransfers.sum(); }
+    public long deviceToHostNanos() { return d2hNanos.sum(); }
+    public long quantizedWeightCacheHits() { return quantCacheHits.sum(); }
+    public long quantizedWeightCacheMisses() { return quantCacheMisses.sum(); }
+    public long quantizedWeightCacheEvictions() { return quantCacheEvictions.sum(); }
+
+    @Override
+    public java.util.Map<String, Long> metrics() {
+        java.util.Map<String, Long> m = new java.util.LinkedHashMap<>();
+        m.put("host_to_device_bytes", hostToDeviceBytes());
+        m.put("host_to_device_transfers", hostToDeviceTransfers());
+        m.put("host_to_device_nanos", hostToDeviceNanos());
+        m.put("device_to_host_bytes", deviceToHostBytes());
+        m.put("device_to_host_transfers", deviceToHostTransfers());
+        m.put("device_to_host_nanos", deviceToHostNanos());
+        m.put("quantized_weight_cache_hits", quantizedWeightCacheHits());
+        m.put("quantized_weight_cache_misses", quantizedWeightCacheMisses());
+        m.put("quantized_weight_cache_evictions", quantizedWeightCacheEvictions());
+        m.put("quantized_weight_cache_leases", quantizedWeightCacheLeases());
+        m.put("quantized_weight_cache_entries", (long) quantizedWeightCacheEntries());
+        m.put("quantized_weight_cache_bytes", quantizedWeightCacheBytes());
+        m.put("allocated_vram_bytes", allocatedVramBytes());
+        m.put("peak_allocated_vram_bytes", peakAllocatedVramBytes());
+        m.put("active_allocations", activeAllocationCount());
+        m.put("allocation_failures", allocationFailureCount());
+        m.put("device_kv_allocations", deviceKvAllocations.sum());
+        m.put("device_kv_frees", deviceKvFrees.sum());
+        m.put("device_kv_uploads", deviceKvUploads.sum());
+        m.put("device_kv_upload_bytes", deviceKvUploadBytes.sum());
+        m.put("device_kv_copies", deviceKvCopies.sum());
+        m.put("device_kv_copy_bytes", deviceKvCopyBytes.sum());
+        m.put("device_kv_active_buffers", deviceKvActiveBuffers());
+        m.put("device_kv_active_bytes", deviceKvActiveBytes());
+        m.put("host_to_device_failures", h2dFailures.sum());
+        m.put("device_to_host_failures", d2hFailures.sum());
+        m.put("device_to_device_failures", d2dFailures.sum());
+        m.put("transfer_failures", h2dFailures.sum() + d2hFailures.sum() + d2dFailures.sum());
+        long hNanos = h2dNanos.sum();
+        long dNanos = d2hNanos.sum();
+        m.put("host_to_device_bytes_per_second",
+                hNanos > 0 ? (long) (h2dBytes.sum() * 1_000_000_000.0 / hNanos) : 0L);
+        m.put("device_to_host_bytes_per_second",
+                dNanos > 0 ? (long) (d2hBytes.sum() * 1_000_000_000.0 / dNanos) : 0L);
+        return m;
+    }
+
+    public long quantizedWeightCacheLeases() {
+        synchronized (quantWeightCache) {
+            long leases = 0;
+            for (CachedWeight cw : quantWeightCache.values()) {
+                leases += cw.activeUses;
+            }
+            return leases;
+        }
+    }
+
     public long allocationFailureCount() {
         return allocationFailureCount.get();
     }
@@ -1410,7 +1538,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(bytes);
                 MemorySegment.copy(MemorySegment.ofArray(data), (long) offsetFloats * 4L, host, 0, bytes);
-                int rc = CudaDriver.cuMemcpyHtoD(devicePtr, host, bytes);
+                int rc = h2dCopy(devicePtr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D range copy failed: " + rc);
                 }
@@ -1556,7 +1684,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(bytes);
                 MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
-                int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+                int rc = h2dCopy(ptr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -1609,7 +1737,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             synchronized (stagingLock) {
                 bindContext();
                 MemorySegment host = staging(tensor.bytes);
-                int rc = CudaDriver.cuMemcpyDtoH(host, tensor.ptr, tensor.bytes);
+                int rc = d2hCopy(host, tensor.ptr, tensor.bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("D2H copy failed: " + rc);
                 }
@@ -1860,6 +1988,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             }
             it.remove();
             cachedWeightByPtr.remove(cw.ptr, cw);
+            quantCacheEvictions.increment();
             quantWeightCacheBytes -= cw.bytes;
             quantWeightCacheReclaimableBytes =
                     Math.max(0L, quantWeightCacheReclaimableBytes - cw.bytes);
@@ -1952,6 +2081,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         synchronized (quantWeightCache) {
             CachedWeight cached = quantWeightCache.get(key);
             if (cached != null) {
+                quantCacheHits.increment();
                 if (pin && !cached.pinned) {
                     if (cached.activeUses == 0) {
                         quantWeightCacheReclaimableBytes =
@@ -1968,12 +2098,17 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 }
                 return new DeviceTensor(cached.ptr, cached.bytes, cached, lease);
             }
+            quantCacheMisses.increment();
             long maxCacheBytes = effectiveWeightCacheLimit();
             boolean cacheable = pin || rawSize <= maxCacheBytes;
             if (!cacheable) {
                 long ptr = 0L;
                 try {
-                    ptr = allocateWeightBuffer(rawSize);
+                    // Operation-scoped (non-cacheable) upload: never evict cached
+                    // model weights to satisfy a temporary allocation. If this
+                    // allocation fails, existing cache entries stay intact and
+                    // the failure propagates with exact accounting.
+                    ptr = allocDevice(rawSize);
                     try {
                         uploadBytes(dataOff, rawSize, ptr, w.data());
                     } catch (Throwable t) {
@@ -2166,7 +2301,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(length);
                 MemorySegment.copy(MemorySegment.ofArray(data), dataOffset, host, 0, length);
-                int rc = CudaDriver.cuMemcpyHtoD(devicePtr, host, length);
+                int rc = h2dCopy(devicePtr, host, length);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2184,7 +2319,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(data.length);
                 MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, data.length);
-                int rc = CudaDriver.cuMemcpyHtoD(devicePtr, host, data.length);
+                int rc = h2dCopy(devicePtr, host, data.length);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2307,7 +2442,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 if (bytes > 0) {
                     MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
                 }
-                int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+                int rc = h2dCopy(ptr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2363,7 +2498,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 if (bytes > 0) {
                     MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
                 }
-                int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+                int rc = h2dCopy(ptr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2383,7 +2518,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(bytes);
                 MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
-                int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+                int rc = h2dCopy(ptr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2406,7 +2541,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 for (int i = 0; i < data.length; i++) {
                     host.set(ValueLayout.JAVA_LONG, (long) i * 8, data[i]);
                 }
-                int rc = CudaDriver.cuMemcpyHtoD(ptr, host, bytes);
+                int rc = h2dCopy(ptr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -2424,9 +2559,13 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             bindContext();
             int rc = CudaDriver.cuMemcpyDtoD(dst, src, bytes);
             if (rc != CudaDriver.CUDA_SUCCESS) {
+                d2dFailures.increment();
                 throw new IllegalStateException("D2D copy failed: " + rc);
             }
         } catch (Throwable t) {
+            if (!(t instanceof IllegalStateException)) {
+                d2dFailures.increment();
+            }
             throw new IllegalStateException("D2D copy failed: " + t.getMessage(), t);
         }
     }
@@ -2438,7 +2577,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             synchronized (stagingLock) {
                 bindContext();
                 MemorySegment host = staging(bytes);
-                int rc = CudaDriver.cuMemcpyDtoH(host, devicePtr, bytes);
+                int rc = d2hCopy(host, devicePtr, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("D2H copy failed: " + rc);
                 }
@@ -2456,7 +2595,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
             synchronized (stagingLock) {
                 bindContext();
                 MemorySegment host = staging(4L);
-                int rc = CudaDriver.cuMemcpyDtoH(host, devicePtr, 4L);
+                int rc = d2hCopy(host, devicePtr, 4L);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("D2H copy failed: " + rc);
                 }
@@ -2796,7 +2935,7 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
                 bindContext();
                 MemorySegment host = staging(bytes);
                 MemorySegment.copy(MemorySegment.ofArray(data), 0, host, 0, bytes);
-                int rc = CudaDriver.cuMemcpyHtoD(dstPtr, host, bytes);
+                int rc = h2dCopy(dstPtr, host, bytes);
                 if (rc != CudaDriver.CUDA_SUCCESS) {
                     throw new IllegalStateException("H2D copy failed: " + rc);
                 }
@@ -3606,6 +3745,216 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         }
     }
 
+    // ------------------------------------------------------ device KV capability
+
+    @Override
+    public boolean deviceKvAvailable() {
+        return available && !closed;
+    }
+
+    @Override
+    public DeviceKvBuffer allocateDeviceKv(long bytes) {
+        if (bytes <= 0) {
+            throw new IllegalArgumentException("Device KV buffer size must be positive: " + bytes);
+        }
+        long elements = (bytes + 3L) / 4L;
+        if (elements > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Device KV buffer too large: " + bytes);
+        }
+        long ptr = allocDevice(bytes);
+        CudaDeviceKvBuffer buf = new CudaDeviceKvBuffer(ptr, bytes, (int) elements);
+        synchronized (deviceKvLock) {
+            activeDeviceKv.put(ptr, buf);
+        }
+        deviceKvAllocations.increment();
+        return buf;
+    }
+
+    private CudaDeviceKvBuffer requireKv(DeviceKvBuffer buffer, String role) {
+        if (!(buffer instanceof CudaDeviceKvBuffer kv)) {
+            throw new IllegalArgumentException(role + " is not a buffer of this CUDA backend");
+        }
+        if (kv.freed) {
+            throw new IllegalStateException(role + " device KV buffer has been freed");
+        }
+        return kv;
+    }
+
+    @Override
+    public void uploadDeviceKv(DeviceKvBuffer target, int elementOffset,
+                               float[] source, int sourceOffset, int count) {
+        CudaDeviceKvBuffer kv = requireKv(target, "target");
+        if (source == null || count < 0 || elementOffset < 0 || sourceOffset < 0
+                || sourceOffset + count > source.length
+                || elementOffset + count > kv.elementCapacity) {
+            throw new IllegalArgumentException("Invalid device KV upload range: offset="
+                    + elementOffset + " count=" + count + " capacity=" + kv.elementCapacity);
+        }
+        if (count == 0) {
+            return;
+        }
+        long devicePtr = kv.ptr + (long) elementOffset * 4L;
+        uploadFloatRange(source, sourceOffset, count, devicePtr);
+        deviceKvUploads.increment();
+        deviceKvUploadBytes.add((long) count * 4L);
+    }
+
+    @Override
+    public void copyDeviceKv(DeviceKvBuffer source, int sourceElementOffset,
+                             DeviceKvBuffer target, int targetElementOffset, int count) {
+        CudaDeviceKvBuffer src = requireKv(source, "source");
+        CudaDeviceKvBuffer dst = requireKv(target, "target");
+        if (count < 0 || sourceElementOffset < 0 || targetElementOffset < 0
+                || sourceElementOffset + count > src.elementCapacity
+                || targetElementOffset + count > dst.elementCapacity) {
+            throw new IllegalArgumentException("Invalid device KV copy range: count=" + count
+                    + " srcCap=" + src.elementCapacity + " dstCap=" + dst.elementCapacity);
+        }
+        if (count == 0) {
+            return;
+        }
+        long bytes = (long) count * 4L;
+        copyDevice(dst.ptr + (long) targetElementOffset * 4L,
+                src.ptr + (long) sourceElementOffset * 4L, bytes);
+        deviceKvCopies.increment();
+        deviceKvCopyBytes.add(bytes);
+    }
+
+    @Override
+    public void freeDeviceKv(DeviceKvBuffer buffer) {
+        if (buffer == null) {
+            return;
+        }
+        if (!(buffer instanceof CudaDeviceKvBuffer kv)) {
+            throw new IllegalArgumentException("buffer is not a device KV buffer of this CUDA backend");
+        }
+        synchronized (deviceKvLock) {
+            if (kv.freed) {
+                return;
+            }
+            kv.freed = true;
+            activeDeviceKv.remove(kv.ptr, kv);
+        }
+        freeDevice(kv.ptr, kv.bytes);
+        deviceKvFrees.increment();
+    }
+
+    @Override
+    public float[] attentionDeviceKv(DeviceKvBuffer keys, DeviceKvBuffer values, float[] q,
+                                     int seq, int heads, int kvHeads, int headDim,
+                                     int kvLen, int pos0, float scale) {
+        CudaDeviceKvBuffer k = requireKv(keys, "key");
+        CudaDeviceKvBuffer v = requireKv(values, "value");
+        long required = (long) Math.max(0, kvLen) * kvHeads * headDim;
+        if (required > k.elementCapacity || required > v.elementCapacity) {
+            throw new IllegalArgumentException("Device KV buffer too small for attention: required "
+                    + required + " elements, keyCap=" + k.elementCapacity
+                    + ", valueCap=" + v.elementCapacity);
+        }
+        return hybridAttentionDevice(q, k.ptr, v.ptr, fnHybridAttention, null, seq, heads,
+                kvHeads, headDim, kvLen, pos0, scale);
+    }
+
+    @Override
+    public float[] attentionDeviceKvIndexed(DeviceKvBuffer keys, DeviceKvBuffer values,
+                                            int[] indices, float[] q, int seq, int heads,
+                                            int kvHeads, int headDim, int kvLen, int pos0,
+                                            float scale) {
+        CudaDeviceKvBuffer k = requireKv(keys, "key");
+        CudaDeviceKvBuffer v = requireKv(values, "value");
+        if (indices == null || indices.length < kvLen || kvLen <= 0) {
+            throw new IllegalArgumentException("Invalid indexed KV attention selection");
+        }
+        int maxCell = -1;
+        for (int i = 0; i < kvLen; i++) {
+            int cell = indices[i];
+            if (cell < 0) {
+                throw new IllegalArgumentException("Negative KV cell index at slot " + i);
+            }
+            if (cell > maxCell) {
+                maxCell = cell;
+            }
+        }
+        long required = (long) (maxCell + 1) * kvHeads * headDim;
+        if (required > k.elementCapacity || required > v.elementCapacity) {
+            throw new IllegalArgumentException("Device KV buffer too small for indexed attention: "
+                    + "required " + required + " elements, keyCap=" + k.elementCapacity
+                    + ", valueCap=" + v.elementCapacity);
+        }
+        if (fnHybridAttentionIndexed == 0L) {
+            throw new IllegalStateException("hybrid_attention_indexed kernel unavailable");
+        }
+        return hybridAttentionDevice(q, k.ptr, v.ptr, fnHybridAttentionIndexed, indices, seq,
+                heads, kvHeads, headDim, kvLen, pos0, scale);
+    }
+
+    @Override
+    public boolean supportsIndexedDeviceKv() {
+        return available && !closed;
+    }
+
+    private float[] hybridAttentionDevice(float[] q, long kp, long vp, long kernel,
+                                          int[] indices, int seq, int heads, int kvHeads,
+                                          int headDim, int kvLen, int pos0, float scale) {
+        ensureReady();
+        boolean indexed = indices != null;
+        if (seq <= 0 || heads <= 0 || kvHeads <= 0 || headDim <= 0 || headDim > 256
+                || heads % kvHeads != 0 || kvLen <= 0
+                || (!indexed && kvLen < pos0 + seq) || pos0 < 0) {
+            throw new IllegalArgumentException("Invalid device KV attention shape: seq=" + seq
+                    + " heads=" + heads + " kvHeads=" + kvHeads + " headDim=" + headDim
+                    + " kvLen=" + kvLen + " pos0=" + pos0 + " indexed=" + indexed);
+        }
+        int outCount = Math.multiplyExact(Math.multiplyExact(seq, heads), headDim);
+        if (q == null || q.length < outCount) {
+            throw new IllegalArgumentException("Device KV attention query too small");
+        }
+        long qp = 0, op = 0, ip = 0;
+        try {
+            qp = uploadRawFloats(q, outCount);
+            if (indices != null) {
+                ip = uploadRawInts(indices);
+            }
+            op = allocDevice((long) outCount * 4L);
+            long fn;
+            long[] args;
+            if (indices != null) {
+                fn = kernel;
+                args = new long[]{qp, kp, vp, ip, op};
+            } else {
+                fn = fnHybridAttention;
+                args = new long[]{qp, kp, vp, op};
+            }
+            int shared = (int) (((long) 8 * headDim + (long) headDim * 17) * 4L);
+            launchRaw(fn, args,
+                    new int[]{seq, heads, kvHeads, headDim, kvLen, pos0,
+                            Float.floatToIntBits(scale)},
+                    (seq + 7) / 8, heads, BLOCK, 1, shared);
+            syncDevice();
+            return downloadFloats(op, outCount);
+        } finally {
+            if (qp != 0) freeDevicePtr(qp, (long) outCount * 4L);
+            if (op != 0) freeDevicePtr(op, (long) outCount * 4L);
+            if (ip != 0) freeDevicePtr(ip, (long) indices.length * 4L);
+        }
+    }
+
+    public long deviceKvActiveBuffers() {
+        synchronized (deviceKvLock) {
+            return activeDeviceKv.size();
+        }
+    }
+
+    public long deviceKvActiveBytes() {
+        synchronized (deviceKvLock) {
+            long total = 0;
+            for (CudaDeviceKvBuffer kv : activeDeviceKv.values()) {
+                total += kv.bytes;
+            }
+            return total;
+        }
+    }
+
     @Override
     public FloatTensor rowNorm(FloatTensor x, float[] weight, float[] bias,
                                boolean layerNorm, float eps) {
@@ -4199,6 +4548,15 @@ public final class CudaBackend implements ComputeBackend, HybridKernels, MlaKern
         // design relied on cuCtxDestroy to reclaim the whole address space; with
         // the shared (still-alive) context these caches must be freed explicitly
         // so unloading a model returns its weights to the device.
+        synchronized (deviceKvLock) {
+            for (CudaDeviceKvBuffer kv : activeDeviceKv.values()) {
+                if (!kv.freed) {
+                    kv.freed = true;
+                    freeDeviceNow(kv.ptr, kv.bytes);
+                }
+            }
+            activeDeviceKv.clear();
+        }
         clearDeviceCache();
         synchronized (quantWeightCache) {
             for (CachedWeight cw : quantWeightCache.values()) {

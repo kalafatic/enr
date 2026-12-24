@@ -318,6 +318,7 @@ final class MockServers {
         volatile boolean failPullRequest = false;
         volatile boolean available = true;
         volatile long pulledRequests = 0;
+        final java.util.concurrent.atomic.AtomicInteger totalRequests = new java.util.concurrent.atomic.AtomicInteger();
         final List<String> createBodies = new java.util.ArrayList<>();
         volatile long chatCalls = 0;
         volatile String chatContent = "mock-ollama-response";
@@ -329,6 +330,7 @@ final class MockServers {
         OllamaMock() throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 8);
             server.createContext("/", exchange -> {
+                totalRequests.incrementAndGet();
                 if (!available) {
                     send(exchange, 503, "{\"error\":\"ollama unavailable\"}", "application/json");
                     return;

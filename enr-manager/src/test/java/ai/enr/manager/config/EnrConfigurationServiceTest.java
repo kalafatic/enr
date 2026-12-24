@@ -136,6 +136,56 @@ class EnrConfigurationServiceTest {
     }
 
     @Test
+    void hybridPlacementConfigurationIsExposedValidatedAndApplied(@TempDir Path tmp) {
+        EnrRuntime runtime = new EnrRuntime(RuntimeConfig.builder().preferredBackend("cpu").build());
+        try {
+            EnrConfigurationService svc = service(tmp, runtime);
+            JsonObject rt = svc.configuration().getObject("runtime");
+            assertEquals("cpu", rt.getString("placementPolicy", ""));
+            assertEquals(512L << 20, rt.getLong("gpuReserveBytes", 0));
+            assertEquals(0L, rt.getLong("gpuBudgetBytes", -1));
+            assertEquals(4L << 30, rt.getLong("expertCacheBytes", 0));
+            assertEquals("auto", rt.getString("kvPlacement", ""));
+            assertEquals(0, rt.getInt("hybridContextTokens", -1));
+            assertEquals(0, rt.getInt("hybridBatchSize", -1));
+
+            JsonObject cfg = svc.configuration();
+            JsonObject r = cfg.getObject("runtime");
+            r.put("placementPolicy", "hybrid");
+            r.put("gpuReserveBytes", 256L << 20);
+            r.put("gpuBudgetBytes", 2L << 30);
+            r.put("expertCacheBytes", 0L);
+            r.put("kvPlacement", "host");
+            r.put("hybridContextTokens", 2048);
+            r.put("hybridBatchSize", 2);
+            JsonObject saved = svc.save(cfg, cfg.getLong("revision", 1));
+            assertTrue(saved.getBoolean("saved", false), Json.write(saved, false));
+            assertTrue(saved.getObject("lifecycle").getBoolean("requiresModelReload", false));
+            var applied = runtime.config();
+            assertEquals("hybrid", applied.placementPolicy());
+            assertEquals(256L << 20, applied.gpuReserveBytes());
+            assertEquals(2L << 30, applied.gpuBudgetBytes());
+            assertEquals(0L, applied.expertCacheBytes());
+            assertEquals("host", applied.kvPlacement());
+            assertEquals(2048, applied.hybridContextTokens());
+            assertEquals(2, applied.hybridBatchSize());
+
+            JsonObject bad = svc.configuration();
+            bad.getObject("runtime").put("placementPolicy", "invalid");
+            bad.getObject("runtime").put("kvPlacement", "invalid");
+            bad.getObject("runtime").put("gpuBudgetBytes", -1L);
+            JsonObject validation = svc.validate(bad);
+            assertFalse(validation.getBoolean("valid", false));
+            String text = Json.write(validation, false);
+            assertTrue(text.contains("runtime.placementPolicy"), text);
+            assertTrue(text.contains("runtime.kvPlacement"), text);
+            assertTrue(text.contains("runtime.gpuBudgetBytes"), text);
+        } finally {
+            runtime.shutdown();
+        }
+    }
+
+    @Test
     void exportImportAndModelNegotiation(@TempDir Path tmp) {
         EnrRuntime runtime = new EnrRuntime(RuntimeConfig.builder()
                 .modelDirectories(java.util.List.of(tmp)).build());

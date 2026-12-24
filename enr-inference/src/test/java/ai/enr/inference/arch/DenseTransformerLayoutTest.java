@@ -91,7 +91,7 @@ class DenseTransformerLayoutTest {
     @Test
     void nonStandardExecutorsDoNotAdvertiseDenseLayout() {
         assertNull(new Qwen35Adapter().denseTransformerLayout());
-        assertNull(new Qwen4ExpAdapter().denseTransformerLayout());
+        assertNull(new Qwen4Adapter().denseTransformerLayout());
         assertNull(new DeepSeekAdapter().denseTransformerLayout());
     }
 

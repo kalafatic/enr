@@ -26,7 +26,7 @@ public final class WebUiHandler implements HttpHandler {
      */
     private static final Set<String> SPA_ROUTES = Set.of(
             "/dashboard", "/models", "/modelmanager", "/providers", "/runtime",
-            "/playground", "/diagnostics", "/logs", "/hardware", "/settings");
+            "/playground", "/diagnostics", "/logs", "/hardware", "/settings", "/clean");
 
     private final EnrManager manager;
     private final String apiBaseUrl;

@@ -23,6 +23,8 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
@@ -48,11 +50,14 @@ public final class EnrConfigurationApp {
 
     private static final String[] TABS = {
             "overview", "models", "providers", "context", "inference",
-            "tools", "profiles", "diagnostics", "configuration"
+            "tools", "profiles", "diagnostics", "configuration", "clean"
     };
     private static final String[] TAB_TITLES = {
             "Overview", "Models", "Providers", "Context && Memory", "Inference",
-            "Tool Compatibility", "Profiles", "Diagnostics", "Configuration"
+            "Tool Compatibility", "Profiles", "Diagnostics", "Configuration", "CLEAN"
+    };
+    private static final String[] CLEAN_SCOPES = {
+            "GLOBAL", "SETTINGS", "SESSIONS_CHATS", "PROJECTS", "REPOSITORIES", "EVO_MODELS"
     };
 
     private final EnrConfigClient client;
@@ -75,6 +80,10 @@ public final class EnrConfigurationApp {
     private String lastMessage = "Ready";
     private final List<String> pendingScreenshots = new ArrayList<>();
     private Path screenshotDir;
+    private String cleanScope = "GLOBAL";
+    private JsonObject cleanPreviewReport;
+    private JsonObject cleanExecutionReport;
+    private String cleanStatusMessage = "Preview is read-only; explicit confirmation is required before execution.";
 
     public EnrConfigurationApp(String baseUrl) {
         this.client = new EnrConfigClient(baseUrl);
@@ -105,6 +114,7 @@ public final class EnrConfigurationApp {
         shell.setText("ENR RCP Configuration");
         shell.setLayout(new GridLayout(1, false));
         shell.setSize(1400, 920);
+        createMenuBar();
         createToolbar();
         createTabs();
         statusLabel = new Label(shell, SWT.BORDER);
@@ -124,9 +134,30 @@ public final class EnrConfigurationApp {
         display.dispose();
     }
 
+    private void createMenuBar() {
+        Menu bar = new Menu(shell, SWT.BAR);
+        MenuItem cleanMenu = new MenuItem(bar, SWT.CASCADE);
+        cleanMenu.setText("CLEAN");
+        Menu dropdown = new Menu(shell, SWT.DROP_DOWN);
+        cleanMenu.setMenu(dropdown);
+        MenuItem previewItem = new MenuItem(dropdown, SWT.PUSH);
+        previewItem.setText("Preview CLEAN (global)…");
+        previewItem.addListener(SWT.Selection, e -> openCleanTab("GLOBAL"));
+        MenuItem modelsItem = new MenuItem(dropdown, SWT.PUSH);
+        modelsItem.setText("Preview CLEAN (EVO models)…");
+        modelsItem.addListener(SWT.Selection, e -> openCleanTab("EVO_MODELS"));
+        new MenuItem(dropdown, SWT.SEPARATOR);
+        MenuItem manifestsItem = new MenuItem(dropdown, SWT.PUSH);
+        manifestsItem.setText("Refresh CLEAN manifests");
+        manifestsItem.addListener(SWT.Selection, e -> {
+            openCleanTab(cleanScope);
+        });
+        shell.setMenuBar(bar);
+    }
+
     private void createToolbar() {
         Composite bar = new Composite(shell, SWT.NONE);
-        bar.setLayout(new GridLayout(8, false));
+        bar.setLayout(new GridLayout(9, false));
         bar.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
         Label title = new Label(bar, SWT.NONE);
         title.setText("ENR Configuration (independent ENR-owned settings)");
@@ -154,6 +185,9 @@ public final class EnrConfigurationApp {
         Button reset = new Button(bar, SWT.PUSH);
         reset.setText("Restore Defaults");
         reset.addListener(SWT.Selection, e -> resetDefaults());
+        Button cleanButton = new Button(bar, SWT.PUSH);
+        cleanButton.setText("CLEAN");
+        cleanButton.addListener(SWT.Selection, e -> openCleanTab(cleanScope));
         Label spacer = new Label(bar, SWT.NONE);
         spacer.setLayoutData(new GridData(GridData.GRAB_HORIZONTAL | GridData.FILL_HORIZONTAL));
     }
@@ -243,6 +277,7 @@ public final class EnrConfigurationApp {
             case "profiles" -> renderProfiles(body);
             case "diagnostics" -> renderDiagnostics(body);
             case "configuration" -> renderConfiguration(body);
+            case "clean" -> renderClean(body);
             default -> { }
         }
         body.layout(true, true);
@@ -444,6 +479,12 @@ public final class EnrConfigurationApp {
     }
 
     private void renderModels(Composite parent) {
+        Group adoption = group(parent, "Ollama model adoption");
+        label(adoption, "Adopt already downloaded models from a locally running Ollama installation into ENR-owned storage. "
+                + "Discover → Unload Ollama → Import into ENR → Register → Validate → Delete from Ollama (MOVE) or retain Ollama (COPY_ONLY).");
+        Button importOllama = new Button(adoption, SWT.PUSH);
+        importOllama.setText("Import from Ollama…");
+        importOllama.addListener(SWT.Selection, e -> openOllamaImportDialog());
         JsonObject profiles = working.getObject("models") == null ? null
                 : working.getObject("models").getObject("profiles");
         if (profiles == null) { label(parent, "No model profiles."); return; }
@@ -482,6 +523,334 @@ public final class EnrConfigurationApp {
         renderForm(detail, profiles.getObject(modelSelection), List.of("models", "profiles", modelSelection));
         Group loaded = group(parent, "Loaded model effective values");
         addEffectiveModelsTable(loaded);
+    }
+
+
+    // ------------------------------------------------------------ Ollama model adoption dialog
+
+    private Shell openOllamaImportDialog() {
+        return openOllamaImportDialog(null);
+    }
+
+    private Shell openOllamaImportDialog(String reportMigrationId) {
+        Shell dialog = new Shell(shell, SWT.DIALOG_TRIM | SWT.RESIZE | SWT.APPLICATION_MODAL);
+        dialog.setText("Import from Ollama — ENR");
+        dialog.setLayout(new GridLayout(1, false));
+        dialog.setBounds(0, 0, 1260, 780);
+        Label header = new Label(dialog, SWT.NONE);
+        header.setText("Import from Ollama: Discover → Unload Ollama → Import → Register → Validate → Delete (MOVE) / Retain (COPY_ONLY)");
+        header.setFont(org.eclipse.jface.resource.JFaceResources.getFontRegistry()
+                .getBold(org.eclipse.jface.resource.JFaceResources.DEFAULT_FONT));
+        label(dialog, "Only the selected Ollama model is unloaded through /api/generate (keep_alive: 0). "
+                + "Adapters, projectors and multi-component layouts are reported as UNSUPPORTED_MODEL_LAYOUT. "
+                + "The original Ollama model is deleted only after ENR import, SHA-256, registration, compatibility, deterministic native inference and unload/VRAM checks pass in MOVE mode.");
+        Label status = new Label(dialog, SWT.NONE);
+        status.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        status.setText("Discovering Ollama models…");
+
+        Table table = new Table(dialog, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE | SWT.V_SCROLL | SWT.H_SCROLL);
+        table.setHeaderVisible(true);
+        table.setLinesVisible(true);
+        GridData tableData = new GridData(GridData.FILL_BOTH);
+        tableData.heightHint = 230;
+        table.setLayoutData(tableData);
+        String[] cols = {"Model / tag", "Size", "Architecture", "Parameters", "Quantization", "Context", "Ollama state", "ENR registration", "Compatibility"};
+        int[] widths = {210, 90, 100, 100, 100, 80, 100, 195, 220};
+        for (int i = 0; i < cols.length; i++) {
+            TableColumn col = new TableColumn(table, SWT.NONE);
+            col.setText(cols[i]);
+            col.setWidth(widths[i]);
+        }
+
+        Label modeLabel = new Label(dialog, SWT.NONE);
+        modeLabel.setText("Deletion policy");
+        Composite modeBar = new Composite(dialog, SWT.NONE);
+        modeBar.setLayout(new GridLayout(2, false));
+        modeBar.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        Button moveMode = new Button(modeBar, SWT.RADIO);
+        moveMode.setText("MOVE_AFTER_VERIFICATION (default)");
+        moveMode.setSelection(true);
+        Button copyMode = new Button(modeBar, SWT.RADIO);
+        copyMode.setText("COPY_ONLY (retain original Ollama model)");
+
+        Label confirmation = new Label(dialog, SWT.WRAP);
+        GridData confirmData = new GridData(GridData.FILL_HORIZONTAL);
+        confirmData.widthHint = 1180;
+        confirmation.setLayoutData(confirmData);
+
+        Text output = new Text(dialog, SWT.BORDER | SWT.MULTI | SWT.V_SCROLL | SWT.H_SCROLL | SWT.READ_ONLY);
+        GridData outData = new GridData(GridData.FILL_BOTH);
+        outData.heightHint = 230;
+        output.setLayoutData(outData);
+        output.setText("Migration progress and final report will appear here.");
+
+        boolean[] hasModels = {false};
+        List<String[]> rowData = new ArrayList<>();
+        try {
+            JsonObject discovery = client.discoverOllamaModels();
+            status.setText((discovery.getBoolean("available", false) ? "Connected to Ollama at " : "Ollama unavailable at ")
+                    + discovery.getString("ollama_endpoint", "")
+                    + " · preferred backend " + discovery.getString("preferred_backend", "")
+                    + " · " + discovery.getArray("models").size() + " installed model(s)");
+            JsonArray models = discovery.getArray("models");
+            if (models != null) {
+                for (int i = 0; i < models.size(); i++) {
+                    JsonObject m = models.getObject(i);
+                    if (m == null) continue;
+                    JsonObject compat = m.getObject("compatibility");
+                    String compatText = compat == null ? "—"
+                            : compat.getBoolean("supported", false)
+                            ? compat.getString("execution_class", "SUPPORTED")
+                            : compat.getString("status", "UNSUPPORTED");
+                    String enr = m.getBoolean("enr_registered", false)
+                            ? "ENR: " + m.getString("enr_model_id", m.getString("id", ""))
+                            : "Ollama only";
+                    String param = m.getString("parameter_size", "");
+                    if (param.isBlank() && m.has("parameter_count")) {
+                        param = String.valueOf(m.getLong("parameter_count", 0));
+                    }
+                    String context = m.getLong("context_length", 0) > 0
+                            ? String.valueOf(m.getLong("context_length", 0)) : "—";
+                    TableItem item = new TableItem(table, SWT.NONE);
+                    item.setText(new String[]{
+                            m.getString("name", ""),
+                            humanBytes(m.getLong("size_bytes", 0)),
+                            m.getString("architecture", "—"),
+                            param.isBlank() ? "—" : param,
+                            m.getString("quantization", "—"),
+                            context,
+                            m.getString("ollama_state", m.getBoolean("running", false) ? "running" : "stopped"),
+                            enr,
+                            compatText
+                    });
+                    item.setData("migratable", m.getBoolean("migratable", false));
+                    item.setData("reason", compat == null ? "" : compat.getString("reason", ""));
+                    rowData.add(new String[]{m.getString("name", ""), humanBytes(m.getLong("size_bytes", 0)),
+                            m.getString("ollama_state", "stopped"), compatText});
+                    if (m.getBoolean("migratable", false) && !hasModels[0]) {
+                        table.setSelection(item);
+                        hasModels[0] = true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            status.setText("Cannot discover Ollama models: " + e.getMessage());
+        }
+
+        Runnable updateConfirmation = () -> {
+            int idx = table.getSelectionIndex();
+            if (idx < 0 || table.getItem(idx).getData("migratable") == null
+                    || !Boolean.TRUE.equals(table.getItem(idx).getData("migratable"))) {
+                String reason = idx >= 0 && table.getItem(idx).getData("reason") != null
+                        ? String.valueOf(table.getItem(idx).getData("reason")) : "";
+                confirmation.setText("Select a migratable model. " + reason);
+                return;
+            }
+            String model = table.getItem(idx).getText(0);
+            boolean move = moveMode.getSelection();
+            confirmation.setText("Confirmation: " + (move
+                    ? "after successful ENR validation, delete the exact Ollama tag '" + model
+                    + "' through Ollama /api/delete; other Ollama models and shared blobs remain managed by Ollama."
+                    : "retain the original Ollama model '" + model
+                    + "'; ENR performs import, registration and validation only."));
+        };
+        table.addListener(SWT.Selection, e -> updateConfirmation.run());
+        moveMode.addListener(SWT.Selection, e -> updateConfirmation.run());
+        copyMode.addListener(SWT.Selection, e -> updateConfirmation.run());
+        updateConfirmation.run();
+
+        Composite buttons = new Composite(dialog, SWT.NONE);
+        buttons.setLayout(new GridLayout(3, false));
+        buttons.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        Button start = new Button(buttons, SWT.PUSH);
+        start.setText("Start migration");
+        Button recover = new Button(buttons, SWT.PUSH);
+        recover.setText("Recover interrupted");
+        Button close = new Button(buttons, SWT.PUSH);
+        close.setText("Close");
+        close.addListener(SWT.Selection, e -> dialog.close());
+
+        start.addListener(SWT.Selection, e -> {
+            int idx = table.getSelectionIndex();
+            if (idx < 0) {
+                MessageDialog.openWarning(dialog, "Import from Ollama", "Select an Ollama model first.");
+                return;
+            }
+            TableItem item = table.getItem(idx);
+            if (!Boolean.TRUE.equals(item.getData("migratable"))) {
+                MessageDialog.openError(dialog, "Import from Ollama",
+                        "Selected model is not migratable: "
+                                + (item.getData("reason") == null ? "see compatibility status" : item.getData("reason")));
+                return;
+            }
+            String model = item.getText(0);
+            String mode = moveMode.getSelection()
+                    ? "MOVE_AFTER_VERIFICATION" : "COPY_ONLY";
+            String confirm = "Start " + mode + " migration for '" + model + "'?\n\n"
+                    + (moveMode.getSelection()
+                    ? "ENR will unload only this Ollama model, copy and verify the GGUF artifact, register it, run compatibility and deterministic native inference validation, and delete the exact Ollama tag only after every validation step passes. Any failure preserves the original Ollama model."
+                    : "ENR will import and validate the model but retain the original Ollama model.");
+            if (!MessageDialog.openQuestion(dialog, "Confirm Ollama migration", confirm)) {
+                return;
+            }
+            try {
+                JsonObject entry = client.startOllamaMigration(model, mode);
+                String id = entry.getString("id", "");
+                output.setText(formatMigration(entry));
+                status.setText("Migration started: " + id);
+                pollMigration(dialog, id, output, status);
+            } catch (Exception ex) {
+                MessageDialog.openError(dialog, "Migration failed to start", ex.getMessage());
+            }
+        });
+        recover.addListener(SWT.Selection, e -> {
+            try {
+                JsonObject list = client.ollamaMigrations();
+                JsonArray arr = list.getArray("migrations");
+                String recoverId = null;
+                if (arr != null) {
+                    for (int i = 0; i < arr.size(); i++) {
+                        JsonObject m = arr.getObject(i);
+                        if (m == null) continue;
+                        String st = m.getString("state", "");
+                        boolean terminal = "COMPLETED".equals(st) || st.startsWith("FAILED_");
+                        if (!terminal || "ROLLBACK_REQUIRED".equals(st)) {
+                            recoverId = m.getString("id", "");
+                            break;
+                        }
+                    }
+                }
+                if (recoverId == null || recoverId.isBlank()) {
+                    MessageDialog.openInformation(dialog, "Recover migration",
+                            "No interrupted migration was found in the journal.");
+                    return;
+                }
+                JsonObject entry = client.recoverOllamaMigration(recoverId);
+                output.setText(formatMigration(entry));
+                status.setText("Recovering migration " + recoverId);
+                pollMigration(dialog, recoverId, output, status);
+            } catch (Exception ex) {
+                MessageDialog.openError(dialog, "Recover failed", ex.getMessage());
+            }
+        });
+
+        if (reportMigrationId != null && !reportMigrationId.isBlank()) {
+            try {
+                JsonObject journal = client.ollamaMigration(reportMigrationId);
+                output.setText(formatMigration(journal));
+                status.setText("Migration report: " + journal.getString("state", "") + " · " + reportMigrationId);
+            } catch (Exception e) {
+                status.setText("Migration report unavailable: " + e.getMessage());
+            }
+        }
+        dialog.open();
+        dialog.moveAbove(null);
+        dialog.forceActive();
+        return dialog;
+    }
+
+    private void pollMigration(Shell dialog, String id, Text output, Label status) {
+        if (dialog == null || dialog.isDisposed()) return;
+        Thread.ofVirtual().start(() -> {
+            try {
+                JsonObject journal = client.ollamaMigration(id);
+                dialog.getDisplay().asyncExec(() -> {
+                    if (dialog.isDisposed()) return;
+                    output.setText(formatMigration(journal));
+                    String state = journal.getString("state", "");
+                    boolean terminal = "COMPLETED".equals(state) || state.startsWith("FAILED_")
+                            || "ROLLBACK_REQUIRED".equals(state);
+                    status.setText((terminal ? "Migration finished: " : "Migration running: ") + state
+                            + " · " + journal.getString("detail", ""));
+                    if (!terminal) {
+                        dialog.getDisplay().timerExec(500, () -> pollMigration(dialog, id, output, status));
+                    }
+                });
+            } catch (Exception e) {
+                dialog.getDisplay().asyncExec(() -> {
+                    if (!dialog.isDisposed()) {
+                        status.setText("Migration polling error: " + e.getMessage());
+                    }
+                });
+            }
+        });
+    }
+
+    private static String formatMigration(JsonObject j) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Migration ").append(j.getString("id", "")).append("  [")
+                .append(j.getString("state", "")).append("]  mode=").append(j.getString("mode", "")).append('\n');
+        sb.append("Ollama model: ").append(j.getString("ollama_model", "")).append('\n');
+        if (!j.getString("detail", "").isBlank()) {
+            sb.append("Detail: ").append(j.getString("detail", "")).append('\n');
+        }
+        if (!j.getString("error", "").isBlank()) {
+            sb.append("Error: ").append(j.getString("error", "")).append('\n');
+        }
+        JsonArray history = j.getArray("history");
+        if (history != null) {
+            sb.append("Stages:\n");
+            for (int i = 0; i < history.size(); i++) {
+                JsonObject h = history.getObject(i);
+                if (h != null) {
+                    sb.append("  ").append(h.getString("state", "")).append(" — ")
+                            .append(h.getString("detail", "")).append('\n');
+                }
+            }
+        }
+        JsonObject report = j.getObject("report");
+        JsonObject compat = j.getObject("compatibility");
+        JsonObject runtime = j.getObject("runtime_validation");
+        sb.append("Final report:\n");
+        sb.append("  ENR model id: ").append(j.getString("enr_model_id", "")).append('\n');
+        sb.append("  ENR target: ").append(j.getString("enr_target_path", "")).append('\n');
+        sb.append("  Source SHA-256: ").append(j.getString("source_sha256", "")).append('\n');
+        sb.append("  Destination SHA-256: ").append(j.getString("destination_sha256", "")).append('\n');
+        if (compat != null) {
+            sb.append("  Compatibility: ").append(compat.getString("status", "")).append(" · ")
+                    .append(compat.getString("execution_class", "")).append(" · ")
+                    .append(compat.getString("reason", "")).append('\n');
+        }
+        if (runtime != null) {
+            sb.append("  Runtime: passed=").append(runtime.getBoolean("passed", false))
+                    .append(", backend=").append(runtime.getString("backend", ""))
+                    .append(", execution=").append(runtime.getString("execution_path", ""))
+                    .append(", tokens=").append(runtime.getLong("generated_tokens", 0))
+                    .append(", VRAM reclaimed=").append(runtime.getBoolean("vram_reclaimed", false)).append('\n');
+            if (!runtime.getString("error", "").isBlank()) {
+                sb.append("  Runtime error: ").append(runtime.getString("error", "")).append('\n');
+            }
+        }
+        if (report != null) {
+            sb.append("  Ollama deleted: ").append(j.getBoolean("ollama_deleted", false))
+                    .append(", retained: ").append(report.getBoolean("ollama_retained", false))
+                    .append(", report: ").append(report.getString("note", "")).append('\n');
+            JsonObject post = report.getObject("post_delete_enr_load");
+            if (post != null) {
+                sb.append("  Post-delete ENR load: passed=").append(post.getBoolean("passed", false))
+                        .append(" backend=").append(post.getString("backend", "")).append('\n');
+            }
+        }
+        JsonObject rollback = j.getObject("rollback");
+        if (rollback != null && rollback.getBoolean("attempted", false)) {
+            sb.append("  Rollback: performed=").append(rollback.getBoolean("performed", false))
+                    .append(", removed ENR=").append(rollback.getBoolean("removed_enr_registration", false))
+                    .append(", removed staged=").append(rollback.getBoolean("removed_staged_file", false))
+                    .append(", error=").append(rollback.getString("error", "")).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private static String humanBytes(long bytes) {
+        if (bytes <= 0) return "—";
+        String[] units = {"B", "KB", "MB", "GB", "TB"};
+        double v = bytes;
+        int u = 0;
+        while (v >= 1024 && u < units.length - 1) {
+            v /= 1024;
+            u++;
+        }
+        return String.format(java.util.Locale.ROOT, u == 0 ? "%.0f %s" : "%.1f %s", v, units[u]);
     }
 
     private void renderProviders(Composite parent) {
@@ -667,6 +1036,219 @@ public final class EnrConfigurationApp {
         });
     }
 
+    // ------------------------------------------------------------ CLEAN
+
+    private void openCleanTab(String scope) {
+        if (scope != null && !scope.isBlank()) {
+            cleanScope = scope;
+        }
+        int index = -1;
+        for (int i = 0; i < TABS.length; i++) {
+            if ("clean".equals(TABS[i])) {
+                index = i;
+                break;
+            }
+        }
+        if (tabFolder != null && !tabFolder.isDisposed() && index >= 0) {
+            tabFolder.setSelection(index);
+            renderSelectedTab();
+        }
+    }
+
+    private void renderClean(Composite parent) {
+        Group info = group(parent, "Unified CLEAN (preview → explicit confirm → execute → report)");
+        label(info, "Preview is read-only and persisted as a manifest. Settings retention keeps the 10 newest entries per "
+                + "sub-category (updatedAt/updated_at, fallback createdAt/created_at else 0). ENR-owned obsolete models "
+                + "beyond retention are safely unloaded before deletion; active models are blocked; external, unowned "
+                + "legacy and Ollama-managed models are preserved as EXCLUDE. Caches are cleaned in GLOBAL scope.");
+        Composite bar = new Composite(parent, SWT.NONE);
+        bar.setLayout(new GridLayout(5, false));
+        bar.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        new Label(bar, SWT.NONE).setText("Scope");
+        Combo scopeCombo = new Combo(bar, SWT.READ_ONLY);
+        for (String s : CLEAN_SCOPES) {
+            scopeCombo.add(s);
+        }
+        scopeCombo.setText(cleanScope);
+        scopeCombo.addListener(SWT.Selection, e -> { cleanScope = scopeCombo.getText(); });
+        Button preview = new Button(bar, SWT.PUSH);
+        preview.setText("Preview CLEAN");
+        preview.addListener(SWT.Selection, e -> previewClean());
+        Button execute = new Button(bar, SWT.PUSH);
+        execute.setText("Confirm && Execute CLEAN…");
+        execute.setEnabled(cleanPreviewReport != null);
+        execute.addListener(SWT.Selection, e -> executeCleanConfirmed());
+        Button refresh = new Button(bar, SWT.PUSH);
+        refresh.setText("Refresh manifests");
+        refresh.addListener(SWT.Selection, e -> renderSelectedTab());
+        label(parent, cleanStatusMessage);
+
+        if (cleanPreviewReport != null) {
+            JsonObject p = cleanPreviewReport;
+            Group previewGroup = group(parent, "Preview — " + p.getString("scope", "")
+                    + " · operationId " + p.getString("operationId", ""));
+            label(previewGroup, "generatedAt: " + p.getString("generatedAt", "")
+                    + " · settingsRetention: " + p.getInt("settingsRetention", 10)
+                    + " · planHash: " + p.getString("planHash", ""));
+            JsonArray categories = p.getArray("categories");
+            List<String[]> summaryRows = new ArrayList<>();
+            if (categories != null) {
+                for (int i = 0; i < categories.size(); i++) {
+                    JsonObject c = categories.getObject(i);
+                    if (c == null) continue;
+                    summaryRows.add(new String[]{c.getString("category", ""),
+                            String.valueOf(c.getInt("found", 0)),
+                            String.valueOf(c.getInt("retained", 0)),
+                            String.valueOf(c.getInt("toDelete", 0)),
+                            String.valueOf(c.getInt("blocked", 0)),
+                            String.valueOf(c.getInt("excluded", 0))});
+                }
+            }
+            addTable(previewGroup, new String[]{"Category", "Found", "Retained", "To delete",
+                    "Blocked", "Excluded"}, summaryRows);
+
+            Group detailGroup = group(parent, "Plan details — exact IDs, locations, sizes and reasons");
+            List<String[]> detailRows = new ArrayList<>();
+            if (categories != null) {
+                for (int i = 0; i < categories.size(); i++) {
+                    JsonObject c = categories.getObject(i);
+                    if (c == null) continue;
+                    JsonArray items = c.getArray("items");
+                    if (items == null) continue;
+                    for (int j = 0; j < items.size(); j++) {
+                        JsonObject item = items.getObject(j);
+                        if (item == null) continue;
+                        detailRows.add(new String[]{
+                                item.getString("category", ""),
+                                item.getString("subCategory", ""),
+                                item.getString("id", ""),
+                                item.getString("location", ""),
+                                String.valueOf(item.getLong("sizeBytes", 0)),
+                                String.valueOf(item.getLong("updatedAtMillis", 0)),
+                                item.getString("action", ""),
+                                item.getString("reason", "")});
+                    }
+                }
+            }
+            addTable(detailGroup, new String[]{"Category", "Sub-category", "ID", "Location",
+                    "Size (bytes)", "Updated (ms)", "Action", "Reason"}, detailRows);
+        }
+
+        if (cleanExecutionReport != null) {
+            JsonObject r = cleanExecutionReport;
+            Group reportGroup = group(parent, "Execution report — " + r.getString("status", ""));
+            label(reportGroup, "operationId: " + r.getString("operationId", "")
+                    + " · executedAt: " + r.getString("executedAt", "")
+                    + " · manifestPath: " + r.getString("manifestPath", ""));
+            List<String[]> resultRows = new ArrayList<>();
+            JsonArray items = r.getArray("items");
+            if (items != null) {
+                for (int i = 0; i < items.size(); i++) {
+                    JsonObject item = items.getObject(i);
+                    if (item == null) continue;
+                    resultRows.add(new String[]{
+                            item.getString("category", ""),
+                            item.getString("subCategory", ""),
+                            item.getString("id", ""),
+                            item.getString("location", ""),
+                            item.getString("action", ""),
+                            item.getString("result", ""),
+                            item.getString("failureReason", "")});
+                }
+            }
+            addTable(reportGroup, new String[]{"Category", "Sub-category", "ID", "Location",
+                    "Action", "Result", "Failure reason"}, resultRows);
+        }
+
+        Group manifestsGroup = group(parent, "CLEAN manifests");
+        List<String[]> manifestRows = new ArrayList<>();
+        try {
+            JsonObject manifests = client.cleanManifests();
+            JsonArray arr = manifests.getArray("manifests");
+            if (arr != null) {
+                for (int i = 0; i < arr.size(); i++) {
+                    JsonObject m = arr.getObject(i);
+                    if (m == null) continue;
+                    manifestRows.add(new String[]{m.getString("operationId", ""),
+                            m.getString("timestamp", ""), m.getString("scope", ""),
+                            m.getString("status", ""), m.getString("manifestPath", "")});
+                }
+            }
+        } catch (Exception e) {
+            label(manifestsGroup, "Manifests unavailable: " + e.getMessage());
+        }
+        if (!manifestRows.isEmpty()) {
+            addTable(manifestsGroup, new String[]{"Operation ID", "Timestamp", "Scope", "Status",
+                    "Path"}, manifestRows);
+        }
+    }
+
+    private void previewClean() {
+        try {
+            cleanPreviewReport = client.cleanPreview(cleanScope);
+            cleanExecutionReport = null;
+            cleanStatusMessage = "Preview ready — nothing deleted. Review exact items, then Confirm && Execute.";
+            lastMessage = "CLEAN preview ready (" + cleanPreviewReport.getString("operationId", "") + ")";
+            renderSelectedTab();
+        } catch (Exception e) {
+            cleanStatusMessage = "Preview failed: " + e.getMessage();
+            lastMessage = cleanStatusMessage;
+            renderSelectedTab();
+        }
+    }
+
+    private void executeCleanConfirmed() {
+        if (cleanPreviewReport == null) {
+            return;
+        }
+        String operationId = cleanPreviewReport.getString("operationId", "");
+        String scope = cleanPreviewReport.getString("scope", cleanScope);
+        int retained = 0;
+        int toDelete = 0;
+        int blocked = 0;
+        int excluded = 0;
+        JsonArray categories = cleanPreviewReport.getArray("categories");
+        if (categories != null) {
+            for (int i = 0; i < categories.size(); i++) {
+                JsonObject c = categories.getObject(i);
+                if (c == null) continue;
+                retained += c.getInt("retained", 0);
+                toDelete += c.getInt("toDelete", 0);
+                blocked += c.getInt("blocked", 0);
+                excluded += c.getInt("excluded", 0);
+            }
+        }
+        String confirmText = "Execute CLEAN operation " + operationId + " (" + scope + ")?\n\n"
+                + "Retained: " + retained + ", to delete: " + toDelete
+                + ", blocked: " + blocked + ", excluded: " + excluded + "\n\n"
+                + "Deletions are applied after live re-planning. Active resources and external/unowned/Ollama "
+                + "models are preserved unless FORCE DELETE is chosen. Continue?";
+        if (!MessageDialog.openQuestion(shell, "Confirm CLEAN execution", confirmText)) {
+            return;
+        }
+        boolean force = false;
+        if (blocked > 0) {
+            force = MessageDialog.openQuestion(shell, "CLEAN blocked items",
+                    blocked + " blocked item(s) are active/protected and retained by default.\n\n"
+                            + "FORCE DELETE blocked ENR-owned runtime sessions/obsolete models/temp files?\n"
+                            + "External/unowned/Ollama models and symlinks remain protected.");
+        }
+        final boolean forceDelete = force;
+        try {
+            cleanExecutionReport = client.cleanExecute(operationId, scope, true, forceDelete);
+            cleanPreviewReport = null;
+            cleanStatusMessage = "CLEAN " + cleanExecutionReport.getString("status", "")
+                    + " — manifest " + cleanExecutionReport.getString("manifestPath", "");
+            lastMessage = cleanStatusMessage;
+            renderSelectedTab();
+        } catch (Exception e) {
+            cleanStatusMessage = "CLEAN execute failed: " + e.getMessage();
+            lastMessage = cleanStatusMessage;
+            MessageDialog.openError(shell, "CLEAN failed", e.getMessage());
+            renderSelectedTab();
+        }
+    }
+
     private void renderConfiguration(Composite parent) {
         Group info = group(parent, "ENR-owned persistence");
         label(info, "Config directory: " + snapshot.getString("configDirectory", "—"));
@@ -814,6 +1396,11 @@ public final class EnrConfigurationApp {
         GridData gd = new GridData(GridData.FILL_HORIZONTAL);
         gd.heightHint = Math.min(260, 28 + rows.size() * 22);
         table.setLayoutData(gd);
+        Menu contextMenu = new Menu(table);
+        MenuItem cleanItem = new MenuItem(contextMenu, SWT.PUSH);
+        cleanItem.setText("CLEAN (preview)…");
+        cleanItem.addListener(SWT.Selection, e -> openCleanTab("GLOBAL"));
+        table.setMenu(contextMenu);
     }
 
     // ------------------------------------------------------------ operations
@@ -891,6 +1478,42 @@ public final class EnrConfigurationApp {
                 renderSelectedTab();
                 pump(350);
                 captureShell(screenshotDir.resolve("enr-rcp-" + String.format("%02d", i + 1) + "-" + TABS[i] + ".png"));
+                if (i == 1) {
+                    Shell dialog = openOllamaImportDialog();
+                    pump(400);
+                    captureShell(dialog, screenshotDir.resolve("enr-rcp-02b-ollama-import.png"));
+                    dialog.close();
+                    pump(120);
+                    String latestMigration = null;
+                    try {
+                        JsonObject migrations = client.ollamaMigrations();
+                        JsonArray arr = migrations.getArray("migrations");
+                        if (arr != null) {
+                            for (int mi = 0; mi < arr.size(); mi++) {
+                                JsonObject entry = arr.getObject(mi);
+                                if (entry == null) continue;
+                                if ("COMPLETED".equals(entry.getString("state", ""))
+                                        && "MOVE_AFTER_VERIFICATION".equals(entry.getString("mode", ""))) {
+                                    latestMigration = entry.getString("id", "");
+                                    break;
+                                }
+                                if ((latestMigration == null || latestMigration.isBlank())
+                                        && !entry.getString("id", "").isBlank()) {
+                                    latestMigration = entry.getString("id", "");
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        // report screenshot is optional
+                    }
+                    if (latestMigration != null && !latestMigration.isBlank()) {
+                        Shell report = openOllamaImportDialog(latestMigration);
+                        pump(400);
+                        captureShell(report, screenshotDir.resolve("enr-rcp-02c-ollama-migration-report.png"));
+                        report.close();
+                        pump(120);
+                    }
+                }
             }
             lastMessage = "Captured " + TABS.length + " RCP configuration tab screenshots";
             refreshToolbar();
@@ -909,11 +1532,16 @@ public final class EnrConfigurationApp {
     }
 
     private void captureShell(Path out) {
-        Rectangle bounds = shell.getBounds();
+        captureShell(shell, out);
+    }
+
+    private void captureShell(Shell target, Path out) {
+        if (target == null || target.isDisposed()) return;
+        Rectangle bounds = target.getBounds();
         Image image = new Image(display, bounds.width, bounds.height);
         GC gc = new GC(image);
         try {
-            shell.print(gc);
+            target.print(gc);
             ImageLoader loader = new ImageLoader();
             loader.data = new org.eclipse.swt.graphics.ImageData[]{image.getImageData()};
             loader.save(out.toString(), SWT.IMAGE_PNG);

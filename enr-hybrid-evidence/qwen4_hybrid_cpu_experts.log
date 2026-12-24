@@ -1,0 +1,16 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Dec 24, 2026 8:39:55 AM ai.enr.runtime.ModelManager load
+INFO: Hybrid plan for qwen4: PARTIAL_GPU gpuWeights=1586167808 hostWeights=34481017600 expertCache=0 kv=11534336 workspace=12910592
+Dec 24, 2026 8:39:55 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model qwen4 from /usr/share/ollama/.ollama/models/blobs/sha256-daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5 on backend hybrid[cuda+cpu] (56376690560 params, 215060 MB)
+LOADED ms=1471 backend=hybrid[cuda+cpu] plan=PARTIAL_GPU gpuW=1586167808 hostW=34481017600 cache=0 kv=11534336 tensors=912
+metrics0={"counters":{},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":594,"planned_host_resident_tensors":195,"planned_expert_streamed_tensors":123}
+INFER ms=33042
+text= Paris. The capital
+tokens=[11751, 13, 561, 6511]
+promptTokens=5 generated=4 reason=MAX_TOKENS_REACHED err=null
+prefillMs=29132.445294 decodeMs=3884.507064 ttft=29137.647717
+metrics1={"counters":{"gpu_resident_quantized_ops":2416,"unmapped_f32_ops":480,"cpu_streamed_expert_ops":7680,"cpu_host_resident_quantized_ops":904},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":594,"planned_host_resident_tensors":195,"planned_expert_streamed_tensors":123}
+Dec 24, 2026 8:40:29 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model qwen4 (compute backend released)
+UNLOADED

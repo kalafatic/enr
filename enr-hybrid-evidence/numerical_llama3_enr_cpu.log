@@ -1,0 +1,9 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+Dec 24, 2026 9:07:11 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model llama3-enr from /usr/share/ollama/.ollama/models/blobs/sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff on backend cpu (3212749888 params, 12255 MB)
+bos=128000 encoded=[791, 6864, 315, 9822, 374]
+backend=cpu tokens=[128000, 791, 6864, 315, 9822, 374]
+plan=null
+prefillMs=4741 logits=128256
+kv={"requested_placement":"HOST_RESIDENT","placement":"HOST_RESIDENT","gpu_layers":0,"host_layers":28,"capacity_tokens":256,"sequence_tokens":6,"max_capacity_tokens":131072,"allocated_bytes":58720256,"gpu_bytes":0,"host_bytes":58720256}
+argmax=12366 top10=12366=17.385527, 7559=15.483799, 1131=14.566941, 539=14.54298, 264=14.4156275, 279=13.915565, 1405=13.687501, 1101=13.490308, 25=13.020905, 1148=12.940599

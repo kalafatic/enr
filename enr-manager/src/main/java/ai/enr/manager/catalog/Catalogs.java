@@ -16,7 +16,13 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Model catalogs: search and download resolution for the Ollama Library
@@ -33,7 +39,41 @@ public final class Catalogs implements AutoCloseable {
     }
 
     /** One GGUF file variant discovered inside a Hugging Face repository. */
-    public record GgufVariant(String quant, String path, long sizeBytes) {
+    public record GgufVariant(String quant, String path, long sizeBytes, String digest) {
+        public GgufVariant(String quant, String path, long sizeBytes) {
+            this(quant, path, sizeBytes, "");
+        }
+
+        public GgufVariant {
+            digest = digest == null ? "" : digest;
+        }
+    }
+
+    /**
+     * A complete sharded GGUF model: one quantization split across 1..N shards
+     * (llama.cpp {@code -00001-of-000NN.gguf} convention). Single-file GGUFs are
+     * represented as a one-shard set. Shards are ordered by shard index.
+     */
+    public record GgufShardSet(String quant, List<GgufVariant> shards, long totalBytes) {
+        public int shardCount() {
+            return shards.size();
+        }
+
+        public List<String> shardPaths() {
+            List<String> paths = new ArrayList<>(shards.size());
+            for (GgufVariant v : shards) {
+                paths.add(v.path());
+            }
+            return paths;
+        }
+    }
+
+    /** A resolved sharded download: one URL + digest + size per shard. */
+    public record ResolvedShardedDownload(String repo, String quant,
+                                          List<ResolvedDownload> shards, long totalBytes) {
+        public int shardCount() {
+            return shards.size();
+        }
     }
 
     /**
@@ -284,7 +324,7 @@ public final class Catalogs implements AutoCloseable {
      * present a selection; an empty repository is rejected with an explanation.
      */
     private ResolvedDownload resolveHuggingFaceRepo(String repo) throws IOException {
-        List<JsonObject> ggufs = listGgufFiles(repo);
+        List<JsonObject> ggufs = listGgufFiles(repo, "main");
         if (ggufs.isEmpty()) {
             throw new IOException("Hugging Face repository '" + repo
                     + "' contains no GGUF files; it cannot be pulled through the GGUF loader"
@@ -313,7 +353,7 @@ public final class Catalogs implements AutoCloseable {
             throw new IllegalArgumentException("Missing quantization tag for Hugging Face repo '" + repo
                     + "' (use OWNER/REPO:QUANT)");
         }
-        List<JsonObject> ggufs = listGgufFiles(repo);
+        List<JsonObject> ggufs = listGgufFiles(repo, "main");
         if (ggufs.isEmpty()) {
             throw new IOException("No GGUF files found in Hugging Face repo '" + repo + "'");
         }
@@ -342,12 +382,226 @@ public final class Catalogs implements AutoCloseable {
         return toDownload(repo + ":" + quant, repo, matches.get(0));
     }
 
-    /** Builds a download for a discovered GGUF tree entry. */
+    private static final Pattern SHARD_SUFFIX = Pattern.compile("-([0-9]{5})-of-([0-9]{5})\\.gguf$");
+
+    /**
+     * Discovers every GGUF model (grouped into shard sets) in a Hugging Face
+     * repository at the default revision. Use {@link #discoverHuggingFaceShards(String, String)}
+     * for an explicit revision. Sharded quantizations are recognised by the
+     * {@code -NNNNN-of-NNNNN.gguf} suffix and grouped/ordered by shard index;
+     * single-file GGUFs become one-shard sets. Validation rejects missing,
+     * duplicate, out-of-range or inconsistent shard numbering. Uses the
+     * recursive tree API and the LFS metadata (size + oid digest).
+     */
+    public List<GgufShardSet> discoverHuggingFaceShards(String repo) throws IOException {
+        return discoverHuggingFaceShards(repo, "main");
+    }
+
+    public List<GgufShardSet> discoverHuggingFaceShards(String repo, String revision) throws IOException {
+        String rev = normalizeRevision(revision);
+        validateRepo(repo);
+        List<JsonObject> ggufs = listGgufFiles(repo, rev);
+        java.util.Set<String> seenPaths = new java.util.HashSet<>();
+        for (JsonObject f : ggufs) {
+            String path = f.getString("path", "");
+            if (!seenPaths.add(path)) {
+                throw new IOException("Duplicate file entry in Hugging Face repository listing: " + path);
+            }
+        }
+        Map<String, Map<Integer, JsonObject>> sharded = new LinkedHashMap<>();
+        Map<String, Integer> shardTotals = new LinkedHashMap<>();
+        Map<String, JsonObject> singles = new LinkedHashMap<>();
+        for (JsonObject f : ggufs) {
+            String path = f.getString("path", "");
+            if (path.contains("..") || path.startsWith("/") || path.contains("\\")) {
+                throw new IOException("Unsafe file path in Hugging Face repository: " + path);
+            }
+            Matcher m = SHARD_SUFFIX.matcher(path);
+            if (m.find()) {
+                String prefix = path.substring(0, m.start());
+                int no = Integer.parseInt(m.group(1));
+                int total = Integer.parseInt(m.group(2));
+                if (total < 1 || no < 1 || no > total) {
+                    throw new IOException("Invalid shard index in Hugging Face file: " + path);
+                }
+                Integer previousTotal = shardTotals.putIfAbsent(prefix, total);
+                if (previousTotal != null && previousTotal != total) {
+                    throw new IOException("Inconsistent shard count for '" + prefix + "': "
+                            + previousTotal + " vs " + total + " (" + path + ")");
+                }
+                Map<Integer, JsonObject> byIndex = sharded.computeIfAbsent(prefix,
+                        k -> new LinkedHashMap<>());
+                if (byIndex.putIfAbsent(no, f) != null) {
+                    throw new IOException("Duplicate shard number " + no + " for '" + prefix
+                            + "' (" + path + ")");
+                }
+            } else {
+                singles.put(path, f);
+            }
+        }
+        List<GgufShardSet> sets = new ArrayList<>();
+        for (Map.Entry<String, Map<Integer, JsonObject>> e : sharded.entrySet()) {
+            int expected = shardTotals.getOrDefault(e.getKey(), 0);
+            List<JsonObject> ordered = new ArrayList<>(expected);
+            for (int i = 1; i <= expected; i++) {
+                JsonObject file = e.getValue().get(i);
+                if (file == null) {
+                    throw new IOException("Missing shard " + i + " of " + expected + " for '"
+                            + e.getKey() + "'");
+                }
+                ordered.add(file);
+            }
+            sets.add(shardSetFor(ordered));
+        }
+        for (JsonObject f : singles.values()) {
+            sets.add(shardSetFor(List.of(f)));
+        }
+        sets.sort(Comparator.comparing(GgufShardSet::quant));
+        return sets;
+    }
+
+    private static GgufShardSet shardSetFor(List<JsonObject> ordered) {
+        List<GgufVariant> variants = new ArrayList<>(ordered.size());
+        long total = 0;
+        for (JsonObject f : ordered) {
+            String path = f.getString("path", "");
+            long size = sizeOf(f);
+            total += size;
+            variants.add(new GgufVariant(extractQuant(path), path, size, digestOf(f)));
+        }
+        GgufShardSet set = new GgufShardSet(variants.get(0).quant(), variants, total);
+        return set;
+    }
+
+    private static int shardIndexOf(JsonObject file) {
+        Matcher m = SHARD_SUFFIX.matcher(file.getString("path", ""));
+        return m.find() ? Integer.parseInt(m.group(1)) : 1;
+    }
+
+    /**
+     * Resolves a quantization to a sharded download, returning all shards in
+     * order with per-shard URL/digest/size. Empty when the quantization is not
+     * present. Single-shard sets are returned too (one shard).
+     */
+    public Optional<ResolvedShardedDownload> resolveHuggingFaceSharded(String repo, String quant)
+            throws IOException {
+        return resolveHuggingFaceSharded(repo, quant, "main");
+    }
+
+    public Optional<ResolvedShardedDownload> resolveHuggingFaceSharded(String repo, String quant,
+                                                                         String revision)
+            throws IOException {
+        if (quant == null || quant.isBlank()) {
+            return Optional.empty();
+        }
+        String rev = normalizeRevision(revision);
+        List<GgufShardSet> matches = new ArrayList<>();
+        for (GgufShardSet set : discoverHuggingFaceShards(repo, rev)) {
+            if (matchesQuant(set.quant(), quant)
+                    || set.shards().stream().anyMatch(s -> matchesQuant(s.path(), quant))) {
+                matches.add(set);
+            }
+        }
+        if (matches.isEmpty()) {
+            return Optional.empty();
+        }
+        if (matches.size() > 1) {
+            List<String> paths = new ArrayList<>();
+            for (GgufShardSet m : matches) {
+                paths.add(m.shards().get(0).path());
+            }
+            throw new IOException("Quantization '" + quant + "' is ambiguous in repo '" + repo
+                    + "'; matching artifacts: " + String.join(", ", paths));
+        }
+        GgufShardSet set = matches.get(0);
+        List<ResolvedDownload> downloads = new ArrayList<>(set.shardCount());
+        for (GgufVariant v : set.shards()) {
+            String digest = v.digest();
+            if (digest == null || digest.isBlank()) {
+                JsonObject entry = fileEntryFor(repo, v.path(), v, rev);
+                digest = digestOf(entry);
+            }
+            downloads.add(new ResolvedDownload(repo + "/" + v.path(),
+                    downloadUrl(repo, rev, v.path()), digest, v.sizeBytes()));
+        }
+        return Optional.of(new ResolvedShardedDownload(repo, set.quant(), downloads,
+                set.totalBytes()));
+    }
+
+    /** Reconstructs a synthetic file entry carrying the known size (digest resolved separately). */
+    private JsonObject fileEntryFor(String repo, String path, GgufVariant v, String revision)
+            throws IOException {
+        JsonObject entry = null;
+        try {
+            entry = findFileEntry(repo, path, revision);
+        } catch (IOException e) {
+            entry = null;
+        }
+        if (entry != null) {
+            return entry;
+        }
+        JsonObject synthetic = new JsonObject();
+        synthetic.put("path", path);
+        synthetic.put("size", v.sizeBytes());
+        return synthetic;
+    }
+
+    /** Builds a download for a discovered GGUF tree entry at the default revision. */
     private ResolvedDownload toDownload(String name, String repo, JsonObject file) {
+        return toDownload(name, repo, file, "main");
+    }
+
+    private ResolvedDownload toDownload(String name, String repo, JsonObject file, String revision) {
         String path = file.getString("path", "");
+        return new ResolvedDownload(name, downloadUrl(repo, revision, path), digestOf(file),
+                sizeOf(file));
+    }
+
+    /** Public Hugging Face resolve URL builder for a repository file at a revision. */
+    public String downloadUrl(String repo, String revision, String path) {
         String base = stripTrailingSlash(config.huggingFaceApiUrl());
-        String downloadUrl = base + "/" + repo + "/resolve/main/" + path;
-        return new ResolvedDownload(name, downloadUrl, digestOf(file), sizeOf(file));
+        return base + "/" + validateRepo(repo) + "/resolve/" + encodeRevision(normalizeRevision(revision))
+                + "/" + encodePath(path);
+    }
+
+    private static String encodeRevision(String revision) {
+        return URLEncoder.encode(revision, StandardCharsets.UTF_8).replace("+", "%20")
+                .replace("%2F", "/");
+    }
+
+    private static String encodePath(String path) {
+        StringBuilder out = new StringBuilder();
+        for (String segment : path.split("/")) {
+            if (out.length() > 0) {
+                out.append('/');
+            }
+            out.append(URLEncoder.encode(segment, StandardCharsets.UTF_8).replace("+", "%20"));
+        }
+        return out.toString();
+    }
+
+    private static String normalizeRevision(String revision) {
+        String r = revision == null || revision.isBlank() ? "main" : revision.strip();
+        if (r.contains("..") || r.startsWith("/") || r.contains("\\") || r.contains(" ")
+                || r.contains("?") || r.contains("#")) {
+            throw new IllegalArgumentException("Invalid revision identifier: " + revision);
+        }
+        if (!r.matches("[A-Za-z0-9._/-]+")) {
+            throw new IllegalArgumentException("Invalid revision identifier: " + revision);
+        }
+        return r;
+    }
+
+    private static String validateRepo(String repo) {
+        if (repo == null) {
+            throw new IllegalArgumentException("Missing Hugging Face repository identifier");
+        }
+        String r = repo.strip();
+        if (!r.matches("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+") || r.contains("..")) {
+            throw new IllegalArgumentException("Invalid Hugging Face repository identifier '" + repo
+                    + "'; expected OWNER/REPO");
+        }
+        return r;
     }
 
     private static String digestOf(JsonObject file) {
@@ -374,43 +628,47 @@ public final class Catalogs implements AutoCloseable {
         if (entry != null) {
             return toDownload(repo + "/" + filePath, repo, entry);
         }
-        String base = stripTrailingSlash(config.huggingFaceApiUrl());
-        String downloadUrl = base + "/" + repo + "/resolve/main/" + filePath;
-        return new ResolvedDownload(repo + "/" + filePath, downloadUrl, "", 0);
+        return new ResolvedDownload(repo + "/" + filePath, downloadUrl(repo, "main", filePath),
+                "", 0);
     }
 
     /**
-     * Lists the GGUF files of a repository via the HF tree API. Root-level files
-     * are preferred (one request); repositories that keep GGUFs only in
-     * subdirectories are handled by a recursive fallback.
+     * Lists the GGUF files of a repository via the HF tree API. The recursive
+     * listing is preferred so repositories that group quantizations in
+     * subdirectories (the common multi-quant layout) are fully discovered;
+     * root listing is a fallback when the recursive endpoint is unavailable.
      */
-    private List<JsonObject> listGgufFiles(String repo) throws IOException {
+    private List<JsonObject> listGgufFiles(String repo, String revision) throws IOException {
+        List<JsonObject> recursive = new ArrayList<>();
+        try {
+            for (JsonObject e : fetchTreeEntries(repo, revision, true)) {
+                if (isGguf(e)) {
+                    recursive.add(e);
+                }
+            }
+            if (!recursive.isEmpty()) {
+                return recursive;
+            }
+        } catch (IOException recursiveError) {
+            // Fall through to root listing for servers that only support it.
+        }
         List<JsonObject> root = new ArrayList<>();
-        for (JsonObject e : fetchTreeEntries(repo, false)) {
+        for (JsonObject e : fetchTreeEntries(repo, revision, false)) {
             if (isGguf(e)) {
                 root.add(e);
             }
         }
-        if (!root.isEmpty()) {
-            return root;
-        }
-        List<JsonObject> recursive = new ArrayList<>();
-        for (JsonObject e : fetchTreeEntries(repo, true)) {
-            if (isGguf(e)) {
-                recursive.add(e);
-            }
-        }
-        return recursive;
+        return root;
     }
 
-    /** Finds a file entry (any extension) by its in-repo path. */
-    private JsonObject findFileEntry(String repo, String filePath) throws IOException {
-        for (JsonObject e : fetchTreeEntries(repo, false)) {
+    /** Finds a file entry (any extension) by its in-repo path at a revision. */
+    private JsonObject findFileEntry(String repo, String filePath, String revision) throws IOException {
+        for (JsonObject e : fetchTreeEntries(repo, revision, true)) {
             if (filePath.equals(e.getString("path"))) {
                 return e;
             }
         }
-        for (JsonObject e : fetchTreeEntries(repo, true)) {
+        for (JsonObject e : fetchTreeEntries(repo, revision, false)) {
             if (filePath.equals(e.getString("path"))) {
                 return e;
             }
@@ -418,9 +676,16 @@ public final class Catalogs implements AutoCloseable {
         return null;
     }
 
-    private List<JsonObject> fetchTreeEntries(String repo, boolean recursive) throws IOException {
+    private JsonObject findFileEntry(String repo, String filePath) throws IOException {
+        return findFileEntry(repo, filePath, "main");
+    }
+
+    private List<JsonObject> fetchTreeEntries(String repo, String revision, boolean recursive)
+            throws IOException {
         String base = stripTrailingSlash(config.huggingFaceApiUrl());
-        String treeUrl = base + "/api/models/" + repo + "/tree/main" + (recursive ? "?recursive=true" : "");
+        String treeUrl = base + "/api/models/" + validateRepo(repo) + "/tree/"
+                + encodeRevision(normalizeRevision(revision))
+                + (recursive ? "?recursive=true" : "");
         JsonValue parsed = fetchJson(treeUrl);
         List<JsonObject> files = new ArrayList<>();
         if (parsed instanceof JsonArray arr) {

@@ -1,0 +1,2136 @@
+{
+  "generated_at": "2026-12-22T18:22:15.896212+00:00",
+  "discovery": {
+    "ollama_endpoint": "http://127.0.0.1:39735",
+    "preferred_backend": "cpu",
+    "models_dir": "/tmp/opencode/enr_migration_validation/models",
+    "generated_at": "2026-12-22T18:22:15.921030888Z",
+    "available": true,
+    "error": "",
+    "running_models": [],
+    "models": [
+      {
+        "id": "copy2-demo:latest",
+        "name": "copy2-demo:latest",
+        "model": "copy2-demo:latest",
+        "tag": "latest",
+        "size_bytes": 5731,
+        "digest": "26b3475dd8cebca98bb1e675085aa8eb9bd869fb56a8e6014d6696a9b50fa27d",
+        "modified_at": "2026-12-22T19:15:33.745963626+01:00",
+        "architecture": "llama",
+        "parameter_size": "",
+        "quantization": "F32",
+        "context_length": 32,
+        "capabilities": [
+          "completion"
+        ],
+        "running": false,
+        "ollama_state": "stopped",
+        "artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "copy2-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/copy2-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "weight_digest": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "weight_size_bytes": 5729,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "size_bytes": 5729,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "blob_present": true,
+              "actual_size_bytes": 5729
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "size_bytes": 5729,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "blob_present": true,
+              "actual_size_bytes": 5729
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "size_bytes": 5729,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "blob_present": true,
+                "actual_size_bytes": 5729
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "parameter_count": 920,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "F32",
+          "context_length": 32,
+          "parameter_count": 920,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [],
+          "cuda_unsupported_matrix_types": [
+            "F32"
+          ],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "compatible": true,
+        "weight_digest": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+        "enr_registered": true,
+        "enr_model_id": "copy2-demo:latest",
+        "registration_state": "enr_registered",
+        "migratable": false
+      },
+      {
+        "id": "copy-demo:latest",
+        "name": "copy-demo:latest",
+        "model": "copy-demo:latest",
+        "tag": "latest",
+        "size_bytes": 5730,
+        "digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+        "modified_at": "2026-12-22T19:15:27.551395599+01:00",
+        "architecture": "llama",
+        "parameter_size": "",
+        "quantization": "F32",
+        "context_length": 32,
+        "capabilities": [
+          "completion"
+        ],
+        "running": false,
+        "ollama_state": "stopped",
+        "artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "copy-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/copy-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_size_bytes": 5728,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "size_bytes": 5728,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "blob_present": true,
+                "actual_size_bytes": 5728
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "parameter_count": 920,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "F32",
+          "context_length": 32,
+          "parameter_count": 920,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [],
+          "cuda_unsupported_matrix_types": [
+            "F32"
+          ],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "compatible": true,
+        "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "enr_registered": true,
+        "enr_model_id": "adopt-demo:latest",
+        "registration_state": "enr_registered_same_digest",
+        "migratable": false
+      },
+      {
+        "id": "projector-demo:latest",
+        "name": "projector-demo:latest",
+        "model": "projector-demo:latest",
+        "tag": "latest",
+        "size_bytes": 5750,
+        "digest": "8326c42fa6389bc5f5793abb545aca610db15719b9f1308eb1ae452b972aed07",
+        "modified_at": "2026-12-22T19:12:01.621069895+01:00",
+        "architecture": "llama",
+        "parameter_size": "",
+        "quantization": "F32",
+        "context_length": 32,
+        "capabilities": [
+          "completion",
+          "vision"
+        ],
+        "running": false,
+        "ollama_state": "stopped",
+        "artifact": {
+          "status": "UNSUPPORTED_MODEL_LAYOUT",
+          "reason": "Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+          "model": "projector-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/projector-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "",
+          "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_size_bytes": 5728,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            },
+            {
+              "media_type": "application/vnd.ollama.image.projector",
+              "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "size_bytes": 20,
+              "from": "",
+              "category": "PROJECTOR",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "blob_present": true,
+              "actual_size_bytes": 20
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.projector",
+              "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "size_bytes": 20,
+              "from": "",
+              "category": "PROJECTOR",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "blob_present": true,
+              "actual_size_bytes": 20
+            }
+          ],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "size_bytes": 5728,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "blob_present": true,
+                "actual_size_bytes": 5728
+              }
+            ],
+            "projector": [
+              {
+                "media_type": "application/vnd.ollama.image.projector",
+                "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "size_bytes": 20,
+                "from": "",
+                "category": "PROJECTOR",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "blob_present": true,
+                "actual_size_bytes": 20
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "parameter_count": 920,
+        "compatibility": {
+          "status": "UNSUPPORTED_MODEL_LAYOUT",
+          "supported": false,
+          "execution_class": "UNSUPPORTED",
+          "reason": "Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "quantization": "F32",
+          "context_length": 32,
+          "parameter_count": 920
+        },
+        "compatible": false,
+        "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "enr_registered": true,
+        "enr_model_id": "adopt-demo:latest",
+        "registration_state": "enr_registered_same_digest",
+        "migratable": false
+      },
+      {
+        "id": "other-demo:latest",
+        "name": "other-demo:latest",
+        "model": "other-demo:latest",
+        "tag": "latest",
+        "size_bytes": 61378,
+        "digest": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce",
+        "modified_at": "2026-12-22T19:12:01.620974917+01:00",
+        "architecture": "llama",
+        "parameter_size": "",
+        "quantization": "Q8_0",
+        "context_length": 4,
+        "capabilities": [
+          "completion"
+        ],
+        "running": false,
+        "ollama_state": "stopped",
+        "artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "other-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/other-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+          "weight_digest": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+          "weight_size_bytes": 61376,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "size_bytes": 61376,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "blob_present": true,
+              "actual_size_bytes": 61376
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "size_bytes": 61376,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "blob_present": true,
+              "actual_size_bytes": 61376
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "size_bytes": 61376,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "blob_present": true,
+                "actual_size_bytes": 61376
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 53952,
+            "context_length": 4,
+            "file_type": "Q8_0",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 64,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 128,
+            "vocab_size": 100,
+            "tensor_types": {
+              "Q8_0": 9,
+              "F32": 3
+            },
+            "matrix_weight_types": {
+              "Q8_0": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "parameter_count": 53952,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "Q8_0",
+          "context_length": 4,
+          "parameter_count": 53952,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [
+            "Q8_0"
+          ],
+          "cuda_unsupported_matrix_types": [],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 53952,
+            "context_length": 4,
+            "file_type": "Q8_0",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 64,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 128,
+            "vocab_size": 100,
+            "tensor_types": {
+              "Q8_0": 9,
+              "F32": 3
+            },
+            "matrix_weight_types": {
+              "Q8_0": 9
+            },
+            "unsupported_tensor_types": []
+          }
+        },
+        "compatible": true,
+        "weight_digest": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+        "enr_registered": false,
+        "enr_model_id": "",
+        "registration_state": "not_registered",
+        "migratable": true
+      }
+    ]
+  },
+  "migrations": {
+    "migrations": [
+      {
+        "id": "8b6c1ec1-7a58-4d0c-94ba-c5d849e1d863",
+        "migration_id": "8b6c1ec1-7a58-4d0c-94ba-c5d849e1d863",
+        "ollama_model": "copy2-demo:latest",
+        "mode": "COPY_ONLY",
+        "state": "COMPLETED",
+        "detail": "Migration completed (COPY_ONLY); Ollama model retained",
+        "error": "",
+        "created_at": "2026-12-22T18:15:34.833387739Z",
+        "updated_at": "2026-12-22T18:15:34.965400565Z",
+        "progress": 100,
+        "source_artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "copy2-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/copy2-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "weight_digest": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "weight_size_bytes": 5729,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "size_bytes": 5729,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "blob_present": true,
+              "actual_size_bytes": 5729
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "size_bytes": 5729,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+              "blob_present": true,
+              "actual_size_bytes": 5729
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "digest_hex": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "size_bytes": 5729,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+                "blob_present": true,
+                "actual_size_bytes": 5729
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "ollama_digest": "26b3475dd8cebca98bb1e675085aa8eb9bd869fb56a8e6014d6696a9b50fa27d",
+          "ollama_size_bytes": 5731,
+          "ollama_modified_at": "2026-12-22T19:15:33.745963626+01:00",
+          "ollama_family": "",
+          "ollama_quantization": "F32",
+          "ollama_tag_digest": "26b3475dd8cebca98bb1e675085aa8eb9bd869fb56a8e6014d6696a9b50fa27d",
+          "manifest_sha256": "26b3475dd8cebca98bb1e675085aa8eb9bd869fb56a8e6014d6696a9b50fa27d",
+          "ollama_was_running": false,
+          "other_running_models": []
+        },
+        "source_sha256": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+        "source_size_bytes": 5729,
+        "enr_model_id": "copy2-demo:latest",
+        "enr_target_path": "/tmp/opencode/enr_migration_validation/models/copy2-demo:latest/copy2-demo:latest.gguf",
+        "staged_path": "",
+        "destination_sha256": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+        "destination_size_bytes": 5729,
+        "created_enr_registration": true,
+        "ollama_unloaded": true,
+        "ollama_deleted": false,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "F32",
+          "context_length": 32,
+          "parameter_count": 920,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [],
+          "cuda_unsupported_matrix_types": [
+            "F32"
+          ],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "planned_execution_class": "CPU_FALLBACK"
+        },
+        "runtime_validation": {
+          "backend": "cpu",
+          "device_type": "CPU",
+          "device_name": "CPU (JVM heap)",
+          "device_available": true,
+          "execution_path": "cpu",
+          "fused": false,
+          "fallback_reason": "",
+          "cuda_initialized": false,
+          "architecture_family": "llama",
+          "context_length": 32,
+          "vocab_size": 16,
+          "num_blocks": 1,
+          "num_heads": 2,
+          "planned_execution_class": "CPU_FALLBACK",
+          "actual_execution_class": "CPU_FALLBACK",
+          "deterministic_prompt": "token_4 token_5 token_6",
+          "inference_ms": 3,
+          "inference_reason": "EOS_REACHED",
+          "generated_tokens": 5,
+          "prompt_tokens": 5,
+          "output_text": "token_9token_9token_9",
+          "inference_failed": false,
+          "vram_before_bytes": 0,
+          "unloaded": true,
+          "closed": true,
+          "vram_after_bytes": 0,
+          "vram_reclaimed": true,
+          "enr_registered": true,
+          "enr_accessible": true,
+          "inference_passed": true,
+          "passed": true,
+          "error": ""
+        },
+        "report": {
+          "migration_id": "8b6c1ec1-7a58-4d0c-94ba-c5d849e1d863",
+          "ollama_model": "copy2-demo:latest",
+          "mode": "COPY_ONLY",
+          "success": false,
+          "note": "COPY_ONLY: original Ollama model retained",
+          "source_sha256": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "destination_sha256": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+          "hashes_match": true,
+          "source_size_bytes": 5729,
+          "destination_size_bytes": 5729,
+          "enr_model_id": "copy2-demo:latest",
+          "enr_target_path": "/tmp/opencode/enr_migration_validation/models/copy2-demo:latest/copy2-demo:latest.gguf",
+          "ollama_unloaded": true,
+          "ollama_deleted": false,
+          "compatibility": {
+            "status": "SUPPORTED",
+            "supported": true,
+            "execution_class": "CPU_FALLBACK",
+            "preferred_backend": "cpu",
+            "cuda_available": true,
+            "architecture": "llama",
+            "adapter_id": "llama3",
+            "adapter_support_status": "VERIFIED",
+            "quantization": "F32",
+            "context_length": 32,
+            "parameter_count": 920,
+            "reason": "Preferred backend is cpu; explicit CPU execution",
+            "missing_capabilities": [],
+            "unsupported_tensor_types": [],
+            "cuda_supported_matrix_types": [],
+            "cuda_unsupported_matrix_types": [
+              "F32"
+            ],
+            "details": {
+              "architecture": "llama",
+              "parameter_count": 920,
+              "context_length": 32,
+              "file_type": "F32",
+              "gguf_version": 3,
+              "tensor_count": 12,
+              "embedding_length": 8,
+              "head_count": 2,
+              "head_count_kv": 2,
+              "block_count": 1,
+              "feed_forward_length": 16,
+              "vocab_size": 16,
+              "tensor_types": {
+                "F32": 12
+              },
+              "matrix_weight_types": {
+                "F32": 9
+              },
+              "unsupported_tensor_types": []
+            },
+            "planned_execution_class": "CPU_FALLBACK"
+          },
+          "runtime_validation": {
+            "backend": "cpu",
+            "device_type": "CPU",
+            "device_name": "CPU (JVM heap)",
+            "device_available": true,
+            "execution_path": "cpu",
+            "fused": false,
+            "fallback_reason": "",
+            "cuda_initialized": false,
+            "architecture_family": "llama",
+            "context_length": 32,
+            "vocab_size": 16,
+            "num_blocks": 1,
+            "num_heads": 2,
+            "planned_execution_class": "CPU_FALLBACK",
+            "actual_execution_class": "CPU_FALLBACK",
+            "deterministic_prompt": "token_4 token_5 token_6",
+            "inference_ms": 3,
+            "inference_reason": "EOS_REACHED",
+            "generated_tokens": 5,
+            "prompt_tokens": 5,
+            "output_text": "token_9token_9token_9",
+            "inference_failed": false,
+            "vram_before_bytes": 0,
+            "unloaded": true,
+            "closed": true,
+            "vram_after_bytes": 0,
+            "vram_reclaimed": true,
+            "enr_registered": true,
+            "enr_accessible": true,
+            "inference_passed": true,
+            "passed": true,
+            "error": ""
+          },
+          "other_ollama_models_before": [],
+          "other_ollama_model_digests": {},
+          "finished_at": "2026-12-22T18:15:34.965335616Z",
+          "ollama_retained": true
+        },
+        "rollback": {},
+        "history": [
+          {
+            "state": "DISCOVERING",
+            "timestamp": "2026-12-22T18:15:34.833448528Z",
+            "detail": "Created migration journal"
+          },
+          {
+            "state": "DISCOVERED",
+            "timestamp": "2026-12-22T18:15:34.847347959Z",
+            "detail": "Discovered standalone GGUF artifact (5729 bytes, sha256 5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a)"
+          },
+          {
+            "state": "UNLOADING_OLLAMA",
+            "timestamp": "2026-12-22T18:15:34.848326733Z",
+            "detail": "Unloading selected Ollama model 'copy2-demo:latest' only"
+          },
+          {
+            "state": "OLLAMA_UNLOADED",
+            "timestamp": "2026-12-22T18:15:34.855407767Z",
+            "detail": "Ollama model unloaded and verified via /api/ps"
+          },
+          {
+            "state": "IMPORTING",
+            "timestamp": "2026-12-22T18:15:34.856189704Z",
+            "detail": "Copying Ollama blob into ENR-owned staging storage"
+          },
+          {
+            "state": "IMPORTED",
+            "timestamp": "2026-12-22T18:15:34.867660455Z",
+            "detail": "Copied and verified staged artifact SHA-256=5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a"
+          },
+          {
+            "state": "REGISTERING",
+            "timestamp": "2026-12-22T18:15:34.869532754Z",
+            "detail": "Registering staged artifact through ENR ModelStore"
+          },
+          {
+            "state": "REGISTERED",
+            "timestamp": "2026-12-22T18:15:34.872484365Z",
+            "detail": "Registered ENR model 'copy2-demo:latest' at /tmp/opencode/enr_migration_validation/models/copy2-demo:latest/copy2-demo:latest.gguf (sha256 5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a)"
+          },
+          {
+            "state": "VALIDATING",
+            "timestamp": "2026-12-22T18:15:34.873280532Z",
+            "detail": "Validating architecture, tensor types, CUDA quantization, native inference and unload"
+          },
+          {
+            "state": "VALIDATED",
+            "timestamp": "2026-12-22T18:15:34.955803323Z",
+            "detail": "Compatibility + runtime validation passed (CPU_FALLBACK, 5 tokens, VRAM reclaimed)"
+          },
+          {
+            "state": "COMPLETED",
+            "timestamp": "2026-12-22T18:15:34.965390235Z",
+            "detail": "Migration completed (COPY_ONLY); Ollama model retained"
+          }
+        ]
+      },
+      {
+        "id": "224b149b-4fbf-4a48-98dc-a81e5143a96b",
+        "migration_id": "224b149b-4fbf-4a48-98dc-a81e5143a96b",
+        "ollama_model": "copy-demo:latest",
+        "mode": "COPY_ONLY",
+        "state": "FAILED_REGISTRATION",
+        "detail": "Model artifact already registered in ENR",
+        "error": "Model artifact already registered in ENR \u2014 Same SHA-256 is already registered under ENR id 'adopt-demo:latest'; refusing duplicate import",
+        "created_at": "2026-12-22T18:15:28.674692460Z",
+        "updated_at": "2026-12-22T18:15:28.684214244Z",
+        "progress": 0,
+        "source_artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "copy-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/copy-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_size_bytes": 5728,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "size_bytes": 5728,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "blob_present": true,
+                "actual_size_bytes": 5728
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "ollama_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+          "ollama_size_bytes": 5730,
+          "ollama_modified_at": "2026-12-22T19:15:27.551395599+01:00",
+          "ollama_family": "",
+          "ollama_quantization": "F32",
+          "ollama_tag_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+          "manifest_sha256": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d"
+        },
+        "source_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "source_size_bytes": 5728,
+        "enr_model_id": "copy-demo:latest",
+        "enr_target_path": "/tmp/opencode/enr_migration_validation/models/copy-demo:latest/copy-demo:latest.gguf",
+        "staged_path": "",
+        "destination_sha256": "",
+        "destination_size_bytes": 0,
+        "created_enr_registration": false,
+        "ollama_unloaded": false,
+        "ollama_deleted": false,
+        "compatibility": {},
+        "runtime_validation": {},
+        "report": {},
+        "rollback": {
+          "attempted": true,
+          "performed": true,
+          "removed_enr_registration": false,
+          "removed_staged_file": false,
+          "error": ""
+        },
+        "history": [
+          {
+            "state": "DISCOVERING",
+            "timestamp": "2026-12-22T18:15:28.674778649Z",
+            "detail": "Created migration journal"
+          },
+          {
+            "state": "FAILED_REGISTRATION",
+            "timestamp": "2026-12-22T18:15:28.684201634Z",
+            "detail": "Model artifact already registered in ENR"
+          }
+        ]
+      },
+      {
+        "id": "faae0e94-e68c-4e21-9a12-3980ed0f207c",
+        "migration_id": "faae0e94-e68c-4e21-9a12-3980ed0f207c",
+        "ollama_model": "projector-demo:latest",
+        "mode": "MOVE_AFTER_VERIFICATION",
+        "state": "FAILED_DISCOVERY",
+        "detail": "UNSUPPORTED_MODEL_LAYOUT",
+        "error": "UNSUPPORTED_MODEL_LAYOUT \u2014 Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+        "created_at": "2026-12-22T18:15:20.433717571Z",
+        "updated_at": "2026-12-22T18:15:20.442726143Z",
+        "progress": 0,
+        "source_artifact": {
+          "status": "UNSUPPORTED_MODEL_LAYOUT",
+          "reason": "Ollama model layout is not a standalone GGUF: 1 projector layer(s)",
+          "model": "projector-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/projector-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "",
+          "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_size_bytes": 5728,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            },
+            {
+              "media_type": "application/vnd.ollama.image.projector",
+              "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "size_bytes": 20,
+              "from": "",
+              "category": "PROJECTOR",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "blob_present": true,
+              "actual_size_bytes": 20
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.projector",
+              "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "size_bytes": 20,
+              "from": "",
+              "category": "PROJECTOR",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+              "blob_present": true,
+              "actual_size_bytes": 20
+            }
+          ],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "size_bytes": 5728,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "blob_present": true,
+                "actual_size_bytes": 5728
+              }
+            ],
+            "projector": [
+              {
+                "media_type": "application/vnd.ollama.image.projector",
+                "digest": "sha256:995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "digest_hex": "995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "size_bytes": 20,
+                "from": "",
+                "category": "PROJECTOR",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-995268f15b75236471f63c6aa0189393b4a2f4434bc3b290d9fe4baf4ca1b450",
+                "blob_present": true,
+                "actual_size_bytes": 20
+              }
+            ]
+          },
+          "gguf_metadata": {}
+        },
+        "source_sha256": "",
+        "source_size_bytes": 0,
+        "enr_model_id": "projector-demo:latest",
+        "enr_target_path": "/tmp/opencode/enr_migration_validation/models/projector-demo:latest/projector-demo:latest.gguf",
+        "staged_path": "",
+        "destination_sha256": "",
+        "destination_size_bytes": 0,
+        "created_enr_registration": false,
+        "ollama_unloaded": false,
+        "ollama_deleted": false,
+        "compatibility": {},
+        "runtime_validation": {},
+        "report": {},
+        "rollback": {
+          "attempted": true,
+          "performed": true,
+          "removed_enr_registration": false,
+          "removed_staged_file": false,
+          "error": ""
+        },
+        "history": [
+          {
+            "state": "DISCOVERING",
+            "timestamp": "2026-12-22T18:15:20.433784190Z",
+            "detail": "Created migration journal"
+          },
+          {
+            "state": "FAILED_DISCOVERY",
+            "timestamp": "2026-12-22T18:15:20.442708643Z",
+            "detail": "UNSUPPORTED_MODEL_LAYOUT"
+          }
+        ]
+      },
+      {
+        "id": "f0337cc2-7532-4faf-8865-07337259ebb0",
+        "migration_id": "f0337cc2-7532-4faf-8865-07337259ebb0",
+        "ollama_model": "other-demo:latest",
+        "mode": "COPY_ONLY",
+        "state": "FAILED_VALIDATION",
+        "detail": "Runtime validation failed: Deterministic inference produced no tokens",
+        "error": "Runtime validation failed: Deterministic inference produced no tokens \u2014 Deterministic inference produced no tokens",
+        "created_at": "2026-12-22T18:15:20.222065007Z",
+        "updated_at": "2026-12-22T18:15:20.347549561Z",
+        "progress": 60,
+        "source_artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "other-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/other-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+          "weight_digest": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+          "weight_size_bytes": 61376,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "size_bytes": 61376,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "blob_present": true,
+              "actual_size_bytes": 61376
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "size_bytes": 61376,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+              "blob_present": true,
+              "actual_size_bytes": 61376
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "digest_hex": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "size_bytes": 61376,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+                "blob_present": true,
+                "actual_size_bytes": 61376
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 53952,
+            "context_length": 4,
+            "file_type": "Q8_0",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 64,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 128,
+            "vocab_size": 100,
+            "tensor_types": {
+              "Q8_0": 9,
+              "F32": 3
+            },
+            "matrix_weight_types": {
+              "Q8_0": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "ollama_digest": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce",
+          "ollama_size_bytes": 61378,
+          "ollama_modified_at": "2026-12-22T19:12:01.620974917+01:00",
+          "ollama_family": "",
+          "ollama_quantization": "Q8_0",
+          "ollama_tag_digest": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce",
+          "manifest_sha256": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce",
+          "ollama_was_running": false,
+          "other_running_models": []
+        },
+        "source_sha256": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+        "source_size_bytes": 61376,
+        "enr_model_id": "other-demo:latest",
+        "enr_target_path": "/tmp/opencode/enr_migration_validation/models/other-demo:latest/other-demo:latest.gguf",
+        "staged_path": "",
+        "destination_sha256": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+        "destination_size_bytes": 61376,
+        "created_enr_registration": false,
+        "ollama_unloaded": true,
+        "ollama_deleted": false,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "Q8_0",
+          "context_length": 4,
+          "parameter_count": 53952,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [
+            "Q8_0"
+          ],
+          "cuda_unsupported_matrix_types": [],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 53952,
+            "context_length": 4,
+            "file_type": "Q8_0",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 64,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 128,
+            "vocab_size": 100,
+            "tensor_types": {
+              "Q8_0": 9,
+              "F32": 3
+            },
+            "matrix_weight_types": {
+              "Q8_0": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "planned_execution_class": "CPU_FALLBACK"
+        },
+        "runtime_validation": {
+          "backend": "cpu",
+          "device_type": "CPU",
+          "device_name": "CPU (JVM heap)",
+          "device_available": true,
+          "execution_path": "cpu",
+          "fused": false,
+          "fallback_reason": "",
+          "cuda_initialized": false,
+          "architecture_family": "llama",
+          "context_length": 4,
+          "vocab_size": 100,
+          "num_blocks": 1,
+          "num_heads": 2,
+          "planned_execution_class": "CPU_FALLBACK",
+          "actual_execution_class": "CPU_FALLBACK",
+          "deterministic_prompt": "token_4 token_5 token_6",
+          "inference_ms": 0,
+          "inference_reason": "MAX_SEQ_LEN_REACHED",
+          "generated_tokens": 0,
+          "prompt_tokens": 20,
+          "output_text": "",
+          "inference_failed": false,
+          "inference_passed": false,
+          "passed": false,
+          "error": "Deterministic inference produced no tokens"
+        },
+        "report": {},
+        "rollback": {
+          "attempted": true,
+          "performed": true,
+          "removed_enr_registration": true,
+          "removed_staged_file": false,
+          "error": "",
+          "removed_enr_path": "/tmp/opencode/enr_migration_validation/models/other-demo:latest/other-demo:latest.gguf"
+        },
+        "history": [
+          {
+            "state": "DISCOVERING",
+            "timestamp": "2026-12-22T18:15:20.222119996Z",
+            "detail": "Created migration journal"
+          },
+          {
+            "state": "DISCOVERED",
+            "timestamp": "2026-12-22T18:15:20.237189518Z",
+            "detail": "Discovered standalone GGUF artifact (61376 bytes, sha256 4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173)"
+          },
+          {
+            "state": "UNLOADING_OLLAMA",
+            "timestamp": "2026-12-22T18:15:20.237812418Z",
+            "detail": "Unloading selected Ollama model 'other-demo:latest' only"
+          },
+          {
+            "state": "OLLAMA_UNLOADED",
+            "timestamp": "2026-12-22T18:15:20.242791496Z",
+            "detail": "Ollama model unloaded and verified via /api/ps"
+          },
+          {
+            "state": "IMPORTING",
+            "timestamp": "2026-12-22T18:15:20.243209519Z",
+            "detail": "Copying Ollama blob into ENR-owned staging storage"
+          },
+          {
+            "state": "IMPORTED",
+            "timestamp": "2026-12-22T18:15:20.258704144Z",
+            "detail": "Copied and verified staged artifact SHA-256=4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173"
+          },
+          {
+            "state": "REGISTERING",
+            "timestamp": "2026-12-22T18:15:20.262132747Z",
+            "detail": "Registering staged artifact through ENR ModelStore"
+          },
+          {
+            "state": "REGISTERED",
+            "timestamp": "2026-12-22T18:15:20.267728655Z",
+            "detail": "Registered ENR model 'other-demo:latest' at /tmp/opencode/enr_migration_validation/models/other-demo:latest/other-demo:latest.gguf (sha256 4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173)"
+          },
+          {
+            "state": "VALIDATING",
+            "timestamp": "2026-12-22T18:15:20.268197488Z",
+            "detail": "Validating architecture, tensor types, CUDA quantization, native inference and unload"
+          },
+          {
+            "state": "FAILED_VALIDATION",
+            "timestamp": "2026-12-22T18:15:20.347535081Z",
+            "detail": "Runtime validation failed: Deterministic inference produced no tokens"
+          }
+        ]
+      },
+      {
+        "id": "4e38413e-77d4-4012-a86b-e5bd629ec564",
+        "migration_id": "4e38413e-77d4-4012-a86b-e5bd629ec564",
+        "ollama_model": "adopt-demo:latest",
+        "mode": "MOVE_AFTER_VERIFICATION",
+        "state": "COMPLETED",
+        "detail": "Migration completed: ENR model verified and Ollama tag deleted",
+        "error": "",
+        "created_at": "2026-12-22T18:14:00.961694875Z",
+        "updated_at": "2026-12-22T18:14:01.192764937Z",
+        "progress": 100,
+        "source_artifact": {
+          "status": "SUPPORTED",
+          "reason": "Standalone GGUF artifact",
+          "model": "adopt-demo:latest",
+          "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/adopt-demo/latest",
+          "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+          "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+          "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "weight_size_bytes": 5728,
+          "layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "model_layers": [
+            {
+              "media_type": "application/vnd.ollama.image.model",
+              "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "size_bytes": 5728,
+              "from": "",
+              "category": "MODEL",
+              "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+              "blob_present": true,
+              "actual_size_bytes": 5728
+            }
+          ],
+          "adapter_layers": [],
+          "projector_layers": [],
+          "other_layers": [],
+          "components": {
+            "model": [
+              {
+                "media_type": "application/vnd.ollama.image.model",
+                "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "size_bytes": 5728,
+                "from": "",
+                "category": "MODEL",
+                "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+                "blob_present": true,
+                "actual_size_bytes": 5728
+              }
+            ]
+          },
+          "gguf_metadata": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "ollama_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+          "ollama_size_bytes": 5730,
+          "ollama_modified_at": "2026-12-22T19:12:01.620859789+01:00",
+          "ollama_family": "",
+          "ollama_quantization": "F32",
+          "ollama_tag_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+          "manifest_sha256": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+          "ollama_was_running": false,
+          "other_running_models": []
+        },
+        "source_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "source_size_bytes": 5728,
+        "enr_model_id": "adopt-demo:latest",
+        "enr_target_path": "/tmp/opencode/enr_migration_validation/models/adopt-demo:latest/adopt-demo:latest.gguf",
+        "staged_path": "",
+        "destination_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "destination_size_bytes": 5728,
+        "created_enr_registration": true,
+        "ollama_unloaded": true,
+        "ollama_deleted": true,
+        "compatibility": {
+          "status": "SUPPORTED",
+          "supported": true,
+          "execution_class": "CPU_FALLBACK",
+          "preferred_backend": "cpu",
+          "cuda_available": true,
+          "architecture": "llama",
+          "adapter_id": "llama3",
+          "adapter_support_status": "VERIFIED",
+          "quantization": "F32",
+          "context_length": 32,
+          "parameter_count": 920,
+          "reason": "Preferred backend is cpu; explicit CPU execution",
+          "missing_capabilities": [],
+          "unsupported_tensor_types": [],
+          "cuda_supported_matrix_types": [],
+          "cuda_unsupported_matrix_types": [
+            "F32"
+          ],
+          "details": {
+            "architecture": "llama",
+            "parameter_count": 920,
+            "context_length": 32,
+            "file_type": "F32",
+            "gguf_version": 3,
+            "tensor_count": 12,
+            "embedding_length": 8,
+            "head_count": 2,
+            "head_count_kv": 2,
+            "block_count": 1,
+            "feed_forward_length": 16,
+            "vocab_size": 16,
+            "tensor_types": {
+              "F32": 12
+            },
+            "matrix_weight_types": {
+              "F32": 9
+            },
+            "unsupported_tensor_types": []
+          },
+          "planned_execution_class": "CPU_FALLBACK"
+        },
+        "runtime_validation": {
+          "backend": "cpu",
+          "device_type": "CPU",
+          "device_name": "CPU (JVM heap)",
+          "device_available": true,
+          "execution_path": "cpu",
+          "fused": false,
+          "fallback_reason": "",
+          "cuda_initialized": false,
+          "architecture_family": "llama",
+          "context_length": 32,
+          "vocab_size": 16,
+          "num_blocks": 1,
+          "num_heads": 2,
+          "planned_execution_class": "CPU_FALLBACK",
+          "actual_execution_class": "CPU_FALLBACK",
+          "deterministic_prompt": "token_4 token_5 token_6",
+          "inference_ms": 8,
+          "inference_reason": "EOS_REACHED",
+          "generated_tokens": 5,
+          "prompt_tokens": 5,
+          "output_text": "token_9token_9token_9",
+          "inference_failed": false,
+          "vram_before_bytes": 0,
+          "unloaded": true,
+          "closed": true,
+          "vram_after_bytes": 0,
+          "vram_reclaimed": true,
+          "enr_registered": true,
+          "enr_accessible": true,
+          "inference_passed": true,
+          "passed": true,
+          "error": ""
+        },
+        "report": {
+          "migration_id": "4e38413e-77d4-4012-a86b-e5bd629ec564",
+          "ollama_model": "adopt-demo:latest",
+          "mode": "MOVE_AFTER_VERIFICATION",
+          "success": true,
+          "note": "Migration completed; Ollama model tag deleted after ENR validation",
+          "source_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "destination_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "hashes_match": true,
+          "source_size_bytes": 5728,
+          "destination_size_bytes": 5728,
+          "enr_model_id": "adopt-demo:latest",
+          "enr_target_path": "/tmp/opencode/enr_migration_validation/models/adopt-demo:latest/adopt-demo:latest.gguf",
+          "ollama_unloaded": true,
+          "ollama_deleted": true,
+          "compatibility": {
+            "status": "SUPPORTED",
+            "supported": true,
+            "execution_class": "CPU_FALLBACK",
+            "preferred_backend": "cpu",
+            "cuda_available": true,
+            "architecture": "llama",
+            "adapter_id": "llama3",
+            "adapter_support_status": "VERIFIED",
+            "quantization": "F32",
+            "context_length": 32,
+            "parameter_count": 920,
+            "reason": "Preferred backend is cpu; explicit CPU execution",
+            "missing_capabilities": [],
+            "unsupported_tensor_types": [],
+            "cuda_supported_matrix_types": [],
+            "cuda_unsupported_matrix_types": [
+              "F32"
+            ],
+            "details": {
+              "architecture": "llama",
+              "parameter_count": 920,
+              "context_length": 32,
+              "file_type": "F32",
+              "gguf_version": 3,
+              "tensor_count": 12,
+              "embedding_length": 8,
+              "head_count": 2,
+              "head_count_kv": 2,
+              "block_count": 1,
+              "feed_forward_length": 16,
+              "vocab_size": 16,
+              "tensor_types": {
+                "F32": 12
+              },
+              "matrix_weight_types": {
+                "F32": 9
+              },
+              "unsupported_tensor_types": []
+            },
+            "planned_execution_class": "CPU_FALLBACK"
+          },
+          "runtime_validation": {
+            "backend": "cpu",
+            "device_type": "CPU",
+            "device_name": "CPU (JVM heap)",
+            "device_available": true,
+            "execution_path": "cpu",
+            "fused": false,
+            "fallback_reason": "",
+            "cuda_initialized": false,
+            "architecture_family": "llama",
+            "context_length": 32,
+            "vocab_size": 16,
+            "num_blocks": 1,
+            "num_heads": 2,
+            "planned_execution_class": "CPU_FALLBACK",
+            "actual_execution_class": "CPU_FALLBACK",
+            "deterministic_prompt": "token_4 token_5 token_6",
+            "inference_ms": 8,
+            "inference_reason": "EOS_REACHED",
+            "generated_tokens": 5,
+            "prompt_tokens": 5,
+            "output_text": "token_9token_9token_9",
+            "inference_failed": false,
+            "vram_before_bytes": 0,
+            "unloaded": true,
+            "closed": true,
+            "vram_after_bytes": 0,
+            "vram_reclaimed": true,
+            "enr_registered": true,
+            "enr_accessible": true,
+            "inference_passed": true,
+            "passed": true,
+            "error": ""
+          },
+          "other_ollama_models_before": [
+            "projector-demo:latest",
+            "other-demo:latest"
+          ],
+          "other_ollama_model_digests": {
+            "projector-demo:latest": "8326c42fa6389bc5f5793abb545aca610db15719b9f1308eb1ae452b972aed07",
+            "other-demo:latest": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce"
+          },
+          "finished_at": "2026-12-22T18:14:01.192637199Z",
+          "post_delete_enr_load": {
+            "backend": "cpu",
+            "execution_path": "cpu",
+            "architecture": "llama",
+            "closed": true,
+            "vram_after_bytes": 0,
+            "enr_registered": true,
+            "passed": true,
+            "error": ""
+          },
+          "post_delete_enr_load_passed": true
+        },
+        "rollback": {},
+        "history": [
+          {
+            "state": "DISCOVERING",
+            "timestamp": "2026-12-22T18:14:00.962373314Z",
+            "detail": "Created migration journal"
+          },
+          {
+            "state": "DISCOVERED",
+            "timestamp": "2026-12-22T18:14:00.983574685Z",
+            "detail": "Discovered standalone GGUF artifact (5728 bytes, sha256 a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266)"
+          },
+          {
+            "state": "UNLOADING_OLLAMA",
+            "timestamp": "2026-12-22T18:14:00.984469250Z",
+            "detail": "Unloading selected Ollama model 'adopt-demo:latest' only"
+          },
+          {
+            "state": "OLLAMA_UNLOADED",
+            "timestamp": "2026-12-22T18:14:00.991392796Z",
+            "detail": "Ollama model unloaded and verified via /api/ps"
+          },
+          {
+            "state": "IMPORTING",
+            "timestamp": "2026-12-22T18:14:00.992093784Z",
+            "detail": "Copying Ollama blob into ENR-owned staging storage"
+          },
+          {
+            "state": "IMPORTED",
+            "timestamp": "2026-12-22T18:14:01.007666468Z",
+            "detail": "Copied and verified staged artifact SHA-256=a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266"
+          },
+          {
+            "state": "REGISTERING",
+            "timestamp": "2026-12-22T18:14:01.009145073Z",
+            "detail": "Registering staged artifact through ENR ModelStore"
+          },
+          {
+            "state": "REGISTERED",
+            "timestamp": "2026-12-22T18:14:01.015406550Z",
+            "detail": "Registered ENR model 'adopt-demo:latest' at /tmp/opencode/enr_migration_validation/models/adopt-demo:latest/adopt-demo:latest.gguf (sha256 a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266)"
+          },
+          {
+            "state": "VALIDATING",
+            "timestamp": "2026-12-22T18:14:01.015995320Z",
+            "detail": "Validating architecture, tensor types, CUDA quantization, native inference and unload"
+          },
+          {
+            "state": "VALIDATED",
+            "timestamp": "2026-12-22T18:14:01.108838060Z",
+            "detail": "Compatibility + runtime validation passed (CPU_FALLBACK, 5 tokens, VRAM reclaimed)"
+          },
+          {
+            "state": "DELETING_OLLAMA",
+            "timestamp": "2026-12-22T18:14:01.118043288Z",
+            "detail": "ENR validated; deleting exact Ollama tag 'adopt-demo:latest'"
+          },
+          {
+            "state": "COMPLETED",
+            "timestamp": "2026-12-22T18:14:01.192753287Z",
+            "detail": "Migration completed: ENR model verified and Ollama tag deleted"
+          }
+        ]
+      }
+    ]
+  },
+  "enr_catalog": {
+    "models": [
+      {
+        "id": "adopt-demo:latest",
+        "file_name": "adopt-demo:latest.gguf",
+        "format": "gguf",
+        "digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "source": "import:ollama:adopt-demo:latest",
+        "installed_at": 1797963241011,
+        "verified": true,
+        "metadata": {
+          "architecture": "llama",
+          "parameter_count": 920,
+          "context_length": 32,
+          "file_type": "F32",
+          "gguf_version": 3,
+          "tensor_count": 12,
+          "embedding_length": 8,
+          "head_count": 2,
+          "head_count_kv": 2,
+          "block_count": 1,
+          "feed_forward_length": 16,
+          "vocab_size": 16,
+          "tensor_types": {
+            "F32": 12
+          },
+          "matrix_weight_types": {
+            "F32": 9
+          },
+          "unsupported_tensor_types": []
+        },
+        "artifact_present": true,
+        "registration": "both",
+        "enr_registered": true,
+        "enr_id": "adopt-demo:latest",
+        "ollama_registered": true,
+        "ollama_model": "copy-demo:latest",
+        "duplicate_in_ollama": true,
+        "local_available": true,
+        "ollama_available": true,
+        "loaded": false,
+        "state": "not_loaded",
+        "backend": "",
+        "execution_path": "",
+        "fused": false,
+        "active_sessions": 0,
+        "load_ms": 0,
+        "vram_bytes": 0,
+        "peak_vram_bytes": 0,
+        "session_device_bytes": 0,
+        "architecture": "llama",
+        "quantization": "F32",
+        "native_ready": true,
+        "native_capable": true,
+        "native_executable": true,
+        "native_missing": [],
+        "native_readiness_reason": "architecture 'llama' is executable by the ENR native engine",
+        "selected_backend": "ENR_NATIVE",
+        "routing_backend": "ENR_NATIVE",
+        "routing_reason": "ENR native registration takes precedence over the Ollama registration",
+        "native_priority": true,
+        "canonical_model": "adopt-demo:latest"
+      },
+      {
+        "id": "copy-demo:latest",
+        "file_name": "sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "format": "gguf",
+        "digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "source": "ollama-registry",
+        "installed_at": 1797963121620,
+        "verified": true,
+        "metadata": null,
+        "artifact_present": true,
+        "registration": "both",
+        "enr_registered": true,
+        "enr_id": "adopt-demo:latest",
+        "ollama_registered": true,
+        "ollama_model": "copy-demo:latest",
+        "duplicate_in_ollama": true,
+        "local_available": true,
+        "ollama_available": true,
+        "loaded": false,
+        "state": "not_loaded",
+        "backend": "",
+        "execution_path": "",
+        "fused": false,
+        "active_sessions": 0,
+        "load_ms": 0,
+        "vram_bytes": 0,
+        "peak_vram_bytes": 0,
+        "session_device_bytes": 0,
+        "architecture": "llama",
+        "quantization": "F32",
+        "native_ready": true,
+        "native_capable": true,
+        "native_executable": true,
+        "native_missing": [],
+        "native_readiness_reason": "architecture 'llama' is executable by the ENR native engine",
+        "selected_backend": "ENR_NATIVE",
+        "routing_backend": "ENR_NATIVE",
+        "routing_reason": "ENR native registration takes precedence over the Ollama registration",
+        "native_priority": true,
+        "canonical_model": "adopt-demo:latest"
+      },
+      {
+        "id": "copy2-demo:latest",
+        "file_name": "copy2-demo:latest.gguf",
+        "format": "gguf",
+        "digest": "5f5bf403585ab8e60564d6bef85528ec161fe879073381e783c26c30b19c2f1a",
+        "size_bytes": 5729,
+        "source": "import:ollama:copy2-demo:latest",
+        "installed_at": 1797963334871,
+        "verified": true,
+        "metadata": {
+          "architecture": "llama",
+          "parameter_count": 920,
+          "context_length": 32,
+          "file_type": "F32",
+          "gguf_version": 3,
+          "tensor_count": 12,
+          "embedding_length": 8,
+          "head_count": 2,
+          "head_count_kv": 2,
+          "block_count": 1,
+          "feed_forward_length": 16,
+          "vocab_size": 16,
+          "tensor_types": {
+            "F32": 12
+          },
+          "matrix_weight_types": {
+            "F32": 9
+          },
+          "unsupported_tensor_types": []
+        },
+        "artifact_present": true,
+        "registration": "both",
+        "enr_registered": true,
+        "enr_id": "copy2-demo:latest",
+        "ollama_registered": true,
+        "ollama_model": "copy2-demo:latest",
+        "duplicate_in_ollama": true,
+        "local_available": true,
+        "ollama_available": true,
+        "loaded": false,
+        "state": "not_loaded",
+        "backend": "",
+        "execution_path": "",
+        "fused": false,
+        "active_sessions": 0,
+        "load_ms": 0,
+        "vram_bytes": 0,
+        "peak_vram_bytes": 0,
+        "session_device_bytes": 0,
+        "architecture": "llama",
+        "quantization": "F32",
+        "native_ready": true,
+        "native_capable": true,
+        "native_executable": true,
+        "native_missing": [],
+        "native_readiness_reason": "architecture 'llama' is executable by the ENR native engine",
+        "selected_backend": "ENR_NATIVE",
+        "routing_backend": "ENR_NATIVE",
+        "routing_reason": "ENR native registration takes precedence over the Ollama registration",
+        "native_priority": true,
+        "canonical_model": "copy2-demo:latest"
+      },
+      {
+        "id": "other-demo:latest",
+        "file_name": "sha256-4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+        "format": "gguf",
+        "digest": "4b411f3b5ab6e682b3c7b387bfa1dfe65bc712941e4fc4c43d2611142174c173",
+        "size_bytes": 61376,
+        "source": "ollama-registry",
+        "installed_at": 1797963121620,
+        "verified": true,
+        "metadata": null,
+        "artifact_present": true,
+        "registration": "ollama",
+        "enr_registered": false,
+        "enr_id": "",
+        "ollama_registered": true,
+        "ollama_model": "other-demo:latest",
+        "duplicate_in_ollama": false,
+        "local_available": true,
+        "ollama_available": true,
+        "loaded": false,
+        "state": "not_loaded",
+        "backend": "",
+        "execution_path": "",
+        "fused": false,
+        "active_sessions": 0,
+        "load_ms": 0,
+        "vram_bytes": 0,
+        "peak_vram_bytes": 0,
+        "session_device_bytes": 0,
+        "architecture": "llama",
+        "quantization": "Q8_0",
+        "native_ready": false,
+        "native_capable": true,
+        "native_executable": true,
+        "native_missing": [],
+        "native_readiness_reason": "architecture 'llama' is executable by the ENR native engine",
+        "selected_backend": "OLLAMA_PROXY",
+        "routing_backend": "OLLAMA_PROXY",
+        "routing_reason": "registered in Ollama ('other-demo:latest'); not registered as a usable local native ENR model",
+        "native_priority": false,
+        "canonical_model": "other-demo:latest"
+      },
+      {
+        "id": "projector-demo:latest",
+        "file_name": "sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "format": "gguf",
+        "digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "source": "ollama-registry",
+        "installed_at": 1797963121620,
+        "verified": true,
+        "metadata": null,
+        "artifact_present": true,
+        "registration": "both",
+        "enr_registered": true,
+        "enr_id": "adopt-demo:latest",
+        "ollama_registered": true,
+        "ollama_model": "projector-demo:latest",
+        "duplicate_in_ollama": true,
+        "local_available": true,
+        "ollama_available": true,
+        "loaded": false,
+        "state": "not_loaded",
+        "backend": "",
+        "execution_path": "",
+        "fused": false,
+        "active_sessions": 0,
+        "load_ms": 0,
+        "vram_bytes": 0,
+        "peak_vram_bytes": 0,
+        "session_device_bytes": 0,
+        "architecture": "llama",
+        "quantization": "F32",
+        "native_ready": true,
+        "native_capable": true,
+        "native_executable": true,
+        "native_missing": [],
+        "native_readiness_reason": "architecture 'llama' is executable by the ENR native engine",
+        "selected_backend": "ENR_NATIVE",
+        "routing_backend": "ENR_NATIVE",
+        "routing_reason": "ENR native registration takes precedence over the Ollama registration",
+        "native_priority": true,
+        "canonical_model": "adopt-demo:latest"
+      }
+    ],
+    "models_dir": "/tmp/opencode/enr_migration_validation/models"
+  },
+  "isolated_ollama_tags": {
+    "models": [
+      {
+        "name": "copy2-demo:latest",
+        "model": "copy2-demo:latest",
+        "modified_at": "2026-12-22T19:15:33.745963626+01:00",
+        "size": 5731,
+        "digest": "26b3475dd8cebca98bb1e675085aa8eb9bd869fb56a8e6014d6696a9b50fa27d",
+        "details": {
+          "parent_model": "",
+          "format": "",
+          "family": "",
+          "families": null,
+          "parameter_size": "",
+          "quantization_level": "F32",
+          "context_length": 32,
+          "embedding_length": 8
+        },
+        "capabilities": [
+          "completion"
+        ]
+      },
+      {
+        "name": "copy-demo:latest",
+        "model": "copy-demo:latest",
+        "modified_at": "2026-12-22T19:15:27.551395599+01:00",
+        "size": 5730,
+        "digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+        "details": {
+          "parent_model": "",
+          "format": "",
+          "family": "",
+          "families": null,
+          "parameter_size": "",
+          "quantization_level": "F32",
+          "context_length": 32,
+          "embedding_length": 8
+        },
+        "capabilities": [
+          "completion"
+        ]
+      },
+      {
+        "name": "projector-demo:latest",
+        "model": "projector-demo:latest",
+        "modified_at": "2026-12-22T19:12:01.621069895+01:00",
+        "size": 5750,
+        "digest": "8326c42fa6389bc5f5793abb545aca610db15719b9f1308eb1ae452b972aed07",
+        "details": {
+          "parent_model": "",
+          "format": "",
+          "family": "",
+          "families": null,
+          "parameter_size": "",
+          "quantization_level": "F32",
+          "context_length": 32,
+          "embedding_length": 8
+        },
+        "capabilities": [
+          "completion",
+          "vision"
+        ]
+      },
+      {
+        "name": "other-demo:latest",
+        "model": "other-demo:latest",
+        "modified_at": "2026-12-22T19:12:01.620974917+01:00",
+        "size": 61378,
+        "digest": "56e3f93d5c8d46a08562248b83fc876ff098ce05cf1d154544e3ad32362549ce",
+        "details": {
+          "parent_model": "",
+          "format": "",
+          "family": "",
+          "families": null,
+          "parameter_size": "",
+          "quantization_level": "Q8_0",
+          "context_length": 4,
+          "embedding_length": 64
+        },
+        "capabilities": [
+          "completion"
+        ]
+      }
+    ]
+  },
+  "isolated_ollama_ps": {
+    "models": []
+  }
+}

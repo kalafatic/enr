@@ -2,11 +2,18 @@ package ai.enr.manager.store;
 
 import ai.enr.core.json.Json;
 import ai.enr.core.json.JsonObject;
+import ai.enr.manager.clean.TimestampParser;
 
 import java.nio.file.Path;
 
 /**
  * Persistent metadata for one installed local model.
+ *
+ * <p>{@code owner} identifies ENR-owned registrations ({@code "ENR"}).
+ * Synthetic/external/local-scan/Ollama manifests and legacy manifests without
+ * an explicit owner are unowned and must never be treated as ENR-owned.
+ * {@code updatedAt} is epoch milliseconds; when absent or invalid it falls back
+ * to {@code installedAt} (then 0).</p>
  */
 public record ModelManifest(
         String id,
@@ -18,7 +25,17 @@ public record ModelManifest(
         long installedAt,
         boolean verified,
         Path directory,
-        JsonObject metadata) {
+        JsonObject metadata,
+        String owner,
+        long updatedAt) {
+
+    /** Backward-compatible constructor: unowned registration, updatedAt = installedAt. */
+    public ModelManifest(String id, String fileName, String format, String digest,
+                         long sizeBytes, String source, long installedAt, boolean verified,
+                         Path directory, JsonObject metadata) {
+        this(id, fileName, format, digest, sizeBytes, source, installedAt, verified, directory,
+                metadata, "", installedAt);
+    }
 
     public static ModelManifest of(String id, String fileName, String format, String digest,
                                    long sizeBytes, String source, long installedAt, Path directory) {
@@ -29,7 +46,16 @@ public record ModelManifest(
                                    long sizeBytes, String source, long installedAt, Path directory,
                                    JsonObject metadata) {
         return new ModelManifest(id, fileName, format, digest, sizeBytes, source, installedAt,
-                digest != null && !digest.isBlank(), directory, metadata);
+                digest != null && !digest.isBlank(), directory, metadata, "", installedAt);
+    }
+
+    /** Creates an explicitly owned registration (used by ENR import/register/download paths). */
+    public static ModelManifest owned(String id, String fileName, String format, String digest,
+                                      long sizeBytes, String source, long installedAt, Path directory,
+                                      JsonObject metadata, String owner, long updatedAt) {
+        return new ModelManifest(id, fileName, format, digest, sizeBytes, source, installedAt,
+                digest != null && !digest.isBlank(), directory, metadata,
+                owner == null ? "" : owner, updatedAt);
     }
 
     public Path modelFile() {
@@ -47,10 +73,16 @@ public record ModelManifest(
         obj.put("installed_at", installedAt);
         obj.put("verified", verified);
         obj.put("metadata", metadata);
+        obj.put("owner", owner == null ? "" : owner);
+        obj.put("updated_at", updatedAt);
         return obj;
     }
 
     public static ModelManifest fromJson(JsonObject obj, Path directory) {
+        long installedAt = obj.getLong("installed_at", 0);
+        long updated = TimestampParser.firstValid(obj, "updated_at", "updatedAt");
+        long updatedAt = updated != TimestampParser.INVALID ? updated
+                : (installedAt >= 0 ? installedAt : 0L);
         return new ModelManifest(
                 obj.getString("id", ""),
                 obj.getString("file_name", "model.gguf"),
@@ -58,10 +90,12 @@ public record ModelManifest(
                 obj.getString("digest", ""),
                 obj.getLong("size_bytes", 0),
                 obj.getString("source", ""),
-                obj.getLong("installed_at", 0),
+                installedAt,
                 obj.getBoolean("verified", false),
                 directory,
-                obj.getObject("metadata"));
+                obj.getObject("metadata"),
+                obj.getString("owner", ""),
+                updatedAt);
     }
 
     public static ModelManifest read(Path directory) {

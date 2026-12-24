@@ -103,8 +103,15 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/catalog/export", ManagerApiHandlers.catalogExport(manager));
         apiContext("/api/v1/models/start", ManagerApiHandlers.modelStart(manager));
         apiContext("/api/v1/models/stop", ManagerApiHandlers.modelStop(manager));
+        apiContext("/api/v1/models/bulk", ManagerApiHandlers.bulkModels(manager));
+        apiContext("/api/v1/hf/discover", ManagerApiHandlers.hfDiscover(manager));
+        apiContext("/api/v1/hf/download", ManagerApiHandlers.hfDownload(manager));
+        apiContext("/api/v1/hf/downloads", ManagerApiHandlers.hfDownloads(manager));
+        apiContext("/api/v1/hf/downloads/", ManagerApiHandlers.hfDownloadRoute(manager));
         apiContext("/api/v1/downloads", ManagerApiHandlers.downloads(manager));
         apiContext("/api/v1/downloads/cancel", ManagerApiHandlers.downloadCancel(manager));
+        apiContext("/api/v1/models/discover", ManagerApiHandlers.modelDiscover(manager));
+        apiContext("/api/v1/models/download", ManagerApiHandlers.modelDownload(manager));
         apiContext("/api/v1/models/providers", ManagerApiHandlers.modelProviders(manager));
         apiContext("/api/v1/models/providers/", ManagerApiHandlers.modelProviderRoute(manager));
         apiContext("/api/v1/models/downloads", ManagerApiHandlers.modelDownloads(manager));
@@ -120,6 +127,8 @@ public final class EnrServer implements AutoCloseable {
         apiContext("/api/v1/logs", ManagerApiHandlers.logs(manager));
         apiContext("/api/v1/hardware", ManagerApiHandlers.hardware(manager));
         apiContext("/api/v1/config", ConfigApiHandlers.route(manager));
+        apiContext("/api/v1/clean", CleanApiHandlers.route(manager));
+        apiContext("/api/v1/models/ollama", ModelMigrationApiHandlers.route(manager));
     }
 
     /**

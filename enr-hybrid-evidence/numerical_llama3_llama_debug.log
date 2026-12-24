@@ -1,0 +1,16 @@
+warning: no usable GPU found, --gpu-layers option will be ignored
+warning: one possible reason is that llama.cpp was compiled without GPU support
+warning: consult docs/build.md for compilation instructions
+0.02.916.266 I cmn          init: llama threadpool init, n_threads = 32
+0.03.101.244 I 
+0.03.101.445 I system_info: n_threads = 32 (n_threads_batch = 32) / 64 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.03.101.445 I 
+Model add_bos: true
+Input prompt: "The capital of France is"
+Token ids (6):
+<|begin_of_text|>(128000) The(791)  capital(6864)  of(315)  France(9822)  is(374) 
+Data saved to /tmp/llama_ref/llamacpp-sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff.bin
+Data saved to /tmp/llama_ref/llamacpp-sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff.txt
+Prompt saved to /tmp/llama_ref/llamacpp-sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff-prompt.txt
+Tokens saved to /tmp/llama_ref/llamacpp-sha256-dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff-tokens.bin
+

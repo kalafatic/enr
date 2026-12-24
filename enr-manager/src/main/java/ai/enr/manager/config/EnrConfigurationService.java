@@ -9,6 +9,7 @@ import ai.enr.core.json.JsonValue;
 import ai.enr.manager.EnrConfig;
 import ai.enr.runtime.EnrRuntime;
 import ai.enr.runtime.ModelInstance;
+import ai.enr.runtime.RuntimeConfig;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -74,6 +75,7 @@ public final class EnrConfigurationService {
                     + this.configDir + ": " + e.getMessage(), e);
         }
         this.current = loadOrInitialize();
+        applyRuntimeSettings();
     }
 
     public static Path configDirFrom(Path dataDir) {
@@ -107,6 +109,13 @@ public final class EnrConfigurationService {
         obj.put("maxConcurrentSessions", config.maxConcurrentSessions());
         obj.put("defaultMaxTokens", config.defaultMaxTokens());
         obj.put("requestTimeoutSeconds", config.requestTimeoutSeconds());
+        obj.put("placementPolicy", config.placementPolicy());
+        obj.put("gpuReserveBytes", config.gpuReserveBytes());
+        obj.put("gpuBudgetBytes", config.gpuBudgetBytes());
+        obj.put("expertCacheBytes", config.expertCacheBytes());
+        obj.put("kvPlacement", config.kvPlacement());
+        obj.put("hybridContextTokens", config.hybridContextTokens());
+        obj.put("hybridBatchSize", config.hybridBatchSize());
         obj.put("ollamaEndpoint", config.modelProviders()
                 .getString("ollama.endpoint", "http://localhost:11434"));
         obj.put("apiAuthentication",
@@ -143,6 +152,19 @@ public final class EnrConfigurationService {
         runtime.put("recoveryPolicy", "retry_once_after_eviction");
         runtime.put("preferredBackend", "cuda");
         runtime.put("allowCudaFallback", legacy.getBoolean("allowCudaFallback", true));
+        // Hybrid placement / KV configuration: the ENR runtime reads these via the
+        // configuration authority on startup and after save/reset/rollback/import.
+        String legacyPlacement = legacy.getString("placementPolicy", "");
+        if (legacyPlacement == null || legacyPlacement.isBlank()) {
+            legacyPlacement = legacy.getString("preferredBackend", "cuda");
+        }
+        runtime.put("placementPolicy", legacyPlacement);
+        runtime.put("gpuReserveBytes", legacy.getLong("gpuReserveBytes", 512L << 20));
+        runtime.put("gpuBudgetBytes", legacy.getLong("gpuBudgetBytes", 0L));
+        runtime.put("expertCacheBytes", legacy.getLong("expertCacheBytes", 4L << 30));
+        runtime.put("kvPlacement", legacy.getString("kvPlacement", "auto"));
+        runtime.put("hybridContextTokens", legacy.getInt("hybridContextTokens", 0));
+        runtime.put("hybridBatchSize", legacy.getInt("hybridBatchSize", 0));
         root.put("runtime", runtime);
 
         JsonObject context = new JsonObject();
@@ -494,6 +516,32 @@ public final class EnrConfigurationService {
         return base;
     }
 
+    /**
+     * Applies the effective hybrid/placement settings from the ENR configuration
+     * authority to the live runtime. Context/batch limits and budgets become
+     * effective for subsequent model loads; existing loaded models keep their plan.
+     */
+    private void applyRuntimeSettings() {
+        if (runtime == null) {
+            return;
+        }
+        JsonObject effective = effectiveConfiguration();
+        JsonObject rt = effective.getObject("runtime");
+        if (rt == null) {
+            return;
+        }
+        RuntimeConfig cur = runtime.config();
+        RuntimeConfig updated = cur.withHybridPlacement(
+                rt.getString("placementPolicy", cur.placementPolicy()),
+                rt.getLong("gpuReserveBytes", cur.gpuReserveBytes()),
+                rt.getLong("gpuBudgetBytes", cur.gpuBudgetBytes()),
+                rt.getLong("expertCacheBytes", cur.expertCacheBytes()),
+                rt.getString("kvPlacement", cur.kvPlacement()),
+                rt.getInt("hybridContextTokens", cur.hybridContextTokens()),
+                rt.getInt("hybridBatchSize", cur.hybridBatchSize()));
+        runtime.updateConfig(updated);
+    }
+
     // ------------------------------------------------------------ validation
 
     public synchronized JsonObject validate(JsonObject proposed) {
@@ -541,6 +589,27 @@ public final class EnrConfigurationService {
             allowed(runtime.getString("modelUnloadPolicy", ""), Set.of("idle_eviction", "manual", "lru"), "runtime.modelUnloadPolicy", issues);
             allowed(runtime.getString("kvCacheType", ""), Set.of("f16", "f32"), "runtime.kvCacheType", issues);
             allowed(runtime.getString("recoveryPolicy", ""), Set.of("none", "retry_once_after_eviction"), "runtime.recoveryPolicy", issues);
+            allowed(runtime.getString("placementPolicy", ""),
+                    Set.of("cuda", "cpu", "auto", "hybrid", "gpu_first", "cpu_first"),
+                    "runtime.placementPolicy", issues);
+            allowed(runtime.getString("kvPlacement", ""),
+                    Set.of("auto", "host", "gpu", "hybrid"),
+                    "runtime.kvPlacement", issues);
+            if (runtime.getLong("gpuReserveBytes", 0) < 0) {
+                add(issues, "error", "runtime.gpuReserveBytes", "gpuReserveBytes cannot be negative");
+            }
+            if (runtime.getLong("gpuBudgetBytes", 0) < 0) {
+                add(issues, "error", "runtime.gpuBudgetBytes", "gpuBudgetBytes cannot be negative");
+            }
+            if (runtime.getLong("expertCacheBytes", 0) < 0) {
+                add(issues, "error", "runtime.expertCacheBytes", "expertCacheBytes cannot be negative");
+            }
+            if (runtime.getInt("hybridContextTokens", 0) < 0) {
+                add(issues, "error", "runtime.hybridContextTokens", "hybridContextTokens cannot be negative");
+            }
+            if (runtime.getInt("hybridBatchSize", 0) < 0) {
+                add(issues, "error", "runtime.hybridBatchSize", "hybridBatchSize cannot be negative");
+            }
         }
         JsonObject context = c.getObject("context");
         if (context == null) add(issues, "error", "context", "Missing context section");
@@ -707,6 +776,7 @@ public final class EnrConfigurationService {
         writeAtomic(candidate);
         JsonObject impacts = lifecycleImpacts(current, candidate);
         current = candidate;
+        applyRuntimeSettings();
         JsonObject response = new JsonObject();
         response.put("saved", true);
         response.put("revision", current.getLong("revision", 1L));
@@ -727,6 +797,7 @@ public final class EnrConfigurationService {
         backupCurrentFile("pre-reset-r" + currentRevision);
         writeAtomic(defaults);
         current = defaults;
+        applyRuntimeSettings();
         JsonObject response = new JsonObject();
         response.put("reset", true);
         response.put("revision", current.getLong("revision", 1L));
@@ -780,6 +851,37 @@ public final class EnrConfigurationService {
         return arr;
     }
 
+    /**
+     * Deletes one configuration backup file by id. The id is validated against
+     * path traversal and must resolve to a regular file directly inside the
+     * backup directory; the live configuration file is never a backup and can
+     * never be targeted here.
+     */
+    public synchronized boolean deleteBackup(String backupId) {
+        if (backupId == null || backupId.isBlank()) {
+            throw new IllegalArgumentException("Invalid backup id");
+        }
+        if (backupId.contains("/") || backupId.contains("\\") || backupId.contains("..")
+                || backupId.equals(CONFIG_FILE_NAME)) {
+            throw new IllegalArgumentException("Invalid backup id: " + backupId);
+        }
+        Path root = backupDir.toAbsolutePath().normalize();
+        Path file = root.resolve(backupId).normalize();
+        if (!file.getParent().equals(root) || !file.getFileName().toString().equals(backupId)) {
+            throw new IllegalArgumentException("Invalid backup id: " + backupId);
+        }
+        if (!Files.isRegularFile(file)) {
+            return false;
+        }
+        try {
+            Files.delete(file);
+            return true;
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to delete backup " + backupId + ": "
+                    + e.getMessage(), e);
+        }
+    }
+
     public synchronized JsonObject rollback(String backupId) {
         if (backupId == null || backupId.isBlank() || backupId.contains("/") || backupId.contains("\\")
                 || backupId.contains("..")) {
@@ -803,6 +905,7 @@ public final class EnrConfigurationService {
             backupCurrentFile("pre-rollback-r" + currentRevision);
             writeAtomic(restored);
             current = restored;
+            applyRuntimeSettings();
             JsonObject response = new JsonObject();
             response.put("rolledBack", true);
             response.put("backupId", backupId);
@@ -857,7 +960,14 @@ public final class EnrConfigurationService {
                 || !sameJson(oldConfig.getObject("models"), newConfig.getObject("models"))
                 || oldRuntime != null && newRuntime != null && (!oldRuntime.getString("kvCacheType", "")
                 .equals(newRuntime.getString("kvCacheType", ""))
-                || oldRuntime.getLong("gpuMemoryLimitBytes", 0) != newRuntime.getLong("gpuMemoryLimitBytes", 0));
+                || oldRuntime.getLong("gpuMemoryLimitBytes", 0) != newRuntime.getLong("gpuMemoryLimitBytes", 0)
+                || !oldRuntime.getString("placementPolicy", "").equals(newRuntime.getString("placementPolicy", ""))
+                || !oldRuntime.getString("kvPlacement", "").equals(newRuntime.getString("kvPlacement", ""))
+                || oldRuntime.getLong("gpuReserveBytes", 0) != newRuntime.getLong("gpuReserveBytes", 0)
+                || oldRuntime.getLong("gpuBudgetBytes", 0) != newRuntime.getLong("gpuBudgetBytes", 0)
+                || oldRuntime.getLong("expertCacheBytes", 0) != newRuntime.getLong("expertCacheBytes", 0)
+                || oldRuntime.getInt("hybridContextTokens", 0) != newRuntime.getInt("hybridContextTokens", 0)
+                || oldRuntime.getInt("hybridBatchSize", 0) != newRuntime.getInt("hybridBatchSize", 0));
         impacts.put("appliesImmediately", !serviceRestart && !modelReload);
         impacts.put("requiresModelReload", modelReload);
         impacts.put("requiresServiceRestart", serviceRestart);

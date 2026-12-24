@@ -10,4 +10,13 @@ public interface ModelProviderFactory {
     String id();
 
     ModelProvider create(ModelProviderConfig config);
+
+    /**
+     * Context-aware creation used by {@link ModelManagementService} when the
+     * host supplies ENR runtime dependencies. Providers with no external
+     * dependencies keep the default delegation to {@link #create(ModelProviderConfig)}.
+     */
+    default ModelProvider create(ModelProviderConfig config, ModelProviderContext context) {
+        return create(config);
+    }
 }

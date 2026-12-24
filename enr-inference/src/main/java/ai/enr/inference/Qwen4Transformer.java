@@ -609,6 +609,25 @@ public final class Qwen4Transformer extends Transformer {
             }
         }
         int kvLen = selected != null ? selected.length : pos + 1;
+        if (kv.isDeviceLayer(il)) {
+            if (selected != null && !kv.supportsIndexedDeviceAttention()) {
+                throw new IllegalStateException("Qwen4 QSA layer " + il
+                        + " requires indexed device KV attention, which the backend does not support");
+            }
+            kv.append(il, k, v, 1);
+            float[] out = selected == null
+                    ? kv.attentionDevice(il, q, 1, heads, kvHeads, headDim, pos + 1, pos, attentionScale)
+                    : kv.attentionDeviceIndexed(il, q, selected, 1, heads, kvHeads, headDim,
+                            selected.length, pos, attentionScale);
+            if (hybridKernels != null) {
+                hybridKernels.sigmoidMul(out, gate, qWidth);
+            } else {
+                for (int i = 0; i < qWidth; i++) {
+                    out[i] *= (float) HybridOps.sigmoid(gate[i]);
+                }
+            }
+            return matmulQ(p + "attn_output.weight", out, qWidth);
+        }
         int group = heads / kvHeads;
         float[] pastK = kv.keyCache(il);
         float[] pastV = kv.valueCache(il);
@@ -843,6 +862,7 @@ public final class Qwen4Transformer extends Transformer {
                 removed = sessions.remove(kvCache);
             }
             releaseResidentState(removed);
+            kvCache.clear();
         } finally {
             executionLock.unlock();
         }
@@ -853,12 +873,17 @@ public final class Qwen4Transformer extends Transformer {
         executionLock.lock();
         try {
             java.util.List<State> removed;
+            java.util.List<KVCache> caches;
             synchronized (sessions) {
                 removed = new java.util.ArrayList<>(sessions.values());
+                caches = new java.util.ArrayList<>(sessions.keySet());
                 sessions.clear();
             }
             for (State st : removed) {
                 releaseResidentState(st);
+            }
+            for (KVCache kv : caches) {
+                kv.clear();
             }
         } finally {
             executionLock.unlock();

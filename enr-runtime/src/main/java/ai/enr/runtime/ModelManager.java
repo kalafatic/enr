@@ -2,8 +2,13 @@ package ai.enr.runtime;
 
 import ai.enr.compute.Backends;
 import ai.enr.compute.ComputeBackend;
+import ai.enr.compute.DeviceInfo;
+import ai.enr.compute.DeviceKvBackend;
+import ai.enr.inference.hybrid.HybridComputeBackend;
+import ai.enr.inference.hybrid.HybridPlacementContext;
 import ai.enr.loader.ModelSources;
 import ai.enr.loader.api.LoadedModel;
+import ai.enr.loader.plan.ModelMemoryPlanner;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,12 +31,23 @@ public final class ModelManager {
 
     private static final Logger LOG = Logger.getLogger(ModelManager.class.getName());
 
-    private final RuntimeConfig config;
+    private volatile RuntimeConfig config;
     private final ConcurrentHashMap<String, ModelInstance> instances = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> pathToId = new ConcurrentHashMap<>();
 
     public ModelManager(RuntimeConfig config) {
         this.config = config;
+    }
+
+    /** Applies updated runtime configuration (used by the ENR configuration authority). */
+    public void updateConfig(RuntimeConfig config) {
+        if (config != null) {
+            this.config = config;
+        }
+    }
+
+    public RuntimeConfig config() {
+        return config;
     }
 
     public List<Path> discoverModelFiles() throws IOException {
@@ -67,6 +83,10 @@ public final class ModelManager {
     public ModelInstance load(Path path, String id, String preferredBackend) throws Exception {
         Path absolute = path.toAbsolutePath();
         String resolvedId = id == null || id.isBlank() ? modelIdFromPath(absolute) : id;
+        if (Thread.currentThread().isInterrupted()) {
+            throw new java.util.concurrent.CancellationException(
+                    "Model load cancelled before opening: " + resolvedId);
+        }
         String canonicalPath = canonicalPathOf(absolute);
 
         String existingId = pathToId.get(canonicalPath);
@@ -84,9 +104,112 @@ public final class ModelManager {
 
         long loadStart = System.nanoTime();
         LoadedModel loadedModel = ModelSources.open(absolute);
-        ComputeBackend backend = selectBackend(preferredBackend);
+        if (Thread.currentThread().isInterrupted()) {
+            try { loadedModel.releaseHostCaches(); } catch (RuntimeException ignored) {}
+            throw new java.util.concurrent.CancellationException(
+                    "Model load cancelled after opening metadata: " + resolvedId);
+        }
 
-        ModelInstance instance = new ModelInstance(resolvedId, absolute, loadedModel, backend);
+        RuntimeConfig cfg = config;
+        String preference = preferredBackend != null && !preferredBackend.isBlank()
+                ? preferredBackend
+                : (cfg.placementPolicy() != null && !cfg.placementPolicy().isBlank()
+                        ? cfg.placementPolicy() : cfg.preferredBackend());
+        String normalizedPreference = preference == null ? "" : preference.trim().toLowerCase(java.util.Locale.ROOT);
+        boolean hybridRequested = switch (normalizedPreference) {
+            case "hybrid", "auto", "gpu_first", "gpu-first", "cpu_first", "cpu-first" -> true;
+            default -> false;
+        };
+        ComputeBackend backend;
+        ModelMemoryPlanner.Plan memoryPlan = null;
+        HybridPlacementContext placement = null;
+        if (hybridRequested) {
+            ModelMemoryPlanner.PlacementPolicy policy = switch (normalizedPreference) {
+                case "auto" -> ModelMemoryPlanner.PlacementPolicy.AUTO;
+                case "gpu_first", "gpu-first" -> ModelMemoryPlanner.PlacementPolicy.GPU_FIRST;
+                case "cpu_first", "cpu-first" -> ModelMemoryPlanner.PlacementPolicy.CPU_FIRST;
+                default -> ModelMemoryPlanner.PlacementPolicy.HYBRID;
+            };
+            // CPU_FIRST is strictly host-only: do not probe or initialize CUDA.
+            java.util.Optional<ComputeBackend> cuda = policy == ModelMemoryPlanner.PlacementPolicy.CPU_FIRST
+                    ? java.util.Optional.empty() : Backends.cuda();
+            long freeGpu = cuda.map(ModelManager::availableGpuBytes).orElse(0L);
+            long gpuBudgetCap = parseLongProperty("enr.hybrid.gpuBudgetBytes", cfg.gpuBudgetBytes());
+            if (gpuBudgetCap > 0) {
+                freeGpu = Math.min(freeGpu, gpuBudgetCap);
+            }
+            long hostAvail = cfg.cpuMemoryLimitBytes() > 0
+                    ? cfg.cpuMemoryLimitBytes()
+                    : Math.max(0L, DeviceInfo.cpu().freeMemoryBytes());
+            int defaultContext = Math.min(loadedModel.architecture().maxSeqLen(), 4096);
+            if (defaultContext <= 0) {
+                defaultContext = 4096;
+            }
+            int configuredContext = cfg.hybridContextTokens() > 0
+                    ? cfg.hybridContextTokens() : defaultContext;
+            int context = parseIntProperty("enr.hybrid.context", configuredContext);
+            int configuredBatch = cfg.hybridBatchSize() > 0 ? cfg.hybridBatchSize() : 1;
+            int batch = parseIntProperty("enr.hybrid.batch", configuredBatch);
+            long reserve = parseLongProperty("enr.hybrid.gpuReserveBytes",
+                    cfg.gpuReserveBytes() > 0 ? cfg.gpuReserveBytes() : (512L << 20));
+            long configExpertCache = cfg.expertCacheBytes() >= 0 ? cfg.expertCacheBytes() : (4L << 30);
+            long expertCache = parseLongProperty("enr.hybrid.expertCacheBytes", configExpertCache);
+            String configKv = cfg.kvPlacement() == null || cfg.kvPlacement().isBlank()
+                    ? "auto" : cfg.kvPlacement();
+            ModelMemoryPlanner.KvPlacementPolicy kvPolicy =
+                    parseKvPlacementPolicy(System.getProperty("enr.hybrid.kvPlacement", configKv));
+            memoryPlan = ModelMemoryPlanner.plan(loadedModel, context, batch, freeGpu, hostAvail,
+                    reserve, expertCache, policy, kvPolicy);
+            if (!memoryPlan.feasible()) {
+                cuda.ifPresent(b -> {
+                    try { b.close(); } catch (RuntimeException ignored) {}
+                });
+                try { loadedModel.releaseHostCaches(); } catch (RuntimeException ignored) {}
+                throw new IllegalStateException("Model '" + resolvedId
+                        + "' cannot be loaded under hybrid placement: " + memoryPlan.error());
+            }
+            if (Thread.currentThread().isInterrupted()) {
+                cuda.ifPresent(b -> {
+                    try { b.close(); } catch (RuntimeException ignored) {}
+                });
+                try { loadedModel.releaseHostCaches(); } catch (RuntimeException ignored) {}
+                throw new java.util.concurrent.CancellationException(
+                        "Model load cancelled before backend creation: " + resolvedId);
+            }
+            ComputeBackend gpu = policy == ModelMemoryPlanner.PlacementPolicy.CPU_FIRST
+                    ? null : cuda.orElse(null);
+            if (gpu == null && policy != ModelMemoryPlanner.PlacementPolicy.CPU_FIRST
+                    && (memoryPlan.gpuWeightBytes() > 0 || memoryPlan.expertCacheBytes() > 0
+                        || memoryPlan.kvGpuBytes() > 0)) {
+                throw new IllegalStateException("Hybrid placement for '" + resolvedId
+                        + "' requires CUDA execution but the CUDA backend is unavailable");
+            }
+            ComputeBackend cpu = Backends.cpu().orElseThrow(
+                    () -> new IllegalStateException("CPU backend unavailable"));
+            placement = HybridPlacementContext.fromPlan(memoryPlan);
+            backend = new HybridComputeBackend(gpu, cpu, placement);
+            if (memoryPlan.kvGpuBytes() > 0
+                    && !(backend instanceof DeviceKvBackend dkv && dkv.deviceKvAvailable())) {
+                throw new IllegalStateException("Hybrid placement for '" + resolvedId
+                        + "' requires device KV execution but the CUDA device KV backend is unavailable");
+            }
+            final ModelMemoryPlanner.Plan planForLog = memoryPlan;
+            LOG.info(() -> "Hybrid plan for " + resolvedId + ": " + planForLog.executionClass()
+                    + " policy=" + planForLog.policy()
+                    + " gpuWeights=" + planForLog.gpuWeightBytes() + " hostWeights="
+                    + planForLog.hostWeightBytes() + " expertCache=" + planForLog.expertCacheBytes()
+                    + " kv=" + planForLog.kvBytes() + " kvPlacement=" + planForLog.kvPlacement()
+                    + " kvGpu=" + planForLog.kvGpuBytes() + " kvHost=" + planForLog.kvHostBytes()
+                    + " kvGpuLayers=" + planForLog.kvGpuLayers()
+                    + " workspace=" + planForLog.workspaceBytes());
+        } else {
+            backend = selectBackend(preference);
+        }
+
+        final HybridPlacementContext boundPlacement = placement;
+        ModelInstance instance = new ModelInstance(resolvedId, absolute, loadedModel, backend,
+                boundPlacement == null ? null : weights -> weights.bindPlacement(boundPlacement));
+        instance.memoryPlan(memoryPlan);
         instance.loadDurationMs((System.nanoTime() - loadStart) / 1_000_000L);
         ModelInstance raced = instances.putIfAbsent(resolvedId, instance);
         if (raced != null) {
@@ -99,6 +222,65 @@ public final class ModelManager {
         LOG.info(() -> "Loaded model " + resolvedId + " from " + absolute + " on backend " + backend.name()
                 + " (" + loadedModel.totalParameters() + " params, " + (loadedModel.weightBytes() >> 20) + " MB)");
         return instance;
+    }
+
+    /**
+     * Actual free device memory. The CUDA backend only reports free memory once
+     * its context is initialized, so a tiny probe allocation initializes it when
+     * the first query returns zero (prevents a silent first-load CPU-only plan).
+     */
+    private static long availableGpuBytes(ComputeBackend gpu) {
+        if (gpu == null) {
+            return 0L;
+        }
+        DeviceInfo info = gpu.deviceInfo();
+        long free = info.freeMemoryBytes();
+        if (free <= 0 && gpu instanceof ai.enr.compute.cuda.CudaBackend cuda) {
+            try {
+                long probe = cuda.allocateDevice(16L);
+                cuda.freeDevicePtr(probe, 16L);
+                free = cuda.deviceInfo().freeMemoryBytes();
+            } catch (RuntimeException ignored) {
+                // fall through to total-memory fallback
+            }
+        }
+        if (free <= 0) {
+            free = Math.max(0L, gpu.deviceInfo().totalMemoryBytes());
+        }
+        return free;
+    }
+
+    private static ModelMemoryPlanner.KvPlacementPolicy parseKvPlacementPolicy(String value) {
+        if (value == null || value.isBlank()) {
+            return ModelMemoryPlanner.KvPlacementPolicy.AUTO;
+        }
+        return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "host", "cpu", "host_resident" -> ModelMemoryPlanner.KvPlacementPolicy.HOST;
+            case "gpu", "device", "gpu_resident" -> ModelMemoryPlanner.KvPlacementPolicy.GPU;
+            case "hybrid" -> ModelMemoryPlanner.KvPlacementPolicy.HYBRID;
+            case "auto" -> ModelMemoryPlanner.KvPlacementPolicy.AUTO;
+            default -> throw new IllegalArgumentException(
+                    "Invalid enr.hybrid.kvPlacement value '" + value
+                            + "' (expected auto|host|gpu|hybrid)");
+        };
+    }
+
+    private static int parseIntProperty(String key, int defaultValue) {
+        try {
+            String v = System.getProperty(key);
+            return v == null || v.isBlank() ? defaultValue : Integer.parseInt(v.trim());
+        } catch (RuntimeException e) {
+            return defaultValue;
+        }
+    }
+
+    private static long parseLongProperty(String key, long defaultValue) {
+        try {
+            String v = System.getProperty(key);
+            return v == null || v.isBlank() ? defaultValue : Long.parseLong(v.trim());
+        } catch (RuntimeException e) {
+            return defaultValue;
+        }
     }
 
     public ComputeBackend selectBackend(String preferred) {

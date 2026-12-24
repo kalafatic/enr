@@ -30,7 +30,7 @@ public final class ArchitectureRegistry {
         registry.register(new DeepSeekV1Adapter());
         registry.register(new NemotronHAdapter());
         registry.register(new Qwen35Adapter());
-        registry.register(new Qwen4ExpAdapter());
+        registry.register(new Qwen4Adapter());
         registry.register(new DeepSeekAdapter());
         return registry;
     }

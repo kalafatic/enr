@@ -1,5 +1,7 @@
 package ai.enr.manager.models;
 
+import ai.enr.core.json.JsonObject;
+
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -52,6 +54,19 @@ public interface ModelProvider {
             Consumer<DownloadProgress> progress) throws Exception;
 
     /**
+     * Request-based pull used by providers that accept a logical source request
+     * (for ENR native: source/uri/quantization/size/revision/targetProvider).
+     * Providers that only understand a model identifier delegate to
+     * {@link #pull(String, BooleanSupplier, Consumer)}.
+     */
+    default void pull(JsonObject request, BooleanSupplier cancellationRequested,
+                      Consumer<DownloadProgress> progress) throws Exception {
+        String model = request == null ? ""
+                : request.getString("model", request.getString("uri", ""));
+        pull(model, cancellationRequested, progress);
+    }
+
+    /**
      * Best-effort request to abort an in-flight pull. Providers that abort
      * through {@code cancellationRequested} may leave this empty.
      */
@@ -69,5 +84,14 @@ public interface ModelProvider {
 
     default void remove(String modelId) throws Exception {
         throw new UnsupportedOperationException("Provider " + id() + " cannot remove models");
+    }
+
+    /**
+     * Removes temporary/incomplete artifacts belonging to a failed or cancelled
+     * download without touching completed installations. Returns true when any
+     * staged artifact was removed.
+     */
+    default boolean discardIncomplete(JsonObject request, JsonObject details) {
+        return false;
     }
 }

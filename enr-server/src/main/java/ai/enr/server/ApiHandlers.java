@@ -4,6 +4,7 @@ import ai.enr.core.json.JsonObject;
 import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonValue;
 import ai.enr.inference.GenerationEngine;
+import ai.enr.inference.hybrid.HybridComputeBackend;
 import ai.enr.runtime.EnrRuntime;
 import ai.enr.runtime.ModelInstance;
 import com.sun.net.httpserver.HttpExchange;
@@ -133,6 +134,7 @@ final class ApiHandlers {
             }
             JsonObject response = new JsonObject();
             response.put("model", modelJson(model));
+            response.put("active_kv", runtime.sessions().kvMetricsForModel(id));
             HttpSupport.sendJson(exchange, 200, response);
         };
     }
@@ -312,6 +314,7 @@ final class ApiHandlers {
                 s.put("context_length", session.contextLength());
                 s.put("created_at", session.createdAt());
                 s.put("last_active_at", session.lastActiveAt());
+                s.put("kv", session.kvCache().metrics());
                 arr.add(s);
             }
             JsonObject body = new JsonObject();
@@ -326,7 +329,9 @@ final class ApiHandlers {
                 HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
                 return;
             }
-            HttpSupport.sendJson(exchange, 200, runtime.metrics().toJson());
+            JsonObject body = runtime.metrics().toJson();
+            body.put("kv", runtime.sessions().kvMetrics());
+            HttpSupport.sendJson(exchange, 200, body);
         };
     }
 
@@ -486,6 +491,51 @@ final class ApiHandlers {
         m.put("active_sessions", model.activeSessions());
         m.put("total_requests", model.totalRequests());
         m.put("loaded_at", model.loadedAt());
+        // Planned placement comes from the memory plan; actual measurements come
+        // from the live backend/session counters and are kept in a separate object.
+        JsonObject planned = new JsonObject();
+        planned.put("kv_placement", model.kvPlacement().name());
+        planned.put("kv_gpu_layers", model.kvGpuLayers());
+        if (model.memoryPlan() != null) {
+            var plan = model.memoryPlan();
+            planned.put("feasible", plan.feasible());
+            planned.put("error", plan.error() == null ? "" : plan.error());
+            planned.put("policy", plan.policy().name());
+            planned.put("execution_class", plan.executionClass());
+            planned.put("context_length", plan.contextLength());
+            planned.put("batch_size", plan.batchSize());
+            planned.put("total_weight_bytes", plan.totalWeightBytes());
+            planned.put("gpu_weight_bytes", plan.gpuWeightBytes());
+            planned.put("host_weight_bytes", plan.hostWeightBytes());
+            planned.put("expert_tensor_bytes", plan.expertTensorBytes());
+            planned.put("expert_cache_bytes", plan.expertCacheBytes());
+            planned.put("kv_bytes", plan.kvBytes());
+            planned.put("kv_placement", plan.kvPlacement().name());
+            planned.put("kv_gpu_bytes", plan.kvGpuBytes());
+            planned.put("kv_host_bytes", plan.kvHostBytes());
+            planned.put("kv_gpu_layers", plan.kvGpuLayers());
+            planned.put("kv_host_layers", plan.kvHostLayers());
+            planned.put("workspace_bytes", plan.workspaceBytes());
+            planned.put("reserve_bytes", plan.reserveBytes());
+            planned.put("estimated_peak_gpu_bytes", plan.estimatedPeakGpuBytes());
+            planned.put("estimated_peak_host_bytes", plan.estimatedPeakHostBytes());
+        }
+        m.put("planned", planned);
+        JsonObject actual = new JsonObject();
+        actual.put("backend", model.backend().name());
+        actual.put("vram_bytes", model.vramBytes());
+        actual.put("peak_vram_bytes", model.peakVramBytes());
+        actual.put("weight_bytes_loaded", model.weightBytesLoaded());
+        if (model.backend() instanceof HybridComputeBackend hybrid) {
+            actual.put("backend_metrics", hybrid.metricsJson());
+        } else if (!model.backend().metrics().isEmpty()) {
+            JsonObject bm = new JsonObject();
+            for (Map.Entry<String, Long> e : model.backend().metrics().entrySet()) {
+                bm.put(e.getKey(), e.getValue());
+            }
+            actual.put("backend_metrics", bm);
+        }
+        m.put("actual", actual);
         return m;
     }
 

@@ -13,6 +13,14 @@ public interface ComputeBackend extends AutoCloseable {
 
     DeviceInfo deviceInfo();
 
+    /**
+     * Backend-measured runtime metrics (transfers, cache hits/misses/evictions,
+     * allocations). Values are actual counters collected at the operation sites.
+     */
+    default java.util.Map<String, Long> metrics() {
+        return java.util.Map.of();
+    }
+
     FloatTensor matmul(FloatTensor a, FloatTensor b);
 
     /**

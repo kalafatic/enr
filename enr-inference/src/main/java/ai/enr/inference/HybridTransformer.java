@@ -234,6 +234,9 @@ public final class HybridTransformer extends Transformer {
         }
         if (hybridKernels != null) {
             for (int b = 0; b < numBlocks; b++) {
+                if (kvCache.isDeviceLayer(b)) {
+                    continue;
+                }
                 float[] keyCache = kvCache.keyCache(b);
                 float[] valueCache = kvCache.valueCache(b);
                 if (keyCache != null) {
@@ -547,6 +550,27 @@ public final class HybridTransformer extends Transformer {
             }
         }
 
+        if (kvCache.isDeviceLayer(b)) {
+            // Device-resident KV: upload only the newly appended tokens and
+            // attend directly against the device KV buffers. No host KV mirror
+            // or replicated per-head K/V arrays are materialised.
+            if (headDim > 256) {
+                throw new IllegalStateException("Device KV attention requires headDim <= 256, got "
+                        + headDim + " at hybrid layer " + b);
+            }
+            kvCache.append(b, k, v, seq);
+            int kvLen = startPos + seq;
+            float[] flat = kvCache.attentionDevice(b, q, seq, heads, kvHeads, headDim,
+                    kvLen, startPos, attentionScale);
+            if (hybridKernels != null) {
+                hybridKernels.sigmoidMul(flat, gate, flat.length);
+            } else {
+                for (int i = 0; i < flat.length; i++) {
+                    flat[i] *= (float) HybridOps.sigmoid(gate[i]);
+                }
+            }
+            return matmul(p + "attn_output.weight", flat, seq, qWidth);
+        }
         if (hybridKernels != null && headDim <= 256) {
             // Compact GPU attention path: append the new token-major K/V to the
             // session cache and attend directly over the compact cache prefix.
@@ -683,19 +707,24 @@ public final class HybridTransformer extends Transformer {
             for (int b = 0; b < numBlocks; b++) {
                 if (removed.recurrent[b] != null) hybridKernels.releaseResidentBuffer(removed.recurrent[b]);
                 if (removed.conv[b] != null) hybridKernels.releaseResidentBuffer(removed.conv[b]);
-                float[] kc = kvCache.keyCache(b);
-                float[] vc = kvCache.valueCache(b);
-                if (kc != null) hybridKernels.releaseResidentBuffer(kc);
-                if (vc != null) hybridKernels.releaseResidentBuffer(vc);
+                if (!kvCache.isDeviceLayer(b)) {
+                    float[] kc = kvCache.keyCache(b);
+                    float[] vc = kvCache.valueCache(b);
+                    if (kc != null) hybridKernels.releaseResidentBuffer(kc);
+                    if (vc != null) hybridKernels.releaseResidentBuffer(vc);
+                }
             }
         }
+        kvCache.clear();
     }
 
     @Override
     public void releaseAllSessions() {
         java.util.List<State> states;
+        java.util.List<KVCache> caches;
         synchronized (sessions) {
             states = new java.util.ArrayList<>(sessions.values());
+            caches = new java.util.ArrayList<>(sessions.keySet());
             sessions.clear();
         }
         if (hybridKernels != null) {
@@ -706,6 +735,9 @@ public final class HybridTransformer extends Transformer {
                 }
             }
             hybridKernels.clearResidentBuffers();
+        }
+        for (KVCache kv : caches) {
+            kv.clear();
         }
     }
 

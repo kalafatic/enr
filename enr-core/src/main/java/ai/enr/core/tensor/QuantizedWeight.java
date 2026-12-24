@@ -20,9 +20,11 @@ public final class QuantizedWeight {
     private final byte[] data;
     private final int byteOffset;
     private final long elementCount;
+    /** Optional model tensor name (placement/dispatch identity); null for synthetic weights. */
+    private final String source;
 
     public QuantizedWeight(int ggmlType, int rows, int cols, byte[] data) {
-        this(ggmlType, rows, cols, data, 0, true);
+        this(ggmlType, rows, cols, data, 0, true, null);
     }
 
     /**
@@ -32,10 +34,11 @@ public final class QuantizedWeight {
      * copying the underlying bytes.
      */
     public QuantizedWeight(int ggmlType, int rows, int cols, byte[] data, int byteOffset) {
-        this(ggmlType, rows, cols, data, byteOffset, false);
+        this(ggmlType, rows, cols, data, byteOffset, false, null);
     }
 
-    private QuantizedWeight(int ggmlType, int rows, int cols, byte[] data, int byteOffset, boolean strict) {
+    private QuantizedWeight(int ggmlType, int rows, int cols, byte[] data, int byteOffset,
+                            boolean strict, String source) {
         if (rows < 0 || cols < 0) {
             throw new IllegalArgumentException("Negative quantized weight dimension");
         }
@@ -45,6 +48,7 @@ public final class QuantizedWeight {
         this.data = data;
         this.byteOffset = byteOffset;
         this.elementCount = (long) rows * cols;
+        this.source = source;
         long expected = GgufQuant.rowSizeBytes(ggmlType, elementCount);
         if (expected < 0) {
             throw new IllegalArgumentException("Unsupported GGML quantized type " + ggmlType);
@@ -74,6 +78,25 @@ public final class QuantizedWeight {
 
     public byte[] data() {
         return data;
+    }
+
+    /** Model tensor name this weight belongs to, or {@code null} for synthetic weights. */
+    public String source() {
+        return source;
+    }
+
+    /**
+     * Returns a view of this weight carrying the given model tensor name (shares
+     * the same backing bytes; no copy). Used by the loader to preserve tensor
+     * identity through execution for placement-aware dispatch.
+     */
+    public QuantizedWeight withSource(String name) {
+        if (name == null ? source == null : name.equals(source)) {
+            return this;
+        }
+        return new QuantizedWeight(ggmlType, rows, cols, data, byteOffset,
+                byteOffset == 0 && data != null && data.length == GgufQuant.rowSizeBytes(ggmlType, elementCount),
+                name);
     }
 
     public long elementCount() {

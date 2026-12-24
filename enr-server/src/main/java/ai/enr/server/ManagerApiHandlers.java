@@ -5,6 +5,11 @@ import ai.enr.core.json.JsonArray;
 import ai.enr.core.json.JsonObject;
 import ai.enr.core.json.JsonParseException;
 import ai.enr.manager.EnrManager;
+import ai.enr.manager.catalog.Catalogs;
+import ai.enr.manager.download.ArtifactManifest;
+import ai.enr.manager.download.ModelAcquisitionRequest;
+import ai.enr.manager.download.ModelArtifactResolver;
+import ai.enr.manager.download.ShardedModelDownloader;
 import ai.enr.manager.provider.ChatMessage;
 import ai.enr.manager.router.ModelRouteException;
 import com.sun.net.httpserver.HttpExchange;
@@ -325,6 +330,166 @@ final class ManagerApiHandlers {
         };
     }
 
+    static HttpHandler bulkModels(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
+                return;
+            }
+            if (!authorize(exchange, manager)) {
+                return;
+            }
+            JsonObject request = HttpSupport.parseBodyObject(exchange);
+            String operation = request.getString("operation", "");
+            boolean force = request.getBoolean("force", false);
+            List<String> ids = new ArrayList<>();
+            if (request.has("models")) {
+                JsonArray arr = request.getArray("models");
+                for (int i = 0; i < arr.size(); i++) {
+                    String v = arr.getString(i);
+                    if (v != null && !v.isBlank()) {
+                        ids.add(v);
+                    }
+                }
+            }
+            if (operation.isBlank()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'operation' field");
+                return;
+            }
+            if (ids.isEmpty()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'models' array");
+                return;
+            }
+            JsonObject result = manager.bulkManageModels(operation, ids, force);
+            int failures = result.getInt("failed", 0);
+            HttpSupport.sendJson(exchange, failures == 0 ? 200 : 207, result);
+        };
+    }
+
+    // ------------------------------------------------------------ hugging face (sharded GGUF)
+
+    static HttpHandler hfDiscover(EnrManager manager) {
+        return exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+                return;
+            }
+            String repo = queryParam(exchange, "repo", "");
+            if (repo.isBlank()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'repo' query parameter");
+                return;
+            }
+            try {
+                JsonObject root = new JsonObject();
+                root.put("repo", repo);
+                JsonArray sets = new JsonArray();
+                for (Catalogs.GgufShardSet set : manager.discoverHuggingFaceShards(repo)) {
+                    JsonObject o = new JsonObject();
+                    o.put("quant", set.quant());
+                    o.put("shard_count", set.shardCount());
+                    o.put("total_bytes", set.totalBytes());
+                    JsonArray shards = new JsonArray();
+                    for (Catalogs.GgufVariant v : set.shards()) {
+                        JsonObject s = new JsonObject();
+                        s.put("path", v.path());
+                        s.put("size_bytes", v.sizeBytes());
+                        shards.add(s);
+                    }
+                    o.put("shards", shards);
+                    sets.add(o);
+                }
+                root.put("quantizations", sets);
+                HttpSupport.sendJson(exchange, 200, root);
+            } catch (Exception e) {
+                HttpSupport.sendError(exchange, 502, "HF_DISCOVERY_FAILED",
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        };
+    }
+
+    static HttpHandler hfDownload(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
+                return;
+            }
+            if (!authorize(exchange, manager)) {
+                return;
+            }
+            JsonObject request = HttpSupport.parseBodyObject(exchange);
+            String repo = request.getString("repo", "");
+            String quant = request.getString("quant", "");
+            String id = request.getString("id", "");
+            if (repo.isBlank() || quant.isBlank()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST",
+                        "Missing 'repo' or 'quant' field");
+                return;
+            }
+            try {
+                String jobId = manager.pullShardedModel(repo, quant, id);
+                JsonObject response = new JsonObject();
+                response.put("job_id", jobId);
+                HttpSupport.sendJson(exchange, 202, response);
+            } catch (Exception e) {
+                HttpSupport.sendError(exchange, 422, "HF_DOWNLOAD_FAILED",
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        };
+    }
+
+    static HttpHandler hfDownloads(EnrManager manager) {
+        return exchange -> {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET allowed");
+                return;
+            }
+            JsonArray arr = new JsonArray();
+            for (ShardedModelDownloader.Snapshot s : manager.shardedDownloads().list()) {
+                JsonObject o = new JsonObject();
+                o.put("job_id", s.jobId());
+                o.put("repo", s.repo());
+                o.put("quant", s.quant());
+                o.put("status", s.status());
+                o.put("shard_count", s.shards().size());
+                o.put("completed_shards", s.completedShards());
+                o.put("total_bytes", s.totalBytes());
+                o.put("downloaded_bytes", s.downloadedBytes());
+                o.put("registered_id", s.registeredId() == null ? "" : s.registeredId());
+                arr.add(o);
+            }
+            JsonObject root = new JsonObject();
+            root.put("downloads", arr);
+            HttpSupport.sendJson(exchange, 200, root);
+        };
+    }
+
+    static HttpHandler hfDownloadRoute(EnrManager manager) {
+        return exchange -> {
+            String id = pathId(exchange, "/api/v1/hf/downloads/");
+            if (id == null || id.isBlank()) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing download id");
+                return;
+            }
+            if ("DELETE".equalsIgnoreCase(exchange.getRequestMethod())) {
+                boolean cancelled = manager.shardedDownloads().cancel(id);
+                JsonObject body = new JsonObject();
+                body.put("cancelled", cancelled);
+                HttpSupport.sendJson(exchange, cancelled ? 200 : 404, body);
+                return;
+            }
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only GET or DELETE allowed");
+                return;
+            }
+            JsonObject json = manager.shardedDownloads().toJson(id);
+            if (json == null) {
+                HttpSupport.sendError(exchange, 404, "NOT_FOUND", "Download not found: " + id);
+                return;
+            }
+            HttpSupport.sendJson(exchange, 200, json);
+        };
+    }
+
     // ------------------------------------------------------------ downloads
 
     static HttpHandler downloads(EnrManager manager) {
@@ -620,6 +785,66 @@ final class ManagerApiHandlers {
         };
     }
 
+    /** POST /api/v1/models/discover: source-independent discovery preview (no download). */
+    static HttpHandler modelDiscover(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
+                return;
+            }
+            if (!authorize(exchange, manager)) {
+                return;
+            }
+            try {
+                JsonObject request = HttpSupport.parseBodyObject(exchange);
+                HttpSupport.sendJson(exchange, 200, manager.discoverAcquisition(request));
+            } catch (ModelArtifactResolver.UnsupportedFormatException e) {
+                HttpSupport.sendError(exchange, 400, "UNSUPPORTED_FORMAT", e.getMessage());
+            } catch (IllegalArgumentException e) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (java.io.IOException e) {
+                HttpSupport.sendError(exchange, 422, "DISCOVERY_FAILED",
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        };
+    }
+
+    /** POST /api/v1/models/download: validate/confirm and start one logical acquisition. */
+    static HttpHandler modelDownload(EnrManager manager) {
+        return exchange -> {
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "Only POST allowed");
+                return;
+            }
+            if (!authorize(exchange, manager)) {
+                return;
+            }
+            try {
+                JsonObject request = HttpSupport.parseBodyObject(exchange);
+                JsonObject response = manager.startAcquisition(request);
+                HttpSupport.sendJson(exchange, 202, response);
+            } catch (ModelArtifactResolver.VariantSelectionException e) {
+                JsonObject extra = new JsonObject();
+                extra.put("requires_selection", true);
+                JsonArray variants = new JsonArray();
+                for (ArtifactManifest m : e.variants()) {
+                    variants.add(ModelArtifactResolver.previewJson(m));
+                }
+                extra.put("variants", variants);
+                HttpSupport.sendError(exchange, 409, "SELECTION_REQUIRED", e.getMessage(), extra);
+            } catch (ModelArtifactResolver.UnsupportedFormatException e) {
+                HttpSupport.sendError(exchange, 400, "UNSUPPORTED_FORMAT", e.getMessage());
+            } catch (IllegalArgumentException e) {
+                HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+            } catch (IllegalStateException e) {
+                HttpSupport.sendError(exchange, 409, "MODEL_EXISTS", e.getMessage());
+            } catch (java.io.IOException e) {
+                HttpSupport.sendError(exchange, 422, "DOWNLOAD_FAILED",
+                        e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+            }
+        };
+    }
+
     /**
      * Routes /api/v1/models/providers/{provider}[/action]:
      * GET available|installed, POST pull, DELETE {modelId}.
@@ -663,9 +888,47 @@ final class ManagerApiHandlers {
                         return;
                     }
                     JsonObject request = HttpSupport.parseBodyObject(exchange);
-                    String model = request.getString("model", "");
+                    String model = request.getString("model", request.getString("uri", ""));
                     if (model.isBlank()) {
-                        HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", "Missing 'model' field");
+                        HttpSupport.sendError(exchange, 400, "INVALID_REQUEST",
+                                "Missing 'model' or 'uri' field");
+                        return;
+                    }
+                    if ("ollama".equals(providerId)
+                            && (model.regionMatches(true, 0, "hf:", 0, 3)
+                                || model.contains("huggingface")
+                                || (model.contains("/") && !model.startsWith("library/")))) {
+                        HttpSupport.sendError(exchange, 400, "INVALID_REQUEST",
+                                "Hugging Face repositories are not sent to Ollama's pull endpoint; "
+                                        + "select the ENR Native (enr) provider or targetProvider='enr'");
+                        return;
+                    }
+                    if ("enr".equals(providerId)) {
+                        if (!request.has("uri")) {
+                            request.put("uri", model);
+                        }
+                        try {
+                            JsonObject res = manager.startAcquisition(request);
+                            HttpSupport.sendJson(exchange, 202, res);
+                        } catch (ModelArtifactResolver.VariantSelectionException e) {
+                            JsonObject extra = new JsonObject();
+                            extra.put("requires_selection", true);
+                            JsonArray variants = new JsonArray();
+                            for (ArtifactManifest m : e.variants()) {
+                                variants.add(ModelArtifactResolver.previewJson(m));
+                            }
+                            extra.put("variants", variants);
+                            HttpSupport.sendError(exchange, 409, "SELECTION_REQUIRED", e.getMessage(), extra);
+                        } catch (ModelArtifactResolver.UnsupportedFormatException e) {
+                            HttpSupport.sendError(exchange, 400, "UNSUPPORTED_FORMAT", e.getMessage());
+                        } catch (IllegalArgumentException e) {
+                            HttpSupport.sendError(exchange, 400, "INVALID_REQUEST", e.getMessage());
+                        } catch (IllegalStateException e) {
+                            HttpSupport.sendError(exchange, 409, "MODEL_EXISTS", e.getMessage());
+                        } catch (java.io.IOException e) {
+                            HttpSupport.sendError(exchange, 422, "DOWNLOAD_FAILED",
+                                    e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                        }
                         return;
                     }
                     try {
@@ -717,14 +980,33 @@ final class ManagerApiHandlers {
         };
     }
 
-    /** Routes /api/v1/models/downloads/{jobId}: GET status, DELETE cancel. */
+    /**
+     * Routes /api/v1/models/downloads/{jobId}[/action]:
+     * GET status, POST cancel|retry|remove, DELETE cancel.
+     */
     static HttpHandler modelDownloadRoute(EnrManager manager) {
         return exchange -> {
-            String jobId = URLDecoder.decode(pathId(exchange, "/api/v1/models/downloads/"),
+            String rest = URLDecoder.decode(pathId(exchange, "/api/v1/models/downloads/"),
                     StandardCharsets.UTF_8);
+            String jobId = rest;
+            String action = "";
+            int slash = rest.lastIndexOf('/');
+            if (slash > 0) {
+                String candidate = rest.substring(slash + 1);
+                if (candidate.equals("cancel") || candidate.equals("retry")
+                        || candidate.equals("remove")) {
+                    jobId = rest.substring(0, slash);
+                    action = candidate;
+                }
+            }
             var models = manager.modelManagement();
             switch (exchange.getRequestMethod().toUpperCase()) {
                 case "GET" -> {
+                    if (!action.isBlank()) {
+                        HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED",
+                                "GET is only supported on the download job itself");
+                        return;
+                    }
                     var status = models.getDownloadStatus(jobId);
                     if (status.isEmpty()) {
                         HttpSupport.sendError(exchange, 404, "DOWNLOAD_NOT_FOUND",
@@ -733,8 +1015,70 @@ final class ManagerApiHandlers {
                     }
                     HttpSupport.sendJson(exchange, 200, status.get().toJson());
                 }
+                case "POST" -> {
+                    if (!authorize(exchange, manager)) {
+                        return;
+                    }
+                    switch (action) {
+                        case "retry" -> {
+                            try {
+                                var job = models.retryDownload(jobId);
+                                JsonObject response = job.toJson();
+                                response.put("retried_from", jobId);
+                                HttpSupport.sendJson(exchange, 202, response);
+                            } catch (IllegalArgumentException e) {
+                                HttpSupport.sendError(exchange, 404, "DOWNLOAD_NOT_FOUND",
+                                        e.getMessage());
+                            } catch (IllegalStateException e) {
+                                HttpSupport.sendError(exchange, 409, "RETRY_NOT_ALLOWED",
+                                        e.getMessage());
+                            } catch (RuntimeException e) {
+                                HttpSupport.sendError(exchange, 422, "RETRY_FAILED",
+                                        e.getMessage() == null ? e.getClass().getSimpleName()
+                                                : e.getMessage());
+                            }
+                        }
+                        case "remove" -> {
+                            try {
+                                HttpSupport.sendJson(exchange, 200, models.removeDownload(jobId));
+                            } catch (IllegalArgumentException e) {
+                                HttpSupport.sendError(exchange, 404, "DOWNLOAD_NOT_FOUND",
+                                        e.getMessage());
+                            } catch (IllegalStateException e) {
+                                HttpSupport.sendError(exchange, 409, "DOWNLOAD_ACTIVE",
+                                        e.getMessage());
+                            }
+                        }
+                        case "cancel", "" -> {
+                            boolean cancelled = models.cancelDownload(jobId);
+                            JsonObject response = new JsonObject();
+                            response.put("job_id", jobId);
+                            response.put("cancelled", cancelled);
+                            HttpSupport.sendJson(exchange, cancelled ? 200 : 404, response);
+                        }
+                        default -> HttpSupport.sendError(exchange, 404, "NOT_FOUND",
+                                "Unknown download action: " + action);
+                    }
+                }
                 case "DELETE" -> {
                     if (!authorize(exchange, manager)) {
+                        return;
+                    }
+                    if ("remove".equals(action)) {
+                        try {
+                            HttpSupport.sendJson(exchange, 200, models.removeDownload(jobId));
+                        } catch (IllegalArgumentException e) {
+                            HttpSupport.sendError(exchange, 404, "DOWNLOAD_NOT_FOUND",
+                                    e.getMessage());
+                        } catch (IllegalStateException e) {
+                            HttpSupport.sendError(exchange, 409, "DOWNLOAD_ACTIVE",
+                                    e.getMessage());
+                        }
+                        return;
+                    }
+                    if (!action.isBlank()) {
+                        HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED",
+                                "Use POST for this download action");
                         return;
                     }
                     boolean cancelled = models.cancelDownload(jobId);
@@ -743,7 +1087,8 @@ final class ManagerApiHandlers {
                     response.put("cancelled", cancelled);
                     HttpSupport.sendJson(exchange, cancelled ? 200 : 404, response);
                 }
-                default -> HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED", "GET or DELETE");
+                default -> HttpSupport.sendError(exchange, 405, "METHOD_NOT_ALLOWED",
+                        "GET, POST or DELETE");
             }
         };
     }

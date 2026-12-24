@@ -1,1 +1,2 @@
 ai.enr.manager.models.ollama.OllamaModelProviderFactory
+ai.enr.manager.models.enr.EnrModelProviderFactory

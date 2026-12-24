@@ -1,0 +1,127 @@
+{
+  "id": "224b149b-4fbf-4a48-98dc-a81e5143a96b",
+  "migration_id": "224b149b-4fbf-4a48-98dc-a81e5143a96b",
+  "ollama_model": "copy-demo:latest",
+  "mode": "COPY_ONLY",
+  "state": "FAILED_REGISTRATION",
+  "detail": "Model artifact already registered in ENR",
+  "error": "Model artifact already registered in ENR — Same SHA-256 is already registered under ENR id 'adopt-demo:latest'; refusing duplicate import",
+  "created_at": "2026-12-22T18:15:28.674692460Z",
+  "updated_at": "2026-12-22T18:15:28.684214244Z",
+  "progress": 0,
+  "source_artifact": {
+    "status": "SUPPORTED",
+    "reason": "Standalone GGUF artifact",
+    "model": "copy-demo:latest",
+    "manifest_path": "/tmp/opencode/isolated_ollama_ui/models/manifests/registry.ollama.ai/library/copy-demo/latest",
+    "ollama_models_root": "/tmp/opencode/isolated_ollama_ui/models",
+    "blobs_directory": "/tmp/opencode/isolated_ollama_ui/models/blobs",
+    "weight_blob": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+    "weight_digest": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+    "weight_size_bytes": 5728,
+    "layers": [
+      {
+        "media_type": "application/vnd.ollama.image.model",
+        "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "from": "",
+        "category": "MODEL",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "blob_present": true,
+        "actual_size_bytes": 5728
+      }
+    ],
+    "model_layers": [
+      {
+        "media_type": "application/vnd.ollama.image.model",
+        "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "size_bytes": 5728,
+        "from": "",
+        "category": "MODEL",
+        "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+        "blob_present": true,
+        "actual_size_bytes": 5728
+      }
+    ],
+    "adapter_layers": [],
+    "projector_layers": [],
+    "other_layers": [],
+    "components": {
+      "model": [
+        {
+          "media_type": "application/vnd.ollama.image.model",
+          "digest": "sha256:a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "digest_hex": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "size_bytes": 5728,
+          "from": "",
+          "category": "MODEL",
+          "blob_path": "/tmp/opencode/isolated_ollama_ui/models/blobs/sha256-a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+          "blob_present": true,
+          "actual_size_bytes": 5728
+        }
+      ]
+    },
+    "gguf_metadata": {
+      "architecture": "llama",
+      "parameter_count": 920,
+      "context_length": 32,
+      "file_type": "F32",
+      "gguf_version": 3,
+      "tensor_count": 12,
+      "embedding_length": 8,
+      "head_count": 2,
+      "head_count_kv": 2,
+      "block_count": 1,
+      "feed_forward_length": 16,
+      "vocab_size": 16,
+      "tensor_types": {
+        "F32": 12
+      },
+      "matrix_weight_types": {
+        "F32": 9
+      },
+      "unsupported_tensor_types": []
+    },
+    "ollama_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+    "ollama_size_bytes": 5730,
+    "ollama_modified_at": "2026-12-22T19:15:27.551395599+01:00",
+    "ollama_family": "",
+    "ollama_quantization": "F32",
+    "ollama_tag_digest": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d",
+    "manifest_sha256": "1f3959e4f9796a22537f626cd2ecf40ca09b9f7a9df243f3319406bba7c3489d"
+  },
+  "source_sha256": "a0c92222f324bd2f022dea1ce76a9c3b9834e27c21f56bdd20b0db1835451266",
+  "source_size_bytes": 5728,
+  "enr_model_id": "copy-demo:latest",
+  "enr_target_path": "/tmp/opencode/enr_migration_validation/models/copy-demo:latest/copy-demo:latest.gguf",
+  "staged_path": "",
+  "destination_sha256": "",
+  "destination_size_bytes": 0,
+  "created_enr_registration": false,
+  "ollama_unloaded": false,
+  "ollama_deleted": false,
+  "compatibility": {},
+  "runtime_validation": {},
+  "report": {},
+  "rollback": {
+    "attempted": true,
+    "performed": true,
+    "removed_enr_registration": false,
+    "removed_staged_file": false,
+    "error": ""
+  },
+  "history": [
+    {
+      "state": "DISCOVERING",
+      "timestamp": "2026-12-22T18:15:28.674778649Z",
+      "detail": "Created migration journal"
+    },
+    {
+      "state": "FAILED_REGISTRATION",
+      "timestamp": "2026-12-22T18:15:28.684201634Z",
+      "detail": "Model artifact already registered in ENR"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ package ai.enr.runtime;
 
 import ai.enr.compute.ComputeBackend;
 import ai.enr.compute.DeviceInfo;
+import ai.enr.core.json.JsonObject;
+import ai.enr.inference.hybrid.HybridComputeBackend;
 import ai.enr.inference.GenerationEngine;
 import ai.enr.inference.HybridTransformer;
 import ai.enr.inference.ModelWeights;
@@ -43,30 +45,49 @@ public final class ModelInstance implements AutoCloseable {
     private final Object lifecycleLock = new Object();
     private final long loadedAt = System.currentTimeMillis();
     private volatile long loadDurationMs;
+    private volatile ai.enr.loader.plan.ModelMemoryPlanner.Plan memoryPlan;
+    private volatile ai.enr.loader.plan.ModelMemoryPlanner.KvPlacement kvPlacement =
+            ai.enr.loader.plan.ModelMemoryPlanner.KvPlacement.HOST_RESIDENT;
+    private volatile int kvGpuLayers;
 
     public ModelInstance(String id, Path path, LoadedModel loadedModel, ComputeBackend backend) {
+        this(id, path, loadedModel, backend, null);
+    }
+
+    /**
+     * @param weightsInitializer optional hook invoked with the freshly created
+     *        {@link ModelWeights} before executor construction (used to bind the
+     *        hybrid placement context so weight materialization is observed).
+     */
+    public ModelInstance(String id, Path path, LoadedModel loadedModel, ComputeBackend backend,
+                         java.util.function.Consumer<ModelWeights> weightsInitializer) {
         this.id = id;
         this.path = path;
         this.loadedModel = loadedModel;
         this.backend = backend;
         TransformerConfig config = TransformerConfig.from(loadedModel.architecture());
         ModelWeights weights = new ModelWeights(loadedModel);
+        if (weightsInitializer != null) {
+            weightsInitializer.accept(weights);
+        }
         // Adapter-driven executor selection from the shared architecture registry.
-        this.transformer = ArchitectureExecutors.create(
-                loadedModel.architecture(), config, weights, backend);
-        // A successful model load must mean the CUDA module/kernel state (and for
-        // the fused path the device weights) is ready for inference. Initializing
-        // here also surfaces any CUDA initialization error at load time instead of
-        // leaving a "ready" model that fails its first request.
+        Transformer created;
         try {
-            if (this.transformer instanceof GpuTransformer gpu && gpu.fused()) {
+            created = ArchitectureExecutors.create(
+                    loadedModel.architecture(), config, weights, backend);
+            // A successful model load must mean the CUDA module/kernel state (and for
+            // the fused path the device weights) is ready for inference. Initializing
+            // here also surfaces any CUDA initialization error at load time instead of
+            // leaving a "ready" model that fails its first request.
+            if (created instanceof GpuTransformer gpu && gpu.fused()) {
                 gpu.ensureReadyForInference();
             }
-        } catch (RuntimeException e) {
-            try { this.transformer.releaseAllSessions(); } catch (RuntimeException ignored) {}
+        } catch (RuntimeException | Error e) {
             try { backend.close(); } catch (RuntimeException ignored) {}
+            try { loadedModel.releaseHostCaches(); } catch (RuntimeException ignored) {}
             throw e;
         }
+        this.transformer = created;
         this.tokenizer = new EvoBpeTokenizer(
                 loadedModel.tokenizer().tokenToId(),
                 loadedModel.tokenizer().bosTokenId(),
@@ -129,6 +150,10 @@ public final class ModelInstance implements AutoCloseable {
         if (backend instanceof ai.enr.compute.cuda.CudaBackend c) {
             return c.allocatedVramBytes();
         }
+        if (backend instanceof HybridComputeBackend h) {
+            JsonObject g = h.metricsJson().getObject("gpu_backend_metrics");
+            return g == null ? 0L : g.getLong("allocated_vram_bytes", 0L);
+        }
         return 0;
     }
 
@@ -136,11 +161,38 @@ public final class ModelInstance implements AutoCloseable {
         if (backend instanceof ai.enr.compute.cuda.CudaBackend c) {
             return c.peakAllocatedVramBytes();
         }
+        if (backend instanceof HybridComputeBackend h) {
+            JsonObject g = h.metricsJson().getObject("gpu_backend_metrics");
+            return g == null ? 0L : g.getLong("peak_allocated_vram_bytes", 0L);
+        }
         return 0;
     }
 
     public long loadDurationMs() {
         return loadDurationMs;
+    }
+
+    /** Effective memory plan used for this loaded instance (null for non-planned loads). */
+    public ai.enr.loader.plan.ModelMemoryPlanner.Plan memoryPlan() {
+        return memoryPlan;
+    }
+
+    public void memoryPlan(ai.enr.loader.plan.ModelMemoryPlanner.Plan memoryPlan) {
+        this.memoryPlan = memoryPlan;
+        if (memoryPlan != null) {
+            this.kvPlacement = memoryPlan.kvPlacement();
+            this.kvGpuLayers = memoryPlan.kvGpuLayers();
+        }
+    }
+
+    /** Planned KV-cache placement for sessions created on this model. */
+    public ai.enr.loader.plan.ModelMemoryPlanner.KvPlacement kvPlacement() {
+        return kvPlacement;
+    }
+
+    /** Number of attention layers assigned to device KV for HYBRID placement. */
+    public int kvGpuLayers() {
+        return kvGpuLayers;
     }
 
     void loadDurationMs(long loadDurationMs) {

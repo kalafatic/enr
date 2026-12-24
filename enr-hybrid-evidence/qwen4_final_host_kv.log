@@ -1,0 +1,18 @@
+Picked up JAVA_TOOL_OPTIONS: -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0 -Djdk.xml.entityReplacementLimit=0
+=== CYCLE 0 ===
+Dec 24, 2026 9:03:13 AM ai.enr.runtime.ModelManager load
+INFO: Hybrid plan for qwen4: PARTIAL_GPU gpuWeights=6122373888 hostWeights=29944811520 expertCache=4294967296 kv=20971520 kvPlacement=HOST_RESIDENT kvGpu=0 kvHost=20971520 kvGpuLayers=0 workspace=12910592
+Dec 24, 2026 9:03:14 AM ai.enr.runtime.ModelManager load
+INFO: Loaded model qwen4 from /usr/share/ollama/.ollama/models/blobs/sha256-daea797ee6a0390bb39e5326cc8655400d2adaff038a9ef663991723546af1f5 on backend hybrid[cuda+cpu] (56376690560 params, 215060 MB)
+LOADED ms=1344 backend=hybrid[cuda+cpu] plan=PARTIAL_GPU gpuW=6122373888 hostW=29944811520 cache=4294967296 kv=20971520 tensors=912
+metrics0={"counters":{},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":790,"planned_host_resident_tensors":24,"planned_expert_streamed_tensors":98,"gpu_backend_metrics":{"host_to_device_bytes":0,"host_to_device_transfers":0,"host_to_device_nanos":0,"device_to_host_bytes":0,"device_to_host_transfers":0,"device_to_host_nanos":0,"quantized_weight_cache_hits":0,"quantized_weight_cache_misses":0,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":0,"quantized_weight_cache_bytes":0,"allocated_vram_bytes":0,"peak_allocated_vram_bytes":4096,"active_allocations":0,"allocation_failures":0,"device_kv_allocations":0,"device_kv_frees":0,"device_kv_uploads":0,"device_kv_upload_bytes":0,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0}}
+INFER ms=23219
+text= Paris. The capital
+tokens=[11751, 13, 561, 6511]
+promptTokens=5 generated=4 reason=MAX_TOKENS_REACHED err=null
+prefillMs=22240.068745 decodeMs=953.803076 ttft=22244.314086000002
+metrics1={"counters":{"gpu_streamed_expert_ops":6080,"gpu_resident_quantized_ops":4920,"unmapped_f32_ops":480},"backend":"hybrid[cuda+cpu]","gpu_available":true,"planned_gpu_resident_tensors":790,"planned_host_resident_tensors":24,"planned_expert_streamed_tensors":98,"gpu_backend_metrics":{"host_to_device_bytes":4285658112,"host_to_device_transfers":15939,"host_to_device_nanos":379572514,"device_to_host_bytes":83531776,"device_to_host_transfers":11480,"device_to_host_nanos":136951361,"quantized_weight_cache_hits":6601,"quantized_weight_cache_misses":4399,"quantized_weight_cache_evictions":0,"quantized_weight_cache_leases":0,"quantized_weight_cache_entries":4399,"quantized_weight_cache_bytes":4059091968,"allocated_vram_bytes":5895730176,"peak_allocated_vram_bytes":5896786944,"active_allocations":4459,"allocation_failures":0,"device_kv_allocations":0,"device_kv_frees":0,"device_kv_uploads":0,"device_kv_upload_bytes":0,"device_kv_copies":0,"device_kv_copy_bytes":0,"device_kv_active_buffers":0,"device_kv_active_bytes":0}}
+Dec 24, 2026 9:03:38 AM ai.enr.runtime.ModelManager unload
+INFO: Unloaded model qwen4 (compute backend released)
+UNLOADED
+HEAP usedMiB=353 committedMiB=2048 maxMiB=65536
